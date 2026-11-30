@@ -21,7 +21,10 @@ last row, and the focused field is scrolled into what is left. keksdose live #54
 open and coming back showed the system keyboard over it. Now the pad is put away when the page is hidden: the
 field blurs, which commits what was typed (leaving the window already did) and closes the pad, so nothing is
 focused on return. A page whose own inner scroller ends under the pad pads that scroller by
-`var(--kit-numpad-inset, 0px)` itself; no app is known to have one.
+`var(--kit-numpad-inset, 0px)` itself; no app is known to have one. And the in-app screenshot on a phone
+shows the screen again when the page is scrolled down (keksdose live #540/#546/#547): it came back blank, the
+bottom nav alone, a regression of 0.65.2's scroll fix (the kit's `#root` is one screen high and the page
+overflows it; the crop measured `#root` alone).
 
 **From 0.65.1.** Restart the Vite dev server after the bump (`vite --force` if a change still does not show).
 
@@ -110,6 +113,8 @@ before ":" (DOC-5). Move the page's `updated` date in the French text.
 - 0.66.3: the phone's number pad no longer covers the field it types into, nor the dialog that holds it
   (keksdose live #541), and no system keyboard comes up over it after the app returns from the background
   (live #544). See the 0.66.3 paragraph at the top.
+- 0.66.3: a phone screenshot of a page scrolled down shows the screen, not a blank page with the bottom nav
+  (keksdose live #540/#546/#547).
 - The privacy page's `standardEntries.recentData(1)` says one hour in the singular (en, de, fr, it, es: it
   said "1 hours"). No app passes 1 (Kurvenschmiede passes 24), so no page's text changes and no `updated`
   date moves.
