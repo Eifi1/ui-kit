@@ -414,7 +414,9 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // a bulk patch's error left to the bar's one summary (feedback §13.6).
   // 0.66 (+1, Staunlabor's exhibit pages, Marcel 2026-11-24): `PAGE_CONTENTS_BAR_TARGET`,
   // the scroll margin of the headings PageContents' new `variant="bar"` jumps to.
-  ["@eifi1/ui-kit", barrel, 1040],
+  // 0.66.3 (+1, Kurvenschmiede in Hungarian, via `/shell`): `TopBarSignIn`, the signed-out
+  // "Sign in" that turns into its icon where its words do not fit.
+  ["@eifi1/ui-kit", barrel, 1041],
   // 0.8.0 series-chart marks (+5 here and in the barrel): `anchoredBand`,
   // `visibleSeries`, `seriesLegendEntries`, `axisExtent`, `defaultZoomAxes`.
   // 0.15.4: `resolveTooltipPlacement` (+1 here and in the barrel).
@@ -473,7 +475,8 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.55 (+2): `HeldChangesBanner`, `DEFAULT_HELD_CHANGES_BANNER_LABELS` (§2.6.1, see the barrel).
   // 0.60 (−1, breaking): `PaletteMenu`, deprecated in 0.59 (see the barrel).
   // 0.66 (+2): `TopBarNav`, `DEFAULT_TOP_BAR_NAV_LABELS` (see the barrel).
-  ["@eifi1/ui-kit/shell", shell, 52],
+  // 0.66.3 (+1): `TopBarSignIn` (see the barrel).
+  ["@eifi1/ui-kit/shell", shell, 53],
   // 0.43.0 (+9): the tours page (see the barrel).
   // 0.43.0 (+3): `resetTourProgress`, `doneCount`, `earnedPoints` (build review, see the barrel).
   // 0.44.0 (+1): `completeTour` (§9.2, see the barrel).

@@ -604,7 +604,7 @@ columns, strings and permissions (see the note at the top of `src/feedback/feedb
 
 <!-- BEGIN GENERATED: exports — node scripts/gen-export-inventory.mjs -->
 
-**2319 names from 393 modules** in the main barrel — 1040 values and 1279 types — and 365 more in 17 standalone entries. _Italic_ is a type-only export.
+**2321 names from 394 modules** in the main barrel — 1041 values and 1280 types — and 365 more in 17 standalone entries. _Italic_ is a type-only export.
 
 Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 `node scripts/gen-export-inventory.mjs`; the counts are pinned by
@@ -612,9 +612,9 @@ Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 
 | Entry point | Names |
 |---|---|
-| `@eifi1/ui-kit` | 2319 |
+| `@eifi1/ui-kit` | 2321 |
 | `@eifi1/ui-kit/chart` | 102 |
-| `@eifi1/ui-kit/shell` | 114 |
+| `@eifi1/ui-kit/shell` | 116 |
 | `@eifi1/ui-kit/data-table` | 57 |
 | `@eifi1/ui-kit/wizard` | 25 |
 | `@eifi1/ui-kit/tour` | 49 |
@@ -914,6 +914,7 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `shell/fill-height` | `FILL_HEIGHT_CLASS`, `FillHeight`, _`FillHeightProps`_ |
 | `shell/admin-menu` | `adminMenuEntry`, `AdminMenuRow`, `AdminWaitingBadge`, `useAdminMenuEntry`, _`AdminMenuEntryOptions`_, _`AdminMenuRowProps`_, _`AdminWaitingBadgeProps`_, _`UseAdminMenuEntryOptions`_ |
 | `shell/top-bar-actions` | `TopBarActions`, _`TopBarActionsProps`_ |
+| `shell/top-bar-sign-in` | `TopBarSignIn`, _`TopBarSignInProps`_ |
 | `shell/top-bar-nav` | `DEFAULT_TOP_BAR_NAV_LABELS`, `TopBarNav`, _`TopBarNavItem`_, _`TopBarNavLabels`_, _`TopBarNavProps`_ |
 | `shell/account-menu-language` | `AccountMenuLanguage`, _`AccountMenuLanguageOption`_, _`AccountMenuLanguageProps`_ |
 | `shell/account-menu-text-size` | `AccountMenuTextSize`, _`AccountMenuTextSizeProps`_ |
