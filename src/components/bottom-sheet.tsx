@@ -7,6 +7,7 @@ import { useBodyScrollLock } from "../hooks/use-body-scroll-lock";
 import { takeEscape, useDismissLayer } from "../hooks/use-dismiss";
 import { useFocusTrap } from "../hooks/use-focus-trap";
 import { useOverlayHistory } from "../hooks/use-overlay-history";
+import { NUMPAD_INSET, useNumpadRoom, usePutAwayOnHide } from "../hooks/use-numpad-room";
 import { IconButton } from "./icon-button";
 
 /**
@@ -27,7 +28,11 @@ import { IconButton } from "./icon-button";
  * - **`modal={false}`** — a KEYBOARD, not a dialog: NumberPadSheet. No trap (moving the
  *   focus off the host field unmounts the pad — its own long note says why), no scroll
  *   lock (keksdose live #317), no Back entry, no header; only the Escape layer. The
- *   caller names it (`role`, `aria-label`) and keeps the host focused itself.
+ *   caller names it (`role`, `aria-label`) and keeps the host focused itself. What it
+ *   does instead is what a keyboard does (0.66.3): it takes its room from the screen, so
+ *   the field and its dialog stay above it (`--kit-numpad-inset`, keksdose live #541),
+ *   and it is put away when the app goes to the background (`onClose`, live #544) — see
+ *   use-numpad-room.ts.
  *
  * A click inside stops at the frame: React carries a portal's events up its own tree, and
  * an AttachButton inside a `FileDropzone`'s `renderBody` (keksdose's scan page) would
@@ -78,6 +83,8 @@ export function BottomSheet({
   useFocusTrap(sheetRef, { active: modal, opener });
   useBodyScrollLock(modal);
   useOverlayHistory(modal, leave);
+  useNumpadRoom(!modal, sheetRef);
+  usePutAwayOnHide(!modal, leave);
 
   if (typeof document === "undefined") return null;
 
@@ -85,16 +92,23 @@ export function BottomSheet({
 
   if (!modal) {
     return createPortal(
-      <div
-        {...rest}
-        ref={sheetRef}
-        data-kit-layer=""
-        data-tour-obstruction=""
-        className={cn("fixed inset-x-0 bottom-0 z-50 border-t border-subtle bg-surface", className)}
-        style={{ ...style, ...padding }}
-      >
-        {children}
-      </div>,
+      <>
+        <div
+          {...rest}
+          ref={sheetRef}
+          data-kit-layer=""
+          data-tour-obstruction=""
+          className={cn("fixed inset-x-0 bottom-0 z-50 border-t border-subtle bg-surface", className)}
+          style={{ ...style, ...padding }}
+        >
+          {children}
+        </div>
+        {/* The page's room under its last row, in flow at the end of <body>: a field at
+            the bottom of a page can scroll above the keys, as it can above an OS
+            keyboard (live #541). Its height is the claim the sheet publishes, so it
+            needs no render of its own; under a dialog's scroll lock it scrolls nothing. */}
+        <div aria-hidden data-numpad-spacer="" style={{ height: `var(${NUMPAD_INSET}, 0px)` }} />
+      </>,
       document.body,
     );
   }

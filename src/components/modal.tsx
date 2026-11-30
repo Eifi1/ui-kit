@@ -518,7 +518,12 @@ function ModalPanel({
         // it is centred, and a centred box sliding up from off-screen reads as a
         // different component arriving rather than as the same one settling.
         leaving ? "animate-overlay-out" : "animate-overlay",
-        "fixed inset-0 z-50 flex items-end justify-center bg-black/40 md:items-center",
+        // The bottom edge sits on the kit's number pad while one is open (0.66.3,
+        // keksdose live #541): a field in this dialog opens the pad, and on a phone the
+        // panel is bottom-anchored exactly where the pad lands — the reconcile dialog was
+        // covered whole. Lifted, `max-h-full` below caps the panel to what is left and
+        // its body scrolls (use-numpad-room.ts). Unset, the variable is 0 and nothing moves.
+        "fixed inset-x-0 top-0 bottom-[var(--kit-numpad-inset,0px)] z-50 flex items-end justify-center bg-black/40 md:items-center",
         fullBleed ? "p-0 md:p-4" : "p-4",
       )}
       {...backdropClose}
