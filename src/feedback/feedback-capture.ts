@@ -60,8 +60,9 @@
  * - modern-screenshot's `restoreScrollPosition` shifts every scroller's content by its
  *   `scrollTop` / `scrollLeft` (0.27.0 refused it because the filter had already taken the
  *   rows out it shifts by; nothing is taken out above a scroller now).
- * - A `#root` larger than the viewport is cut to the part on screen ({@link cropToViewport}):
- *   the clone goes into a viewport-sized frame, offset by the document scroll.
+ * - A page larger than the viewport is cut to the part on screen ({@link cropToViewport}):
+ *   the clone goes into a viewport-sized frame, offset by the document scroll. The page is
+ *   `#root` AND what overflows it: the kit's own `#root` is one screen high (0.66.3).
  * - A sticky box stays where the scroll pushed it ({@link pinSticky}), a table sizes to the
  *   rows it has ({@link fitTable}), and no scrollbar is drawn ({@link hideScrollbars}).
  *
@@ -294,10 +295,17 @@ function cropToViewport(root: Element): { width: number; height: number; onClone
   // anything sticks out (430 on a 406 px screen, keksdose live #381), and the picture kept
   // a strip the reader never saw (refactor audit 2026-11-22, DUP-9).
   const screen = viewportSize();
+  // The PAGE the root holds, not the root's box (0.66.3, keksdose live #540/#546/#547): the
+  // kit's tokens.css pins `html, body, #root` to `height: 100%`, so on a phone #root is one
+  // screen high and the page overflows it. Scrolled past a screen, the box lay wholly above
+  // the viewport, this gave up, and the picture was the page's top — all of it emptied by
+  // the filter as scrolled past: the bottom nav alone. The scroll size counts the overflow.
+  const right = box.left + Math.max(box.width, root.scrollWidth);
+  const bottom = box.top + Math.max(box.height, root.scrollHeight);
   const left = Math.max(box.left, 0);
   const top = Math.max(box.top, 0);
-  const width = Math.min(box.right, screen.width) - left;
-  const height = Math.min(box.bottom, screen.height) - top;
+  const width = Math.min(right, screen.width) - left;
+  const height = Math.min(bottom, screen.height) - top;
   if (left === box.left && top === box.top && width === box.width && height === box.height) return null;
   if (width <= 0 || height <= 0) return null;
   return {

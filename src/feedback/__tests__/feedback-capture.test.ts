@@ -252,6 +252,52 @@ describe("the scroll in the picture (0.65.2)", () => {
     expect(page.textContent).toBe("App");
   });
 
+  // 0.66.3, keksdose live #540/#546/#547: three reports from receipt pages on a phone came
+  // back blank, the bottom nav alone. The kit's own tokens.css pins `html, body, #root` to
+  // `height: 100%`, so on a phone #root is ONE SCREEN high and the page overflows it; the
+  // crop measured #root's box alone. Scrolled past a screen, that box lay wholly above the
+  // viewport, the crop gave up, and the picture was the page's top — every box of which the
+  // filter had emptied as scrolled past.
+  /** #root as the kit lays it out on a phone: a screen high, the page overflowing it. */
+  function screenHighRoot(top: number, pageHeight: number) {
+    const root = document.getElementById("root")!;
+    const h = window.innerHeight;
+    vi.spyOn(root, "getBoundingClientRect").mockReturnValue(
+      rect({ top, bottom: top + h, height: h, width: window.innerWidth, right: window.innerWidth }),
+    );
+    Object.defineProperty(root, "scrollHeight", { configurable: true, value: pageHeight });
+    Object.defineProperty(root, "scrollWidth", { configurable: true, value: window.innerWidth });
+    return root;
+  }
+
+  it("cuts the page that overflows a screen-high #root, scrolled past a whole screen (live #540)", async () => {
+    const root = screenHighRoot(-1200, 2400);
+    const options = await capture();
+    expect(options.width).toBe(window.innerWidth);
+    expect(options.height).toBe(window.innerHeight);
+    const clone = root.cloneNode(true) as HTMLElement;
+    options.onCloneNode!(clone);
+    const page = clone.firstElementChild as HTMLElement;
+    // #root keeps its own size — what overflows it is drawn as on the page and clipped by
+    // the frame — and moves up by the scroll.
+    expect(page.style.height).toBe(`${window.innerHeight}px`);
+    expect(page.style.marginTop).toBe("-1200px");
+  });
+
+  it("draws the whole screen when that #root is scrolled less than a screen", async () => {
+    // Its box still reaches into the viewport, but only by innerHeight − 300: the picture
+    // was that short, the rest of the screen missing.
+    screenHighRoot(-300, 2400);
+    const options = await capture();
+    expect(options.height).toBe(window.innerHeight);
+  });
+
+  it("leaves that #root at the top of the page as it is", async () => {
+    screenHighRoot(0, 2400);
+    const options = await capture();
+    expect(options.onCloneNode).toBeUndefined();
+  });
+
   it("keeps a sticky box where the scroll pushed it, and leaves the page untagged", async () => {
     document.body.innerHTML =
       '<div id="root"><table><thead id="head" style="position: sticky; top: 0px"></thead></table></div>';
