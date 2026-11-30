@@ -22,6 +22,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   document.body.innerHTML = "";
+  document.body.style.backgroundColor = "";
 });
 
 describe("captureAppScreenshot", () => {
@@ -60,6 +61,31 @@ describe("captureAppScreenshot", () => {
     domToBlob.mockClear();
     expect(await captureAppScreenshot({ rootId: "nowhere" })).toBeNull();
     expect(domToBlob).not.toHaveBeenCalled();
+  });
+
+  it("paints the page's colour behind the picture, not transparency (0.66.3)", async () => {
+    // #root paints nothing; the kit paints --bg-page on <body>. Unfilled, every strip
+    // between the cards was transparent in the file: black or a checkerboard in a viewer.
+    domToBlob.mockResolvedValue(new Blob(["x"], { type: "image/webp" }));
+    document.body.style.backgroundColor = "#ede3cf";
+    await captureAppScreenshot();
+    expect(passed().backgroundColor).toBe("rgb(237, 227, 207)");
+
+    // A root that paints its own wins; a colour at alpha 0 paints nothing.
+    domToBlob.mockClear();
+    document.getElementById("root")!.style.backgroundColor = "rgb(14, 15, 28)";
+    document.getElementById("app")!.style.backgroundColor = "rgba(14, 15, 28, 0)";
+    await captureAppScreenshot();
+    expect(passed().backgroundColor).toBe("rgb(14, 15, 28)");
+    domToBlob.mockClear();
+    await captureAppScreenshot({ rootId: "app" });
+    expect(passed().backgroundColor).toBe("rgb(237, 227, 207)");
+
+    // Nothing painted anywhere: no fill, as before.
+    domToBlob.mockClear();
+    document.body.style.backgroundColor = "";
+    await captureAppScreenshot({ rootId: "app" });
+    expect(passed().backgroundColor).toBeNull();
   });
 
   it("rethrows a failed capture: what to say about it is the caller's", async () => {

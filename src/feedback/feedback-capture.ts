@@ -445,6 +445,23 @@ function hideScrollbars(svg: SVGSVGElement): void {
   svg.prepend(style);
 }
 
+/** A computed colour that paints nothing: `transparent`, or any colour at alpha 0. */
+const CLEAR = /^transparent$|(?:,|\/)\s*0(?:\.0+)?\s*\)$/;
+
+/**
+ * The colour the page is painted on, for the picture's own background (0.66.3): the first
+ * background up from the captured root that paints something. `#root` paints none — the
+ * kit paints `--bg-page` on `<body>` — so every strip between the cards was transparent
+ * in the file, black or a checkerboard depending on the viewer, never the page.
+ */
+function pageBackground(el: Element): string | null {
+  for (let node: Element | null = el; node; node = node.parentElement) {
+    const color = getComputedStyle(node).backgroundColor;
+    if (color && !CLEAR.test(color)) return color;
+  }
+  return null;
+}
+
 /** What `captureAppScreenshot` takes. */
 export interface CaptureAppScreenshotOptions {
   /**
@@ -492,6 +509,8 @@ export async function captureAppScreenshot({
       type: "image/webp",
       quality: 0.9,
       font: false,
+      // The page's colour behind what #root draws, not transparency (0.66.3).
+      backgroundColor: pageBackground(el),
       includeStyleProperties: [...CAPTURE_STYLE_PROPERTIES],
       filter: makeCaptureFilter(pinSticky(stuck)),
       // Each scroller at the place it was scrolled to, and only the part on screen (0.65.2).
