@@ -21,6 +21,13 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 (commit-and-tag-version); write the entry in the commit, not here.
 
 
+## [0.66.4](https://github.com/Eifi1/ui-kit/compare/v0.66.3...v0.66.4) (2026-11-30)
+
+### Fixed
+
+* **shell:** TopBarSignIn's icon is a person, not an arrow into a door ([7a2443a](https://github.com/Eifi1/ui-kit/commit/7a2443a8c977370d41b7b1802578ba6cc03b7fdb))
+* **text-link:** no space after an external link's mark ([78f4a97](https://github.com/Eifi1/ui-kit/commit/78f4a97a9e418a760a985d9da8c7a708d7397bef))
+
 ## [0.66.3](https://github.com/Eifi1/ui-kit/compare/v0.66.2...v0.66.3) (2026-11-30)
 
 ### Added
