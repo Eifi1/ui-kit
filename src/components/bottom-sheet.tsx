@@ -7,7 +7,13 @@ import { useBodyScrollLock } from "../hooks/use-body-scroll-lock";
 import { takeEscape, useDismissLayer } from "../hooks/use-dismiss";
 import { useFocusTrap } from "../hooks/use-focus-trap";
 import { useOverlayHistory } from "../hooks/use-overlay-history";
-import { NUMPAD_INSET, useNumpadRoom, usePutAwayOnHide } from "../hooks/use-numpad-room";
+import {
+  NUMPAD_INSET,
+  NUMPAD_PAGE_END,
+  NUMPAD_SPACER,
+  useNumpadRoom,
+  usePutAwayOnHide,
+} from "../hooks/use-numpad-room";
 import { IconButton } from "./icon-button";
 
 /**
@@ -103,11 +109,18 @@ export function BottomSheet({
         >
           {children}
         </div>
-        {/* The page's room under its last row, in flow at the end of <body>: a field at
-            the bottom of a page can scroll above the keys, as it can above an OS
-            keyboard (live #541). Its height is the claim the sheet publishes, so it
-            needs no render of its own; under a dialog's scroll lock it scrolls nothing. */}
-        <div aria-hidden data-numpad-spacer="" style={{ height: `var(${NUMPAD_INSET}, 0px)` }} />
+        {/* The page's room under its last row: a field at the bottom of a page can scroll
+            above the keys, as it can above an OS keyboard (live #541). Absolute, at the
+            page's measured END: in flow it sat after #root, which the kit makes one screen
+            high, so on a long page it landed inside the page and lengthened nothing. Its
+            place and height are the claim the sheet publishes, so it needs no render of its
+            own; under a dialog's scroll lock it scrolls nothing. */}
+        <div
+          aria-hidden
+          {...{ [NUMPAD_SPACER]: "" }}
+          className="pointer-events-none invisible absolute start-0 w-px"
+          style={{ top: `var(${NUMPAD_PAGE_END}, 0px)`, height: `var(${NUMPAD_INSET}, 0px)` }}
+        />
       </>,
       document.body,
     );

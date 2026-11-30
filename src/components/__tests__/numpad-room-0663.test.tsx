@@ -95,9 +95,43 @@ describe("the pad takes its room (live #541)", () => {
     expect(spacer.parentElement).toBe(document.body);
     expect(spacer).toHaveAttribute("aria-hidden", "true");
     expect(spacer.style.height).toBe("var(--kit-numpad-inset, 0px)");
-    // In flow, not a layer: the tour's band and layer order do not see it.
+    // Not a layer: the tour's band and layer order do not see it.
     expect(spacer).not.toHaveAttribute("data-tour-obstruction");
     expect(spacer).not.toHaveAttribute("data-kit-layer");
+  });
+
+  it("puts that room at the page's END, not after a screen-high #root", async () => {
+    // The kit's #root is one screen high and a long page overflows it: in flow after #root,
+    // the room sat inside the page and lengthened nothing (a field at the end of a 2,447 px
+    // page stayed under the pad, Chromium 406×816). It goes where the document ends —
+    // measured WITHOUT a spacer already there, or each field-to-field move would add one.
+    let spacersShown = 0;
+    vi.spyOn(document.documentElement, "scrollHeight", "get").mockImplementation(() => {
+      spacersShown = Array.from(document.querySelectorAll<HTMLElement>("[data-numpad-spacer]")).filter(
+        (s) => s.style.display !== "none",
+      ).length;
+      return 2447 + spacersShown * PAD_HEIGHT;
+    });
+    function Swap() {
+      const [which, setWhich] = useState("a");
+      return (
+        <>
+          <button type="button" onClick={() => setWhich("b")}>
+            next
+          </button>
+          <NumberPadSheet key={which} value="1" onChange={noop} onDone={noop} />
+        </>
+      );
+    }
+    render(<Swap />);
+    const spacer = () => document.querySelector<HTMLElement>("[data-numpad-spacer]")!;
+    expect(spacer().className).toContain("absolute");
+    expect(spacer().style.top).toBe("var(--kit-numpad-page-end, 0px)");
+    expect(root().getPropertyValue("--kit-numpad-page-end")).toBe("2447px");
+    act(() => screen.getByText("next").click());
+    await settle();
+    expect(root().getPropertyValue("--kit-numpad-page-end")).toBe("2447px");
+    expect(spacer().style.display).toBe("");
   });
 
   it("scrolls the focused field into what is left, after the room is taken", () => {
