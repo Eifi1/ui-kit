@@ -328,8 +328,15 @@ export function TextLink({
       {children}
       {external && (
         <>
-          <ExternalLink aria-hidden className="ms-1 inline size-[0.85em] align-[-0.1em] rtl:-scale-x-100" />{" "}
+          {/* The space BEFORE the mark, in place of its margin, and the mark last (0.66.4,
+              Staunlabor's imprint): a space after the mark is drawn in the run of text, so
+              the punctuation after a link stood apart — "anyplot.ai ↗ ." and "„Imprint ↗ “".
+              The space stays a bare text node of the link, not inside the sr-only words: a
+              name computation that trims each child's text (the test library's) read a
+              leading one there as "anyplot.ai(opens…" — Button's link has the same note.
+              Chromium names it "anyplot.ai (opens in a new tab)". */}{" "}
           <span className="sr-only">({common.opensInNewTab})</span>
+          <ExternalLink aria-hidden className="inline size-[0.85em] align-[-0.1em] rtl:-scale-x-100" />
         </>
       )}
     </>
