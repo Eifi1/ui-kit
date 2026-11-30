@@ -96,7 +96,9 @@ describe("TopBarSignIn", () => {
     expect(signIn()).toHaveAttribute("href", "/login");
     expect(signIn()).toHaveAttribute("aria-label", "Bejelentkezés");
     expect(signIn()).not.toHaveTextContent("Bejelentkezés");
-    expect(signIn().querySelector("svg")).not.toBeNull();
+    // The person in a circle (0.66.4, Marcel: the commonly known sign for an account),
+    // not 0.66.3's arrow into a door.
+    expect(signIn().querySelector("svg")).toHaveClass("lucide-circle-user-round");
   });
 
   it("follows the bar's width both ways, and holds where it lands", () => {

@@ -114,6 +114,28 @@ describe("TextLink", () => {
     expect(mark.getAttribute("class")).toContain("rtl:-scale-x-100");
   });
 
+  it("external: draws no space after the mark, so the punctuation that follows sits close (0.66.4)", () => {
+    // Staunlabor's imprint read "anyplot.ai ↗ ." and "„Imprint ↗ “": a bare space after
+    // the mark is drawn in the run of text. The space now stands before the mark, in
+    // place of its margin, and the mark comes last (Chromium names it the same).
+    render(
+      <p>
+        See{" "}
+        <TextLink href="https://anyplot.ai" external>
+          anyplot.ai
+        </TextLink>
+        .
+      </p>,
+    );
+    const link = screen.getByRole("link");
+    expect(link).toHaveAccessibleName("anyplot.ai (opens in a new tab)");
+    const mark = link.querySelector("svg")!;
+    // The mark is the link's last node: nothing is drawn after it.
+    expect(mark.nextSibling).toBeNull();
+    expect(mark.getAttribute("class")).not.toContain("ms-1");
+    expect(mark.previousSibling).toHaveClass("sr-only");
+  });
+
   it("stopPropagation keeps the click and Enter from the clickable row", () => {
     const onRow = vi.fn();
     const onRowKey = vi.fn();

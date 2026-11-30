@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { LogIn } from "lucide-react";
+import { CircleUserRound } from "lucide-react";
 import { Button } from "../components/button";
 import { buttonLook } from "../components/button-look";
 import { Tooltip } from "../components/tooltip";
@@ -55,9 +55,11 @@ function roomFor(bar: HTMLElement, own: HTMLElement): number | null {
 /**
  * The signed-out "Sign in" of the top bar — {@link TopBarActions}' `signIn` slot (0.66.3).
  *
- * Its words where they fit, and the sign-in icon with the words as its name and tooltip
- * where they do not. Kurvenschmiede in Hungarian at 360 px and Extra large: search, theme,
- * language and a text "Bejelentkezés" reached 385 px, and every page scrolled sideways.
+ * Its words where they fit, and an icon with the words as its name and tooltip where
+ * they do not: a person in a circle, what the spot shows once signed in (0.66.4; an arrow
+ * into a door in 0.66.3). Kurvenschmiede in Hungarian at 360 px and Extra large: search,
+ * theme, language and a text "Bejelentkezés" reached 385 px, and every page scrolled
+ * sideways.
  * The bar's row neither shrinks nor wraps, and a breakpoint cannot tell "Sign in" from
  * "Bejelentkezés"; so the room is MEASURED, as {@link TopBarNav}'s is: a hidden copy of the
  * text button against what the brand, a folded nav and the other actions leave of the bar
@@ -98,7 +100,10 @@ export function TopBarSignIn({ label, href, onClick, renderLink, className }: To
   }, []);
 
   const name = fits ? undefined : label;
-  const body = fits ? label : <LogIn aria-hidden className="size-4" />;
+  // The person in a circle, not an arrow into a door (0.66.4, Marcel): no icon is
+  // universal for "sign in", but a person is the one a header's account spot commonly
+  // shows, and it is what this spot shows once signed in (the avatar).
+  const body = fits ? label : <CircleUserRound aria-hidden className="size-4" />;
   const control =
     href !== undefined ? (
       <Button href={href} renderLink={renderLink} onClick={onClick} variant="secondary" size="sm" aria-label={name}>

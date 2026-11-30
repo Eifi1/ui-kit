@@ -466,7 +466,8 @@ All in `@eifi1/ui-kit/shell` (and the barrel). The words are a new namespace,
     and Kurvenschmiede's "Bejelentkezés" (hu, 360 px, Extra large) pushed every page
     385 px wide. The room is measured, as `TopBarNav`'s is: the hidden text button against
     what the brand, a folded nav and the other actions leave (`TopBar` marks its parts
-    `data-top-bar-part`). A nav folds first.
+    `data-top-bar-part`). A nav folds first. The icon is a person in a circle since 0.66.4
+    (Marcel: the commonly known sign; 0.66.3 drew an arrow into a door).
 - **`AccountMenuLanguage`** (§2.3): an `<li>` for `TopBarActionMenu`'s `children`. It is a
   `Disclosure variant="menu"` row with the globe, `topBar.language` and the active flag,
   and one checked `MenuItem` per language. Props: `languages` (`{ code, label, flag? }`,
