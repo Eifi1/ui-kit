@@ -21,6 +21,20 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 (commit-and-tag-version); write the entry in the commit, not here.
 
 
+## [0.66.3](https://github.com/Eifi1/ui-kit/compare/v0.66.2...v0.66.3) (2026-11-30)
+
+### Added
+
+* **shell:** TopBarSignIn — the sign-in keeps its words where they fit ([aca3c17](https://github.com/Eifi1/ui-kit/commit/aca3c178bdf6ad35346e70147a5f1c3ac9f57df9))
+
+### Fixed
+
+* **feedback:** a phone screenshot scrolled past a screen shows the screen ([bdbe2d6](https://github.com/Eifi1/ui-kit/commit/bdbe2d6993c0f326de43a5334f4b461849e4cd8c))
+* **feedback:** the screenshot is painted on the page's colour ([249e30c](https://github.com/Eifi1/ui-kit/commit/249e30c1c5c437c98ca4d1e999458c066d6321da))
+* **numpad:** the pad takes its room and is put away in the background ([e7f8899](https://github.com/Eifi1/ui-kit/commit/e7f88991349e30a03b6335ca8c1f20f6a697de0b))
+* **numpad:** the page's room under the pad sits at the page's end ([fcc4266](https://github.com/Eifi1/ui-kit/commit/fcc426649c02d79c03d2093f4415e27e540157fb))
+* **testing:** the CSS-variable guard takes the pad's inset in a fallback read ([f2c668c](https://github.com/Eifi1/ui-kit/commit/f2c668cbfd2e107c96be521fc169cd285b7e58de))
+
 ## [0.66.2](https://github.com/Eifi1/ui-kit/compare/v0.66.1...v0.66.2) (2026-11-25)
 
 ### Added

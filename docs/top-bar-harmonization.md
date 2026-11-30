@@ -461,6 +461,12 @@ All in `@eifi1/ui-kit/shell` (and the barrel). The words are a new namespace,
   order as a fragment for `TopBar`'s `actions`. An empty slot draws nothing, so it leaves
   no gap. Without `account` it also draws the signed-out slots `language` and `signIn`,
   at the end. `TOP_BAR_ACTION_ORDER` is the order.
+  - **Since 0.66.3, `TopBarSignIn`** for the `signIn` slot: its words where they fit, the
+    sign-in icon named by them where they do not. The bar's row neither shrinks nor wraps,
+    and Kurvenschmiede's "Bejelentkezés" (hu, 360 px, Extra large) pushed every page
+    385 px wide. The room is measured, as `TopBarNav`'s is: the hidden text button against
+    what the brand, a folded nav and the other actions leave (`TopBar` marks its parts
+    `data-top-bar-part`). A nav folds first.
 - **`AccountMenuLanguage`** (§2.3): an `<li>` for `TopBarActionMenu`'s `children`. It is a
   `Disclosure variant="menu"` row with the globe, `topBar.language` and the active flag,
   and one checked `MenuItem` per language. Props: `languages` (`{ code, label, flag? }`,

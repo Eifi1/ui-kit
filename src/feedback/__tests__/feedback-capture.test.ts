@@ -22,6 +22,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   document.body.innerHTML = "";
+  document.body.style.backgroundColor = "";
 });
 
 describe("captureAppScreenshot", () => {
@@ -60,6 +61,31 @@ describe("captureAppScreenshot", () => {
     domToBlob.mockClear();
     expect(await captureAppScreenshot({ rootId: "nowhere" })).toBeNull();
     expect(domToBlob).not.toHaveBeenCalled();
+  });
+
+  it("paints the page's colour behind the picture, not transparency (0.66.3)", async () => {
+    // #root paints nothing; the kit paints --bg-page on <body>. Unfilled, every strip
+    // between the cards was transparent in the file: black or a checkerboard in a viewer.
+    domToBlob.mockResolvedValue(new Blob(["x"], { type: "image/webp" }));
+    document.body.style.backgroundColor = "#ede3cf";
+    await captureAppScreenshot();
+    expect(passed().backgroundColor).toBe("rgb(237, 227, 207)");
+
+    // A root that paints its own wins; a colour at alpha 0 paints nothing.
+    domToBlob.mockClear();
+    document.getElementById("root")!.style.backgroundColor = "rgb(14, 15, 28)";
+    document.getElementById("app")!.style.backgroundColor = "rgba(14, 15, 28, 0)";
+    await captureAppScreenshot();
+    expect(passed().backgroundColor).toBe("rgb(14, 15, 28)");
+    domToBlob.mockClear();
+    await captureAppScreenshot({ rootId: "app" });
+    expect(passed().backgroundColor).toBe("rgb(237, 227, 207)");
+
+    // Nothing painted anywhere: no fill, as before.
+    domToBlob.mockClear();
+    document.body.style.backgroundColor = "";
+    await captureAppScreenshot({ rootId: "app" });
+    expect(passed().backgroundColor).toBeNull();
   });
 
   it("rethrows a failed capture: what to say about it is the caller's", async () => {
@@ -250,6 +276,52 @@ describe("the scroll in the picture (0.65.2)", () => {
     expect(page.style.height).toBe("2000px");
     expect(page.style.marginTop).toBe("-300px");
     expect(page.textContent).toBe("App");
+  });
+
+  // 0.66.3, keksdose live #540/#546/#547: three reports from receipt pages on a phone came
+  // back blank, the bottom nav alone. The kit's own tokens.css pins `html, body, #root` to
+  // `height: 100%`, so on a phone #root is ONE SCREEN high and the page overflows it; the
+  // crop measured #root's box alone. Scrolled past a screen, that box lay wholly above the
+  // viewport, the crop gave up, and the picture was the page's top — every box of which the
+  // filter had emptied as scrolled past.
+  /** #root as the kit lays it out on a phone: a screen high, the page overflowing it. */
+  function screenHighRoot(top: number, pageHeight: number) {
+    const root = document.getElementById("root")!;
+    const h = window.innerHeight;
+    vi.spyOn(root, "getBoundingClientRect").mockReturnValue(
+      rect({ top, bottom: top + h, height: h, width: window.innerWidth, right: window.innerWidth }),
+    );
+    Object.defineProperty(root, "scrollHeight", { configurable: true, value: pageHeight });
+    Object.defineProperty(root, "scrollWidth", { configurable: true, value: window.innerWidth });
+    return root;
+  }
+
+  it("cuts the page that overflows a screen-high #root, scrolled past a whole screen (live #540)", async () => {
+    const root = screenHighRoot(-1200, 2400);
+    const options = await capture();
+    expect(options.width).toBe(window.innerWidth);
+    expect(options.height).toBe(window.innerHeight);
+    const clone = root.cloneNode(true) as HTMLElement;
+    options.onCloneNode!(clone);
+    const page = clone.firstElementChild as HTMLElement;
+    // #root keeps its own size — what overflows it is drawn as on the page and clipped by
+    // the frame — and moves up by the scroll.
+    expect(page.style.height).toBe(`${window.innerHeight}px`);
+    expect(page.style.marginTop).toBe("-1200px");
+  });
+
+  it("draws the whole screen when that #root is scrolled less than a screen", async () => {
+    // Its box still reaches into the viewport, but only by innerHeight − 300: the picture
+    // was that short, the rest of the screen missing.
+    screenHighRoot(-300, 2400);
+    const options = await capture();
+    expect(options.height).toBe(window.innerHeight);
+  });
+
+  it("leaves that #root at the top of the page as it is", async () => {
+    screenHighRoot(0, 2400);
+    const options = await capture();
+    expect(options.onCloneNode).toBeUndefined();
   });
 
   it("keeps a sticky box where the scroll pushed it, and leaves the page untagged", async () => {

@@ -1561,6 +1561,7 @@ export const GROUPS: ShowcaseGroup[] = [
           "UserAvatar",
           "CompanySwitcher",
           "TopBarActions",
+          "TopBarSignIn",
           "AccountMenuLanguage",
           "AccountMenuTextSize",
           "TourMenu",

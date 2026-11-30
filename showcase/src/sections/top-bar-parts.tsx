@@ -18,6 +18,7 @@ import {
   TopBar,
   TopBarActionMenu,
   TopBarActions,
+  TopBarSignIn,
   TourMenu,
   UserAvatar,
   TOPBAR_TRIGGER_CLASS,
@@ -177,11 +178,7 @@ function Bar({ signedIn }: { signedIn: boolean }) {
                 onChange={setLang}
               />
             }
-            signIn={
-              <Button size="sm" variant="secondary" onClick={() => setLog("sign in")}>
-                Sign in
-              </Button>
-            }
+            signIn={<TopBarSignIn label="Sign in" onClick={() => setLog("sign in")} />}
           />
         }
       />
@@ -223,11 +220,64 @@ export function TopBar042Demo() {
           </Note>
         </div>
       </Example>
+      <SignIn />
       <DevTools />
       <SyncStates />
       <HeldChanges />
       <Tours />
     </>
+  );
+}
+
+/* ── Sign in, measured ─────────────────────────────────────────────────── */
+
+/** A signed-out bar in Hungarian, the kit's longest "Sign in", at two widths. */
+function SignInBar({ width }: { width: string }) {
+  const [lang, setLang] = useState("en");
+  return (
+    <div className={width}>
+      <Frame>
+        <TopBar
+          className="static"
+          aria-label="Ada's Garden Planner"
+          brand={<Sprout aria-hidden className="size-5 shrink-0 text-brand" />}
+          actions={
+            <TopBarActions
+              search={
+                <button type="button" aria-label="Keresés" className={TOPBAR_TRIGGER_CLASS}>
+                  <Search className="size-5" />
+                </button>
+              }
+              language={
+                <LanguageMenu
+                  options={LANGUAGES.map((l) => ({ code: l.code, label: String(l.label), country: COUNTRY[l.code] }))}
+                  current={lang}
+                  onChange={setLang}
+                />
+              }
+              signIn={<TopBarSignIn href="/login" label="Bejelentkezés" />}
+            />
+          }
+        />
+      </Frame>
+    </div>
+  );
+}
+
+function SignIn() {
+  return (
+    <Example label="TopBarSignIn — its words where they fit" hint="the sign-in icon, named by them, where they do not">
+      <div className="flex flex-col gap-3">
+        <SignInBar width="max-w-md" />
+        <SignInBar width="max-w-56" />
+        <Note>
+          The {code("signIn")} slot's button. A breakpoint cannot tell "Sign in" from "Bejelentkezés", so the room is
+          measured: a hidden copy of the words against what the brand, a folded nav and the other actions leave of the
+          bar. Where they do not fit it is the sign-in icon, with the words as its name and tooltip, and the bar no
+          longer pushes the page sideways. A nav folds into its menu first.
+        </Note>
+      </div>
+    </Example>
   );
 }
 

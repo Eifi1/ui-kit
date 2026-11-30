@@ -213,7 +213,9 @@ export function FullBleedDialog({
       // a backdrop, so the tour measures the panel inside it to tell a full-screen sheet.
       data-kit-layer="backdrop"
       className={cn(
-        "fixed inset-0 z-50 flex items-stretch justify-center bg-black/40 outline-none",
+        // Ends on the kit's number pad while one is open (0.66.3, keksdose live #541), as
+        // `Modal` does: the footer and the body's end stay above the keys.
+        "fixed inset-x-0 top-0 bottom-[var(--kit-numpad-inset,0px)] z-50 flex items-stretch justify-center bg-black/40 outline-none",
         closing ? "animate-overlay-out" : "animate-overlay",
       )}
       role="dialog"

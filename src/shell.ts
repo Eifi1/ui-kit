@@ -86,6 +86,10 @@ export type { PublicHeaderProps, PublicHeaderBrand } from "./landing/public-head
 // local-dev menu, and their words.
 export { TopBarActions } from "./shell/top-bar-actions";
 export type { TopBarActionsProps } from "./shell/top-bar-actions";
+// 0.66.3 (Kurvenschmiede, hu at 360 px Extra large): the signed-out "Sign in" for that
+// slot — its words where they fit, the sign-in icon named by them where they do not.
+export { TopBarSignIn } from "./shell/top-bar-sign-in";
+export type { TopBarSignInProps } from "./shell/top-bar-sign-in";
 // 0.66 (Staunlabor's public site): the page links between the brand and the actions, folded
 // into one menu when they do not fit — TopBar's `nav` slot.
 export { TopBarNav, DEFAULT_TOP_BAR_NAV_LABELS } from "./shell/top-bar-nav";

@@ -28,6 +28,8 @@ export function TopBar({ brand, nav, actions, className, ...rest }: TopBarProps)
   return (
     <header
       {...rest}
+      // What TopBarSignIn measures its room in (0.66.3).
+      data-top-bar=""
       className={cn(
         // z-40 keeps the app header above sticky page content — notably the
         // expanded transaction editor (z-30), which on mobile shares the page
@@ -37,9 +39,17 @@ export function TopBar({ brand, nav, actions, className, ...rest }: TopBarProps)
         className,
       )}
     >
-      <div className="flex min-w-0 items-center gap-2">{brand}</div>
-      {nav != null && nav !== false && <div className="flex min-w-0 flex-1 items-center">{nav}</div>}
-      <div className="flex items-center gap-1">{actions}</div>
+      <div data-top-bar-part="brand" className="flex min-w-0 items-center gap-2">
+        {brand}
+      </div>
+      {nav != null && nav !== false && (
+        <div data-top-bar-part="nav" className="flex min-w-0 flex-1 items-center">
+          {nav}
+        </div>
+      )}
+      <div data-top-bar-part="actions" className="flex items-center gap-1">
+        {actions}
+      </div>
     </header>
   );
 }

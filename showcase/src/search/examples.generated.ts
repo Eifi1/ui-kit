@@ -753,6 +753,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "TopBarActionMenu — a link in the header that closes the menu",
     "TopBarActionMenu — group headings",
     "TopBarActions — the one order",
+    "TopBarSignIn — its words where they fit",
     "DevMenu — one flask: the Account section, then the app's",
     "SyncStatusIndicator — the eight states",
     "HeldChangesBanner — changes that can't be sent from here",

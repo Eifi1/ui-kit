@@ -13,6 +13,26 @@ chose it again, so Clear did not clear. Take 0.66.1 rather than 0.66.0 (keksdose
 rows is also drawn BETWEEN booked days, when a later path has rows. Paths after the last one with rows are
 still not drawn. Nothing changes for a list of head days only.
 
+**0.66.3** makes the phone's number pad (AmountInput, NumberInput) behave like a keyboard, fixes the phone
+screenshot, and adds `TopBarSignIn`; only Kurvenschmiede has something to change (its sign-in button).
+keksdose live #541: the pad covered the DialogFrame that held the field — field, label and actions. Now the
+pad publishes its height as `--kit-numpad-inset` on `<html>` while it is open. `Modal`/`DialogFrame`,
+`FullBleedDialog` and the phone `FloatingPanel` sheet end above it, the page gets that much room under its
+last row, and the focused field is scrolled into what is left. keksdose live #544: leaving the app with the pad
+open and coming back showed the system keyboard over it. Now the pad is put away when the page is hidden: the
+field blurs, which commits what was typed (leaving the window already did) and closes the pad, so nothing is
+focused on return. A page whose own inner scroller ends under the pad pads that scroller by
+`var(--kit-numpad-inset, 0px)` itself (`undeclaredCssVariables` accepts it in that form, as it does
+`--app-nav-h`); no app is known to have one. And the in-app screenshot on a phone
+shows the screen again when the page is scrolled down (keksdose live #540/#546/#547): it came back blank, the
+bottom nav alone, a regression of 0.65.2's scroll fix (the kit's `#root` is one screen high and the page
+overflows it; the crop measured `#root` alone). The screenshot is also painted on the page's colour: `#root`
+paints no background, so the strips between the cards were transparent in the file. New, for the top bar's
+`signIn` slot: **`TopBarSignIn`** (`href` or `onClick`, `label`) shows its words where they fit and the
+sign-in icon, named by them, where they do not. Kurvenschmiede in Hungarian at 360 px and Extra large: a text
+"Bejelentkezés" reached 385 px and every page scrolled sideways. The room is measured, as TopBarNav's is, so
+"Sign in" keeps its words where "Bejelentkezés" cannot.
+
 **From 0.65.1.** Restart the Vite dev server after the bump (`vite --force` if a change still does not show).
 
 **Legal wording: Privacy Policy (fr only).** Two French strings on the privacy page gained a no-break space
@@ -56,6 +76,9 @@ before ":" (DOC-5). Move the page's `updated` date in the French text.
   links do not fit beside the actions, all of them move into a menu. `renderLink` takes NavPills' link props.
   Words: namespace `topBarNav`.
 - **`StatStrip`** — a quiet row of three to six `StatTile`s between hairlines.
+- **`TopBarSignIn`** (0.66.3) — the signed-out "Sign in" for `TopBarActions`' `signIn` slot: its words where
+  they fit, the sign-in icon with the words as its name and tooltip where they do not (measured; a nav folds
+  first). `href` (a link through the provider's router link, or `renderLink`) or `onClick`.
 - **DataTable `headGroups`** — groups drawn with no rows at the head of the list: the days between the newest
   booked one and today, each day band with its `action` "+" (keksdose live #536); from 0.66.2 also the days
   between booked ones. Paths through `groupBy`'s
@@ -97,6 +120,11 @@ before ":" (DOC-5). Move the page's `updated` date in the French text.
   ~140 ms after the tap.
 - The screenshot crops to the screen's width on a phone whose layout viewport is wider.
 - The npm README lost a stale second copy of 426 lines.
+- 0.66.3: the phone's number pad no longer covers the field it types into, nor the dialog that holds it
+  (keksdose live #541), and no system keyboard comes up over it after the app returns from the background
+  (live #544). See the 0.66.3 paragraph at the top.
+- 0.66.3: a phone screenshot of a page scrolled down shows the screen, not a blank page with the bottom nav
+  (keksdose live #540/#546/#547), and every screenshot is painted on the page's colour, not transparency.
 - The privacy page's `standardEntries.recentData(1)` says one hour in the singular (en, de, fr, it, es: it
   said "1 hours"). No app passes 1 (Kurvenschmiede passes 24), so no page's text changes and no `updated`
   date moves.
@@ -130,6 +158,8 @@ before ":" (DOC-5). Move the page's `updated` date in the French text.
 
 **Kurvenschmiede:**
 - The same feedback `update` guard as keksdose.
+- 0.66.3: `signIn={<TopBarSignIn href="/login" label={t("auth.sign_in")} />}` in `app/top-bar.tsx` instead of
+  the `Button` — in hu at 360 px Extra large the bar no longer pushes every page sideways.
 - Open from 2026-10-30: `toFixed` prints "." in de/fr (shortcut-dialog.tsx:679, :832, :1009).
 
 **Staunlabor:**

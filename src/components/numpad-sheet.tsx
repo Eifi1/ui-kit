@@ -185,7 +185,11 @@ export function NumberPadSheet({
   // the key before a document listener saw it, and the press closed the dialog.
   //
   // All three (no lock, no trap, the Escape layer) are the shared frame's `modal={false}`
-  // (BottomSheet, 0.66, whose modal kind is AttachButton's chooser).
+  // (BottomSheet, 0.66, whose modal kind is AttachButton's chooser). So are the two things
+  // a keyboard does that the pad did not (0.66.3, use-numpad-room.ts): it takes its room
+  // from the screen, so the field and the dialog holding it stay above the keys (keksdose
+  // live #541), and it is put away — Done — when the app goes to the background, so
+  // Android has no focused field to raise its own keyboard over it on return (live #544).
 
   const result = evaluateExpression(value);
   const preview = result !== null && formatResult(result) !== value.trim() ? `= ${formatResult(result)}` : "";

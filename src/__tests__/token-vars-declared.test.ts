@@ -171,6 +171,15 @@ describe("undeclaredCssVariables (§8.2, §8.3)", () => {
     expect(KIT_CSS_VARIABLES).not.toContain("--app-subnav-h");
   });
 
+  it("counts the number pad's --kit-numpad-inset the same way: in a fallback use, never bare (0.66.3)", () => {
+    // Published only while a pad is open; an app's own inner scroller pads by it.
+    const files = {
+      "src/a.tsx": 'const a = "pb-[var(--kit-numpad-inset,0px)]";\nconst b = "pb-[var(--kit-numpad-inset)]";',
+    };
+    expect(run(files, { checkFallbacks: true })).toEqual(["src/a.tsx:2 --kit-numpad-inset"]);
+    expect(run(files)).toEqual(["src/a.tsx:2 --kit-numpad-inset"]);
+  });
+
   it("lets Tailwind's theme variables resolve, and reports its palette under refusePalette", () => {
     const files = { "src/chip.tsx": 'const c = "var(--color-rose-500)"; const s = "p-[var(--spacing)]";' };
     expect(run(files)).toEqual([]);

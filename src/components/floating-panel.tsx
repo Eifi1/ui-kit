@@ -502,7 +502,8 @@ export function FloatingPanel({
             // FAB (its offset + the 3rem button + a 0.75rem gap).
             style={
               {
-                "--fp-bottom": `calc(${BOTTOM_CLEARANCE})`,
+                // On the kit's number pad while one is open, not under it (0.66.3, live #541).
+                "--fp-bottom": `max(${BOTTOM_CLEARANCE}, var(--kit-numpad-inset, 0px))`,
                 "--fp-bottom-md": `calc(${BOTTOM_CLEARANCE} + ${offset} + 3.75rem)`,
                 "--fp-side": SIDE_GUTTER,
               } as CSSProperties
