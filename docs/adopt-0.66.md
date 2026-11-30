@@ -13,6 +13,16 @@ chose it again, so Clear did not clear. Take 0.66.1 rather than 0.66.0 (keksdose
 rows is also drawn BETWEEN booked days, when a later path has rows. Paths after the last one with rows are
 still not drawn. Nothing changes for a list of head days only.
 
+**0.66.3** makes the phone's number pad (AmountInput, NumberInput) behave like a keyboard; no change needed.
+keksdose live #541: the pad covered the DialogFrame that held the field — field, label and actions. Now the
+pad publishes its height as `--kit-numpad-inset` on `<html>` while it is open. `Modal`/`DialogFrame`,
+`FullBleedDialog` and the phone `FloatingPanel` sheet end above it, the page gets that much room under its
+last row, and the focused field is scrolled into what is left. keksdose live #544: leaving the app with the pad
+open and coming back showed the system keyboard over it. Now the pad is put away when the page is hidden: the
+field blurs, which commits what was typed (leaving the window already did) and closes the pad, so nothing is
+focused on return. A page whose own inner scroller ends under the pad pads that scroller by
+`var(--kit-numpad-inset, 0px)` itself; no app is known to have one.
+
 **From 0.65.1.** Restart the Vite dev server after the bump (`vite --force` if a change still does not show).
 
 **Legal wording: Privacy Policy (fr only).** Two French strings on the privacy page gained a no-break space
@@ -97,6 +107,9 @@ before ":" (DOC-5). Move the page's `updated` date in the French text.
   ~140 ms after the tap.
 - The screenshot crops to the screen's width on a phone whose layout viewport is wider.
 - The npm README lost a stale second copy of 426 lines.
+- 0.66.3: the phone's number pad no longer covers the field it types into, nor the dialog that holds it
+  (keksdose live #541), and no system keyboard comes up over it after the app returns from the background
+  (live #544). See the 0.66.3 paragraph at the top.
 - The privacy page's `standardEntries.recentData(1)` says one hour in the singular (en, de, fr, it, es: it
   said "1 hours"). No app passes 1 (Kurvenschmiede passes 24), so no page's text changes and no `updated`
   date moves.
