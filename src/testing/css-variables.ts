@@ -45,9 +45,11 @@ const TAILWIND_THEME: ReadonlySet<string> = new Set(TAILWIND_THEME_NAMES.split("
  *  its refusal. */
 const PALETTE_VARIABLE = /^--color-(?:[a-z]+-\d{2,3}|black|white)$/;
 
-/** AppShell's measured heights, set only while it is mounted: the guard accepts them in a
- *  fallback use, never bare. The bottom navigation's, and the page row's at the top. */
-const APP_SHELL_HEIGHTS: ReadonlySet<string> = new Set(["--app-nav-h", "--app-subnav-h"]);
+/** The kit's measured heights, set only while their part is mounted: the guard accepts
+ *  them in a fallback use, never bare. AppShell's bottom navigation and page row at the
+ *  top, and since 0.66.3 the open number pad's (`var(--kit-numpad-inset, 0px)`, for an
+ *  app's own inner scroller that ends under it). */
+const APP_SHELL_HEIGHTS: ReadonlySet<string> = new Set(["--app-nav-h", "--app-subnav-h", "--kit-numpad-inset"]);
 
 export interface UndeclaredCssVariablesOptions {
   /** Variables a library writes at runtime, as names or patterns:
@@ -55,7 +57,8 @@ export interface UndeclaredCssVariablesOptions {
    *  source and need no listing. */
   runtime?: readonly (string | RegExp)[];
   /** Also check `var(--x, …)`. Off by default: a fallback says what happens when the
-   *  name is missing. `--app-nav-h` and `--app-subnav-h` count as declared only here. */
+   *  name is missing. `--app-nav-h`, `--app-subnav-h` and `--kit-numpad-inset` count as
+   *  declared only here. */
   checkFallbacks?: boolean;
   /** Report Tailwind palette variables (`--color-red-500`, `--color-white`) although
    *  they resolve. Default false. */
