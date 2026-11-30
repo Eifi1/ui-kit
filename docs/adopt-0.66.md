@@ -125,6 +125,8 @@ before ":" (DOC-5). Move the page's `updated` date in the French text.
   (live #544). See the 0.66.3 paragraph at the top.
 - 0.66.3: a phone screenshot of a page scrolled down shows the screen, not a blank page with the bottom nav
   (keksdose live #540/#546/#547), and every screenshot is painted on the page's colour, not transparency.
+- 0.66.4: `TopBarSignIn` without room shows a person in a circle, not an arrow into a door. No icon is universal
+  for "sign in"; a person is what a header's account spot commonly shows, and what the spot shows once signed in.
 - 0.66.4: an external `TextLink` draws no space after its ↗ mark, so the punctuation that follows sits close
   ("anyplot.ai ↗." instead of "anyplot.ai ↗ ."; Staunlabor's imprint). The name is unchanged.
 - The privacy page's `standardEntries.recentData(1)` says one hour in the singular (en, de, fr, it, es: it
