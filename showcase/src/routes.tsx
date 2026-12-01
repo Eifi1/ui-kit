@@ -1668,6 +1668,7 @@ export const GROUPS: ShowcaseGroup[] = [
           "DateFormatSetting",
           "dateFormatterFor",
           "formatDateWithPreference",
+          "createDateFormatStore",
         ],
         Body: () => (
           <>

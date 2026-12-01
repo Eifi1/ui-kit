@@ -1397,3 +1397,7 @@ export type { DemoEndedProps } from "./demo/demo-ended";
 // decimal mark, formulas neutralised (keksdose's download-csv, live #414).
 export { csvDialect, toCsv, downloadCsv } from "./lib/csv";
 export type { CsvCell } from "./lib/csv";
+// The date-format preference's device store, beside the theme's (keksdose's
+// date-format-store, feedback #180): the kit had the vocabulary since 0.46, not the value.
+export { createDateFormatStore } from "./theme/date-format-store";
+export type { DateFormatState, DateFormatStore } from "./theme/date-format-store";
