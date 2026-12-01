@@ -169,3 +169,24 @@ Kurvenschmiede, Staunlabor and kastlan on 2026-12-01: none reads one (keksdose n
     edge), where it was drawn on both rows beside the gap; and a dragover from outside the list (a file,
     another list's row) is no longer taken as a drop.
   - keksdose: the shopping list can pass `drag: true` and gets drag on a desktop for free.
+- **Repo tooling as bins** (Marcel, 2026-12-01: "Ja zu Hilfsskripten"; README → Repo tooling) — the Node
+  scripts every app kept in `scripts/`, one copy each, drifted. Husky puts `node_modules/.bin` on the hooks'
+  `PATH`, and npm on its scripts', so each is named bare. server-kit 0.33 takes the Python half
+  (`check-dependencies.py`, `setup-postgres.sh`); its CHANGELOG says how.
+  - `eifi1-version-sync` replaces `check-version-sync.cjs`: it reads `.versionrc`'s `bumpFiles` instead of a
+    second list, so nothing names the app. `eifi1-commit-range` replaces `check-commit-range.cjs` and finds
+    `origin/main` itself: `"check:versioning": "eifi1-version-sync && eifi1-commit-range"`.
+  - `.husky/pre-push`: `… | eifi1-pushed-commits "$1"`; `.husky/commit-msg` (keksdose, kastlan):
+    `eifi1-commit-msg "$1"`. `check-commit-msg.cjs` and `check-pushed-commits.cjs` go; the kit holds its
+    copies to shared-workflows' pin, which Kurvenschmiede's and Staunlabor's hand-edited copies were not.
+  - `.versionrc.json`: the four updaters become `node_modules/@eifi1/ui-kit/dist/tooling/bump-*.cjs`
+    (pyproject, init, uvlock, package-lock), and `scripts/bump-*.cjs` go. The uv.lock one finds the
+    project's block by `source = { virtual = "." }`, so the app's name leaves it.
+  - Kurvenschmiede, Staunlabor: `"check:deadcode:backend": "eifi1-dead-code vulture"` and
+    `"check:deadcode:frontend": "eifi1-dead-code ts-prune --skip src/shared/types/index.ts"`; `baseline.cjs`,
+    `check-vulture.cjs` and `check-ts-prune.cjs` go, the baseline files stay where they are. keksdose's own
+    pair (`check-vulture.py` with `--with vulture==2.16`, the 281-line ts-prune script) does more: keep it,
+    or move to the bin once its extras are gone.
+  - Kurvenschmiede `"ui-kit": "eifi1-ui-kit-status"` (`ui-kit-status.sh` goes); kastlan, after the pause,
+    `ui:status` likewise. It now also names a `file:` build (the round's dev tarballs) and fails CI on one.
+

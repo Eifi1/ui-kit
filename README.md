@@ -620,6 +620,36 @@ eifi1-npm-audit --ignore-until-fixed "GHSA-xxxx-xxxx-xxxx=<package> <problem>; b
 - Exit 0 passes, 1 blocks, 2 means the audit could not be read (or a flag is wrong) — never
   a pass. `--audit-level` (default `high`) works as npm's.
 
+### Repo tooling: the bins every app copied
+
+Since 0.67 the Node scripts every app kept in `scripts/` are the package's bins (Marcel,
+2026-12-01); the Python half — the local Dependabot and the Postgres setup — is server-kit's.
+Each is standard library only and runs from `node_modules/.bin`, so a root `package.json`
+script or a husky hook names it without a path:
+
+| Bin | Replaces | What it does |
+|---|---|---|
+| `eifi1-version-sync [--root dir]` | `scripts/check-version-sync.cjs` | Every `bumpFiles` entry of the repo's `.versionrc` (json, cjs or js, at the git top level) at one version, each read with the updater the release uses; every copy in `package-lock.json` too. Exit 1 out of step, 2 unreadable. |
+| `eifi1-commit-msg <file>` | `scripts/check-commit-msg.cjs` | shared-workflows' commit-message rule at the kit's pin (`scripts/shared-commit-rules.json`), with the repo's own `types`. For `.husky/commit-msg`. |
+| `eifi1-pushed-commits <remote>` | `scripts/check-pushed-commits.cjs` | The same rule over exactly the commits a push sends (refs on stdin, as git hands them to `pre-push`). |
+| `eifi1-commit-range` | `scripts/check-commit-range.cjs` | The rule over `BASE_SHA..HEAD_SHA`, or locally over every commit not on `origin/main`. |
+| `eifi1-dead-code ts-prune\|vulture` | `baseline.cjs`, `check-ts-prune.cjs`, `check-vulture.cjs` | ts-prune (pinned) in `frontend/` or vulture (`uv run`) in `backend/` against a baseline file: a new entry and a gone one both fail, `#` lines are reasons, `--update` rewrites it. `--dir`, `--baseline`, `--project`, `--skip <file>`. |
+| `eifi1-ui-kit-status [--app dir] [--clone dir]` | `ui-kit-status.cjs` / `.sh` | The declared and installed kit, a link or a `file:` build (this machine only: exit 1 under CI), and the sibling clone's work not yet released. |
+
+The commit-and-tag-version updaters ship as files, for `.versionrc.json` to name by path
+(commit-and-tag-version resolves an updater against the working directory):
+
+```json
+{ "filename": "backend/pyproject.toml", "updater": "node_modules/@eifi1/ui-kit/dist/tooling/bump-pyproject.cjs" },
+{ "filename": "backend/app/__init__.py", "updater": "node_modules/@eifi1/ui-kit/dist/tooling/bump-init.cjs" },
+{ "filename": "backend/uv.lock", "updater": "node_modules/@eifi1/ui-kit/dist/tooling/bump-uvlock.cjs" },
+{ "filename": "package-lock.json", "updater": "node_modules/@eifi1/ui-kit/dist/tooling/bump-package-lock.cjs" }
+```
+
+`bump-uvlock.cjs` finds the project's own block by its source (`virtual = "."` or
+`editable = "."`), so no app name is written into it; `bump-package-lock.cjs` bumps the top,
+the root package and each workspace the lock's root lists.
+
 ## What's exported
 
 The full inventory, generated from the build rather than maintained by hand — the
