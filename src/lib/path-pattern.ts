@@ -29,6 +29,21 @@ export function matchesPathPattern(pathname: string, pattern: string | RegExp): 
 }
 
 /**
+ * One page and none beneath it, as a `PathPattern` (0.67, kit round A, A18): a string is that
+ * path AND everything under it, so `"/steering"` would make `/steering/curves` public too.
+ * Kurvenschmiede lists its public pages exactly (`/steering` is public, its curves are not)
+ * and built RegExps for it. A trailing slash matches, as React Router's does; case is the
+ * matcher's (insensitive). For `publicPaths`, `privatePaths`, `useLastVisitedPage`'s
+ * `exclude` and the feedback guard's one-shot pages alike:
+ *
+ *     publicPaths: ["/", "/login", exactPath("/steering"), "/dynamics"]
+ */
+export function exactPath(path: string): RegExp {
+  const base = path === "/" ? "" : path.replace(/\/+$/, "");
+  return new RegExp(`^${base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/?$`);
+}
+
+/**
  * The pathname of `href` (a path with its query and hash) as React Router matches it:
  * each segment percent-decoded, an encoded `/` kept as `%2F` so it never splits a segment
  * (react-router 8, `decodePath` in `matchRoutesImpl`). The 0.52 code review

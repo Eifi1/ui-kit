@@ -163,8 +163,8 @@ export interface AccountsClientOptions<U extends AccountUser = AccountUser> {
   /**
    * The pages that answer without a session, as React Router matches them: a string is
    * that path and everything under it (`"/exhibits"` is every exhibit; `"/"` only `/`), a
-   * RegExp is tested on the decoded path (`/^\/steering$/` for one page whose sub-pages
-   * are private). A session that ends on one of them leaves the reader where they are; on
+   * RegExp is tested on the decoded path — `exactPath("/steering")` (`@eifi1/ui-kit/shell`,
+   * 0.67) for one page whose sub-pages are private. A session that ends on one of them leaves the reader where they are; on
    * any other page it goes to the sign-in. Listing the public pages rather than the private
    * ones is Kurvenschmiede's rule: the private list is the one that grows, and a page
    * forgotten there would have been left standing with nothing behind it.

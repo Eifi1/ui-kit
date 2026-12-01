@@ -422,7 +422,8 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // `DEFAULT_API_FAILURE_LABELS` — a failed request to the app's API as one sentence.
   // 0.67 (+5, kit round A, A17): `QueryState`, `CardPending`, `UnreadyCard`, `isQueryUnready`
   // and `DEFAULT_QUERY_STATE_LABELS` — a read with nothing to draw, never the empty state.
-  ["@eifi1/ui-kit", barrel, 1050],
+  // 0.67 (+1, here and in /shell; A18): `exactPath`, one page as a PathPattern.
+  ["@eifi1/ui-kit", barrel, 1051],
   // 0.8.0 series-chart marks (+5 here and in the barrel): `anchoredBand`,
   // `visibleSeries`, `seriesLegendEntries`, `axisExtent`, `defaultZoomAxes`.
   // 0.15.4: `resolveTooltipPlacement` (+1 here and in the barrel).
@@ -482,7 +483,8 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.60 (−1, breaking): `PaletteMenu`, deprecated in 0.59 (see the barrel).
   // 0.66 (+2): `TopBarNav`, `DEFAULT_TOP_BAR_NAV_LABELS` (see the barrel).
   // 0.66.3 (+1): `TopBarSignIn` (see the barrel).
-  ["@eifi1/ui-kit/shell", shell, 53],
+  // 0.67 (+1, kit round A, A18): `exactPath`, one page and none beneath it as a PathPattern.
+  ["@eifi1/ui-kit/shell", shell, 54],
   // 0.43.0 (+9): the tours page (see the barrel).
   // 0.43.0 (+3): `resetTourProgress`, `doneCount`, `earnedPoints` (build review, see the barrel).
   // 0.44.0 (+1): `completeTour` (§9.2, see the barrel).

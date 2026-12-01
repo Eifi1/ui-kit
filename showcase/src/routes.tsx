@@ -1735,6 +1735,7 @@ export const GROUPS: ShowcaseGroup[] = [
           "useLastVisitedPage",
           "readLastVisitedPage",
           "safeNextPath",
+          "exactPath",
           "DemoStart",
           "DemoBanner",
           "useDemoCountdown",

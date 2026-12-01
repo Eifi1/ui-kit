@@ -83,3 +83,7 @@ backend half. Rule (Marcel): a part comes into the kit once a second app is like
   - **`StatTile labelCase="as-written"`** — the label, the value's period and the figures' labels as given,
     not in spaced capitals, which turned ω into Ω. Kurvenschmiede and Staunlabor: drop the `normal-case` span
     around the explainer labels (`shared/ui/widget.tsx`).
+  - **`exactPath("/steering")`** (`/shell`) — one page and none beneath it, as a `PathPattern`: a string names
+    its subtree, so `"/steering"` made `/steering/curves` public too. For `publicPaths`, `privatePaths`,
+    `useLastVisitedPage`'s `exclude` and the feedback guard alike. Kurvenschmiede: its exact `PUBLIC_PATHS`
+    become `exactPath(…)` entries the day it moves to `createAccountsClient`.
