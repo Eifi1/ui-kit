@@ -79,3 +79,7 @@ backend half. Rule (Marcel): a part comes into the kit once a second app is like
   `offlineKey`/`failedKey` become `offline`/`failed` nodes), kastlan's `useQueryGate`; the kit's feedback page
   now draws `UnreadyCard` too. Words: the new namespace `queryState`, the error boundary's and the feedback
   page's sentences in all seven catalogues.
+- **Missing options** (A18), each replacing an app's wrapper:
+  - **`StatTile labelCase="as-written"`** — the label, the value's period and the figures' labels as given,
+    not in spaced capitals, which turned ω into Ω. Kurvenschmiede and Staunlabor: drop the `normal-case` span
+    around the explainer labels (`shared/ui/widget.tsx`).

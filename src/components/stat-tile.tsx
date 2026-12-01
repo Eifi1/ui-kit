@@ -256,6 +256,14 @@ export interface StatTileProps extends Omit<ComponentPropsWithRef<"div">, "child
   /** `"sm"` for dense grids (a metrics wall); `"md"` the default KPI. */
   size?: "sm" | "md";
   /**
+   * The labels' case (0.67, kit round A, A18): `"upper"` (default) sets the label, the
+   * value's period and the figures' labels in spaced capitals; `"as-written"` keeps them as
+   * given, for a label whose case means something — a symbol (ω turns into Ω in capitals: the
+   * angular velocity read as the ohm), a unit (mV vs MV), a formula. Kurvenschmiede and
+   * Staunlabor wrapped every explainer label in `normal-case` for it.
+   */
+  labelCase?: "upper" | "as-written";
+  /**
    * The tile's frame. `"card"` (default) is the bordered, shadowed card on the page.
    * `"inset"` is a tile INSIDE a card: {@link Card}'s `inset` — the raised
    * `--bg-surface-2`, a small radius, no border or shadow, since the card round it
@@ -343,6 +351,7 @@ export function StatTile({
   footerSensitive = false,
   loading = false,
   size = "md",
+  labelCase = "upper",
   variant: variantProp,
   href,
   renderLink,
@@ -394,9 +403,13 @@ export function StatTile({
   const hasValue = value !== null && value !== undefined && value !== "";
   const labelText = name ?? plainText(label);
 
+  // Spaced capitals, or the label as written (`labelCase`).
+  const caps = labelCase === "upper" ? "uppercase tracking-wide" : undefined;
+
   // ── The label, which is also the link/button when the tile is interactive ──
   const stretched = cn(
-    "text-start uppercase tracking-wide",
+    "text-start",
+    caps,
     "after:absolute after:inset-0 after:rounded-lg after:content-['']",
     // The kit's focus frame (0.32, §5), on the overlay — `FOCUS_RING`'s classes cannot
     // carry the `after:`, so its width is spelt out.
@@ -522,7 +535,7 @@ export function StatTile({
       )}
     >
       <div className="flex items-start gap-2">
-        <div className="flex min-w-0 flex-1 items-center gap-1 break-words text-xs uppercase tracking-wide text-muted">
+        <div className={cn("flex min-w-0 flex-1 items-center gap-1 break-words text-xs text-muted", caps)}>
           {truncateLabel && labelCut ? (
             // Portalled: the tile is `overflow-hidden`, and a bubble inside it would be
             // clipped by the very box whose edge cut the label.
@@ -559,7 +572,7 @@ export function StatTile({
         // too-long amount drop to its own end-aligned line instead of overflowing. At
         // Large the period goes over the figure, which then has the tile's width.
         <div className={cn("mt-1 flex items-baseline gap-x-1.5", large ? "flex-col items-start" : "flex-wrap")}>
-          <span className="shrink-0 text-xs uppercase tracking-wide text-muted">{valueLabel}</span>
+          <span className={cn("shrink-0 text-xs text-muted", caps)}>{valueLabel}</span>
           {headline}
         </div>
       ) : (
@@ -571,7 +584,7 @@ export function StatTile({
       {!large && !loading && projections.length > 0 && (
         <dl className="mt-0.5 space-y-0.5">
           {projections.map((p, i) => (
-            <FigureRow key={i} figure={p} tileTone={tone} show={show} priv={priv} />
+            <FigureRow key={i} figure={p} tileTone={tone} show={show} priv={priv} caps={caps} />
           ))}
         </dl>
       )}
@@ -588,10 +601,10 @@ export function StatTile({
         <dl data-slot="stat-tile-figures" className={cn("mt-1.5", large ? "space-y-1.5" : "space-y-0.5")}>
           {large &&
             projections.map((p, i) => (
-              <FigureRow key={`projection-${i}`} figure={p} tileTone={tone} show={show} priv={priv} stacked />
+              <FigureRow key={`projection-${i}`} figure={p} tileTone={tone} show={show} priv={priv} caps={caps} stacked />
             ))}
           {subValues?.map((sv, i) => (
-            <FigureRow key={i} figure={sv} tileTone={tone} show={show} priv={priv} stacked={large} />
+            <FigureRow key={i} figure={sv} tileTone={tone} show={show} priv={priv} caps={caps} stacked={large} />
           ))}
         </dl>
       )}
@@ -622,12 +635,15 @@ function FigureRow({
   tileTone,
   show,
   priv,
+  caps,
   stacked = false,
 }: {
   figure: StatTileSubValue;
   tileTone: StatTileTone;
   show: (v: ReactNode) => ReactNode;
   priv: "" | undefined;
+  /** The tile's label case: spaced capitals, or none (`labelCase="as-written"`). */
+  caps: string | undefined;
   /** The label over the figure (Large, §4) instead of beside it. */
   stacked?: boolean;
 }) {
@@ -652,7 +668,7 @@ function FigureRow({
         stacked ? "flex-col items-start" : "flex-wrap items-baseline gap-x-2",
       )}
     >
-      <dt className="max-w-full uppercase tracking-wide [overflow-wrap:break-word]">{figure.label}</dt>
+      <dt className={cn("max-w-full [overflow-wrap:break-word]", caps)}>{figure.label}</dt>
       <dd
         data-private={priv}
         className={cn(
