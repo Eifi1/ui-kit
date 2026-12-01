@@ -30,3 +30,28 @@ export { tourStepContext, type TestTourStepContext, type TourStepContextOptions,
 // 0.64 (Kurvenschmiede): the kit's full-document navigations recorded instead of made, for an
 // app test that signs out (jsdom implements none).
 export { stubDocumentNavigation, type DocumentNavigationCall, type DocumentNavigationStub } from "./navigation";
+// 0.67 (kit round A, A16): what every app's test setup wrote for itself — React's act()
+// warning as a failure, the browser APIs jsdom lacks, a route table for the app's HTTP client
+// (Kurvenschmiede's and Staunlabor's, nine lines apart), and the checks on an app's own
+// catalogues (kastlan's parity, placeholder and formal-address tests).
+export { watchActWarnings, type ActWarningWatch } from "./act-warnings";
+export { stubJsdomGaps } from "./jsdom";
+export {
+  mockApi,
+  MockResponse,
+  type MockApi,
+  type MockApiOptions,
+  type MockApiRoutes,
+  type MockableClient,
+  type MockRoute,
+  type SpyOn,
+} from "./api-mock";
+export {
+  catalogueKeyGaps,
+  cataloguePlaceholderMismatches,
+  catalogueTextEntries,
+  dottedCatalogueKeys,
+  informalAddress,
+  INFORMAL_ADDRESS,
+  type Catalogue,
+} from "./catalogue";

@@ -50,3 +50,25 @@ backend half. Rule (Marcel): a part comes into the kit once a second app is like
   `no-restricted-syntax` selectors, md5-identical in all four), as one kit rule. Every app is at zero, so the
   bump fails nothing: delete the two constants, their messages and the four selectors (keep the rest of
   your `no-restricted-syntax`). One difference: `recommended` skips tests, as it does for `role-utilities`.
+- **Test helpers** (A16), the parts every app's `src/test/` wrote for itself:
+  - `@eifi1/ui-kit/testing/react`: **`settled()`** — wait until the page has stopped changing (Kurvenschmiede's
+    and Staunlabor's `test/settle.ts`). One difference: each turn waits in its own `act()`. Under one `act()`
+    around the loop React drew nothing while it watched, so a chain (an answer that starts the next request)
+    landed one step and the rest went on outside `act()`. Expect a few tests to see more of the page settled.
+  - `@eifi1/ui-kit/testing`: **`watchActWarnings()`** — React's act() warning fails the test, naming the
+    component (`const act = watchActWarnings(); afterEach(() => act.assertNone())`, after the teardown that
+    settles); **`stubJsdomGaps()`** — `scrollIntoView`, a quiet `getContext` → `null`, `createObjectURL` as a
+    counter, a passive `ResizeObserver` where there is none; **`mockApi(api, routes, { spyOn: vi.spyOn })`**
+    and **`MockResponse`** — the route table with the segment-boundary prefix match, an Error to reject, and
+    now a function of the request; it also records `calls`.
+  - Catalogue checks, pure functions over the parsed JSON (kastlan's parity, placeholder and register tests):
+    **`catalogueKeyGaps(reference, translated)`** (`missing`, `orphans`, plural forms by their base),
+    **`dottedCatalogueKeys`**, **`cataloguePlaceholderMismatches`** (a `_one` may drop `{{count}}`),
+    **`informalAddress(catalogue, "de-CH")`** (du/dein…, tu/puoi…; `INFORMAL_ADDRESS`), and
+    **`catalogueTextEntries`**.
+  - Not lifted: a `renderWithProviders`. `/testing/react` may reach Testing Library only (the packaging
+    contract), and each app stacks its own i18n, query defaults and providers; pass `linkComponent={routerLink}`
+    in yours.
+  - Kurvenschmiede, Staunlabor: `test/settle.ts` and `test/api-mock.ts` go; `setup.ts` keeps its teardown order,
+    `configure({ asyncUtilTimeout })` and the text-size reset, and calls the kit for the rest. keksdose: its own
+    stubs in `test/setup.ts`. kastlan (after the pause): its `locale-*.test.ts` call the catalogue checks.

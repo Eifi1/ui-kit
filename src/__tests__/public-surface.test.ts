@@ -597,10 +597,14 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.35 (+1): `setViewportWidth`, a live resize of the active stub (keksdose's 0.34 report).
   // 0.50.1 (+1): `tourStepContext`, a step context for a test (keksdose N4).
   // 0.64 (+1, Kurvenschmiede): `stubDocumentNavigation`.
-  ["@eifi1/ui-kit/testing", testing, 9],
+  // 0.67 (+10, kit round A, A16): `watchActWarnings`, `stubJsdomGaps`, `mockApi`, `MockResponse`,
+  // and the catalogue checks `catalogueKeyGaps`, `cataloguePlaceholderMismatches`,
+  // `catalogueTextEntries`, `dottedCatalogueKeys`, `informalAddress`, `INFORMAL_ADDRESS`.
+  ["@eifi1/ui-kit/testing", testing, 19],
   // 0.50: `rowMenuAction`, the row "⋯" opener (keksdose's test/row-menu.ts). Its own entry:
   // it needs Testing Library, and `/testing` reaches no package.
-  ["@eifi1/ui-kit/testing/react", testingReact, 1],
+  // 0.67 (+1, kit round A, A16): `settled`, wait until the page has stopped changing.
+  ["@eifi1/ui-kit/testing/react", testingReact, 2],
   // 0.35: the ESLint plugin, its `default` export only (`role-utilities`, KS Q6): an app's
   // lint config imports it in Node, so it imports nothing else of the kit.
   ["@eifi1/ui-kit/eslint", eslintPlugin, 1],
