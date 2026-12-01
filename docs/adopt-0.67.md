@@ -45,3 +45,8 @@ backend half. Rule (Marcel): a part comes into the kit once a second app is like
     showed the server's `detail`.
   - keksdose: `extractApiErrorMessage` keeps its `REFUSAL_KEYS` as `appCode`; the rest is the kit's.
   - Staunlabor, kastlan: replace `apiErrorMessage` / `serverDetail` at the toasts.
+- **ESLint rule `@eifi1/ui-kit/text-size`, in `configs.recommended`** (A15) — the two text-size rules every
+  app copied into `eslint.config.js` in 0.32 (`ARBITRARY_PX_MEDIA`, `PX_FONT_SIZE` and their four
+  `no-restricted-syntax` selectors, md5-identical in all four), as one kit rule. Every app is at zero, so the
+  bump fails nothing: delete the two constants, their messages and the four selectors (keep the rest of
+  your `no-restricted-syntax`). One difference: `recommended` skips tests, as it does for `role-utilities`.

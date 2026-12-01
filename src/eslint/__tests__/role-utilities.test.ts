@@ -326,7 +326,10 @@ describe("the plugin", () => {
   it("is a flat-config plugin whose recommended config registers itself", () => {
     expect(plugin.meta).toMatchObject({ name: "@eifi1/ui-kit", namespace: "@eifi1/ui-kit" });
     expect(plugin.configs.recommended.plugins["@eifi1/ui-kit"]).toBe(plugin);
-    expect(plugin.configs.recommended.rules).toEqual({ "@eifi1/ui-kit/role-utilities": "error" });
+    expect(plugin.configs.recommended.rules).toEqual({
+      "@eifi1/ui-kit/role-utilities": "error",
+      "@eifi1/ui-kit/text-size": "error",
+    });
   });
 
   it("leaves an app's tests alone, as check:tokens leaves the kit's", () => {

@@ -9,6 +9,7 @@ import { createTypeScriptImportResolver } from "eslint-import-resolver-typescrip
 // scripts/gen-role-utilities.mjs reads role-utilities.ts: the plugin's index imports
 // without extensions, which Node does not resolve.
 import { pendingNotDisabled } from "./src/eslint/pending-not-disabled.ts";
+import { textSize } from "./src/eslint/text-size.ts";
 
 /**
  * The package had no linter at all — and seven inert `eslint-disable` comments in `src`,
@@ -24,14 +25,11 @@ import { pendingNotDisabled } from "./src/eslint/pending-not-disabled.ts";
  * If a new rule arrives with a backlog, record the count here as a `warn` and clear it
  * before the next release. Don't let warnings accumulate.
  */
-/** `min-[2400px]:`, `max-[767.5px]:` — an arbitrary px media variant in a class string. */
+/** `min-[2400px]:`, `max-[767.5px]:` — an arbitrary px media variant in a class string: in the
+ *  tests, the media half of `text-size` alone (see the tests' block). */
 const ARBITRARY_PX_MEDIA = String.raw`/(^|[\s:])(min|max)-\[[0-9.]+px\]:/`;
 const ARBITRARY_PX_MEDIA_MESSAGE =
   "An arbitrary px media variant does not follow the text size (§10.4). Use a named breakpoint (sm … 3xl) or useBreakpoint().";
-/** `text-[11px]`, `sm:text-[10px]`, `text-[length:13px]` — a px font size in a class string. */
-const PX_FONT_SIZE = String.raw`/(^|[\s:!])text-\[(length:)?[0-9.]+px\]/`;
-const PX_FONT_SIZE_MESSAGE =
-  "A px font size does not follow the text size (§3.2). Use text-micro (0.625rem), text-caption (0.6875rem) or Tailwind's text-xs … sizes; a size between them in rem.";
 /** `new Promise((r) => setTimeout(r, 20))` — a promise that is only a timer with a delay. */
 const SLEEP =
   "NewExpression[callee.name='Promise'] > :function > CallExpression.body[callee.name='setTimeout'][arguments.1]:not([arguments.1.value=0])";
@@ -132,25 +130,12 @@ export default tseslint.config(
       "react-hooks/set-state-in-effect": "error",
       "react-hooks/immutability": "error",
 
-      // 0.32 (docs/text-size-harmonization.md §10.4): an arbitrary px media variant
-      // (`min-[2400px]:`, `max-[600px]:`) is the one breakpoint tokens.css cannot scale
-      // with the text size, so a layout keyed to it keeps its desktop shape at 150 %.
-      // Use a named breakpoint — `3xl:` is keksdose's 2400px — or `useBreakpoint`.
-      //
-      // And a px font size (§3.2): `text-[11px]` stays 11 px at 150 %, beside text that
-      // grew. The kit's 10 and 11 px are `text-micro` / `text-caption` in rem; 0 in src/
-      // and the showcase since 0.32. Class strings only — a comment may still name one.
-      //
-      // And no per-call mutation callbacks (refactor audit 2026-11-22, FLW-1). 0.52 took them
+      // No per-call mutation callbacks (refactor audit 2026-11-22, FLW-1). 0.52 took them
       // out of the feedback parts (2026-10-30 FLW-3); 0.63's accounts layer brought back 13,
       // and Staunlabor's admin roster lost a reset mail's toast and its one-time link to a
       // second row's send. Tests are left free: they may pin TanStack's own behaviour.
       "no-restricted-syntax": [
         "error",
-        { selector: `Literal[value=${ARBITRARY_PX_MEDIA}]`, message: ARBITRARY_PX_MEDIA_MESSAGE },
-        { selector: `TemplateElement[value.raw=${ARBITRARY_PX_MEDIA}]`, message: ARBITRARY_PX_MEDIA_MESSAGE },
-        { selector: `Literal[value=${PX_FONT_SIZE}]`, message: PX_FONT_SIZE_MESSAGE },
-        { selector: `TemplateElement[value.raw=${PX_FONT_SIZE}]`, message: PX_FONT_SIZE_MESSAGE },
         { selector: MUTATE_CALLBACKS, message: MUTATE_CALLBACKS_MESSAGE },
       ],
     },
@@ -165,6 +150,19 @@ export default tseslint.config(
     ignores: ["**/__tests__/**", "**/*.test.tsx"],
     plugins: { "ui-kit": { rules: { "pending-not-disabled": pendingNotDisabled } } },
     rules: { "ui-kit/pending-not-disabled": "error" },
+  },
+
+  // The kit's own `@eifi1/ui-kit/text-size` (0.32's selectors, a rule since 0.67): an arbitrary
+  // px media variant (`min-[2400px]:`) is the one breakpoint tokens.css cannot scale with the
+  // text size (docs/text-size-harmonization.md §10.4) — use a named breakpoint (`3xl:` is
+  // keksdose's 2400px) or `useBreakpoint`; a px font size (§3.2) stays that size at 150 %
+  // beside text that grew — `text-micro` / `text-caption` are the kit's 10 and 11 px in rem.
+  // 0 in src/ and the showcase since 0.32. Class strings only — a comment may still name one.
+  {
+    files: ["src/**/*.{ts,tsx}", "showcase/src/**/*.{ts,tsx}"],
+    ignores: ["**/__tests__/**", "**/*.test.{ts,tsx}"],
+    plugins: { "ui-kit-text": { rules: { "text-size": textSize } } },
+    rules: { "ui-kit-text/text-size": "error" },
   },
 
   {

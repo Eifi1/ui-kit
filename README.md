@@ -394,8 +394,15 @@ export default defineConfig([ // or tseslint.config(…): either takes it
 ]);
 ```
 
+Since 0.67 it also has `text-size`: a px font size (`text-[11px]`, `sm:text-[10px]`,
+`!text-[length:13px]`) stays that size at 150 % beside text that grew, and an arbitrary px media
+variant (`min-[2400px]:`, `max-[767.5px]:`) is the one breakpoint that cannot follow the text
+size. These are the `no-restricted-syntax` selectors every app had copied since 0.32; with
+`recommended` they can go. Class strings only: a comment may name one, and an SVG label sized
+in its viewBox's units says so as a `fontSize` attribute.
+
 `configs.recommended` registers the plugin as `@eifi1/ui-kit` and turns
-`@eifi1/ui-kit/role-utilities` on as an error for every linted file except tests
+`@eifi1/ui-kit/role-utilities` and `@eifi1/ui-kit/text-size` on as errors for every linted file except tests
 (`**/__tests__/**`, `*.test.*`, `*.spec.*`), which may name an old class to assert it is gone.
 To scope it yourself, register the plugin and set the rule:
 `{ files: ["src/**/*.tsx"], plugins: { "@eifi1/ui-kit": uiKit }, rules: { "@eifi1/ui-kit/role-utilities": "error" } }`.
