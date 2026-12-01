@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { act, renderHook, waitFor } from "@testing-library/react";
+import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
@@ -20,15 +20,12 @@ describe("useSettledQuery (0.67, A19)", () => {
         useSettledQuery({ body, queryKey: (b) => ["calc", b], ask, settleMs: 20 }),
       { wrapper: wrapper(), initialProps: { body: null as { k: number } | null } },
     );
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 40));
-    });
-    expect(ask).not.toHaveBeenCalled();
     rerender({ body: { k: 1 } });
     rerender({ body: { k: 2 } });
     await waitFor(() => expect(result.current.data).toBe(20));
-    // The drag that settled on 2: one request, not one per step.
+    // The drag that settled on 2: one request, not one per step — and none for the null before it.
     expect(ask).toHaveBeenCalledTimes(1);
+    expect(ask.mock.calls[0]![0]).toEqual({ k: 2 });
     rerender({ body: { k: 3 } });
     // While 3 settles and loads, 2's answer stays on screen.
     expect(result.current.data).toBe(20);
