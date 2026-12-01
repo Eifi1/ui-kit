@@ -327,11 +327,14 @@ const BUDGETS = [
   // Both together at the merge: 18.7 kB minified (6.8 kB gzip), ceiling 18,800.
   // 18,919 B (6,834 gzip) with server-kit 0.32's backup codes and the admin's reset on
   // `client.api` (`twoFactorStatus`, `renewBackupCodes`, `resetTwoFactor`) — meant growth.
+  // 0.67 (kit round A, A12): 19,656 B (7,119 gzip) with the session renewed ahead — the JWT's
+  // `exp` read and the request waiting for the flight, so a burst after a pause is not sent
+  // twice (keksdose's production, 11 of 15 requests 401) — meant growth, ~740 B; ceiling 20,000.
   {
     label: "{ createAccountsClient }",
     entry: "dist/accounts.js",
     names: ["createAccountsClient", "accountStorageEntries"],
-    max: 19_000,
+    max: 20_000,
   },
   // 0.66 (refactor audit 2026-11-22, MOD-1): what a public site with `/accounts` loads at once,
   // Staunlabor's shape — the client, the provider, the session gate and the route table, built
