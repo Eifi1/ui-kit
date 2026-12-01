@@ -21,6 +21,7 @@ import * as currencies from "../currencies";
 import * as testing from "../testing";
 import * as testingReact from "../testing/react";
 import * as eslintPlugin from "../eslint";
+import * as vitePlugins from "../vite";
 import * as i18nDeCh from "../i18n/locales/de-CH";
 import * as i18nEn from "../i18n/locales/en";
 import * as i18nEs from "../i18n/locales/es";
@@ -619,6 +620,10 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.35: the ESLint plugin, its `default` export only (`role-utilities`, KS Q6): an app's
   // lint config imports it in Node, so it imports nothing else of the kit.
   ["@eifi1/ui-kit/eslint", eslintPlugin, 1],
+  // 0.67 (kit round A, A20): the Node helpers for an app's vite.config.ts — `flagSubset`,
+  // `CURRENCY_FLAG_COUNTRIES`, `kitManualChunks`, `KIT_VENDOR_CHUNKS`, `firstWaveGuard`,
+  // `firstWaveProblems`.
+  ["@eifi1/ui-kit/vite", vitePlugins, 6],
   // 0.18.0: the only German left (see the history above); `uiKitLabelsDeCh` (+1).
   ["@eifi1/ui-kit/i18n/de-CH", i18nDeCh, 2],
   // 0.17.0: `uiKitLabelsEn(numberLocale)`, the English defaults with grouped counts
@@ -651,6 +656,8 @@ const STANDALONE = new Set([
   "@eifi1/ui-kit/testing/react",
   // Lint tooling, the same.
   "@eifi1/ui-kit/eslint",
+  // Build tooling (0.67), the same.
+  "@eifi1/ui-kit/vite",
   ...ENTRIES.map(([name]) => name).filter((name) => name.startsWith("@eifi1/ui-kit/i18n/")),
 ]);
 

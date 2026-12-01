@@ -116,3 +116,12 @@ backend half. Rule (Marcel): a part comes into the kit once a second app is like
   last answer on screen while the next loads; `null` asks nothing. Kurvenschmiede: `shared/ui/slider-field.tsx`
   and the three inline debounced queries; Staunlabor: `shared/ui/slider-field.tsx`, `shared/api/settled-query.ts`
   (its server's `settle_s` becomes `settleMs: settleS * 1000`).
+- **`@eifi1/ui-kit/vite`** (A20), Node helpers for `vite.config.ts` — the flag subset the README described
+  and no entry shipped, and the chunking all three browser apps wrote:
+  - **`flagSubset({ sheets })`** — keksdose's `scripts/flag-subset-plugin.ts`: one virtual stylesheet per set,
+    `CURRENCY_FLAG_COUNTRIES` for the pickers; an empty sheet or an unknown country fails the build.
+    Kurvenschmiede and Staunlabor hand-write flag CSS in `app.css`; kastlan imports the whole sheet.
+  - **`kitManualChunks(extra)`** (`KIT_VENDOR_CHUNKS`) — react (+ `clsx`, the F77 trap), charts, katex,
+    query, i18n; and **`firstWaveGuard({ lazyOnly })`** / **`firstWaveProblems(html, lazyOnly)`** —
+    Kurvenschmiede's `check-first-wave.cjs` as a plugin that fails the build. keksdose's and Staunlabor's
+    `manualChunks` become `kitManualChunks(…)`.

@@ -132,7 +132,9 @@ describe("packaging contract", () => {
 
   it("declares every package src imports", () => {
     const declared = new Set([...Object.keys(pkg.dependencies), ...Object.keys(pkg.peerDependencies)]);
-    const undeclared = [...imported.keys()].filter((name) => !declared.has(name));
+    // Node's built-ins are no package to declare; where they may be imported is below
+    // (`@eifi1/ui-kit/vite`).
+    const undeclared = [...imported.keys()].filter((name) => !declared.has(name) && !name.startsWith("node:"));
     expect(undeclared, "imported by src but in neither dependencies nor peerDependencies").toEqual([]);
   });
 
@@ -413,6 +415,31 @@ describe("@eifi1/ui-kit/accounts needs TanStack Query and the kit's required pee
 
   it("is an exports entry", () => {
     expect(pkg.exports["./accounts"]).toEqual({ types: "./dist/accounts.d.ts", import: "./dist/accounts.js" });
+  });
+});
+
+/**
+ * 0.67 (kit round A, A20): `@eifi1/ui-kit/vite` runs in an app's `vite.config.ts`, in Node, and
+ * reads flag-icons' SVGs from disk — the one entry that imports Node's built-ins. Nothing a
+ * page loads may: a `node:fs` in the barrel's graph breaks every browser build.
+ */
+describe("@eifi1/ui-kit/vite reaches Node's built-ins only, and nothing else does", () => {
+  it("reaches node: built-ins and no package — not vite, whose plugin shape it writes out", () => {
+    const reached = [...packagesReachedFrom("src/vite.ts")];
+    expect(reached.length).toBeGreaterThan(0);
+    expect(reached.filter((name) => !name.startsWith("node:"))).toEqual([]);
+  });
+
+  it("is the only importer of a node: built-in in the shipped sources", () => {
+    const importers = [...importedPackages().entries()]
+      .filter(([name]) => name.startsWith("node:"))
+      .flatMap(([, files]) => files)
+      .filter((file) => !/^src\/vite\.ts$/.test(file));
+    expect(importers).toEqual([]);
+  });
+
+  it("is an exports entry", () => {
+    expect(pkg.exports["./vite"]).toEqual({ types: "./dist/vite.d.ts", import: "./dist/vite.js" });
   });
 });
 

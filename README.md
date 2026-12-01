@@ -113,6 +113,28 @@ country flag-icons names the flag by: `CHF` → `"ch"`, `EUR` → `"eu"`). It im
 so a build script or a Vite plugin can import it in Node to generate a flag subset. Read
 it there, never out of a file under `dist/`: those move between versions.
 
+Since 0.67 the plugin ships: `@eifi1/ui-kit/vite` (Node only, like `/eslint`) has
+`flagSubset`, which writes one virtual stylesheet per set of flags — the four language flags
+at first paint, the currency pickers' behind the lazy route that draws them — instead of
+flag-icons' 271 inlined SVGs (~47 kB gzip render-blocking). Beside it, `kitManualChunks()`
+(the vendor groups, `clsx` with React) and `firstWaveGuard()`, which fails the build when the
+entry preloads a chunk only lazy pages need:
+
+```ts
+// vite.config.ts
+import { CURRENCY_FLAG_COUNTRIES, firstWaveGuard, flagSubset, kitManualChunks } from "@eifi1/ui-kit/vite";
+
+plugins: [
+  react(),
+  flagSubset({ sheets: {
+    "virtual:flags-languages.css": { countries: ["ch", "fr", "gb", "it"], base: true },
+    "virtual:flags-currencies.css": { countries: CURRENCY_FLAG_COUNTRIES, atLeast: 20 },
+  } }),
+  firstWaveGuard(), // ["charts", "katex"] by default
+],
+build: { rollupOptions: { output: { manualChunks: kitManualChunks() } } },
+```
+
 ## Wiring
 
 ### 1. Vite — dedupe shared singletons
