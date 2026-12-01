@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, createEvent, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { List, ListItem } from "../list";
 import { RowActions, type RowActionsCollapse } from "../row-actions";
 import { useReorder } from "../reorder";
+import { DropLine } from "../drop-line";
 import { WriteLockProvider } from "../write-lock";
 import { UiKitProvider } from "../../i18n/kit-labels";
 import { axeViolations } from "../../test/axe";
@@ -37,9 +38,11 @@ interface HarnessProps {
   saveFirst?: boolean;
   /** Buttons outside the list calling `move(from, to)`, as a drop would. */
   drops?: Array<[label: string, from: number, to: number]>;
+  /** 0.67: rows a mouse can drag too. */
+  drag?: boolean;
 }
 
-function Groceries({ onReorder, commit, collapse = "inline", checkable, saveFirst, drops = [] }: HarnessProps) {
+function Groceries({ onReorder, commit, collapse = "inline", checkable, saveFirst, drops = [], drag }: HarnessProps) {
   const [items, setItems] = useState(GROCERIES);
   const [queued, setQueued] = useState<[number, number] | null>(null);
   const reorder = useReorder({
@@ -51,6 +54,7 @@ function Groceries({ onReorder, commit, collapse = "inline", checkable, saveFirs
       else setItems((list) => moved(list, from, to));
     },
     commit,
+    drag,
   });
   return (
     <>
@@ -357,5 +361,200 @@ describe("useReorder: move(from, to) and row(index)", () => {
     expect(screen.getAllByRole("button", { name: "Hoch" })).toHaveLength(2);
     await user.click(screen.getAllByRole("button", { name: "Runter" })[0]!);
     await announced("Platz 2 von 2");
+  });
+});
+
+/* ── drag (0.67) ──────────────────────────────────────────────────────────── */
+
+type DragKind = "dragStart" | "dragOver" | "dragLeave" | "drop" | "dragEnd";
+
+/**
+ * A drag event on `el`, `y` px down a 40 px row (every row's box is stubbed to that).
+ * jsdom has no DragEvent: the generic event gets its place and its transfer by hand.
+ * Returns whether nobody cancelled it — a `dragover` a list takes is cancelled.
+ */
+function dragAt(kind: DragKind, el: HTMLElement, y = 10) {
+  const event = createEvent[kind](el, { dataTransfer: transfer });
+  Object.defineProperty(event, "clientY", { value: y });
+  return fireEvent(el, event);
+}
+let transfer: { effectAllowed: string; dropEffect: string; setData: ReturnType<typeof vi.fn> };
+/** Top half, bottom half. */
+const TOP = 10;
+const BOTTOM = 30;
+/** The line drawn on a row, if any: `before` / `after`. */
+const lineOn = (name: string) => rowOf(name).querySelector("[data-drop-line]")?.getAttribute("data-drop-line") ?? null;
+const lines = () => document.querySelectorAll("[data-drop-line]").length;
+/** The row's box (ListItem's bordered div), which a dragged row fades. */
+const boxOf = (name: string) => rowOf(name).firstElementChild as HTMLElement;
+
+describe("useReorder: drag (0.67)", () => {
+  beforeEach(() => {
+    transfer = { effectAllowed: "", dropEffect: "", setData: vi.fn() };
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+      top: 0,
+      bottom: 40,
+      height: 40,
+      left: 0,
+      right: 300,
+      width: 300,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    } as DOMRect);
+  });
+
+  it("drags a row onto another's lower half: the line says where, the drop moves it and says so", async () => {
+    const onReorder = vi.fn();
+    render(<Groceries onReorder={onReorder} drag />);
+    expect(target("Milk")).toHaveAttribute("draggable", "true");
+    dragAt("dragStart", target("Milk"));
+    expect(transfer.effectAllowed).toBe("move");
+    // Its own type, not text/plain: a text field it is dropped into pastes nothing.
+    expect(transfer.setData).toHaveBeenCalledExactlyOnceWith("application/x-eifi1-reorder", "Milk");
+    expect(boxOf("Milk")).toHaveClass("opacity-40");
+    expect(dragAt("dragOver", target("Apples"), BOTTOM)).toBe(false);
+    // Below Apples is above Butter: one line, on the row it lands above.
+    expect(lineOn("Butter")).toBe("before");
+    expect(lines()).toBe(1);
+    dragAt("drop", target("Apples"), BOTTOM);
+    dragAt("dragEnd", target("Milk"));
+    // Gap 3 in the list as drawn is place 2 in the list without Milk.
+    expect(onReorder).toHaveBeenCalledExactlyOnceWith(0, 2);
+    expect(order()).toEqual(["Bread", "Apples", "Milk", "Butter"]);
+    expect(lines()).toBe(0);
+    expect(boxOf("Milk")).not.toHaveClass("opacity-40");
+    await announced("Moved to position 3 of 4");
+  });
+
+  it("onto an upper half lands above; past the last row the line runs along its bottom", () => {
+    const onReorder = vi.fn();
+    render(<Groceries onReorder={onReorder} drag />);
+    dragAt("dragStart", target("Butter"));
+    dragAt("dragOver", target("Bread"), TOP);
+    expect(lineOn("Bread")).toBe("before");
+    dragAt("drop", target("Bread"), TOP);
+    expect(onReorder).toHaveBeenLastCalledWith(3, 1);
+    expect(order()).toEqual(["Milk", "Butter", "Bread", "Apples"]);
+
+    dragAt("dragStart", target("Milk"));
+    dragAt("dragOver", target("Apples"), BOTTOM);
+    expect(lineOn("Apples")).toBe("after");
+    expect(lines()).toBe(1);
+    dragAt("drop", target("Apples"), BOTTOM);
+    expect(onReorder).toHaveBeenLastCalledWith(0, 3);
+    expect(order()).toEqual(["Butter", "Bread", "Apples", "Milk"]);
+  });
+
+  it("a drop that leaves the row where it is draws no line and asks for nothing", () => {
+    const onReorder = vi.fn();
+    render(<Groceries onReorder={onReorder} drag />);
+    dragAt("dragStart", target("Bread"));
+    for (const [name, y] of [
+      ["Bread", TOP],
+      ["Bread", BOTTOM],
+      ["Milk", BOTTOM], // just above Bread
+      ["Apples", TOP], // just below Bread
+    ] as const) {
+      dragAt("dragOver", target(name), y);
+      expect(lines()).toBe(0);
+      dragAt("drop", target(name), y);
+      dragAt("dragStart", target("Bread"));
+    }
+    expect(onReorder).not.toHaveBeenCalled();
+  });
+
+  it("takes only its own rows: with none of them picked up, a dragover is no drop", () => {
+    const onReorder = vi.fn();
+    render(<Groceries onReorder={onReorder} drag />);
+    // A file, a link, another list's row: the browser's own handling stays.
+    expect(dragAt("dragOver", target("Apples"), BOTTOM)).toBe(true);
+    expect(dragAt("drop", target("Apples"), BOTTOM)).toBe(true);
+    expect(lines()).toBe(0);
+    expect(onReorder).not.toHaveBeenCalled();
+  });
+
+  it("leaving a row takes its line away; the drag's end (Escape, a drop elsewhere) ends it all", () => {
+    render(<Groceries drag />);
+    dragAt("dragStart", target("Milk"));
+    dragAt("dragOver", target("Butter"), TOP);
+    expect(lineOn("Butter")).toBe("before");
+    dragAt("dragLeave", target("Butter"));
+    expect(lines()).toBe(0);
+    dragAt("dragOver", target("Butter"), BOTTOM);
+    expect(lineOn("Butter")).toBe("after");
+    dragAt("dragEnd", target("Milk"));
+    expect(lines()).toBe(0);
+    expect(boxOf("Milk")).not.toHaveClass("opacity-40");
+    expect(order()).toEqual(GROCERIES);
+  });
+
+  it("under a lock that refuses `commit`, no row can be picked up", () => {
+    render(
+      <WriteLockProvider locked reason="Read-only demo.">
+        <Groceries commit drag />
+      </WriteLockProvider>,
+    );
+    expect(target("Milk")).toHaveAttribute("draggable", "false");
+  });
+
+  it("without `drag` the rows are as before: nothing draggable, no drag pieces", () => {
+    const { result } = renderHook(() => useReorder({ items: ["a", "b"], rowKey: (x) => x, onReorder: () => {} }));
+    const row = result.current.row(0);
+    expect(row.drag).toBeNull();
+    expect(Object.keys(row.props.targetProps)).toEqual(["onKeyDown"]);
+    expect("dropLine" in row.props).toBe(false);
+    expect("dragging" in row.props).toBe(false);
+  });
+
+  it("a row of your own: the grip picks it up, its box takes the drop, DropLine draws the line", async () => {
+    const onReorder = vi.fn();
+    function Ramps() {
+      const [items, setItems] = useState(["Up", "Hold", "Down"]);
+      const reorder = useReorder({
+        items,
+        rowKey: (item) => item,
+        onReorder: (from, to) => {
+          onReorder(from, to);
+          setItems((list) => moved(list, from, to));
+        },
+        drag: true,
+      });
+      return (
+        <>
+          <div>
+            {items.map((item, index) => {
+              const drag = reorder.row(index).drag!;
+              return (
+                <div key={item} data-testid={item} className="relative" {...drag.zoneProps}>
+                  {drag.dropLine && <DropLine at={drag.dropLine} />}
+                  <span data-testid={`grip-${item}`} {...drag.handleProps} />
+                  {item}
+                </div>
+              );
+            })}
+          </div>
+          {reorder.element}
+        </>
+      );
+    }
+    render(<Ramps />);
+    expect(screen.getByTestId("grip-Up")).toHaveAttribute("draggable", "true");
+    dragAt("dragStart", screen.getByTestId("grip-Up"));
+    dragAt("dragOver", screen.getByTestId("Down"), TOP);
+    const line = screen.getByTestId("Down").querySelector("[data-drop-line]")!;
+    expect(line).toHaveAttribute("data-drop-line", "before");
+    expect(line).toHaveAttribute("aria-hidden", "true");
+    dragAt("drop", screen.getByTestId("Down"), TOP);
+    expect(onReorder).toHaveBeenCalledExactlyOnceWith(0, 1);
+    await announced("Moved to position 2 of 3");
+  });
+
+  it("passes axe mid-drag", async () => {
+    const { container } = render(<Groceries drag />);
+    dragAt("dragStart", target("Milk"));
+    dragAt("dragOver", target("Apples"), BOTTOM);
+    expect(lines()).toBe(1);
+    expect(await axeViolations(container)).toEqual([]);
   });
 });

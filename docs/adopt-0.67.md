@@ -152,3 +152,20 @@ Kurvenschmiede, Staunlabor and kastlan on 2026-12-01: none reads one (keksdose n
     query, i18n; and **`firstWaveGuard({ lazyOnly })`** / **`firstWaveProblems(html, lazyOnly)`** —
     Kurvenschmiede's `check-first-wave.cjs` as a plugin that fails the build. keksdose's and Staunlabor's
     `manualChunks` become `kitManualChunks(…)`.
+- **`useReorder({ …, drag: true })` and `DropLine`** (Marcel, 2026-12-01: the small version) — a row can also be
+  dragged with a mouse and dropped above or below another, beside Move up / Move down and Alt+arrows, never
+  instead: a touch browser fires no drag events, and a keyboard or a screen reader has nothing to drag. On a
+  `ListItem`, `{...row.props}` is all: its target picks the row up and takes the drop, the half under the
+  pointer says above or below, one line shows where it would land (none for a drop that changes nothing), and
+  the dragged row fades. A drop is `move(from, to)`, announced and followed as an arrow's move is; under a lock
+  that refuses `commit` no row can be picked up. A row of your own takes `row.drag`'s `handleProps` (a grip),
+  `zoneProps` (its box, `relative`) and `<DropLine at={row.drag.dropLine} />`. ListItem gains `dropLine` and
+  `dragging` for it.
+  - Kurvenschmiede: `useDragReorder` and `DropLine` in `features/setpoint/common.tsx` go. The segment list
+    passes `drag: true` and spreads `row.props`; the `...drag.handleProps(index)` in its `targetProps` goes, and
+    the `zoneProps` on its windowed row. The ramp list spreads `row.drag.zoneProps` on the row, `handleProps` on
+    the grip, and draws the kit's `DropLine`.
+    Two differences: the line is drawn once, on the row the dragged one lands above (or the last row's bottom
+    edge), where it was drawn on both rows beside the gap; and a dragover from outside the list (a file,
+    another list's row) is no longer taken as a drop.
+  - keksdose: the shopping list can pass `drag: true` and gets drag on a desktop for free.

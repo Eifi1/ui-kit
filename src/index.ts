@@ -651,12 +651,19 @@ export * from "./components/list";
 // the focus kept on the moved row and the move announced.
 export { useReorder, DEFAULT_REORDER_LABELS } from "./components/reorder";
 export type {
+  ReorderDrag,
+  ReorderDragHandleProps,
+  ReorderDropZoneProps,
   ReorderLabels,
   ReorderRow,
   ReorderRowProps,
   UseReorderOptions,
   UseReorderReturn,
 } from "./components/reorder";
+// 0.67 (Kurvenschmiede): useReorder's `drag`, and the line a dragged row would land on for
+// a row that is not a ListItem.
+export { DropLine } from "./components/drop-line";
+export type { DropLineEdge, DropLineProps } from "./components/drop-line";
 // 0.59 (keksdose 846423e6): the focus when a row LEAVES its list — a ticked item folded into
 // "Done" — goes to the same control in the next row, else the previous, else a fallback.
 export { useRowLeaves } from "./hooks/use-row-leaves";

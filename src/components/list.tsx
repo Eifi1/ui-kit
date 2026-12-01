@@ -11,6 +11,7 @@ import type {
 import { Check, ChevronDown, ExternalLink, Minus } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "../lib/cn";
+import { DropLine, type DropLineEdge } from "./drop-line";
 import { hasContent } from "../lib/presence";
 import { FOCUS_RING } from "./focus-ring";
 import { Spinner } from "./spinner";
@@ -416,6 +417,14 @@ interface ListItemBaseProps {
    */
   targetProps?: HTMLAttributes<HTMLElement>;
   /**
+   * 0.67: the line a dragged row would land on, along this row's top edge (`before`) or
+   * bottom edge (`after`) — what {@link useReorder}'s `drag` hands over in `row.props`.
+   * `null` or unset draws none.
+   */
+  dropLine?: DropLineEdge | null;
+  /** 0.67: this row is the one being dragged ({@link useReorder}'s `drag`): drawn faded. */
+  dragging?: boolean;
+  /**
    * A visible border while unselected, instead of the transparent one. For rows laid out
    * as a wrapping strip (lenkbank's profile bar), where borderless rows read as loose
    * text. The selected row's brand border is unchanged.
@@ -667,6 +676,8 @@ export function ListItem({
   className,
   targetClassName,
   targetProps,
+  dropLine = null,
+  dragging = false,
   bordered = false,
   as = "li",
   renderRow,
@@ -1002,9 +1013,12 @@ export function ListItem({
         selected ? "border-brand bg-surface-2" : bordered ? "border-subtle" : "border-transparent",
         !stacked && interactive && !inert && !selected && "hover:bg-hover",
         (disabled || locked) && "opacity-50",
+        dragging && "opacity-40",
+        dropLine && "relative",
         className,
       )}
     >
+      {dropLine && <DropLine at={dropLine} />}
       {stacked ? (
         <>
           <div className="flex min-w-0 items-center">
