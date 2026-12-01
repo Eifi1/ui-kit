@@ -633,7 +633,7 @@ columns, strings and permissions (see the note at the top of `src/feedback/feedb
 
 <!-- BEGIN GENERATED: exports — node scripts/gen-export-inventory.mjs -->
 
-**2321 names from 394 modules** in the main barrel — 1041 values and 1280 types — and 365 more in 17 standalone entries. _Italic_ is a type-only export.
+**2336 names from 398 modules** in the main barrel — 1050 values and 1286 types — and 394 more in 18 standalone entries. _Italic_ is a type-only export.
 
 Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 `node scripts/gen-export-inventory.mjs`; the counts are pinned by
@@ -641,23 +641,24 @@ Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 
 | Entry point | Names |
 |---|---|
-| `@eifi1/ui-kit` | 2321 |
-| `@eifi1/ui-kit/chart` | 102 |
-| `@eifi1/ui-kit/shell` | 116 |
+| `@eifi1/ui-kit` | 2336 |
+| `@eifi1/ui-kit/chart` | 109 |
+| `@eifi1/ui-kit/shell` | 117 |
 | `@eifi1/ui-kit/data-table` | 57 |
 | `@eifi1/ui-kit/wizard` | 25 |
 | `@eifi1/ui-kit/tour` | 49 |
-| `@eifi1/ui-kit/feedback` | 223 |
+| `@eifi1/ui-kit/feedback` | 222 |
 | `@eifi1/ui-kit/search` | 20 |
 | `@eifi1/ui-kit/dates` | 32 |
 | `@eifi1/ui-kit/table-text` | 14 |
 | `@eifi1/ui-kit/currencies` | 3 |
 | `@eifi1/ui-kit/eslint` | 1 |
-| `@eifi1/ui-kit/testing` | 18 |
-| `@eifi1/ui-kit/testing/react` | 2 |
+| `@eifi1/ui-kit/vite` | 9 |
+| `@eifi1/ui-kit/testing` | 36 |
+| `@eifi1/ui-kit/testing/react` | 3 |
 | `@eifi1/ui-kit/rhf` | 52 |
-| `@eifi1/ui-kit/offline` | 40 |
-| `@eifi1/ui-kit/accounts` | 151 |
+| `@eifi1/ui-kit/offline` | 42 |
+| `@eifi1/ui-kit/accounts` | 150 |
 | `@eifi1/ui-kit/sync` | 39 |
 | `@eifi1/ui-kit/sync/testing` | 3 |
 | `@eifi1/ui-kit/push-worker` | 10 |
@@ -679,11 +680,10 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `lib/calc` | `commitExpression`, `evaluateExpression`, `formatResult`, `isBareAmount`, `looksLikeExpression`, `sanitizeLive`, `splitLeadingSign` |
 | `lib/cn` | `cn` |
 | `lib/logger` | `logger`, `setStoreLog` |
-| `lib/format` | `currencyMinorDigits`, `EMPTY_FORMATTED_VALUE`, `formatDate`, `formatDuration`, `formatMoney`, `formatNumber`, `formatPercent`, `formatRelativeTime`, `roundToCurrency`, `toDate`, `useKitFormat`, _`DateInput`_, _`FormatDateOptions`_, _`FormatDateStyle`_, _`FormatDigits`_, _`FormatDurationOptions`_, _`FormatMoneyOptions`_, _`FormatNumberBaseOptions`_, _`FormatNumberOptions`_, _`FormatPercentOptions`_, _`FormatRelativeTimeOptions`_, _`FormattableNumber`_, _`KitFormat`_, _`RoundToCurrencyOptions`_ |
+| `lib/format` | `currencyMinorDigits`, `EMPTY_FORMATTED_VALUE`, `formatDate`, `formatDuration`, `formatMoney`, `formatNumber`, `formatPercent`, `formatPowerOfTen`, `formatRelativeTime`, `roundToCurrency`, `superscriptNumber`, `toDate`, `useKitFormat`, _`DateInput`_, _`FormatDateOptions`_, _`FormatDateStyle`_, _`FormatDigits`_, _`FormatDurationOptions`_, _`FormatMoneyOptions`_, _`FormatNumberBaseOptions`_, _`FormatNumberOptions`_, _`FormatPercentOptions`_, _`FormatPowerOfTenOptions`_, _`FormatRelativeTimeOptions`_, _`FormattableNumber`_, _`KitFormat`_, _`RoundToCurrencyOptions`_ |
 | `lib/safe-storage` | `createMemoryStorage`, `readSessionStored`, `readStored`, `readStoredJson`, `removeStored`, `writeSessionStored`, `writeStored`, `writeStoredJson` |
 | `lib/reduced-motion` | `prefersReducedMotion` |
-| `lib/quiet-focus` | `focusQuietly`, `isQuietFocus` |
-| `lib/focus-left` | `focusFirst`, `focusIsLost`, `returnFocus`, _`FocusReturn`_ |
+| `lib/quiet-focus` | `focusQuietly` |
 | `lib/download` | `filenameFromDisposition`, `saveBlob` |
 | `lib/text-match` | `foldForSearch`, `matchesSearch`, `rankMatch`, `searchWords`, _`MatchRank`_ |
 | `lib/qr-encode` | `encodeQr`, _`QrEncodeOptions`_, _`QrErrorCorrection`_, _`QrMatrix`_ |
@@ -691,7 +691,7 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `lib/session-refresh` | `attachSessionRefresh`, `createSessionRefresh`, `isSignedOutStep`, `isTransientRefreshFailure`, `watchSessionElsewhere`, _`SessionElsewhereOptions`_, _`SessionRefresh`_, _`SessionRefreshOptions`_, _`SessionRefreshOutcome`_, _`SessionRenewal`_ |
 | `lib/changelog` | `changelogSectionKey`, `groupByScope`, `parseChangelog`, `parseChangelogItem`, _`ChangelogItem`_, _`ChangelogRelease`_, _`ChangelogScopeGroup`_, _`ChangelogSection`_, _`ChangelogSectionKey`_ |
 | `lib/person-name` | `formatPersonName`, `personInitials`, _`PersonName`_ |
-| `lib/translation-review` | `clearReviewsInChunks`, `DEFAULT_TRANSLATION_REVIEW_FILTER`, `DEFAULT_TRANSLATION_REVIEW_SWIPE`, `dropReviews`, `filterTranslationRows`, `flattenStrings`, `fromApiReview`, `groupTranslationRows`, `keyInArea`, `keyInAreas`, `keyNamespace`, `mergeReviews`, `placeholderMismatch`, `placeholderTokens`, `REVIEW_STATUSES`, `reviewAreaOf`, `reviewStatus`, `reviewUndo`, `reviewWrite`, `saveReviewsInChunks`, `summariseRows`, `toApiWrite`, `TRANSLATION_REVIEW_SWIPE_ACTIONS`, `translationCorrections`, `translationReviewSwipePlan`, `translationRows`, `unreviewedRows`, _`ApiTranslationReview`_, _`ApiTranslationReviewsResponse`_, _`ApiTranslationReviewWrite`_, _`ReviewStatus`_, _`TranslationCorrection`_, _`TranslationReview`_, _`TranslationReviewFilter`_, _`TranslationReviewKey`_, _`TranslationReviewSwipeAction`_, _`TranslationReviewSwipeBinding`_, _`TranslationReviewUndo`_, _`TranslationReviewWrite`_, _`TranslationRow`_, _`TranslationRowGroup`_, _`TranslationRowsInput`_, _`TranslationSummary`_, _`TranslationVerdict`_ |
+| `lib/translation-review` | `clearReviewsInChunks`, `DEFAULT_TRANSLATION_REVIEW_FILTER`, `DEFAULT_TRANSLATION_REVIEW_SWIPE`, `dropReviews`, `filterTranslationRows`, `flattenStrings`, `fromApiReview`, `groupTranslationRows`, `keyInArea`, `keyInAreas`, `keyNamespace`, `mergeReviews`, `placeholderMismatch`, `placeholderTokens`, `REVIEW_STATUSES`, `reviewAreaOf`, `reviewStatus`, `reviewUndo`, `reviewWrite`, `saveReviewsInChunks`, `summariseRows`, `toApiWrite`, `translationCorrections`, `translationReviewSwipePlan`, `translationRows`, `unreviewedRows`, _`ApiTranslationReview`_, _`ApiTranslationReviewsResponse`_, _`ApiTranslationReviewWrite`_, _`ReviewStatus`_, _`TranslationCorrection`_, _`TranslationReview`_, _`TranslationReviewFilter`_, _`TranslationReviewKey`_, _`TranslationReviewSwipeAction`_, _`TranslationReviewSwipeBinding`_, _`TranslationReviewUndo`_, _`TranslationReviewWrite`_, _`TranslationRow`_, _`TranslationRowGroup`_, _`TranslationRowsInput`_, _`TranslationSummary`_, _`TranslationVerdict`_ |
 | `lib/countries` | `COUNTRY_CODES`, `countryName` |
 | `lib/iban` | `compactIban`, `formatIban`, `IBAN_LENGTHS`, `ibanCheckDigits`, `ibanProblem`, `isQrIban`, `isValidIban`, _`IbanKind`_, _`IbanProblem`_ |
 | `lib/phone` | `formatNationalPhone`, `formatPhone`, `isE164`, `parsePhone`, `PHONE_COUNTRIES`, `PHONE_DIAL_CODES`, _`ParsedPhone`_, _`PhoneCountry`_, _`PhoneCountryCode`_ |
@@ -699,7 +699,9 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `lib/column-mapping` | `assignColumnRole`, `guessMapping`, `missingRoles`, `readMappedTable`, `readTextFile`, `roleOfColumn`, _`ColumnMapperResult`_, _`ColumnMapping`_, _`ColumnRole`_ |
 | `lib/document-title` | `DEFAULT_DOCUMENT_TITLE_FORMAT`, `formatDocumentTitle`, _`DocumentTitleParts`_ |
 | `lib/status-tone` | `STATUS_KINDS`, `statusTone`, _`StatusKind`_, _`StatusTone`_ |
+| `lib/api-failure` | `DEFAULT_API_FAILURE_LABELS`, `describeApiFailure`, `useDescribeApiFailure`, _`ApiFailureLabels`_, _`DescribeApiFailureOptions`_ |
 | `lib/date-format` | `DATE_FORMAT_PREFERENCES`, `dateFormatSample`, `dateFormatterFor`, `formatDateTimeWithPreference`, `formatDateWithPreference`, `isDateFormatPreference`, `resolveDateFormat`, _`DateFormatOptions`_, _`DateFormatPreference`_, _`ResolvedDateFormat`_ |
+| `lib/path-pattern` | `exactPath` |
 | `lib/device-settings` | `deviceSettings`, `registerDeviceSetting`, `resetDeviceSettings`, _`DeviceSetting`_, _`DeviceSettingKind`_ |
 | `lib/minus` | `formatWithMinus`, _`MinusStyle`_ |
 | `lib/clipping` | `CLIPS_ATTRIBUTE` |
@@ -785,6 +787,7 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `components/series-chart-labels` | `DEFAULT_SERIES_CHART_LABELS`, _`SeriesChartLabels`_ |
 | `components/pie-chart` | `PieChart`, _`PieChartProps`_, _`PieChartSlice`_ |
 | `components/pie-chart-labels` | `DEFAULT_PIE_CHART_LABELS`, _`PieChartLabels`_ |
+| `components/series-chart-log` | `decadeTicks`, `formatDecade`, `log10Value`, `logAxis`, `logX`, _`LogAxisOptions`_, _`LogXOptions`_ |
 | `components/qr-code` | `QrCode`, _`QrCodeProps`_ |
 | `components/alert-banner` | `AlertBanner`, `alertFrameClass`, `toneFrameClass`, _`AlertBannerProps`_, _`AlertSize`_, _`AlertTone`_ |
 | `components/toggle-group` | `ToggleGroup`, _`ToggleGroupBaseProps`_, _`ToggleGroupClearableProps`_, _`ToggleGroupProps`_, _`ToggleGroupRequiredProps`_, _`ToggleOption`_ |
@@ -834,11 +837,13 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `components/page-header` | `PageHeader`, _`PageHeaderActionsAlign`_, _`PageHeaderMobileLayout`_, _`PageHeaderProps`_, _`PageHeaderSize`_ |
 | `components/breadcrumbs` | `Breadcrumbs`, `DEFAULT_BREADCRUMBS_LABELS`, _`BreadcrumbItem`_, _`BreadcrumbLinkProps`_, _`BreadcrumbsLabels`_, _`BreadcrumbsProps`_ |
 | `components/text-link` | `TextLink`, _`TextLinkCurrent`_, _`TextLinkProps`_, _`TextLinkRenderProps`_, _`TextLinkTone`_, _`TextLinkUnderline`_ |
+| `components/router-link` | `routerLink` |
+| `components/slider-field` | `SliderField`, _`SliderFieldProps`_ |
+| `components/query-state` | `CardPending`, `DEFAULT_QUERY_STATE_LABELS`, `isQueryUnready`, `QueryState`, `UnreadyCard`, _`CardPendingProps`_, _`QueryStateLabels`_, _`QueryStateProps`_, _`QueryStateQuery`_, _`UnreadyCardProps`_ |
 | `components/toast` | `DEFAULT_TOAST_LABELS`, `toast`, `Toaster`, _`ToastAction`_, _`ToasterOffset`_, _`ToasterProps`_, _`ToastId`_, _`ToastLabels`_, _`ToastOptions`_, _`ToastPosition`_, _`ToastPromiseOptions`_, _`ToastRedoOptions`_, _`ToastSwipeDirection`_, _`ToastUndoOptions`_ |
 | `components/translation-review` | `TranslationReviewPanel`, _`TranslationReviewGroupBy`_, _`TranslationReviewOrigin`_, _`TranslationReviewPanelProps`_, _`TranslationReviewSaveInfo`_ |
 | `components/legal` | `DEFAULT_LEGAL_LABELS`, `LEGAL_HREFS`, `LegalFooter`, `LegalLayout`, `LegalLinks`, `legalOperatorText`, `LegalSection`, `useLegalLabels`, _`LegalBrowserStandardEntries`_, _`LegalDisclaimerSectionLabels`_, _`LegalFooterProps`_, _`LegalFramedSectionLabels`_, _`LegalInfoPageKey`_, _`LegalLabels`_, _`LegalLayoutProps`_, _`LegalLink`_, _`LegalLinksProps`_, _`LegalOperator`_, _`LegalOperatorSectionLabels`_, _`LegalOperatorText`_, _`LegalPageKey`_, _`LegalSectionProps`_, _`LegalTextSectionLabels`_ |
 | `components/legal-page` | `LEGAL_SKELETON`, `LegalAcceptCheckbox`, `LegalKitSection`, `LegalPage`, _`LegalAcceptCheckboxProps`_, _`LegalDisclaimerVariant`_, _`LegalKitSectionKey`_, _`LegalKitSectionProps`_, _`LegalPageProps`_, _`LegalSectionOwner`_, _`LegalSkeletonEntry`_, _`LegalSkeletonPage`_ |
-| `components/consent-again-notice` | `ConsentAgainNotice`, `DEFAULT_CONSENT_AGAIN_LABELS`, _`ConsentAgainBannerProps`_, _`ConsentAgainCardProps`_, _`ConsentAgainLabels`_, _`ConsentAgainNoticeProps`_ |
 | `components/legal-change-notice` | `LegalChangeNotice`, _`LegalChangeAnnouncement`_, _`LegalChangeNoticeProps`_ |
 | `components/appearance-labels` | `DEFAULT_APPEARANCE_LABELS`, `useAppearanceLabels`, _`AppearanceLabels`_ |
 | `components/date-format-setting` | `DateFormatSetting`, _`DateFormatSettingProps`_ |
@@ -996,7 +1001,7 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `feedback/feedback-record` | `appendRework`, `attachmentName`, `DEFAULT_ATTACHMENT_ACCEPT`, `DEFAULT_MAX_ATTACHMENT_BYTES`, `DEFAULT_MAX_ATTACHMENTS`, `FEEDBACK_ATTACHMENT_ACCEPT`, `FEEDBACK_AUTHOR_EDITABLE_STATUSES`, `FEEDBACK_AWAITING_STATUSES`, `FEEDBACK_COMMENT_MAX`, `FEEDBACK_DECIDED_STATUSES`, `FEEDBACK_PICKABLE_CATEGORIES`, `FEEDBACK_QUEUE_STATUSES`, `FEEDBACK_REPLY_MAX`, `FEEDBACK_REWORKABLE_STATUSES`, `feedbackReworkCount`, `isImageAttachment`, `replaceDescription`, `reworkCount`, `splitBodyAttachments`, `splitDescription`, _`FeedbackContext`_, _`FeedbackEnvironment`_, _`FeedbackRecord`_ |
 | `feedback/feedback-labels` | `DEFAULT_FEEDBACK_CATEGORY_LABELS`, `DEFAULT_FEEDBACK_STATUS_LABELS`, `DEFAULT_FEEDBACK_TOAST_LABELS`, `useFeedbackCategoryLabels`, `useFeedbackStatusLabels`, `useFeedbackToastLabels`, _`FeedbackCategoryLabels`_, _`FeedbackStatusLabels`_, _`FeedbackToastLabels`_ |
 | `feedback/feedback-status-undo` | `useFeedbackStatusUndo`, _`FeedbackStatusChange`_, _`FeedbackStatusMutateAsync`_, _`FeedbackStatusPatch`_, _`FeedbackStatusRow`_, _`FeedbackStatusUndoOptions`_ |
-| `feedback/feedback-swipe` | `DEFAULT_FEEDBACK_SWIPE`, `FEEDBACK_SWIPE_ACTIONS`, `feedbackSwipeOmitShown`, `feedbackSwipePlan`, _`FeedbackSwipeAction`_, _`FeedbackSwipeBinding`_, _`FeedbackSwipeOptions`_ |
+| `feedback/feedback-swipe` | `DEFAULT_FEEDBACK_SWIPE`, `feedbackSwipeOmitShown`, `feedbackSwipePlan`, _`FeedbackSwipeAction`_, _`FeedbackSwipeBinding`_, _`FeedbackSwipeOptions`_ |
 | `feedback/feedback-menu` | `DEFAULT_FEEDBACK_MENU_LABELS`, `FeedbackMenu`, _`FeedbackMenuLabels`_, _`FeedbackMenuProps`_ |
 | `feedback/feedback-context` | `DEFAULT_FEEDBACK_CONTEXT_LABELS`, `feedbackContext`, `FeedbackContextBox`, _`FeedbackContextBoxProps`_, _`FeedbackContextInput`_, _`FeedbackContextLabels`_, _`FeedbackSubmitter`_ |
 | `feedback/feedback-capture` | `captureAppScreenshot`, _`CaptureAppScreenshotOptions`_ |
@@ -1137,7 +1142,7 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `notifications/notification-inbox` | `INBOX_BADGE_INTERVAL`, `NotificationInbox`, _`NotificationInboxAction`_, _`NotificationInboxItem`_, _`NotificationInboxProps`_ |
 | `notifications/notification-bell` | `NotificationBell`, _`NotificationBellProps`_ |
 | `notifications/device-zone-report` | `deviceTimeZone`, `useDeviceZoneReport`, _`DeviceZoneReportOptions`_ |
-| `notifications/use-push-device` | `dropPushSubscription`, `notifyPushSubscriptionChanged`, `PUSH_SUBSCRIPTION_CHANGED`, `PushDeviceError`, `pushSupported`, `releaseThisDevicePush`, `usePushDevice`, _`PushDevice`_, _`PushDeviceErrorCode`_, _`PushPermission`_, _`PushSubscriptionInput`_, _`UsePushDeviceOptions`_ |
+| `notifications/use-push-device` | `dropPushSubscription`, `notifyPushSubscriptionChanged`, `PUSH_SUBSCRIPTION_CHANGED`, `PushDeviceError`, `pushSupported`, `usePushDevice`, _`PushDevice`_, _`PushDeviceErrorCode`_, _`PushPermission`_, _`PushSubscriptionInput`_, _`UsePushDeviceOptions`_ |
 | `notifications/push-worker` | `handlePushSubscriptionChange`, `pushSubscriptionInput`, `resubscribeAfterChange`, _`PushReplaceInput`_, _`PushResubscribeOutcome`_, _`PushSubscriptionChangeEventLike`_, _`PushSubscriptionChangeOptions`_, _`PushWorkerScope`_ |
 | `notifications/push-device-setting` | `PushDeviceSetting`, _`PushDeviceAction`_, _`PushDeviceSettingProps`_ |
 | `notifications/push-devices-setting` | `PushDevicesSetting`, _`PushDevicesSettingProps`_ |
@@ -1179,6 +1184,12 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 |---|---|
 | `eslint/index` | `default` |
 
+### @eifi1/ui-kit/vite (standalone)
+
+| Module | Exports |
+|---|---|
+| `vite` | `CURRENCY_FLAG_COUNTRIES`, `firstWaveGuard`, `firstWaveProblems`, `flagSubset`, `KIT_VENDOR_CHUNKS`, `kitManualChunks`, _`FlagSheet`_, _`FlagSubsetOptions`_, _`KitVitePlugin`_ |
+
 ### @eifi1/ui-kit/testing (standalone)
 
 | Module | Exports |
@@ -1187,12 +1198,16 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `testing/viewport` | `setViewportWidth`, `stubResizeObserver`, `stubViewportWidth`, `viewportMatchMedia`, _`ResizeObserverStub`_, _`StubbedBoxSize`_, _`ViewportOptions`_ |
 | `testing/tour` | `tourStepContext`, _`TestTourStepContext`_, _`TourStepContextOptions`_, _`TourStepVia`_ |
 | `testing/navigation` | `stubDocumentNavigation`, _`DocumentNavigationCall`_, _`DocumentNavigationStub`_ |
+| `testing/act-warnings` | `watchActWarnings`, _`ActWarningWatch`_ |
+| `testing/jsdom` | `stubJsdomGaps` |
+| `testing/api-mock` | `mockApi`, `MockResponse`, _`MockableClient`_, _`MockApi`_, _`MockApiOptions`_, _`MockApiRoutes`_, _`MockRoute`_, _`SpyOn`_ |
+| `testing/catalogue` | `catalogueKeyGaps`, `cataloguePlaceholderMismatches`, `catalogueTextEntries`, `dottedCatalogueKeys`, `INFORMAL_ADDRESS`, `informalAddress`, _`Catalogue`_ |
 
 ### @eifi1/ui-kit/testing/react (standalone)
 
 | Module | Exports |
 |---|---|
-| `testing/react` | `rowMenuAction`, _`RowMenuLabels`_ |
+| `testing/react` | `rowMenuAction`, `settled`, _`RowMenuLabels`_ |
 
 ### @eifi1/ui-kit/rhf (standalone)
 
@@ -1216,6 +1231,7 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `offline/local-first` | `isOfflineError`, `readLocalFirst`, `stampAfter`, `uuid5`, `writeLocalFirst` |
 | `lib/uuid` | `randomUuid`, `uuid5Sync` |
 | `offline/feedback-comments-query` | `feedbackCommentsQueryKey`, `useFeedbackCommentsQuery`, _`UseFeedbackCommentsQueryOptions`_ |
+| `offline/settled-query` | `useSettledQuery`, _`SettledQueryOptions`_ |
 
 ### @eifi1/ui-kit/accounts (standalone)
 
@@ -1229,7 +1245,7 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `accounts/accounts-api` | _`AccountAdminActionPage`_, _`AccountAdminActionQuery`_, _`AccountAdminActionRow`_, _`AccountAdminConfirmation`_, _`AccountAdminMailResult`_, _`AccountAdminUser`_, _`AccountDeletionResult`_, _`AccountDeletionTerms`_, _`AccountEmailChange`_, _`AccountEmailConfirmed`_, _`AccountEmailVerification`_, _`AccountErasureResult`_, _`AccountInvitation`_, _`AccountInvitationAccepted`_, _`AccountInvitationCheck`_, _`AccountInvitationDraft`_, _`AccountInvitationIssued`_, _`AccountMe`_, _`AccountPasskey`_, _`AccountPasskeyOptions`_, _`AccountPasswordReset`_, _`AccountProfilePatch`_, _`AccountReviewerResult`_, _`AccountRosterPage`_, _`AccountRosterQuery`_, _`AccountsApi`_, _`AccountSessionInfo`_, _`AccountTwoFactorEnabled`_, _`AccountTwoFactorSetup`_, _`AccountTwoFactorStatus`_ |
 | `accounts/passkey-ceremony` | `passkeysAvailable` |
 | `accounts/accounts-context` | `accountQueryKeys`, `AccountsProvider`, `useAccountsClient`, _`AccountsProviderProps`_ |
-| `accounts/accounts-hooks` | `useAccountDeletion`, `useAccountExport`, `useAccountSessions`, `useAdminActionLog`, `useAdminActions`, `useAdminAttention`, `useAdminMail`, `useAdminRoster`, `useAdminUserActions`, `useChangePassword`, `useCurrentUser`, `useEmailChange`, `useInvitationsAdmin`, `useMailTest`, `usePasskeys`, `useTranslationReviews`, `useTwoFactor`, `useUpdateProfile` |
+| `accounts/accounts-hooks` | `useAccountDeletion`, `useAccountExport`, `useAccountSessions`, `useAdminActionLog`, `useAdminAttention`, `useAdminMail`, `useAdminRoster`, `useAdminUserActions`, `useChangePassword`, `useCurrentUser`, `useEmailChange`, `useInvitationsAdmin`, `useMailTest`, `usePasskeys`, `useTranslationReviews`, `useTwoFactor`, `useUpdateProfile` |
 | `accounts/account-pages` | `accountPage`, `accountRouteElements`, `accountRoutes`, _`AccountPageFrameProps`_, _`AccountPageName`_, _`AccountPaths`_, _`AccountRegisterFieldsProps`_, _`AccountRoutesOptions`_ |
 | `accounts/require-session` | `RequireSession`, _`RequireSessionProps`_ |
 | `accounts/account-settings-sections` | `AccountDeletionSection`, `AccountEmailSection`, `AccountExportSection`, `AccountInvitationsSection`, `AccountPasskeysSection`, `AccountPasswordSection`, `AccountProfileSection`, `AccountSessionsSection`, `AccountTwoFactorSection`, _`AccountDeletionSectionProps`_, _`AccountEmailSectionProps`_, _`AccountExportSectionProps`_, _`AccountInvitationsSectionProps`_, _`AccountPasskeysSectionProps`_, _`AccountPasswordSectionProps`_, _`AccountProfileSectionProps`_, _`AccountSessionsSectionProps`_, _`AccountTwoFactorSectionProps`_ |

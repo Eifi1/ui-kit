@@ -5,6 +5,10 @@
 // Node only, like `@eifi1/ui-kit/eslint`: it reads the flags from disk, so it imports Node's
 // built-ins and nothing else — not `vite`, whose plugin shape is written out below, so the kit
 // declares no dependency on the app's bundler. Never imported by a page.
+//
+// The one shipped module that references Node's types (tsconfig.build.json keeps them out of
+// the rest, which is browser code): a vite.config.ts is compiled with @types/node anyway.
+/// <reference types="node" />
 
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
