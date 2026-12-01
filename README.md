@@ -633,7 +633,7 @@ columns, strings and permissions (see the note at the top of `src/feedback/feedb
 
 <!-- BEGIN GENERATED: exports — node scripts/gen-export-inventory.mjs -->
 
-**2336 names from 398 modules** in the main barrel — 1050 values and 1286 types — and 394 more in 18 standalone entries. _Italic_ is a type-only export.
+**2342 names from 399 modules** in the main barrel — 1051 values and 1291 types — and 394 more in 18 standalone entries. _Italic_ is a type-only export.
 
 Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 `node scripts/gen-export-inventory.mjs`; the counts are pinned by
@@ -641,7 +641,7 @@ Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 
 | Entry point | Names |
 |---|---|
-| `@eifi1/ui-kit` | 2336 |
+| `@eifi1/ui-kit` | 2342 |
 | `@eifi1/ui-kit/chart` | 109 |
 | `@eifi1/ui-kit/shell` | 117 |
 | `@eifi1/ui-kit/data-table` | 57 |
@@ -830,7 +830,8 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `components/separator` | `Separator`, _`SeparatorProps`_ |
 | `components/scroll-area` | `ScrollArea`, _`ScrollAreaProps`_ |
 | `components/list` | `DEFAULT_LIST_LABELS`, `List`, `ListItem`, _`ListDensity`_, _`ListItemCheckedStyle`_, _`ListItemLinkProps`_, _`ListItemProps`_, _`ListItemTrailingTone`_, _`ListLabels`_, _`ListProps`_, _`ListSeparator`_ |
-| `components/reorder` | `DEFAULT_REORDER_LABELS`, `useReorder`, _`ReorderLabels`_, _`ReorderRow`_, _`ReorderRowProps`_, _`UseReorderOptions`_, _`UseReorderReturn`_ |
+| `components/reorder` | `DEFAULT_REORDER_LABELS`, `useReorder`, _`ReorderDrag`_, _`ReorderDragHandleProps`_, _`ReorderDropZoneProps`_, _`ReorderLabels`_, _`ReorderRow`_, _`ReorderRowProps`_, _`UseReorderOptions`_, _`UseReorderReturn`_ |
+| `components/drop-line` | `DropLine`, _`DropLineEdge`_, _`DropLineProps`_ |
 | `components/menu-item` | `MenuItem`, _`MenuItemLinkProps`_, _`MenuItemProps`_, _`MenuItemTone`_ |
 | `components/text` | `Caption`, `CAPTION_CLASS`, `SECTION_LABEL_CLASS`, `SectionLabel`, _`CaptionProps`_, _`SectionLabelProps`_, _`SectionLabelSize`_, _`SectionLabelVariant`_ |
 | `components/status-dot` | `StatusDot`, `statusDotColor`, _`StatusDotProps`_, _`StatusDotSize`_, _`StatusDotTone`_ |
