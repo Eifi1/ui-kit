@@ -1790,8 +1790,6 @@ export const GROUPS: ShowcaseGroup[] = [
           "LegalFooter",
           "LegalAcceptCheckbox",
           "LegalChangeNotice",
-          "ConsentAgainNotice",
-          "DEFAULT_CONSENT_AGAIN_LABELS",
           "LEGAL_SKELETON",
           "useNoIndex",
           "OneTimeCodeInput",

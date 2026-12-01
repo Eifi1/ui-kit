@@ -430,8 +430,9 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.67 (+1, A19): `SliderField`, the slider with its typed number.
   // 0.67 (−7, the 0.66 deprecations removed): `isQuietFocus`, `focusIsLost`, `focusFirst`,
   // `returnFocus`, `TRANSLATION_REVIEW_SWIPE_ACTIONS`, `releaseThisDevicePush`, and (via
-  // /feedback) `FEEDBACK_SWIPE_ACTIONS`.
-  ["@eifi1/ui-kit", barrel, 1052],
+  // /feedback) `FEEDBACK_SWIPE_ACTIONS`; (−2) `ConsentAgainNotice` and
+  // `DEFAULT_CONSENT_AGAIN_LABELS`, with the `consentAgain` namespace.
+  ["@eifi1/ui-kit", barrel, 1050],
   // 0.8.0 series-chart marks (+5 here and in the barrel): `anchoredBand`,
   // `visibleSeries`, `seriesLegendEntries`, `axisExtent`, `defaultZoomAxes`.
   // 0.15.4: `resolveTooltipPlacement` (+1 here and in the barrel).

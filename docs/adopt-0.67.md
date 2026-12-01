@@ -10,6 +10,9 @@ The 0.66 deprecations are removed (`docs/adopt-0.66.md`, "Deprecated"). Searched
 Kurvenschmiede, Staunlabor and kastlan on 2026-12-01: none reads one (keksdose names
 `releaseThisDevicePush` in a comment only; kastlan's `useAdminActions` is its own hook).
 
+- **`ConsentAgainNotice`** (with `DEFAULT_CONSENT_AGAIN_LABELS`, its props types and the `consentAgain`
+  namespace) is gone: no app asks a consent again (keksdose's price pool since 2026-11-08). An app's own
+  labels that still carry a `consentAgain` key: drop it (the namespace no longer type-checks).
 - `SortStrip`'s `onPick` → `onChange`, which is now required.
 - `useAdminActions` (`/accounts`) → `useAdminActionLog`.
 - `releaseThisDevicePush` → `dropPushSubscription`, the same call that never rejects.

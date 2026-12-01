@@ -785,18 +785,9 @@ export type {
   LegalSectionOwner,
   LegalDisclaimerVariant,
 } from "./components/legal-page";
-// 0.55 (keksdose's price pool, consent-again-notice.tsx): a consent asked again after its
-// text changed — the card where it stays, the banner where it waits; the subject is the app's.
-// Deprecated in 0.66, removed in 0.67 (refactor audit 2026-11-22, API-3): keksdose's pool
-// asks nothing again since 2026-11-08, and no other app asked. The tags are on the module's
-// declarations, which go with it.
-export { ConsentAgainNotice, DEFAULT_CONSENT_AGAIN_LABELS } from "./components/consent-again-notice";
-export type {
-  ConsentAgainNoticeProps,
-  ConsentAgainCardProps,
-  ConsentAgainBannerProps,
-  ConsentAgainLabels,
-} from "./components/consent-again-notice";
+// 0.55's `ConsentAgainNotice` (a consent asked again after its text changed) and its
+// `consentAgain` words left in 0.67 (deprecated in 0.66, refactor audit 2026-11-22, API-3):
+// keksdose's price pool asks nothing again since 2026-11-08, and no other app asked.
 // 0.58 (keksdose's legal audit, legal decision 10): the in-app half of a change's notice —
 // a banner per announcement from `GET /api/v1/legal/changes` until it takes effect.
 export { LegalChangeNotice } from "./components/legal-change-notice";
