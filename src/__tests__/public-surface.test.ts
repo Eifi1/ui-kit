@@ -432,7 +432,9 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // `returnFocus`, `TRANSLATION_REVIEW_SWIPE_ACTIONS`, `releaseThisDevicePush`, and (via
   // /feedback) `FEEDBACK_SWIPE_ACTIONS`; (−2) `ConsentAgainNotice` and
   // `DEFAULT_CONSENT_AGAIN_LABELS`, with the `consentAgain` namespace.
-  ["@eifi1/ui-kit", barrel, 1051],
+  // 0.68 (+3, kit round B, keksdose's general parts): `csvDialect`, `toCsv`, `downloadCsv` —
+  // a CSV that opens in Excel as a table.
+  ["@eifi1/ui-kit", barrel, 1054],
   // 0.8.0 series-chart marks (+5 here and in the barrel): `anchoredBand`,
   // `visibleSeries`, `seriesLegendEntries`, `axisExtent`, `defaultZoomAxes`.
   // 0.15.4: `resolveTooltipPlacement` (+1 here and in the barrel).

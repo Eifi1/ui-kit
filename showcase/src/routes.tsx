@@ -2049,6 +2049,9 @@ export const GROUPS: ShowcaseGroup[] = [
           "useHotkey",
           "saveBlob",
           "filenameFromDisposition",
+          "downloadCsv",
+          "toCsv",
+          "csvDialect",
         ],
         Body: () => (
           <>

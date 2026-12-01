@@ -1389,3 +1389,11 @@ export { DemoBanner } from "./demo/demo-banner";
 export type { DemoBannerProps } from "./demo/demo-banner";
 export { DemoEnded } from "./demo/demo-ended";
 export type { DemoEndedProps } from "./demo/demo-ended";
+
+// ── keksdose's general parts (0.68, kit round B) ─────────────────────────────
+// Each from keksdose alone, but general enough that a second app is likely to need it
+// (Marcel's kit-candidate rule, 2026-12-01).
+// A CSV that opens in Excel as a table: a byte-order mark, the reader's separator and
+// decimal mark, formulas neutralised (keksdose's download-csv, live #414).
+export { csvDialect, toCsv, downloadCsv } from "./lib/csv";
+export type { CsvCell } from "./lib/csv";

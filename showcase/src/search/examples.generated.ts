@@ -967,6 +967,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "cn(...inputs)",
     "logger · setStoreLog(enabled)",
     "saveBlob(blob, filename) · filenameFromDisposition(header, fallback)",
+    "downloadCsv(filename, rows, locale) · toCsv · csvDialect",
     "useHotkey(combo, handler, options)",
   ],
   "clipboard-timing": [
