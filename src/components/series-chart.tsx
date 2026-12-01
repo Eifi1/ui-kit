@@ -220,6 +220,11 @@ export interface SeriesChartSeries<TRow extends object = object> {
   minBarLength?: number;
 }
 
+/** `grid="strong"`: the grid at `--border-strong` 30 %. `!` because ChartContainer's own
+ *  faint ink has the same specificity, and a colour that depended on the order Tailwind
+ *  emits two classes in would change on an upgrade. */
+const STRONG_GRID = "[&_.recharts-cartesian-grid_line]:!stroke-strong/30";
+
 /** What a series draws. See {@link SeriesChartSeries.type}. */
 export type SeriesChartType = "line" | "bar" | "area";
 
@@ -647,7 +652,8 @@ export interface SeriesChartProps<TRow extends object = object> {
   /** Bridge holes left by sources sampled on different grids. See {@link mergeSeries}. */
   connectNulls?: boolean;
   /** Shown, centred at the chart's height, instead of an empty chart. Default: the
-   *  `seriesChart.empty` label. `null` shows nothing. */
+   *  `seriesChart.empty` label. `null` shows nothing — a chart whose reader switched every
+   *  line off with its legend, where "No data" would be untrue. */
   empty?: ReactNode;
   /**
    * Milliseconds for a line to draw itself in. Off by default: a chart beside a live
@@ -759,6 +765,13 @@ export interface SeriesChartProps<TRow extends object = object> {
   description?: string;
   /** Onto the chart's root (`ChartContainer`) — e.g. an app's own grid ink. */
   className?: string;
+  /**
+   * The grid's ink (0.67, kit round A, A18). `"faint"` (default) is right for a dashboard
+   * tile; `"strong"` is for a plot somebody reads a value off — on a projector as often as
+   * not — at `--border-strong` 30 %, a token, so More contrast steps it. Kurvenschmiede's and
+   * Staunlabor's explainer charts drew it through `className` with an `!important`.
+   */
+  grid?: "faint" | "strong";
   /** The shortest bar drawn, in px, for every bar series that does not set its own
    *  {@link SeriesChartSeries.minBarLength}. Drawing only: domain, tooltip and names
    *  keep the real value. Default: none — a zero draws nothing. */
@@ -1227,6 +1240,7 @@ function SeriesPlot({
   labels: labelsProp,
   locale: localeProp,
   className,
+  grid = "faint",
   minBarLength,
   maxVisibleAxes,
   axisBudget = "auto",
@@ -1637,6 +1651,7 @@ function SeriesPlot({
         // With a readout the chart's height is the whole block's, and the plot takes
         // what the row leaves.
         inRow ? "min-h-0 flex-1" : heightClass,
+        grid === "strong" && STRONG_GRID,
         className,
         onPointClick && "cursor-pointer",
       )}

@@ -145,6 +145,7 @@ const ToastsDemo = lazySection(() => import("./sections/toast-demo"), "ToastsDem
 const DescriptionTableMore = lazySection(() => import("./sections/description-table-more"), "DescriptionTableMore");
 const DisclosureMore = lazySection(() => import("./sections/disclosure-more-demo"), "DisclosureMore");
 const IntegerTicksDemo = lazySection(() => import("./sections/series-chart-ticks-keys"), "IntegerTicksDemo");
+const LogAxesDemo = lazySection(() => import("./sections/series-chart-ticks-keys"), "LogAxesDemo");
 const KeyboardPointsDemo = lazySection(() => import("./sections/series-chart-ticks-keys"), "KeyboardPointsDemo");
 const RowBudgetDemo = lazySection(() => import("./sections/series-chart-thin-demo"), "RowBudgetDemo");
 const DialogOpenDemo = lazySection(() => import("./sections/dialog-open-demo"), "DialogOpenDemo");
@@ -1354,11 +1355,17 @@ export const GROUPS: ShowcaseGroup[] = [
           "LegendColumn",
           "LegendGroup",
           "facingAxes",
+          "logAxis",
+          "logX",
+          "log10Value",
+          "decadeTicks",
+          "formatDecade",
         ],
         Body: () => (
           <>
             <SeriesChartDemo />
             <IntegerTicksDemo />
+            <LogAxesDemo />
             <RowBudgetDemo />
           </>
         ),

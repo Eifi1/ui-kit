@@ -100,3 +100,10 @@ backend half. Rule (Marcel): a part comes into the kit once a second app is like
     and **`superscriptNumber(-17)`** ("⁻¹⁷") — a computed figure as a reader writes it, with the kit's minus
     and the reader's separators. Staunlabor's `shared/lib/format.ts` (`formatSig`, `formatPowerOfTen`,
     `superscript`, `powerOfTen`) and Kurvenschmiede's `formatSig` (`features/dynamics/exercise.tsx`) go.
+  - **SeriesChart `grid="strong"`**, and **logarithmic axes** in `/chart`: `log10Value`, `decadeTicks`,
+    `formatDecade`, `logAxis({ id, title, locale })`, `logX({ title, locale })` — Kurvenschmiede's
+    `log-axis.ts` and Staunlabor's copy. The rows carry `log₁₀` (a gap at or below zero), as both apps' charts
+    already do: a `scale: "log"` that transformed the drawing alone would leave the tooltip, the read-out and
+    the keyboard stops saying "−6" where the line stands at 10⁻⁶, so the chart keeps reading the plotted
+    number and `valueFormat` writes it back (`10 ** v`). Staunlabor's `shared/charts/series-chart.tsx` wrapper
+    becomes `grid="strong" empty={null}` (`empty={null}` already shows nothing on an empty chart).

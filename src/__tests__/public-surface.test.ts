@@ -425,7 +425,8 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.67 (+1, here and in /shell; A18): `exactPath`, one page as a PathPattern.
   // 0.67 (+2, A18): `formatPowerOfTen` and `superscriptNumber`, beside formatNumber's new
   // `significant` (Staunlabor's and Kurvenschmiede's formatSig and powers of ten).
-  ["@eifi1/ui-kit", barrel, 1053],
+  // 0.67 (+5, via /chart; A18): the logarithmic axes' helpers.
+  ["@eifi1/ui-kit", barrel, 1058],
   // 0.8.0 series-chart marks (+5 here and in the barrel): `anchoredBand`,
   // `visibleSeries`, `seriesLegendEntries`, `axisExtent`, `defaultZoomAxes`.
   // 0.15.4: `resolveTooltipPlacement` (+1 here and in the barrel).
@@ -434,7 +435,9 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.53 (−4, breaking): what 0.52 deprecated — `EDGE_MIN_CONTRAST`, `CHART_INK_HEX`,
   // `resolveTooltipPlacement`, `STROKE_PATTERNS` (API-4).
   // 0.55 (+1 here and in the barrel): `LegendedSeriesChart`.
-  ["@eifi1/ui-kit/chart", chart, 51],
+  // 0.67 (+5, here and in the barrel; A18): `log10Value`, `decadeTicks`, `formatDecade`,
+  // `logAxis`, `logX` — the logarithmic axes Kurvenschmiede and Staunlabor each carried.
+  ["@eifi1/ui-kit/chart", chart, 56],
   // 0.22.0: DEFAULT_DATA_TABLE_SORT_LABELS, the phone sort control's words (+1).
   // 0.35.0: `resolveDataTableLabels` and `missingDataTableLabels` removed (R1, API-6a) (−2).
   // 0.46.1: `swipePlanRowActions`, the desktop swipe column's derivation (keksdose N3) (+1).

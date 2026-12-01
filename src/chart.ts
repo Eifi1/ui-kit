@@ -107,3 +107,15 @@ export * from "./components/series-chart-labels";
 // The part-to-whole chart (donut / pie) — moved here from kastlan's dashboard and reports.
 export * from "./components/pie-chart";
 export * from "./components/pie-chart-labels";
+
+// 0.67 (kit round A, A18): logarithmic axes — the rows carry log₁₀, the axis ticks decades and
+// writes "10⁻⁶" (Kurvenschmiede's log-axis.ts, which Staunlabor copied).
+export {
+  log10Value,
+  decadeTicks,
+  formatDecade,
+  logAxis,
+  logX,
+  type LogAxisOptions,
+  type LogXOptions,
+} from "./components/series-chart-log";

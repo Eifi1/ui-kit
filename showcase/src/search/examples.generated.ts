@@ -621,6 +621,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "SeriesChart — labels, locale and right-to-left",
     "Series chart helpers",
     "SeriesChart — whole-number y ticks (integerTicks)",
+    "Logarithmic axes and the strong grid",
     "SeriesChart — a row budget (maxRows)",
   ],
   "series-chart-marks": [
@@ -1425,6 +1426,7 @@ export const PAGE_SECTIONS: Readonly<Record<string, readonly string[]>> = {
   "series-chart": [
     "SeriesChartDemo",
     "IntegerTicksDemo",
+    "LogAxesDemo",
     "RowBudgetDemo",
   ],
   "series-chart-marks": [
