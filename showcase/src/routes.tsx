@@ -2135,7 +2135,15 @@ export const GROUPS: ShowcaseGroup[] = [
         blurb:
           "A value, a tab and an open dialog kept in the address, so a reload keeps them and Back undoes them: the search-param hooks and the dialog that opens from a link.",
         icon: Bookmark,
-        components: ["useSearchParamState", "useTabParam", "useDialogParam", "Modal", "useSearchParamsState"],
+        components: [
+          "useSearchParamState",
+          "useTabParam",
+          "useDialogParam",
+          "Modal",
+          "useSearchParamsState",
+          "useRememberedSearchParams",
+          "forgetRememberedSearchParams",
+        ],
         Body: () => (
           <>
             <UrlStateDemo />

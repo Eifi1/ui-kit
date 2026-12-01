@@ -1405,3 +1405,7 @@ export type { DateFormatState, DateFormatStore } from "./theme/date-format-store
 // blurs every `data-private` figure under it (keksdose's ui-prefs-store and app.css, #286).
 export { createPresentationModeStore } from "./theme/presentation-mode";
 export type { PresentationModeOptions, PresentationModeState, PresentationModeStore } from "./theme/presentation-mode";
+// A page that looks the way it was left: its search params kept and restored on a bare
+// visit (keksdose's use-persisted-search-params, feedback #4).
+export { useRememberedSearchParams, forgetRememberedSearchParams } from "./hooks/use-remembered-search-params";
+export type { RememberedSearchParamsOptions } from "./hooks/use-remembered-search-params";

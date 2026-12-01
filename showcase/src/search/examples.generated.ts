@@ -1011,6 +1011,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "useTabParam — the open tab in ?tab",
     "Modal urlParam — an edit dialog that survives reload",
     "useDialogParam — several dialogs on one param",
+    "useRememberedSearchParams — a page looks the way it was left",
     "useSearchParamsState — a filter object in the URL",
     "useSearchParamState — setters called in a row compose",
   ],

@@ -1,16 +1,19 @@
-import { useId, useState } from "react";
-import { Link, useLocation } from "react-router";
+import { useId, useState, useSyncExternalStore } from "react";
+import { Link, MemoryRouter, Route, Routes, UNSAFE_LocationContext, useLocation, useNavigate } from "react-router";
 import {
   Button,
   Input,
   Modal,
   Tabs,
   ToggleGroup,
+  forgetRememberedSearchParams,
+  readStored,
   useDialogParam,
+  useRememberedSearchParams,
   useSearchParamState,
   useTabParam,
 } from "@eifi1/ui-kit";
-import { Example, Note, OutTable, Row, code } from "../lib/section";
+import { Example, NO_ROUTER, Note, OutTable, Row, code } from "../lib/section";
 
 /**
  * URL STATE — 0.12.0's search-param hooks: one param as React state
@@ -35,6 +38,7 @@ export function UrlStateDemo() {
       <TabParamDemo />
       <EditDialogDemo />
       <SharedDialogParamDemo />
+      <RememberedParamsDemo />
     </>
   );
 }
@@ -284,6 +288,145 @@ function SharedDialogParamDemo() {
           Modal too: anything that opens and closes can hold its state here.
         </Note>
       </div>
+    </Example>
+  );
+}
+
+/* ── useRememberedSearchParams ───────────────────────────────────────────── */
+
+/** The demo's keys: one per page, under one prefix, so the button below forgets them all. */
+const REMEMBERED_PREFIX = "uikit-showcase.pageParams.";
+const REMEMBERED_KEY = `${REMEMBERED_PREFIX}register`;
+
+type Kind = "all" | "income" | "expense";
+const KINDS: readonly Kind[] = ["all", "income", "expense"];
+
+/** `localStorage`, handed to the hook as its `storage` so the readout hears each write: the
+ *  hook saves in an effect, after the render that would otherwise have printed the value. */
+const rememberedListeners = new Set<() => void>();
+const told = <T,>(write: () => T): T => {
+  const result = write();
+  rememberedListeners.forEach((listener) => listener());
+  return result;
+};
+const REMEMBERED_STORAGE: Storage = {
+  get length() {
+    return window.localStorage.length;
+  },
+  key: (index) => window.localStorage.key(index),
+  getItem: (key) => window.localStorage.getItem(key),
+  setItem: (key, value) => told(() => window.localStorage.setItem(key, value)),
+  removeItem: (key) => told(() => window.localStorage.removeItem(key)),
+  clear: () => told(() => window.localStorage.clear()),
+};
+const subscribeRemembered = (listener: () => void) => {
+  rememberedListeners.add(listener);
+  return () => void rememberedListeners.delete(listener);
+};
+
+/** A page of its own inside the specimen's MemoryRouter: its filters are in the URL. */
+function RegisterPage() {
+  useRememberedSearchParams(REMEMBERED_KEY, { exclude: ["row"], storage: REMEMBERED_STORAGE });
+  const [kind, setKind] = useSearchParamState<Kind>("kind", "all", {
+    parse: (raw) => ((KINDS as readonly string[]).includes(raw) ? (raw as Kind) : undefined),
+    replace: true,
+  });
+  const [q, setQ] = useSearchParamState("q", "", { replace: true });
+  const [row, setRow] = useSearchParamState<string | null>("row", null);
+  return (
+    <div className="space-y-3">
+      <Row>
+        <ToggleGroup<Kind>
+          aria-label="kind"
+          value={kind}
+          onChange={setKind}
+          options={KINDS.map((value) => ({ value, label: value }))}
+        />
+        <Input aria-label="Search" placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} />
+        <Button variant="secondary" onClick={() => setRow(row ? null : "42")}>
+          {row ? "Close row 42" : "Open row 42"}
+        </Button>
+      </Row>
+      <RememberedReadout />
+    </div>
+  );
+}
+
+function OtherPage() {
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-secondary">
+        Another page. Coming back by a bare link restores the register&apos;s view.
+      </p>
+      <RememberedReadout />
+    </div>
+  );
+}
+
+function RememberedReadout() {
+  const { pathname, search } = useLocation();
+  const stored = useSyncExternalStore(subscribeRemembered, () => readStored(REMEMBERED_KEY, REMEMBERED_STORAGE));
+  return (
+    <OutTable
+      rows={[
+        ["location", `${pathname}${search}`],
+        [`readStored("${REMEMBERED_KEY}")`, stored ?? "null"],
+      ]}
+    />
+  );
+}
+
+function RememberedNav() {
+  const navigate = useNavigate();
+  return (
+    <Row className="mb-3">
+      <Button variant="ghost" onClick={() => navigate("/register")}>
+        Register (bare URL)
+      </Button>
+      <Button variant="ghost" onClick={() => navigate("/other")}>
+        Another page
+      </Button>
+      <Button
+        variant="ghost"
+        tone="danger"
+        onClick={() => {
+          forgetRememberedSearchParams(REMEMBERED_PREFIX, REMEMBERED_STORAGE);
+          navigate("/other");
+        }}
+      >
+        Sign out (forget the views)
+      </Button>
+    </Row>
+  );
+}
+
+function RememberedParamsDemo() {
+  return (
+    <Example
+      label="useRememberedSearchParams — a page looks the way it was left"
+      hint="set a filter, go to another page, come back by a bare link"
+    >
+      {/* A router of its own inside the showcase's (the other sandboxes' way): the page's
+          own address stays as it is. */}
+      <UNSAFE_LocationContext.Provider value={NO_ROUTER}>
+        <MemoryRouter initialEntries={["/register"]}>
+          <RememberedNav />
+          <Routes>
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/other" element={<OtherPage />} />
+          </Routes>
+        </MemoryRouter>
+      </UNSAFE_LocationContext.Provider>
+      <Note>
+        {code("useRememberedSearchParams(key, { exclude })")} keeps the page&apos;s params under its own key and puts
+        them back on a visit that brings none — a replace, so Back never lands on the bare URL. A visit that brings its
+        own params (a deep link, a link that sets a filter) wins. Clearing every filter forgets the view, so the next
+        visit shows everything. {code("exclude")} names the params that are actions, not view: an open row is never
+        saved or restored, and a deep link with only {code("?row=42")} keeps the saved view.{" "}
+        {code("forgetRememberedSearchParams(prefix)")} forgets them all on sign-out; a {code("storage")} of the
+        app&apos;s (a page-memory one on a shared computer) keeps them out of {code("localStorage")}. This specimen runs
+        its own router, so the page&apos;s address above is untouched.
+      </Note>
     </Example>
   );
 }
