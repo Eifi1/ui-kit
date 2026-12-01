@@ -2495,5 +2495,10 @@ export function germanLabels(numberLocale: string): UiKitLabels {
       failed: "Das konnte nicht geladen werden.",
       retry: "Erneut versuchen",
     },
+    // 0.68: `useLeaveGuard` (keksdose's unsaved-changes guard, kit round B) — the question
+    // before a Back throws edits away.
+    leaveGuard: {
+      confirm: "Nicht gespeicherte Änderungen verwerfen?",
+    },
   };
 }

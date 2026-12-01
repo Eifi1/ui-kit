@@ -2293,6 +2293,11 @@ export function uiKitLabelsZh(numberLocale = "zh-CN"): UiKitLabels {
       failed: "加载失败。",
       retry: "重试",
     },
+    // 0.68: `useLeaveGuard` (keksdose's unsaved-changes guard, kit round B) — the question
+    // before a Back throws edits away.
+    leaveGuard: {
+      confirm: "放弃未保存的更改？",
+    },
   };
 }
 

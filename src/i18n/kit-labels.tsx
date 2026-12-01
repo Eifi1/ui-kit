@@ -132,6 +132,7 @@ import type { AccountTranslationsLabels } from "../accounts/account-translations
 import type { AccountTeamsLabels } from "../accounts/account-teams-labels";
 import type { ApiFailureLabels } from "../lib/api-failure";
 import type { QueryStateLabels } from "../components/query-state";
+import type { LeaveGuardLabels } from "../hooks/use-leave-guard";
 import type { HeldChangesBannerLabels } from "../shell/held-changes-banner-labels";
 import type { FieldSuggestionLabels } from "../components/field-parts";
 import type { ReleaseNotesLabels } from "../components/release-notes-labels";
@@ -568,6 +569,9 @@ export interface UiKitLabels {
   /** 0.67: `QueryState`, `CardPending` and `UnreadyCard` — a read with nothing to draw:
    *  offline, or failed with a Try again (kit round A, A17). */
   queryState: QueryStateLabels;
+  /** 0.68: `useLeaveGuard`'s question before a Back throws unsaved edits away (keksdose's
+   *  unsaved-changes guard, kit round B). */
+  leaveGuard: LeaveGuardLabels;
 }
 
 /**

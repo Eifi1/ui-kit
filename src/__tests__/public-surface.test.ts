@@ -436,7 +436,9 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // a CSV that opens in Excel as a table. (+1) `createDateFormatStore`, the preference's device store.
   // (+1) `createPresentationModeStore`, the switch that blurs every `data-private` figure.
   // (+2) `useRememberedSearchParams`, `forgetRememberedSearchParams`: a page as it was left.
-  ["@eifi1/ui-kit", barrel, 1058],
+  // (+5) `useLeaveGuard`, `useUnsavedGuard`, `useDirtyReport`, `warnBeforeUnload` and
+  // `DEFAULT_LEAVE_GUARD_LABELS`: the unsaved-changes guard.
+  ["@eifi1/ui-kit", barrel, 1063],
   // 0.8.0 series-chart marks (+5 here and in the barrel): `anchoredBand`,
   // `visibleSeries`, `seriesLegendEntries`, `axisExtent`, `defaultZoomAxes`.
   // 0.15.4: `resolveTooltipPlacement` (+1 here and in the barrel).

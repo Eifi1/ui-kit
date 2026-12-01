@@ -2457,6 +2457,11 @@ export function uiKitLabelsFr(numberLocale = "fr-FR"): UiKitLabels {
       failed: "Le chargement a échoué.",
       retry: "Réessayer",
     },
+    // 0.68: `useLeaveGuard` (keksdose's unsaved-changes guard, kit round B) — the question
+    // before a Back throws edits away.
+    leaveGuard: {
+      confirm: "Abandonner les modifications non enregistrées\u202f?",
+    },
   };
 }
 

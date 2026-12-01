@@ -1409,3 +1409,13 @@ export type { PresentationModeOptions, PresentationModeState, PresentationModeSt
 // visit (keksdose's use-persisted-search-params, feedback #4).
 export { useRememberedSearchParams, forgetRememberedSearchParams } from "./hooks/use-remembered-search-params";
 export type { RememberedSearchParamsOptions } from "./hooks/use-remembered-search-params";
+// The unsaved-changes guard: Back, a mouse's side button, a reload or a closed tab asks
+// before edits are thrown away (keksdose's use-soft-leave-guard and its three helpers, #48).
+export {
+  useLeaveGuard,
+  useUnsavedGuard,
+  useDirtyReport,
+  warnBeforeUnload,
+  DEFAULT_LEAVE_GUARD_LABELS,
+} from "./hooks/use-leave-guard";
+export type { LeaveGuardOptions, LeaveGuardLabels } from "./hooks/use-leave-guard";

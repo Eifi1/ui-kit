@@ -2143,6 +2143,10 @@ export const GROUPS: ShowcaseGroup[] = [
           "useSearchParamsState",
           "useRememberedSearchParams",
           "forgetRememberedSearchParams",
+          "useLeaveGuard",
+          "useUnsavedGuard",
+          "useDirtyReport",
+          "warnBeforeUnload",
         ],
         Body: () => (
           <>

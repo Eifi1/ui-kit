@@ -2435,6 +2435,11 @@ export function uiKitLabelsIt(numberLocale = "it-IT"): UiKitLabels {
       failed: "Impossibile caricare.",
       retry: "Riprova",
     },
+    // 0.68: `useLeaveGuard` (keksdose's unsaved-changes guard, kit round B) — the question
+    // before a Back throws edits away.
+    leaveGuard: {
+      confirm: "Scartare le modifiche non salvate?",
+    },
   };
 }
 

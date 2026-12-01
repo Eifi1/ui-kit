@@ -1012,6 +1012,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "Modal urlParam — an edit dialog that survives reload",
     "useDialogParam — several dialogs on one param",
     "useRememberedSearchParams — a page looks the way it was left",
+    "useLeaveGuard — Back asks before unsaved edits are thrown away",
     "useSearchParamsState — a filter object in the URL",
     "useSearchParamState — setters called in a row compose",
   ],

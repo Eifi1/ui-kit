@@ -1,4 +1,4 @@
-import { useId, useState, useSyncExternalStore } from "react";
+import { useId, useRef, useState, useSyncExternalStore } from "react";
 import { Link, MemoryRouter, Route, Routes, UNSAFE_LocationContext, useLocation, useNavigate } from "react-router";
 import {
   Button,
@@ -9,6 +9,7 @@ import {
   forgetRememberedSearchParams,
   readStored,
   useDialogParam,
+  useLeaveGuard,
   useRememberedSearchParams,
   useSearchParamState,
   useTabParam,
@@ -39,6 +40,7 @@ export function UrlStateDemo() {
       <EditDialogDemo />
       <SharedDialogParamDemo />
       <RememberedParamsDemo />
+      <LeaveGuardDemo />
     </>
   );
 }
@@ -427,6 +429,90 @@ function RememberedParamsDemo() {
         app&apos;s (a page-memory one on a shared computer) keeps them out of {code("localStorage")}. This specimen runs
         its own router, so the page&apos;s address above is untouched.
       </Note>
+    </Example>
+  );
+}
+
+/* ── useLeaveGuard ───────────────────────────────────────────────────────── */
+
+function LeaveGuardDemo() {
+  // The open editor is a param, as a register's row is: `?row=7` pushed, so Back closes it.
+  const [row, setRow] = useSearchParamState<string | null>("row", null);
+  const [saved, setSaved] = useState("Rent, March");
+  const [draft, setDraft] = useState(saved);
+  const dirty = row !== null && draft !== saved;
+  // The event-time flag, written where the edit happens and cleared at once on a discard —
+  // the guard's listeners read it before the re-render has run.
+  const dirtyRef = useRef(false);
+  useLeaveGuard({
+    active: row !== null,
+    dirty,
+    dirtyRef,
+    param: "row",
+    openKey: row,
+    onLeave: () => {
+      dirtyRef.current = false;
+      setDraft(saved);
+    },
+    onStay: () => setRow(row),
+  });
+  return (
+    <Example
+      label="useLeaveGuard — Back asks before unsaved edits are thrown away"
+      hint="open the row, change the memo, then press the browser's Back (or reload)"
+    >
+      <Row>
+        {row === null ? (
+          <Button variant="secondary" onClick={() => setRow("7")}>
+            Open row 7
+          </Button>
+        ) : (
+          <>
+            <Input
+              aria-label="Memo"
+              value={draft}
+              onChange={(e) => {
+                setDraft(e.target.value);
+                dirtyRef.current = e.target.value !== saved;
+              }}
+            />
+            <Button
+              variant="accent"
+              onClick={() => {
+                dirtyRef.current = false;
+                setSaved(draft);
+                setRow(null);
+              }}
+            >
+              Save
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                dirtyRef.current = false;
+                setDraft(saved);
+                setRow(null);
+              }}
+            >
+              Cancel
+            </Button>
+          </>
+        )}
+      </Row>
+      <div className="mt-3 space-y-2">
+        <QueryReadout extra={[["dirty", String(dirty)]]} />
+        <Note>
+          While the row is open and dirty, {code("useLeaveGuard")} keeps one throwaway entry of the same address on top
+          of it, so the first Back — the browser&apos;s button, the keyboard, a phone&apos;s gesture, a mouse&apos;s
+          side button — stays on the page and asks. Keep editing puts the row back ({code("onStay")}); discard clears
+          the edits ({code("onLeave")}) and goes on back. A reload or a closed tab gets the browser&apos;s own
+          &ldquo;Leave site?&rdquo;. An edit made inside an open dialog or sheet waits for that overlay&apos;s own Back.{" "}
+          {code("useUnsavedGuard(dirty)")} is the reload half alone, {code("useDirtyReport")} an inline editor&apos;s
+          report to the page that guards it, and {code("warnBeforeUnload(when)")} the same outside React. The question
+          is the browser&apos;s {code("confirm")}: the Back has happened by then, and keeping the row open needs the
+          answer at once.
+        </Note>
+      </div>
     </Example>
   );
 }

@@ -2415,6 +2415,11 @@ export function uiKitLabelsHu(numberLocale = "hu-HU"): UiKitLabels {
       failed: "Nem sikerült betölteni.",
       retry: "Újrapróbálás",
     },
+    // 0.68: `useLeaveGuard` (keksdose's unsaved-changes guard, kit round B) — the question
+    // before a Back throws edits away.
+    leaveGuard: {
+      confirm: "Elveti a nem mentett módosításokat?",
+    },
   };
 }
 

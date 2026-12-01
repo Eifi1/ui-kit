@@ -2412,6 +2412,11 @@ export function uiKitLabelsEs(numberLocale = "es-ES"): UiKitLabels {
       failed: "No se pudo cargar.",
       retry: "Reintentar",
     },
+    // 0.68: `useLeaveGuard` (keksdose's unsaved-changes guard, kit round B) — the question
+    // before a Back throws edits away.
+    leaveGuard: {
+      confirm: "¿Descartar los cambios sin guardar?",
+    },
   };
 }
 
