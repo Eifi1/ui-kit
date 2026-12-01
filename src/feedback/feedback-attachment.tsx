@@ -196,15 +196,17 @@ interface FeedbackAttachmentFieldBaseProps {
   /**
    * How files come in (0.66, the AttachButton draft of 2026-11-16):
    *
-   * - `"buttons"` (default): the add button (the file dialog) and, with
-   *   `onCaptureScreenshot`, the capture button beside it — as the field always had.
-   * - `"sheet"`: one {@link AttachButton} in their place, under the add button's word — a
-   *   sheet of tiles on a phone (Camera · Photos · Files · Screenshot), a menu on a desktop.
+   * - `"sheet"` (default since 0.67): one {@link AttachButton} in place of the add and capture
+   *   buttons, under the add button's word — a sheet of tiles on a phone (Camera · Photos ·
+   *   Files · Screenshot), a menu on a desktop.
    *   The Screenshot tile follows the capture button's rule (with a screenshot slot, only
    *   while the slot is empty), every file is checked as before and refused through
    *   `onError`, and the paste stays.
+   * - `"buttons"`: the add button (the file dialog) and, with `onCaptureScreenshot`, the
+   *   capture button beside it — as the field had until 0.66.
    *
-   * Opt-in in 0.66; `"sheet"` becomes the default in 0.67.
+   * Opt-in in 0.66; the default since 0.67 (the AttachButton draft of 2026-11-16, §4).
+   * `"buttons"` keeps the two.
    */
   picker?: "buttons" | "sheet";
   /** `picker="sheet"`: which ways in, of those that apply — keksdose's support chat takes
@@ -400,7 +402,7 @@ function SingleField({
   disabled = false,
   buttonVariant = "secondary",
   buttonSize = "md",
-  picker = "buttons",
+  picker = "sheet",
   sources,
   className,
 }: FeedbackAttachmentFieldSingleProps) {
@@ -561,7 +563,7 @@ function MultipleField({
   disabled = false,
   buttonVariant = "secondary",
   buttonSize = "md",
-  picker = "buttons",
+  picker = "sheet",
   sources,
   className,
 }: FeedbackAttachmentFieldMultipleProps) {
@@ -791,7 +793,7 @@ function RefsField({
   disabledReason: ownDisabledReason,
   buttonVariant = "secondary",
   buttonSize = "md",
-  picker = "buttons",
+  picker = "sheet",
   sources,
   className,
 }: FeedbackAttachmentFieldRefsProps) {

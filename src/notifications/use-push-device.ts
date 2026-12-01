@@ -215,6 +215,9 @@ async function releaseSubscription(unregister: (endpoint: string) => Promise<unk
  * Only an explicit sign-out (Marcel's decision 2 of the 2026-10-30 audit): a session that
  * merely expired keeps its device, and whoever signs back in turns push on again. Since
  * 0.62 a sign-out calls {@link dropPushSubscription}, this without the rejection.
+ *
+ * @internal Package-private since 0.67 (deprecated in 0.66) — not re-exported from the barrel:
+ * {@link dropPushSubscription} is the call, and its tests pin this one's order.
  */
 export async function releaseThisDevicePush(unregister: (endpoint: string) => Promise<unknown>): Promise<boolean> {
   if (!pushSupported()) return false;

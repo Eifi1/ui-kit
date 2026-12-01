@@ -17,6 +17,7 @@ import { QuantityField } from "../quantity-field";
 import { ToggleGroup } from "../toggle-group";
 import { ChoiceField } from "../choice-field";
 import { Slider } from "../slider";
+import { SliderField } from "../slider-field";
 import { CountrySelect } from "../country-select";
 import { CurrencySelect } from "../currency-select";
 import { OneTimeCodeInput } from "../one-time-code-input";
@@ -188,6 +189,9 @@ const SWEEP: Record<SweptField, Make> = {
   AmountInput: (hint, help) => <AmountInput label="Status" value="1" onChange={noop} hint={hint} help={help} />,
   MoneyField: (hint, help) => <MoneyField label="Status" value={1} onCommit={noop} hint={hint} help={help} />,
   Slider: (hint, help) => <Slider label="Status" value={1} min={0} max={10} onChange={noop} hint={hint} help={help} />,
+  SliderField: (hint, help) => (
+    <SliderField label="Status" value={1} min={0} max={10} onChange={noop} hint={hint} help={help} />
+  ),
   CurrencySelect: (hint, help) => <CurrencySelect label="Status" value="CHF" onChange={noop} hint={hint} help={help} />,
   CountrySelect: (hint, help) => <CountrySelect label="Status" value="CH" onChange={noop} hint={hint} help={help} />,
   LanguageSelect: (hint, help) => <LanguageSelect label="Status" value="en" onChange={noop} hint={hint} help={help} />,

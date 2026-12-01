@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 
 // `@eifi1/ui-kit/testing/react` (0.50) — helpers that drive the kit's components through
 // Testing Library, from an app's own test suite.
@@ -55,4 +55,43 @@ export async function rowMenuAction(
   const title = trigger.getAttribute("aria-label") ?? trigger.textContent ?? "";
   const menu = await screen.findByRole("dialog", { name: title });
   return within(menu).getByRole("button", { name: action });
+}
+
+/**
+ * Wait, inside act(), until the page has stopped changing: until the DOM has been still for
+ * two turns of the event loop, and at most twenty turns (kit round A, A16 — Kurvenschmiede's
+ * and Staunlabor's `test/settle.ts`).
+ *
+ * A mocked request answers a few microtasks after it is made, TanStack Query hands the
+ * answer on one `setTimeout(0)` later, and one answer may start the next request. A test that
+ * asserts before all of that has landed asserts on a page that is still loading — for a test
+ * that something is ABSENT, a test that cannot fail — and what lands afterwards lands outside
+ * act(), which React reports on the console (`watchActWarnings` makes that a failure).
+ *
+ * A test that waits for something it can name should name it (`findBy*`, `waitFor`). This is
+ * for the rest: after a render whose requests decide what the test then checks is not there,
+ * and in the teardown before `cleanup()`. It needs real timers: under fake ones a teardown
+ * unmounts at once.
+ */
+export async function settled(): Promise<void> {
+  let changes = 0;
+  const observer = new MutationObserver((records) => (changes += records.length));
+  observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
+  try {
+    for (let turn = 0, quiet = 0; turn < 20 && quiet < 2; turn += 1) {
+      const before = changes;
+      // One act() per turn, not one around the loop: React queues the updates made inside
+      // act() and draws them when it ends, so under a single act() the page never changed
+      // while it was watched, and a chain (an answer that starts the next request, an effect
+      // that schedules the next step) landed one step and went on outside act().
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+      // The records the observer has not delivered yet count too.
+      changes += observer.takeRecords().length;
+      quiet = changes === before ? quiet + 1 : 0;
+    }
+  } finally {
+    observer.disconnect();
+  }
 }

@@ -189,8 +189,8 @@ interface FeedbackDialogBaseProps<C extends string = string> {
   attachmentButtonSize?: ButtonSize;
   /**
    * The attachment field's `picker` (0.66): `"sheet"` offers the ways in as one sheet of
-   * sources rather than a row of buttons. Opt-in; left out, the field's default
-   * (`"buttons"`). Handed through unchanged, in both `attachments` modes.
+   * sources rather than a row of buttons — the field's default since 0.67; `"buttons"` keeps
+   * the add and capture buttons. Handed through unchanged, in both `attachments` modes.
    */
   picker?: "buttons" | "sheet";
   /** The attachment field's `sources` (0.66): which ways in it offers, in order. Left out,

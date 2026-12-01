@@ -2213,17 +2213,6 @@ export function uiKitLabelsFr(numberLocale = "fr-FR"): UiKitLabels {
       clear: "Effacer",
       clearName: (field) => (field ? `Effacer la suggestion pour «\u202f${field}\u202f»` : "Effacer la suggestion"),
     },
-    // 0.55: keksdose's reviewed words (price_pool.reconsent.*) without its price pool.
-    consentAgain: {
-      agree: "Accepter",
-      notNow: "Pas maintenant",
-      changesToggle: "Voir ce qui a changé",
-      wordingToggle: "Afficher le texte complet, avant et maintenant",
-      beforeHeading: "Jusqu’ici",
-      nowHeading: "Désormais",
-      removed: "Supprimé\u00a0:",
-      added: "Ajouté\u00a0:",
-    },
     // 0.55: keksdose's reviewed headings (changelog.section_*) where it had one.
     releaseNotes: {
       version: (version) => `v${version}`,
@@ -2442,6 +2431,31 @@ export function uiKitLabelsFr(numberLocale = "fr-FR"): UiKitLabels {
           `${email} est responsable de cette équipe\u202f; seul un administrateur peut changer cela.`,
         manager_removed_by_admin: "Seul un administrateur retire le responsable d’une équipe.",
       },
+    },
+    // 0.67: `describeApiFailure` (kit round A, A14). The words it shares with `accountFailure`
+    // are that namespace's; the rest is Kurvenschmiede's reviewed `error.status`.
+    apiFailure: {
+      offline: "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
+      timeout: "Le serveur a mis trop de temps à répondre. Veuillez réessayer.",
+      sessionEnded: "Votre session a pris fin. Veuillez vous reconnecter.",
+      forbidden: "Vous n’êtes pas autorisé à effectuer cette action.",
+      notFound: "Cet élément n’existe plus — quelqu’un l’a peut-être supprimé.",
+      conflict: "Quelqu’un d’autre l’a modifié avant vous.",
+      tooLarge: "Ce fichier est trop volumineux.",
+      rateLimited,
+      server: "Une erreur s’est produite sur le serveur. Veuillez réessayer plus tard.",
+      rejected: (status) => `Le serveur a refusé la requête (${status}).`,
+      withId: (message, id) => `${message} (référence ${id})`,
+      andMore: (message, count) => `${message} — et ${n(count)} ${plural(count, "autre problème", "autres problèmes")}`,
+      failed: "Cela n’a pas fonctionné. Veuillez réessayer.",
+    },
+    // 0.67: `QueryState` and `CardPending` (kit round A, A17) — the error boundary's and the
+    // feedback page's words for the same two cards.
+    queryState: {
+      offlineTitle: "Vous êtes hors ligne",
+      offlineHint: "Une connexion est nécessaire. Le chargement reprendra dès que vous serez de retour en ligne.",
+      failed: "Le chargement a échoué.",
+      retry: "Réessayer",
     },
   };
 }

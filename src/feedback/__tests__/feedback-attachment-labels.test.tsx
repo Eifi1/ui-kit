@@ -26,7 +26,7 @@ describe("FeedbackAttachmentField labels", () => {
           },
         }}
       >
-        <FeedbackAttachmentField value={null} onChange={() => {}} onCaptureScreenshot={capture} />
+        <FeedbackAttachmentField picker="buttons" value={null} onChange={() => {}} onCaptureScreenshot={capture} />
       </UiKitProvider>,
     );
     expect(screen.getByRole("button", { name: /Bild anhängen/ })).toBeInTheDocument();
@@ -38,6 +38,7 @@ describe("FeedbackAttachmentField labels", () => {
     render(
       <UiKitProvider labels={{ feedbackAttachment: { attachmentCapture: "Screenshot aufnehmen" } }}>
         <FeedbackAttachmentField
+          picker="buttons"
           value={null}
           onChange={() => {}}
           onCaptureScreenshot={capture}
@@ -55,7 +56,11 @@ describe("FeedbackAttachmentField labels", () => {
     vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
     render(
       <UiKitProvider labels={{ feedbackAttachment: { attachmentRemove: "Anhang entfernen" } }}>
-        <FeedbackAttachmentField value={new File(["x"], "a.txt", { type: "text/plain" })} onChange={() => {}} />
+        <FeedbackAttachmentField
+          picker="buttons"
+          value={new File(["x"], "a.txt", { type: "text/plain" })}
+          onChange={() => {}}
+        />
       </UiKitProvider>,
     );
     expect(screen.getByRole("button", { name: "Anhang entfernen" })).toBeInTheDocument();

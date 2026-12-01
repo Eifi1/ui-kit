@@ -2249,17 +2249,6 @@ export function germanLabels(numberLocale: string): UiKitLabels {
       clear: "Entfernen",
       clearName: (field) => (field ? `Vorschlag für „${field}“ entfernen` : "Vorschlag entfernen"),
     },
-    // 0.55: keksdose's reviewed words (price_pool.reconsent.*) without its price pool.
-    consentAgain: {
-      agree: "Zustimmen",
-      notNow: "Nicht jetzt",
-      changesToggle: "Änderungen ansehen",
-      wordingToggle: "Ganzen Wortlaut zeigen, bisher und neu",
-      beforeHeading: "Bisher",
-      nowHeading: "Neu",
-      removed: "Entfernt:",
-      added: "Hinzugefügt:",
-    },
     // 0.55: keksdose's reviewed headings (changelog.section_*) where it had one.
     releaseNotes: {
       version: (version) => `v${version}`,
@@ -2479,6 +2468,32 @@ export function germanLabels(numberLocale: string): UiKitLabels {
         manager_kept_by_admin: (email) => `${email} leitet dieses Team; das ändert nur ein Administrator.`,
         manager_removed_by_admin: "Nur ein Administrator entfernt den Leiter eines Teams.",
       },
+    },
+    // 0.67: `describeApiFailure` (kit round A, A14). The words it shares with `accountFailure`
+    // are that namespace's; the rest is Kurvenschmiede's reviewed `error.status`.
+    apiFailure: {
+      offline: "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+      timeout: "Der Server hat zu lange nicht geantwortet. Bitte versuchen Sie es erneut.",
+      sessionEnded: "Ihre Sitzung ist beendet. Bitte melden Sie sich erneut an.",
+      forbidden: "Das dürfen Sie nicht.",
+      notFound: "Das gibt es nicht mehr — womöglich wurde es gelöscht.",
+      conflict: "Jemand anderes hat das zuerst geändert.",
+      tooLarge: "Diese Datei ist zu groß.",
+      rateLimited,
+      server: "Auf dem Server ist etwas schiefgegangen. Bitte versuchen Sie es später erneut.",
+      rejected: (status) => `Der Server hat das abgelehnt (${status}).`,
+      withId: (message, id) => `${message} (Referenz ${id})`,
+      andMore: (message, count) =>
+        `${message} — und ${n(count)} ${count === 1 ? "weiteres Problem" : "weitere Probleme"}`,
+      failed: "Das hat nicht geklappt. Bitte erneut versuchen.",
+    },
+    // 0.67: `QueryState` and `CardPending` (kit round A, A17) — the error boundary's and the
+    // feedback page's words for the same two cards.
+    queryState: {
+      offlineTitle: "Keine Internetverbindung",
+      offlineHint: "Dafür ist eine Verbindung nötig. Es lädt, sobald Sie wieder online sind.",
+      failed: "Das konnte nicht geladen werden.",
+      retry: "Erneut versuchen",
     },
   };
 }

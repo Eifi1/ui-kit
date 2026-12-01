@@ -332,6 +332,16 @@ export interface DataTableProps<T> {
    */
   rowClassName?: (row: T) => string | undefined;
   /**
+   * The OPEN row (0.67, kit round A, A18) — the one whose `rowKey` equals this, as its detail
+   * stands beside or under the table: drawn in the well with a 1 px line on hover (the
+   * selected-row recipe above, {@link DATA_TABLE_ACTIVE_ROW_CLASS}) and marked
+   * `aria-current="true"`, on the desktop row and the phone card alike. Kurvenschmiede's four
+   * gear tables and keksdose's price book painted it through `rowClassName`, and said it to
+   * no screen reader. `null` or `undefined`: no row is open. Joins the row's own
+   * `rowClassName`.
+   */
+  activeRowId?: string | number | null;
+  /**
    * Extra DOM attributes for a row's container — the `<tr>` on desktop, the
    * `<li>` on mobile. For hooks that have to sit on the row itself rather than
    * inside a cell: guided-tour anchors, analytics ids, e2e selectors. Undefined
@@ -1129,6 +1139,20 @@ import { DEFAULT_PERSIST_PREFIX, useTableState, type TableUrlSync } from "./use-
 import { useMobileReveal } from "./use-mobile-reveal";
 import { GROW_CELL_CLASS, GROW_PEER_CELL_CLASS, useColumnFit } from "./data-table-fit";
 
+/** The open row's look (`activeRowId`): the well, kept on hover, with a 1 px inside line — the
+ *  selected-row recipe `rowClassName` documents, as one spelling (Kurvenschmiede's
+ *  `SELECTED_ROW`). */
+export const DATA_TABLE_ACTIVE_ROW_CLASS =
+  "bg-surface-2 hover:bg-surface-2 hover:outline hover:-outline-offset-1 hover:outline-strong";
+
+/** A row's attributes with `aria-current` when it is the open one. */
+function withCurrent(
+  attrs: Record<string, string | undefined> | undefined,
+  current: boolean,
+): Record<string, string | undefined> | undefined {
+  return current ? { ...attrs, "aria-current": "true" } : attrs;
+}
+
 /**
  * rowMatches for one column's filter state, the text filter's query folded once (0.52
  * code review, data-table-filters.ts): folded again for every row it tested, a 5000-row
@@ -1154,6 +1178,7 @@ export function DataTable<T>({
   expandedRow,
   isExpanded,
   rowClassName,
+  activeRowId,
   rowAttributes,
   paginated = true,
   empty,
@@ -1210,6 +1235,9 @@ export function DataTable<T>({
   footerLabel,
   footer: footerProp,
 }: DataTableProps<T>) {
+  // The open row (`activeRowId`), compared as the row keys are, as strings.
+  const activeKey = activeRowId === null || activeRowId === undefined ? undefined : String(activeRowId);
+  const isActiveRow = (key: string | number) => activeKey !== undefined && String(key) === activeKey;
   const compact = density === "compact";
   const minimal = chrome === "minimal";
   const columnSettings = columnSettingsProp ?? !minimal;
@@ -1982,8 +2010,8 @@ export function DataTable<T>({
         expanded={expanded}
         expansion={expanded ? openedRowContent(row) : null}
         opensRow={opensRow}
-        className={rowClassName?.(row)}
-        attrs={rowAttributes?.(row)}
+        className={cn(rowClassName?.(row), isActiveRow(key) && DATA_TABLE_ACTIVE_ROW_CLASS) || undefined}
+        attrs={withCurrent(rowAttributes?.(row), isActiveRow(key))}
         interactive={!!onRowClick}
         href={mobileCardLinkable || mobileCardStretched ? rowHref?.(row) : undefined}
         swipeActionsFor={swipeActionsFor}
@@ -2614,8 +2642,10 @@ export function DataTable<T>({
                         rowsFocusable={rowsFocusable}
                         rowInteractive={!!onRowClick || !!selection}
                         tabbable={key === tabRowKey}
-                        className={rowClassName?.(row)}
-                        attrs={rowAttributes?.(row)}
+                        className={
+                          cn(rowClassName?.(row), isActiveRow(key) && DATA_TABLE_ACTIVE_ROW_CLASS) || undefined
+                        }
+                        attrs={withCurrent(rowAttributes?.(row), isActiveRow(key))}
                         compact={compact}
                         totalColSpan={totalColSpan}
                         rowDetailsLabel={labels.rowDetails}

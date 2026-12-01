@@ -5,7 +5,7 @@ import { stubPhone } from "../../test/viewport";
 
 /**
  * 0.66: `picker="sheet"` — the field's add and capture buttons as one AttachButton (the
- * AttachButton draft of 2026-11-16, its §4), opt-in until 0.67. The phone is stubbed, so
+ * AttachButton draft of 2026-11-16, its §4), opt-in in 0.66 and the default since 0.67. The phone is stubbed, so
  * the trigger opens the sheet of tiles; a file dialog is a spied `<input>` click and a
  * fired `change`.
  */
@@ -39,8 +39,14 @@ const sheet = () => screen.queryByRole("dialog", { name: "Add attachment" });
 const tileNames = () => Array.from(sheet()!.querySelectorAll("[data-attach-tile]"), (t) => t.textContent);
 
 describe('FeedbackAttachmentField picker="sheet"', () => {
-  it("is opt-in: without it the field keeps its add and capture buttons", () => {
-    render(<FeedbackAttachmentField value={null} onChange={vi.fn()} onCaptureScreenshot={vi.fn()} />);
+  it('is the default since 0.67; picker="buttons" keeps the add and capture buttons', () => {
+    const { unmount } = render(
+      <FeedbackAttachmentField value={null} onChange={vi.fn()} onCaptureScreenshot={vi.fn()} />,
+    );
+    expect(screen.getByRole("button", { name: "Add attachment" })).toHaveAttribute("aria-haspopup", "dialog");
+    expect(screen.queryByRole("button", { name: "Capture screenshot" })).toBeNull();
+    unmount();
+    render(<FeedbackAttachmentField picker="buttons" value={null} onChange={vi.fn()} onCaptureScreenshot={vi.fn()} />);
     expect(screen.getByRole("button", { name: "Add attachment" })).not.toHaveAttribute("aria-haspopup");
     expect(screen.getByRole("button", { name: "Capture screenshot" })).toBeInTheDocument();
   });

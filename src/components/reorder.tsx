@@ -1,5 +1,5 @@
-import { useId, useLayoutEffect, useRef } from "react";
-import type { HTMLAttributes, KeyboardEvent, ReactElement } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
+import type { DragEvent, HTMLAttributes, KeyboardEvent, ReactElement } from "react";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { useAnnounce } from "../hooks/use-announce";
 import { matchesHotkey, parseHotkey } from "../hooks/use-hotkey";
@@ -8,6 +8,7 @@ import { firstTabStop, focusIsLost, tabStops } from "../lib/focus-left";
 import type { RowAction } from "./row-actions";
 import { useWriteLock, type CommitScope } from "./write-lock";
 import { DEFAULT_REORDER_LABELS } from "./reorder-labels";
+import type { DropLineEdge } from "./drop-line";
 
 /* ── Labels ───────────────────────────────────────────────────────────────── */
 
@@ -51,22 +52,61 @@ export interface UseReorderOptions<T> {
    * one: no effect.
    */
   commit?: CommitScope;
+  /**
+   * 0.67 (Kurvenschmiede's segment and ramp lists): a row can ALSO be dragged with a mouse
+   * and dropped above or below another — beside the arrows and the keys, not instead: a
+   * touch browser fires no drag events, and a keyboard or a screen reader has nothing to
+   * drag. A drop is a {@link UseReorderReturn.move}, announced and followed as a button's
+   * move is. A `ListItem` gets it all through `row.props` (its target picks the row up and
+   * takes the drop; it draws the line and fades the dragged row); a row of your own puts
+   * {@link ReorderRow.drag}'s pieces where they belong. Not draggable under a lock that
+   * refuses `commit`.
+   */
+  drag?: boolean;
   labels?: LabelOverride<ReorderLabels>;
+}
+
+/** What makes a row draggable with `drag` on — the drag source's handlers. */
+export type ReorderDragHandleProps = Pick<HTMLAttributes<HTMLElement>, "draggable" | "onDragStart" | "onDragEnd">;
+/** What makes a row a place to drop on with `drag` on. */
+export type ReorderDropZoneProps = Pick<HTMLAttributes<HTMLElement>, "onDragOver" | "onDragLeave" | "onDrop">;
+
+/** One row's drag, from {@link ReorderRow.drag} (0.67): for a row that is not a `ListItem`. */
+export interface ReorderDrag {
+  /** On what picks the row up: the row itself, or a grip in it. */
+  handleProps: ReorderDragHandleProps;
+  /** On what a dragged row is dropped onto — the row's box: the half of it under the
+   *  pointer says above or below. Only this list's own rows are taken. */
+  zoneProps: ReorderDropZoneProps;
+  /** This row is the one being dragged: draw it faded. */
+  dragging: boolean;
+  /**
+   * Where the dragged row would land, drawn on this row with {@link DropLine}: along its
+   * top edge (`before`), or along the last row's bottom edge for the end (`after`). One
+   * row draws it at a time. `null` on the others, while no drag is over the list, and
+   * where a drop would leave the row where it is.
+   */
+  dropLine: DropLineEdge | null;
 }
 
 /** What {@link ReorderRow.props} spreads onto a `ListItem` (or any row with a target). */
 export interface ReorderRowProps {
   /**
-   * Alt+ArrowUp and Alt+ArrowDown on the row's target. A row that takes `targetProps`
-   * of its own merges them: `targetProps={{ ...row.props.targetProps, draggable: true }}`.
+   * Alt+ArrowUp and Alt+ArrowDown on the row's target, and with `drag` the drag's
+   * handlers (it picks the row up and takes the drop). A row that takes `targetProps` of
+   * its own merges them: `targetProps={{ ...row.props.targetProps, id: "x" }}`.
    */
-  targetProps: Pick<HTMLAttributes<HTMLElement>, "onKeyDown">;
+  targetProps: Pick<HTMLAttributes<HTMLElement>, "onKeyDown"> & Partial<ReorderDragHandleProps & ReorderDropZoneProps>;
   /** The two keys, announced on the target as Tabs' Delete is. */
   "aria-keyshortcuts": string;
   /** Which list, and which row in it: where the focus goes when the control it was on
    *  is gone after a move. */
   "data-reorder-list": string;
   "data-reorder-key": string;
+  /** With `drag`: the line `ListItem` draws ({@link ReorderDrag.dropLine}). Absent without. */
+  dropLine?: DropLineEdge | null;
+  /** With `drag`: this row is being dragged, and `ListItem` fades it. Absent without. */
+  dragging?: boolean;
 }
 
 /** One row's moves, from {@link UseReorderReturn.row}. */
@@ -89,6 +129,8 @@ export interface ReorderRow {
   actions: [RowAction, RowAction];
   /** Spread onto the row: `<ListItem {...row.props} … />`. See {@link ReorderRowProps}. */
   props: ReorderRowProps;
+  /** With `drag` (0.67): the drag's pieces, for a row of your own. Absent without. */
+  drag?: ReorderDrag;
 }
 
 export interface UseReorderReturn {
@@ -111,6 +153,9 @@ const UP = parseHotkey("Alt+ArrowUp", false);
 const DOWN = parseHotkey("Alt+ArrowDown", false);
 /** `aria-keyshortcuts` spells keys as `KeyboardEvent.key` does, space-separated. */
 const SHORTCUTS = "Alt+ArrowUp Alt+ArrowDown";
+/** What a drag carries: Firefox starts no drag with nothing on the transfer. Not
+ *  `text/plain`, which a text field the row is dropped into would paste. */
+const DRAG_TYPE = "application/x-eifi1-reorder";
 
 interface PendingMove {
   key: string;
@@ -129,7 +174,7 @@ interface PendingMove {
  * row's {@link RowActions}, and Alt+ArrowUp / Alt+ArrowDown on the row (0.58, keksdose's
  * shopping list, SL-10). No drag and drop: a pair of buttons works with a thumb, a
  * keyboard and a screen reader alike, and a drag works with a mouse only (a row's
- * `targetProps` can still carry one, and its drop calls {@link UseReorderReturn.move}).
+ * 0.67's `drag` adds one beside them, whose drop is a {@link UseReorderReturn.move}).
  *
  *     const reorder = useReorder({ items, rowKey: (i) => i.id, onReorder: save, commit: true });
  *     <List>
@@ -167,6 +212,7 @@ export function useReorder<T>({
   rowKey,
   onReorder,
   commit,
+  drag = false,
   labels: labelsProp,
 }: UseReorderOptions<T>): UseReorderReturn {
   const labels = useKitLabels("reorder", DEFAULT_REORDER_LABELS, labelsProp);
@@ -175,6 +221,11 @@ export function useReorder<T>({
   const listId = useId();
   const pending = useRef<PendingMove | null>(null);
   const keyAt = (index: number) => String(rowKey(items[index]!));
+  // The dragged row by its key, not its place: a refetch mid-drag may move it.
+  const [dragged, setDragged] = useState<string | null>(null);
+  // The gap the pointer names, as an index into the list as rendered (dragged row in it).
+  const [gap, setGap] = useState<number | null>(null);
+  const draggedAt = dragged === null ? -1 : items.findIndex((item) => String(rowKey(item)) === dragged);
 
   const move = (from: number, to: number) => {
     const last = items.length - 1;
@@ -209,11 +260,67 @@ export function useReorder<T>({
     if (focusIsLost()) followFocus(asked, listId);
   });
 
+  const endDrag = () => {
+    setDragged(null);
+    setGap(null);
+  };
+  /** Where a row dropped into `before` lands: an index into the list WITHOUT it, which is
+   *  what `move(from, to)` takes. The two differ by one for every gap below the row's own
+   *  place — the arithmetic a drop gets wrong for exactly half its drops. */
+  const landing = (before: number) => before - (before > draggedAt ? 1 : 0);
+  const gapAt = (index: number, event: DragEvent<HTMLElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    return index + (event.clientY - box.top > box.height / 2 ? 1 : 0);
+  };
+  // One row draws the line: the one the dragged row would land above, or the last for the
+  // end. None for a drop that changes nothing.
+  const lineGap = draggedAt >= 0 && gap !== null && landing(gap) !== draggedAt ? gap : null;
+
+  const dragOf = (index: number): ReorderDrag => ({
+    handleProps: {
+      draggable: !lock.locked,
+      onDragStart: (event) => {
+        const transfer = event.dataTransfer;
+        if (transfer) {
+          transfer.effectAllowed = "move";
+          transfer.setData(DRAG_TYPE, keyAt(index));
+        }
+        setDragged(keyAt(index));
+      },
+      onDragEnd: endDrag,
+    },
+    zoneProps: {
+      onDragOver: (event) => {
+        // Another list's row, a file, a link: not a drop this list takes.
+        if (draggedAt < 0) return;
+        event.preventDefault();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+        setGap(gapAt(index, event));
+      },
+      onDragLeave: (event) => {
+        // Into one of its own children is still over it.
+        if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return;
+        setGap((was) => (was === index || was === index + 1 ? null : was));
+      },
+      onDrop: (event) => {
+        if (draggedAt < 0) return;
+        event.preventDefault();
+        // From the drop's own place, not the last dragover's render.
+        const to = landing(gapAt(index, event));
+        endDrag();
+        move(draggedAt, to);
+      },
+    },
+    dragging: draggedAt === index,
+    dropLine: lineGap === index ? "before" : lineGap === items.length && index === items.length - 1 ? "after" : null,
+  });
+
   const row = (index: number): ReorderRow => {
     const canMoveUp = index > 0;
     const canMoveDown = index < items.length - 1;
     const moveUp = () => move(index, index - 1);
     const moveDown = () => move(index, index + 1);
+    const rowDrag = drag ? dragOf(index) : null;
     return {
       canMoveUp,
       canMoveDown,
@@ -239,6 +346,7 @@ export function useReorder<T>({
       ],
       props: {
         targetProps: {
+          ...(rowDrag && { ...rowDrag.handleProps, ...rowDrag.zoneProps }),
           onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
             const up = matchesHotkey(e.nativeEvent, UP);
             if (!up && !matchesHotkey(e.nativeEvent, DOWN)) return;
@@ -255,7 +363,9 @@ export function useReorder<T>({
         "aria-keyshortcuts": SHORTCUTS,
         "data-reorder-list": listId,
         "data-reorder-key": keyAt(index),
+        ...(rowDrag && { dropLine: rowDrag.dropLine, dragging: rowDrag.dragging }),
       },
+      ...(rowDrag && { drag: rowDrag }),
     };
   };
 

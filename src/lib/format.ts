@@ -58,6 +58,13 @@ interface BaseOptions {
 /** The options every number formatter shares (money and percent carry their own unit). */
 export interface FormatNumberBaseOptions extends BaseOptions {
   digits?: FormatDigits;
+  /**
+   * At most this many significant digits, trailing zeros dropped — a number as a reader
+   * would write it (0.67, kit round A, A18): 0.000123456 → "0.0001235", 123456 → "123,500",
+   * 2.5 → "2.5" at `4`. Kurvenschmiede's and Staunlabor's `formatSig`, for a computed figure
+   * whose size the call site cannot know. Takes over from `digits`. 1–21.
+   */
+  significant?: number;
   /** Compact notation: 12 400 → "12K". */
   compact?: boolean;
   /** `"exceptZero"` for a change ("+3", "−3", "0"). Default: the minus only. */
@@ -146,7 +153,9 @@ function digitOptions(digits: FormatDigits | undefined): Intl.NumberFormatOption
 
 function numberOptions(o: FormatNumberBaseOptions): Intl.NumberFormatOptions {
   return {
-    ...digitOptions(o.digits),
+    ...(o.significant !== undefined
+      ? { maximumSignificantDigits: Math.min(Math.max(Math.round(o.significant), 1), 21) }
+      : digitOptions(o.digits)),
     ...(o.compact ? { notation: "compact" } : null),
     ...(o.signDisplay ? { signDisplay: o.signDisplay } : null),
     ...o.options,
@@ -233,6 +242,60 @@ export function formatNumber(value: FormattableNumber, options: FormatNumberOpti
   if (n === undefined) return options.empty ?? EMPTY_FORMATTED_VALUE;
   const figure = formatWithMinus(numberFormatter(options.locale, numberOptions(options)), n, options.minus);
   return options.unit ? `${figure}${UNIT_SEPARATOR}${options.unit}` : figure;
+}
+
+const SUPERSCRIPT_DIGITS: Readonly<Record<string, string>> = {
+  "-": "⁻",
+  "0": "⁰",
+  "1": "¹",
+  "2": "²",
+  "3": "³",
+  "4": "⁴",
+  "5": "⁵",
+  "6": "⁶",
+  "7": "⁷",
+  "8": "⁸",
+  "9": "⁹",
+};
+
+/** A whole number in superscript digits, the exponent of a power of ten: `-17` → "⁻¹⁷"
+ *  (0.67, A18; Staunlabor's `superscript`). One table, so a figure, a gap and a log axis's
+ *  decades write the same signs. */
+export function superscriptNumber(exponent: number): string {
+  return [...String(Math.trunc(exponent))].map((ch) => SUPERSCRIPT_DIGITS[ch] ?? ch).join("");
+}
+
+/** What {@link formatPowerOfTen} takes. */
+export interface FormatPowerOfTenOptions extends BaseOptions {
+  /** The mantissa's fraction digits. Default 1: "3.2·10⁻⁹". */
+  digits?: number;
+  /** The minus of a negative mantissa — {@link FormatNumberBaseOptions.minus}. */
+  minus?: MinusStyle;
+}
+
+/**
+ * A number as a power of ten, as a reader writes it (0.67, A18; Staunlabor's
+ * `formatPowerOfTen`): "3.2·10⁻⁹", the mantissa in `locale`; a plain power as one, "10⁻⁴"
+ * (never "1.0·10⁻⁴"); zero as "0". For figures that span a dozen orders of magnitude, which
+ * fixed digits cannot show.
+ */
+export function formatPowerOfTen(value: FormattableNumber, options: FormatPowerOfTenOptions = {}): string {
+  const n = toFormattable("formatPowerOfTen", value);
+  if (n === undefined) return options.empty ?? EMPTY_FORMATTED_VALUE;
+  if (n === 0) return formatNumber(0, { locale: options.locale, digits: 0 });
+  const digits = Math.min(Math.max(Math.trunc(options.digits ?? 1), 0), 20);
+  let exponent = Math.floor(Math.log10(Math.abs(n)));
+  let mantissa = Number((n / 10 ** exponent).toFixed(digits));
+  // 9.96 at one digit rounds to 10.0: one more power, and the mantissa from 1.
+  if (Math.abs(mantissa) >= 10) {
+    exponent += 1;
+    mantissa = Number((n / 10 ** exponent).toFixed(digits));
+  }
+  const power = `10${superscriptNumber(exponent)}`;
+  if (Math.abs(mantissa) === 1) {
+    return mantissa < 0 ? `${options.minus === "ascii" ? "-" : "\u2212"}${power}` : power;
+  }
+  return `${formatNumber(mantissa, { locale: options.locale, digits, minus: options.minus })}·${power}`;
 }
 
 /** An amount of `currency` (ISO 4217) in `locale`: "CHF 1’234.50", "1.234,50 €". */

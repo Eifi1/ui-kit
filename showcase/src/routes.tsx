@@ -85,6 +85,7 @@ const ChipsToggles = lazySection(() => import("./sections/chips-toggles"), "Chip
 const Fields = lazySection(() => import("./sections/fields"), "Fields");
 const FormsRhf = lazySection(() => import("./sections/forms-rhf"), "FormsRhf");
 const Choices = lazySection(() => import("./sections/choices"), "Choices");
+const SliderFieldDemo = lazySection(() => import("./sections/choices"), "SliderFieldDemo");
 const TimeInputDemo = lazySection(() => import("./sections/number-time-demo"), "TimeInputDemo");
 const FileInputs = lazySection(() => import("./sections/file-inputs"), "FileInputs");
 const ComboboxDemo = lazySection(() => import("./sections/combobox"), "ComboboxDemo");
@@ -145,6 +146,7 @@ const ToastsDemo = lazySection(() => import("./sections/toast-demo"), "ToastsDem
 const DescriptionTableMore = lazySection(() => import("./sections/description-table-more"), "DescriptionTableMore");
 const DisclosureMore = lazySection(() => import("./sections/disclosure-more-demo"), "DisclosureMore");
 const IntegerTicksDemo = lazySection(() => import("./sections/series-chart-ticks-keys"), "IntegerTicksDemo");
+const LogAxesDemo = lazySection(() => import("./sections/series-chart-ticks-keys"), "LogAxesDemo");
 const KeyboardPointsDemo = lazySection(() => import("./sections/series-chart-ticks-keys"), "KeyboardPointsDemo");
 const RowBudgetDemo = lazySection(() => import("./sections/series-chart-thin-demo"), "RowBudgetDemo");
 const DialogOpenDemo = lazySection(() => import("./sections/dialog-open-demo"), "DialogOpenDemo");
@@ -216,6 +218,8 @@ const ServerWake018Demo = lazySection(() => import("./sections/server-wake-018-d
 const SessionRefresh034Demo = lazySection(() => import("./sections/session-refresh-034-demo"), "SessionRefresh034Demo");
 const HotkeyDemo = lazySection(() => import("./sections/states-012-demo"), "HotkeyDemo");
 const StatesDemo = lazySection(() => import("./sections/states-012-demo"), "StatesDemo");
+const QueryState067Demo = lazySection(() => import("./sections/query-state"), "QueryState067Demo");
+const ApiFailure067Demo = lazySection(() => import("./sections/query-state"), "ApiFailure067Demo");
 const ErrorBoundary013Demo = lazySection(() => import("./sections/error-boundary-013-demo"), "ErrorBoundary013Demo");
 const PieChartDemo = lazySection(() => import("./sections/pie-chart-demo"), "PieChartDemo");
 const HeatmapRampDemo = lazySection(() => import("./sections/heatmap-012-demo"), "HeatmapRampDemo");
@@ -766,6 +770,7 @@ export const GROUPS: ShowcaseGroup[] = [
           "Checkbox",
           "Switch",
           "Slider",
+          "SliderField",
           "SwatchPicker",
           "IconPicker",
           "ChoiceCard",
@@ -777,6 +782,7 @@ export const GROUPS: ShowcaseGroup[] = [
         Body: () => (
           <>
             <Choices />
+            <SliderFieldDemo />
             <SelectionDemo />
             <ActionCardDemo />
             <TileRadioGroup022Demo />
@@ -1140,6 +1146,12 @@ export const GROUPS: ShowcaseGroup[] = [
           "LoadingState",
           "ErrorBoundary",
           "ServerWakeNotice",
+          "QueryState",
+          "CardPending",
+          "UnreadyCard",
+          "isQueryUnready",
+          "describeApiFailure",
+          "useDescribeApiFailure",
         ],
         Body: () => (
           <>
@@ -1156,6 +1168,8 @@ export const GROUPS: ShowcaseGroup[] = [
             <SessionRefresh034Demo />
             <StatesDemo />
             <LoadingState016Demo />
+            <QueryState067Demo />
+            <ApiFailure067Demo />
             <ErrorBoundary013Demo />
           </>
         ),
@@ -1211,7 +1225,7 @@ export const GROUPS: ShowcaseGroup[] = [
         blurb:
           "The row every app draws by hand — a button, a link or a record, with its actions beside it — the row of a menu, and the bar a selection of rows brings up.",
         icon: ListChecks,
-        components: ["List", "ListItem", "useReorder", "useRowLeaves", "MenuItem", "BulkActionBar"],
+        components: ["List", "ListItem", "useReorder", "DropLine", "useRowLeaves", "MenuItem", "BulkActionBar"],
         Body: () => (
           <>
             <ListsMenus />
@@ -1344,11 +1358,17 @@ export const GROUPS: ShowcaseGroup[] = [
           "LegendColumn",
           "LegendGroup",
           "facingAxes",
+          "logAxis",
+          "logX",
+          "log10Value",
+          "decadeTicks",
+          "formatDecade",
         ],
         Body: () => (
           <>
             <SeriesChartDemo />
             <IntegerTicksDemo />
+            <LogAxesDemo />
             <RowBudgetDemo />
           </>
         ),
@@ -1725,6 +1745,7 @@ export const GROUPS: ShowcaseGroup[] = [
           "useLastVisitedPage",
           "readLastVisitedPage",
           "safeNextPath",
+          "exactPath",
           "DemoStart",
           "DemoBanner",
           "useDemoCountdown",
@@ -1769,8 +1790,6 @@ export const GROUPS: ShowcaseGroup[] = [
           "LegalFooter",
           "LegalAcceptCheckbox",
           "LegalChangeNotice",
-          "ConsentAgainNotice",
-          "DEFAULT_CONSENT_AGAIN_LABELS",
           "LEGAL_SKELETON",
           "useNoIndex",
           "OneTimeCodeInput",
@@ -2083,6 +2102,8 @@ export const GROUPS: ShowcaseGroup[] = [
         icon: Percent,
         components: [
           "formatNumber",
+          "formatPowerOfTen",
+          "superscriptNumber",
           "formatMoney",
           "formatPercent",
           "formatDate",

@@ -108,31 +108,6 @@ describe("SortStrip", () => {
     expect(onChange).toHaveBeenLastCalledWith(null);
   });
 
-  it("still answers onPick, the deprecated name, when there is no onChange", () => {
-    const onPick = vi.fn();
-    render(<SortStrip options={OPTIONS} value="available" dir="desc" onPick={onPick} onFlip={() => {}} />);
-    fireEvent.change(screen.getByRole("combobox", { name: "Sort by" }), { target: { value: "name" } });
-    expect(onPick).toHaveBeenCalledWith("name");
-  });
-
-  it("calls onChange alone when given both", () => {
-    const onChange = vi.fn();
-    const onPick = vi.fn();
-    render(
-      <SortStrip
-        options={OPTIONS}
-        value="available"
-        dir="desc"
-        onChange={onChange}
-        onPick={onPick}
-        onFlip={() => {}}
-      />,
-    );
-    fireEvent.change(screen.getByRole("combobox", { name: "Sort by" }), { target: { value: "name" } });
-    expect(onChange).toHaveBeenCalledWith("name");
-    expect(onPick).not.toHaveBeenCalled();
-  });
-
   it("takes a ref to its root", () => {
     const ref = createRef<HTMLDivElement>();
     render(<SortStrip ref={ref} options={OPTIONS} value="name" dir="asc" onChange={() => {}} onFlip={() => {}} />);

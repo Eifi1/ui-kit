@@ -22,9 +22,14 @@
 // A second rule, `pending-not-disabled` (0.66, refactor audit 2026-11-22 INP-1), is offered
 // but not in `recommended`, so a kit update does not fail an app's lint on its own: an app
 // turns it on with `"@eifi1/ui-kit/pending-not-disabled": "error"`. See its module.
+//
+// A third, `text-size` (0.67, kit round A, A15), IS in `recommended`: a px font size or an
+// arbitrary px media variant in a class string, the `no-restricted-syntax` selectors all four
+// apps had copied byte for byte since 0.32 — so every app is at zero already.
 import { pendingNotDisabled, type PendingNotDisabledRule } from "./pending-not-disabled";
 import { findRoleClasses } from "./role-utilities";
 import { ROLE_UTILITIES } from "./role-utilities.generated";
+import { textSize, type TextSizeRule } from "./text-size";
 
 interface Position {
   line: number;
@@ -134,14 +139,19 @@ const VERSION = typeof __UI_KIT_VERSION__ === "string" ? __UI_KIT_VERSION__ : "0
 /** Spelled out, self-reference included, so a typed config (`defineConfig`, `tseslint.config`) takes it. */
 interface UiKitEslintPlugin {
   meta: { name: string; version: string; namespace: string };
-  rules: { "role-utilities": RoleUtilitiesRule; "pending-not-disabled": PendingNotDisabledRule };
+  rules: {
+    "role-utilities": RoleUtilitiesRule;
+    "pending-not-disabled": PendingNotDisabledRule;
+    "text-size": TextSizeRule;
+  };
   configs: {
-    /** The rule as an error, on every file the app's other config objects lint but its tests. */
+    /** `role-utilities` and `text-size` as errors, on every file the app's other config
+     *  objects lint but its tests. */
     recommended: {
       name: string;
       ignores: string[];
       plugins: { "@eifi1/ui-kit": UiKitEslintPlugin };
-      rules: { "@eifi1/ui-kit/role-utilities": "error" };
+      rules: { "@eifi1/ui-kit/role-utilities": "error"; "@eifi1/ui-kit/text-size": "error" };
     };
   };
 }
@@ -152,13 +162,13 @@ const recommended: UiKitEslintPlugin["configs"]["recommended"] = {
   // is gone (keksdose's cleared-status-toggle.test.tsx does, three times).
   ignores: ["**/__tests__/**", "**/*.test.*", "**/*.spec.*"],
   plugins: {} as UiKitEslintPlugin["configs"]["recommended"]["plugins"],
-  rules: { "@eifi1/ui-kit/role-utilities": "error" },
+  rules: { "@eifi1/ui-kit/role-utilities": "error", "@eifi1/ui-kit/text-size": "error" },
 };
 
 /** The flat-config plugin: add `configs.recommended`, or register it under `@eifi1/ui-kit`. */
 const plugin: UiKitEslintPlugin = {
   meta: { name: "@eifi1/ui-kit", version: VERSION, namespace: "@eifi1/ui-kit" },
-  rules: { "role-utilities": roleUtilities, "pending-not-disabled": pendingNotDisabled },
+  rules: { "role-utilities": roleUtilities, "pending-not-disabled": pendingNotDisabled, "text-size": textSize },
   configs: { recommended },
 };
 recommended.plugins["@eifi1/ui-kit"] = plugin;

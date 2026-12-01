@@ -21,6 +21,7 @@ import * as currencies from "../currencies";
 import * as testing from "../testing";
 import * as testingReact from "../testing/react";
 import * as eslintPlugin from "../eslint";
+import * as vitePlugins from "../vite";
 import * as i18nDeCh from "../i18n/locales/de-CH";
 import * as i18nEn from "../i18n/locales/en";
 import * as i18nEs from "../i18n/locales/es";
@@ -416,7 +417,22 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // the scroll margin of the headings PageContents' new `variant="bar"` jumps to.
   // 0.66.3 (+1, Kurvenschmiede in Hungarian, via `/shell`): `TopBarSignIn`, the signed-out
   // "Sign in" that turns into its icon where its words do not fit.
-  ["@eifi1/ui-kit", barrel, 1041],
+  // 0.67 (+1, kit round A, A13): `routerLink`, react-router's Link as the provider's link,
+  // the line all four apps had written.
+  // 0.67 (+3, kit round A, A14): `describeApiFailure`, `useDescribeApiFailure` and
+  // `DEFAULT_API_FAILURE_LABELS` — a failed request to the app's API as one sentence.
+  // 0.67 (+5, kit round A, A17): `QueryState`, `CardPending`, `UnreadyCard`, `isQueryUnready`
+  // and `DEFAULT_QUERY_STATE_LABELS` — a read with nothing to draw, never the empty state.
+  // 0.67 (+1, here and in /shell; A18): `exactPath`, one page as a PathPattern.
+  // 0.67 (+2, A18): `formatPowerOfTen` and `superscriptNumber`, beside formatNumber's new
+  // `significant` (Staunlabor's and Kurvenschmiede's formatSig and powers of ten).
+  // 0.67 (+5, via /chart; A18): the logarithmic axes' helpers.
+  // 0.67 (+1, A19): `SliderField`, the slider with its typed number.
+  // 0.67 (−7, the 0.66 deprecations removed): `isQuietFocus`, `focusIsLost`, `focusFirst`,
+  // `returnFocus`, `TRANSLATION_REVIEW_SWIPE_ACTIONS`, `releaseThisDevicePush`, and (via
+  // /feedback) `FEEDBACK_SWIPE_ACTIONS`; (−2) `ConsentAgainNotice` and
+  // `DEFAULT_CONSENT_AGAIN_LABELS`, with the `consentAgain` namespace.
+  ["@eifi1/ui-kit", barrel, 1051],
   // 0.8.0 series-chart marks (+5 here and in the barrel): `anchoredBand`,
   // `visibleSeries`, `seriesLegendEntries`, `axisExtent`, `defaultZoomAxes`.
   // 0.15.4: `resolveTooltipPlacement` (+1 here and in the barrel).
@@ -425,7 +441,9 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.53 (−4, breaking): what 0.52 deprecated — `EDGE_MIN_CONTRAST`, `CHART_INK_HEX`,
   // `resolveTooltipPlacement`, `STROKE_PATTERNS` (API-4).
   // 0.55 (+1 here and in the barrel): `LegendedSeriesChart`.
-  ["@eifi1/ui-kit/chart", chart, 51],
+  // 0.67 (+5, here and in the barrel; A18): `log10Value`, `decadeTicks`, `formatDecade`,
+  // `logAxis`, `logX` — the logarithmic axes Kurvenschmiede and Staunlabor each carried.
+  ["@eifi1/ui-kit/chart", chart, 56],
   // 0.22.0: DEFAULT_DATA_TABLE_SORT_LABELS, the phone sort control's words (+1).
   // 0.35.0: `resolveDataTableLabels` and `missingDataTableLabels` removed (R1, API-6a) (−2).
   // 0.46.1: `swipePlanRowActions`, the desktop swipe column's derivation (keksdose N3) (+1).
@@ -452,7 +470,8 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.61: `useFeedbackPublicPage`, `FeedbackPublicPage` — the public page assembled once
   // (§14) (+2 here and in the barrel).
   // 0.66: `isFeedbackBulkPatch` (+1 here and in the barrel).
-  ["@eifi1/ui-kit/feedback", feedback, 100],
+  // 0.67 (−1): `FEEDBACK_SWIPE_ACTIONS`, deprecated in 0.66.
+  ["@eifi1/ui-kit/feedback", feedback, 99],
   // 0.53 (−3, breaking): what 0.52 deprecated — `SEARCH_TIER_POINTS`, `matchEntries`,
   // `normalizeSearchText` (API-4).
   ["@eifi1/ui-kit/search", search, 6],
@@ -476,7 +495,8 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.60 (−1, breaking): `PaletteMenu`, deprecated in 0.59 (see the barrel).
   // 0.66 (+2): `TopBarNav`, `DEFAULT_TOP_BAR_NAV_LABELS` (see the barrel).
   // 0.66.3 (+1): `TopBarSignIn` (see the barrel).
-  ["@eifi1/ui-kit/shell", shell, 53],
+  // 0.67 (+1, kit round A, A18): `exactPath`, one page and none beneath it as a PathPattern.
+  ["@eifi1/ui-kit/shell", shell, 54],
   // 0.43.0 (+9): the tours page (see the barrel).
   // 0.43.0 (+3): `resetTourProgress`, `doneCount`, `earnedPoints` (build review, see the barrel).
   // 0.44.0 (+1): `completeTour` (§9.2, see the barrel).
@@ -521,7 +541,8 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // `useSharedComputerIdleSignOut`.
   // 0.66 (+2, refactor audit 2026-11-22, DUP-4): `randomUuid` and `uuid5Sync`, the ids that
   // work over plain http (keksdose's and kastlan's copies).
-  ["@eifi1/ui-kit/offline", offline, 24],
+  // 0.67 (+1, A19): `useSettledQuery`, an answer once the inputs held still.
+  ["@eifi1/ui-kit/offline", offline, 25],
   // 0.63 (docs/auth-harmonization.md §12.9): the account layer's frontend half, its first
   // part the session — `createAccountsClient`, `accountStorageEntries`. Standalone: an API of
   // its own, whose later rounds bring TanStack Query hooks the barrel must not reach.
@@ -554,7 +575,8 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // `AccountTeamsSection`, `AccountTeamsPage` and their words, `DEFAULT_ACCOUNT_TEAMS_LABELS`.
   // 0.66 (+1, refactor audit 2026-11-22, API-5): `useAdminActionLog`, the log's query under its
   // own name; `useAdminActions` stays one minor, deprecated.
-  ["@eifi1/ui-kit/accounts", accounts, 64],
+  // 0.67 (−1): `useAdminActions`, deprecated in 0.66 for `useAdminActionLog`.
+  ["@eifi1/ui-kit/accounts", accounts, 63],
   // 0.46.0: local-first phase 3 (docs/local-first-harmonization.md §2.3) — `createSyncDb`,
   // `SYNC_DB_STORES`, `createSyncEngine`, `DEFAULT_HOLD_CODES`, `DEFAULT_SYNC_BACKOFF_MS`,
   // `syncEngineFor`, `releaseSyncEngine`, `useSyncWorker`, `useSyncStatus`, `useSyncQuery` and the
@@ -593,13 +615,21 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.35 (+1): `setViewportWidth`, a live resize of the active stub (keksdose's 0.34 report).
   // 0.50.1 (+1): `tourStepContext`, a step context for a test (keksdose N4).
   // 0.64 (+1, Kurvenschmiede): `stubDocumentNavigation`.
-  ["@eifi1/ui-kit/testing", testing, 9],
+  // 0.67 (+10, kit round A, A16): `watchActWarnings`, `stubJsdomGaps`, `mockApi`, `MockResponse`,
+  // and the catalogue checks `catalogueKeyGaps`, `cataloguePlaceholderMismatches`,
+  // `catalogueTextEntries`, `dottedCatalogueKeys`, `informalAddress`, `INFORMAL_ADDRESS`.
+  ["@eifi1/ui-kit/testing", testing, 19],
   // 0.50: `rowMenuAction`, the row "⋯" opener (keksdose's test/row-menu.ts). Its own entry:
   // it needs Testing Library, and `/testing` reaches no package.
-  ["@eifi1/ui-kit/testing/react", testingReact, 1],
+  // 0.67 (+1, kit round A, A16): `settled`, wait until the page has stopped changing.
+  ["@eifi1/ui-kit/testing/react", testingReact, 2],
   // 0.35: the ESLint plugin, its `default` export only (`role-utilities`, KS Q6): an app's
   // lint config imports it in Node, so it imports nothing else of the kit.
   ["@eifi1/ui-kit/eslint", eslintPlugin, 1],
+  // 0.67 (kit round A, A20): the Node helpers for an app's vite.config.ts — `flagSubset`,
+  // `CURRENCY_FLAG_COUNTRIES`, `kitManualChunks`, `KIT_VENDOR_CHUNKS`, `firstWaveGuard`,
+  // `firstWaveProblems`.
+  ["@eifi1/ui-kit/vite", vitePlugins, 6],
   // 0.18.0: the only German left (see the history above); `uiKitLabelsDeCh` (+1).
   ["@eifi1/ui-kit/i18n/de-CH", i18nDeCh, 2],
   // 0.17.0: `uiKitLabelsEn(numberLocale)`, the English defaults with grouped counts
@@ -632,6 +662,8 @@ const STANDALONE = new Set([
   "@eifi1/ui-kit/testing/react",
   // Lint tooling, the same.
   "@eifi1/ui-kit/eslint",
+  // Build tooling (0.67), the same.
+  "@eifi1/ui-kit/vite",
   ...ENTRIES.map(([name]) => name).filter((name) => name.startsWith("@eifi1/ui-kit/i18n/")),
 ]);
 

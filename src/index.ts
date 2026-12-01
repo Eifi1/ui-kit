@@ -36,30 +36,12 @@ export {
 export { prefersReducedMotion } from "./lib/reduced-motion";
 // 0.58: focus that is not a request to open anything — the kit's tours and LineItems' Add
 // move the focus this way. `focusQuietly` for an app's own focus move (keksdose's split
-// editor), `isQuietFocus` for an app's own open-on-focus control to honour the kit's.
-export {
-  focusQuietly,
-  /** @deprecated 0.66 — none: no app reads it, the kit's controls ask it themselves; removed in 0.67 */
-  isQuietFocus,
-} from "./lib/quiet-focus";
-// 0.59 (keksdose 846423e6, which carried private copies): where the focus goes when the
-// control holding it leaves the page, by the kit's own rules — `focusIsLost` (it fell to
-// <body>), `focusFirst` (to the first candidate that takes it), and `returnFocus`, the whole
-// rule an overlay closing or a removed control follows. A row leaving a list: `useRowLeaves`.
-// Off the barrel in 0.67 (refactor audit 2026-11-22, API-3): keksdose took `useRowLeaves`
-// instead, and no app reads the three; the module keeps them for the kit.
-export {
-  /** @deprecated 0.66 — `useRowLeaves` for a row leaving a list; removed in 0.67 */
-  focusIsLost,
-  /** @deprecated 0.66 — `useRowLeaves` for a row leaving a list; removed in 0.67 */
-  focusFirst,
-  /** @deprecated 0.66 — `useRowLeaves` for a row leaving a list; removed in 0.67 */
-  returnFocus,
-} from "./lib/focus-left";
-export type {
-  /** @deprecated 0.66 — none, with `returnFocus`; removed in 0.67 */
-  FocusReturn,
-} from "./lib/focus-left";
+// editor). `isQuietFocus` left the barrel in 0.67 (deprecated in 0.66): the kit's controls ask
+// it themselves, and no app read it.
+export { focusQuietly } from "./lib/quiet-focus";
+// 0.59's `focusIsLost`, `focusFirst`, `returnFocus` and `FocusReturn` left the barrel in 0.67
+// (deprecated in 0.66, refactor audit 2026-11-22, API-3): a row leaving a list is
+// `useRowLeaves`, and lib/focus-left keeps the three for the kit's own overlays.
 // Save a fetched Blob as a download, and read the name a Content-Disposition asks for
 // (`filename*` first) — 0.34, KS U5; the kit's own three downloads use them.
 export { saveBlob, filenameFromDisposition } from "./lib/download";
@@ -158,9 +140,9 @@ export {
   groupTranslationRows,
   unreviewedRows,
   reviewUndo,
-  // 0.26: swipe bindings for an app's Settings → Interaction (keksdose #377 rework).
-  /** @deprecated 0.66 — `createSwipeSettingsStore` with `TRANSLATION_REVIEW_SWIPE_SURFACE`; removed in 0.67 */
-  TRANSLATION_REVIEW_SWIPE_ACTIONS,
+  // 0.26: swipe bindings for an app's Settings → Interaction (keksdose #377 rework). The ids,
+  // `TRANSLATION_REVIEW_SWIPE_ACTIONS`, left the barrel in 0.67: `createSwipeSettingsStore`
+  // with `TRANSLATION_REVIEW_SWIPE_SURFACE` holds them.
   DEFAULT_TRANSLATION_REVIEW_SWIPE,
   translationReviewSwipePlan,
 } from "./lib/translation-review";
@@ -669,12 +651,19 @@ export * from "./components/list";
 // the focus kept on the moved row and the move announced.
 export { useReorder, DEFAULT_REORDER_LABELS } from "./components/reorder";
 export type {
+  ReorderDrag,
+  ReorderDragHandleProps,
+  ReorderDropZoneProps,
   ReorderLabels,
   ReorderRow,
   ReorderRowProps,
   UseReorderOptions,
   UseReorderReturn,
 } from "./components/reorder";
+// 0.67 (Kurvenschmiede): useReorder's `drag`, and the line a dragged row would land on for
+// a row that is not a ListItem.
+export { DropLine } from "./components/drop-line";
+export type { DropLineEdge, DropLineProps } from "./components/drop-line";
 // 0.59 (keksdose 846423e6): the focus when a row LEAVES its list — a ticked item folded into
 // "Done" — goes to the same control in the next row, else the previous, else a fallback.
 export { useRowLeaves } from "./hooks/use-row-leaves";
@@ -687,6 +676,32 @@ export * from "./components/breadcrumbs";
 // The one inline link (kastlan's EntityLink / CellLink / legal and source links), through
 // `<UiKitProvider linkComponent>`. Named: the file also holds the kit's internal link picker.
 export { TextLink } from "./components/text-link";
+// The provider's router link, the line all four apps wrote (0.67, A13).
+export { routerLink } from "./components/router-link";
+// A failed request to the app's own API as one sentence (0.67, A14): Kurvenschmiede's
+// `apiErrorMessage`, which all four apps had in some form.
+export { describeApiFailure, useDescribeApiFailure, DEFAULT_API_FAILURE_LABELS } from "./lib/api-failure";
+export type { ApiFailureLabels, DescribeApiFailureOptions } from "./lib/api-failure";
+// A slider with its typed number beside it (0.67, A19): Kurvenschmiede's SliderField, which
+// Staunlabor copied.
+export { SliderField } from "./components/slider-field";
+export type { SliderFieldProps } from "./components/slider-field";
+// A read with nothing to draw — offline, failed with a Try again, loading — never the empty
+// state (0.67, A17): keksdose's QueryState and CardPending, kastlan's useQueryGate.
+export {
+  QueryState,
+  CardPending,
+  UnreadyCard,
+  isQueryUnready,
+  DEFAULT_QUERY_STATE_LABELS,
+} from "./components/query-state";
+export type {
+  QueryStateProps,
+  CardPendingProps,
+  UnreadyCardProps,
+  QueryStateQuery,
+  QueryStateLabels,
+} from "./components/query-state";
 export type {
   TextLinkProps,
   TextLinkRenderProps,
@@ -777,18 +792,9 @@ export type {
   LegalSectionOwner,
   LegalDisclaimerVariant,
 } from "./components/legal-page";
-// 0.55 (keksdose's price pool, consent-again-notice.tsx): a consent asked again after its
-// text changed — the card where it stays, the banner where it waits; the subject is the app's.
-// Deprecated in 0.66, removed in 0.67 (refactor audit 2026-11-22, API-3): keksdose's pool
-// asks nothing again since 2026-11-08, and no other app asked. The tags are on the module's
-// declarations, which go with it.
-export { ConsentAgainNotice, DEFAULT_CONSENT_AGAIN_LABELS } from "./components/consent-again-notice";
-export type {
-  ConsentAgainNoticeProps,
-  ConsentAgainCardProps,
-  ConsentAgainBannerProps,
-  ConsentAgainLabels,
-} from "./components/consent-again-notice";
+// 0.55's `ConsentAgainNotice` (a consent asked again after its text changed) and its
+// `consentAgain` words left in 0.67 (deprecated in 0.66, refactor audit 2026-11-22, API-3):
+// keksdose's price pool asks nothing again since 2026-11-08, and no other app asked.
 // 0.58 (keksdose's legal audit, legal decision 10): the in-app half of a change's notice —
 // a banner per announcement from `GET /api/v1/legal/changes` until it takes effect.
 export { LegalChangeNotice } from "./components/legal-change-notice";
@@ -1301,10 +1307,8 @@ export {
   notifyPushSubscriptionChanged,
   pushSupported,
   PushDeviceError,
-  // 0.52 (§10.6, refactor audit 2026-10-30 FLW-2): an explicit sign-out releases this device's push.
-  /** @deprecated 0.66 — `dropPushSubscription`, the same call that never rejects; removed in 0.67 */
-  releaseThisDevicePush,
-  // 0.62 (Marcel 2026-11-13): the same at every sign-out, never rejecting.
+  // 0.62 (Marcel 2026-11-13): every sign-out releases this device's push, never rejecting.
+  // 0.52's `releaseThisDevicePush`, which rejected, left in 0.67.
   dropPushSubscription,
 } from "./notifications/use-push-device";
 export type {

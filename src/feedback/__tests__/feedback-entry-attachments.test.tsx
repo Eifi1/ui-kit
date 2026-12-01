@@ -132,7 +132,9 @@ describe("FeedbackReplyComposer — one file, as the rework note (§12)", () => 
     );
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
     expect(input).not.toHaveAttribute("multiple");
-    expect(screen.getByRole("button", { name: /capture/i })).toBeInTheDocument();
+    // The capture is the attach menu's Screenshot entry (the field's picker defaults to the sheet
+    // since 0.67): one trigger, a menu behind it.
+    expect(screen.getByRole("button", { name: "Add attachment" })).toHaveAttribute("aria-haspopup", "dialog");
     const box = screen.getByRole("textbox", { name: "Write a reply" });
     fireEvent.paste(box, clipboard(picture()));
     fireEvent.change(box, { target: { value: "Like this?" } });

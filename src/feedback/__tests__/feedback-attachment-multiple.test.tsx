@@ -11,7 +11,7 @@ import { FeedbackDialog, type FeedbackMultipleSubmission, type FeedbackSubmissio
 
 /**
  * keksdose N3 (dev#578: "pasted two photos, the second overwrote the first"):
- * `<FeedbackAttachmentField multiple>` and `<FeedbackDialog attachments="multiple">`
+ * `<FeedbackAttachmentField picker="buttons" multiple>` and `<FeedbackDialog picker="buttons" attachments="multiple">`
  * ADD every pick, paste and capture, up to `max`, each a removable chip.
  */
 
@@ -41,7 +41,15 @@ function Harness({
   const [files, setFiles] = useState<File[]>(initial);
   return (
     <>
-      <FeedbackAttachmentField multiple value={files} onChange={setFiles} max={max} onError={onError} accept={accept} />
+      <FeedbackAttachmentField
+        picker="buttons"
+        multiple
+        value={files}
+        onChange={setFiles}
+        max={max}
+        onError={onError}
+        accept={accept}
+      />
       <output data-testid="names">{files.map((f) => f.name).join(",")}</output>
     </>
   );
@@ -132,7 +140,7 @@ describe("FeedbackAttachmentField multiple", () => {
       const [file, setFile] = useState<File | null>(null);
       return (
         <>
-          <FeedbackAttachmentField value={file} onChange={setFile} />
+          <FeedbackAttachmentField picker="buttons" value={file} onChange={setFile} />
           <output data-testid="names">{file?.name ?? ""}</output>
         </>
       );
@@ -165,7 +173,13 @@ describe("FeedbackDialog attachments", () => {
     const onSubmit = vi.fn();
     const shot = png("screenshot.png");
     render(
-      <FeedbackDialog {...base} attachments="multiple" onSubmit={onSubmit} onCaptureScreenshot={async () => shot} />,
+      <FeedbackDialog
+        picker="buttons"
+        {...base}
+        attachments="multiple"
+        onSubmit={onSubmit}
+        onCaptureScreenshot={async () => shot}
+      />,
     );
     expect(screen.getByText("Attachments")).toBeInTheDocument();
     await act(async () => fireEvent.click(screen.getByRole("button", { name: /Capture screenshot/ })));
@@ -186,6 +200,7 @@ describe("FeedbackDialog attachments", () => {
   it("multiple: maxAttachments caps the photos, not the screenshot", async () => {
     render(
       <FeedbackDialog
+        picker="buttons"
         {...base}
         attachments="multiple"
         maxAttachments={1}
@@ -202,7 +217,7 @@ describe("FeedbackDialog attachments", () => {
 
   it("single (the default): submits `attachment`, as before", async () => {
     const onSubmit = vi.fn();
-    render(<FeedbackDialog {...base} onSubmit={onSubmit} />);
+    render(<FeedbackDialog picker="buttons" {...base} onSubmit={onSubmit} />);
     expect(screen.getByText("Attachment")).toBeInTheDocument();
     fireEvent.paste(document, clipboard(png("image.png")));
     fill();
@@ -218,13 +233,13 @@ describe("FeedbackDialog attachments", () => {
 export function typeChecks(single: (d: FeedbackSubmission) => void, many: (d: FeedbackMultipleSubmission) => void) {
   const base = { open: true, onClose: () => {}, categories: [], category: "", onCategoryChange: () => {} };
   return [
-    <FeedbackDialog key="a" {...base} onSubmit={single} />,
-    <FeedbackDialog key="b" {...base} attachments="multiple" onSubmit={many} />,
+    <FeedbackDialog picker="buttons" key="a" {...base} onSubmit={single} />,
+    <FeedbackDialog picker="buttons" key="b" {...base} attachments="multiple" onSubmit={many} />,
     // @ts-expect-error -- a one-file handler cannot take the multiple submission
-    <FeedbackDialog key="c" {...base} attachments="multiple" onSubmit={single} />,
+    <FeedbackDialog picker="buttons" key="c" {...base} attachments="multiple" onSubmit={single} />,
     // @ts-expect-error -- nor the other way round
-    <FeedbackDialog key="d" {...base} onSubmit={many} />,
+    <FeedbackDialog picker="buttons" key="d" {...base} onSubmit={many} />,
     // @ts-expect-error -- `max` belongs to multiple mode
-    <FeedbackAttachmentField key="e" value={null} onChange={() => {}} max={2} />,
+    <FeedbackAttachmentField picker="buttons" key="e" value={null} onChange={() => {}} max={2} />,
   ];
 }

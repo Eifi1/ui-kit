@@ -1,0 +1,107 @@
+/**
+ * A route table for the app's HTTP client (kit round A, A16) — Kurvenschmiede's and
+ * Staunlabor's `test/api-mock.ts`, nine lines apart.
+ *
+ * It stubs the client's `get/post/put/patch/delete` rather than the app's endpoint module, so
+ * a test still runs the real endpoint functions — the paths they build and the shapes they
+ * unwrap. A page test that mocked the endpoint module passes with a typo in a URL.
+ *
+ * Keys are `"<METHOD> <path>"`, matched exactly first, then as a prefix that ends where a path
+ * segment (or the query) does — the longest such key wins — so a route mocked at
+ * `/sessions/1` answers what is beneath it as well. The boundary is the point: a bare
+ * `startsWith` let `/transmissions/1` answer `/transmissions/12` with id 1's body, a page
+ * under test showing the wrong row and passing. A route whose value is an Error rejects with
+ * it ("this one endpoint fails"); a function answers from the request; anything unmatched
+ * rejects loudly — a page quietly rendering an empty state because a request was never
+ * mocked proves nothing.
+ *
+ * Framework-free: pass the runner's `spyOn` (`{ spyOn: vi.spyOn }`) and the runner restores
+ * the methods with its other mocks; without it the methods are replaced and `restore()` puts
+ * them back.
+ */
+
+/** An answer with headers as well as a body. A marked class rather than a `{data, headers}`
+ *  shape, because a real payload is free to have keys called `data` and `headers`. */
+export class MockResponse {
+  constructor(
+    readonly data: unknown,
+    readonly headers: Record<string, string> = {},
+  ) {}
+}
+
+/** A route's answer: a body, a {@link MockResponse}, an Error to reject with, or a function
+ *  of the request answering one of those. */
+export type MockRoute =
+  unknown | ((request: { method: string; url: string; body?: unknown; config?: unknown }) => unknown);
+
+/** `"<METHOD> <path>"` → its answer. */
+export type MockApiRoutes = Record<string, MockRoute>;
+
+const METHODS = ["get", "post", "put", "patch", "delete"] as const;
+type Method = (typeof METHODS)[number];
+
+/** The client, structurally: axios's instance fits as is. */
+export type MockableClient = { [M in Method]: (...args: never[]) => unknown };
+
+/** A runner's `spyOn`, structurally — vitest's and jest's fit. */
+export type SpyOn = (object: never, method: never) => { mockImplementation(implementation: never): unknown };
+
+export interface MockApiOptions {
+  /** The runner's `spyOn`, so it restores the methods with its other mocks. */
+  spyOn?: SpyOn;
+}
+
+export interface MockApi {
+  /** Every request the client was asked for, in order. */
+  calls: Array<{ method: string; url: string; body?: unknown }>;
+  /** Puts the client's methods back (a no-op under the runner's `spyOn`, which restores them). */
+  restore(): void;
+}
+
+/** `mockApi(api, routes)` — see the module. */
+export function mockApi(client: MockableClient, routes: MockApiRoutes, options: MockApiOptions = {}): MockApi {
+  const calls: MockApi["calls"] = [];
+  const lookup = (method: string, url: string): unknown => {
+    const key = `${method} ${url}`;
+    if (Object.prototype.hasOwnProperty.call(routes, key)) return routes[key];
+    const prefix = Object.keys(routes)
+      .filter((candidate) => key.startsWith(`${candidate}/`) || key.startsWith(`${candidate}?`))
+      .sort((a, b) => b.length - a.length)[0];
+    return prefix === undefined ? undefined : routes[prefix];
+  };
+  const handler = (method: string) => {
+    const withBody = method === "POST" || method === "PUT" || method === "PATCH";
+    return async (url: string, ...rest: unknown[]) => {
+      const body = withBody ? rest[0] : undefined;
+      const config = withBody ? rest[1] : rest[0];
+      calls.push(withBody ? { method, url, body } : { method, url });
+      let answer = lookup(method, url);
+      if (typeof answer === "function") answer = (answer as (r: object) => unknown)({ method, url, body, config });
+      if (answer === undefined) throw new Error(`No mock for ${method} ${url}`);
+      if (answer instanceof Error) throw answer;
+      // Headers always, even empty: axios callers read them, and an undefined
+      // `response.headers` throws somewhere far from the cause.
+      if (answer instanceof MockResponse) return { data: answer.data, headers: answer.headers, status: 200 };
+      return { data: answer, headers: {}, status: 200 };
+    };
+  };
+  const undo: Array<() => void> = [];
+  for (const name of METHODS) {
+    const implementation = handler(name.toUpperCase());
+    if (options.spyOn) {
+      options.spyOn(client as never, name as never).mockImplementation(implementation as never);
+    } else {
+      const previous = client[name];
+      (client as Record<Method, unknown>)[name] = implementation;
+      undo.push(() => {
+        (client as Record<Method, unknown>)[name] = previous;
+      });
+    }
+  }
+  return {
+    calls,
+    restore() {
+      for (const step of undo.splice(0)) step();
+    },
+  };
+}

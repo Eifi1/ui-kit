@@ -2171,17 +2171,6 @@ export function uiKitLabelsEs(numberLocale = "es-ES"): UiKitLabels {
       clear: "Borrar",
       clearName: (field) => (field ? `Borrar la sugerencia para «${field}»` : "Borrar la sugerencia"),
     },
-    // 0.55: keksdose's words (price_pool.reconsent.*), translated; it ships no Spanish.
-    consentAgain: {
-      agree: "Aceptar",
-      notNow: "Ahora no",
-      changesToggle: "Ver qué ha cambiado",
-      wordingToggle: "Mostrar el texto completo, antes y ahora",
-      beforeHeading: "Hasta ahora",
-      nowHeading: "A partir de ahora",
-      removed: "Eliminado:",
-      added: "Añadido:",
-    },
     // 0.55: keksdose's headings (changelog.section_*), translated; it ships no Spanish.
     releaseNotes: {
       version: (version) => `v${version}`,
@@ -2397,6 +2386,31 @@ export function uiKitLabelsEs(numberLocale = "es-ES"): UiKitLabels {
           `${email} es responsable de este equipo; solo un administrador puede cambiarlo.`,
         manager_removed_by_admin: "Solo un administrador quita al responsable de un equipo.",
       },
+    },
+    // 0.67: `describeApiFailure` (kit round A, A14). The words it shares with `accountFailure`
+    // are that namespace's; the rest is Kurvenschmiede's reviewed `error.status`.
+    apiFailure: {
+      offline: "No se puede conectar con el servidor. Compruebe su conexión e inténtelo de nuevo.",
+      timeout: "El servidor ha tardado demasiado en responder. Inténtelo de nuevo.",
+      sessionEnded: "Su sesión ha terminado. Inicie sesión de nuevo.",
+      forbidden: "No tiene permiso para hacer eso.",
+      notFound: "Eso ya no existe; puede que alguien lo haya eliminado.",
+      conflict: "Otra persona lo modificó antes.",
+      tooLarge: "El archivo es demasiado grande.",
+      rateLimited,
+      server: "Algo ha fallado en el servidor. Inténtelo de nuevo más tarde.",
+      rejected: (status) => `El servidor lo rechazó (${status}).`,
+      withId: (message, id) => `${message} (referencia ${id})`,
+      andMore: (message, count) => `${message} — y ${n(count)} ${plural(count, "problema más", "problemas más")}`,
+      failed: "No ha funcionado. Inténtelo de nuevo.",
+    },
+    // 0.67: `QueryState` and `CardPending` (kit round A, A17) — the error boundary's and the
+    // feedback page's words for the same two cards.
+    queryState: {
+      offlineTitle: "Sin conexión",
+      offlineHint: "Se necesita conexión. Se cargará en cuanto vuelva a estar en línea.",
+      failed: "No se pudo cargar.",
+      retry: "Reintentar",
     },
   };
 }

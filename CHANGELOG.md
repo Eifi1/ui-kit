@@ -21,6 +21,47 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 (commit-and-tag-version); write the entry in the commit, not here.
 
 
+## [0.67.0](https://github.com/Eifi1/ui-kit/compare/v0.66.4...v0.67.0) (2026-12-01)
+
+### ⚠ BREAKING CHANGES
+
+* ConsentAgainNotice, DEFAULT_CONSENT_AGAIN_LABELS, the
+  ConsentAgain* types and UiKitLabels.consentAgain are gone.
+* the names above are gone from @eifi1/ui-kit,
+  @eifi1/ui-kit/feedback and @eifi1/ui-kit/accounts.
+* **feedback:** without `picker`, the field draws the AttachButton; an
+  app test that clicked "Capture screenshot" opens "Add attachment" and
+  picks "Screenshot".
+
+### Added
+
+* **chart:** logarithmic axes and grid="strong" for SeriesChart ([734e276](https://github.com/Eifi1/ui-kit/commit/734e2766cbba3dee79582de12b2d385646e348b3))
+* **data-table:** activeRowId, the open row drawn and told ([3d120ac](https://github.com/Eifi1/ui-kit/commit/3d120acb09241c3b58af3a3ed9e9d167008d1b78))
+* **errors:** describeApiFailure, a failed API request as one sentence ([0764523](https://github.com/Eifi1/ui-kit/commit/07645231bff0b523ca7eda754e1a5aeba7b9e716))
+* **eslint:** text-size rule in recommended, the selectors all apps copied ([e73f390](https://github.com/Eifi1/ui-kit/commit/e73f39034de1459be1f9bfb1eb3812fdda2bde6d))
+* **feedback:** the attachment field's picker defaults to the sheet ([81feeb3](https://github.com/Eifi1/ui-kit/commit/81feeb352a74d3c31c8d597927f22311a85413ed))
+* **format:** significant digits, powers of ten, superscript exponents ([9c6e42d](https://github.com/Eifi1/ui-kit/commit/9c6e42dc24d1fba4380da9028b048431f569a90d))
+* **links:** export routerLink, the provider link all four apps wrote ([2e0e03d](https://github.com/Eifi1/ui-kit/commit/2e0e03da0ff17767151a299fe21b37308f7a9d7f))
+* **number-field:** onCommit typed by nullable ([850361f](https://github.com/Eifi1/ui-kit/commit/850361f6c7e337f42799145a573357ef0c4e48f6))
+* **paths:** exactPath, one page and none beneath it as a PathPattern ([609f6f5](https://github.com/Eifi1/ui-kit/commit/609f6f5af3b202e92527e96ce64914f311b30920))
+* **reorder:** useReorder's drag — a mouse can drag a row too; DropLine ([6bd54c1](https://github.com/Eifi1/ui-kit/commit/6bd54c17e522ef1ff1e8af621aed1656db814fb9))
+* **session-refresh:** renew the access token ahead, so a burst is not sent twice ([0ea4185](https://github.com/Eifi1/ui-kit/commit/0ea4185c1d3ee3a5b0547f6780152eaae09e0007))
+* **slider-field:** SliderField and useSettledQuery, the explainer pair ([e3dd2f1](https://github.com/Eifi1/ui-kit/commit/e3dd2f1f6c9b4b43a0d7c7642cfc4bb3b40a4749))
+* **stat-tile:** labelCase="as-written" keeps a symbol's case ([2d6631a](https://github.com/Eifi1/ui-kit/commit/2d6631a641ffc57fdaf61be1416dcc0a7aeca33c))
+* **states:** QueryState, CardPending, UnreadyCard — never the empty state ([aed4698](https://github.com/Eifi1/ui-kit/commit/aed46980c15c10aa0100892363c172e18c5dac2c))
+* **testing:** settled, the act() guard, jsdom gaps, mockApi, catalogue checks ([5c41d6f](https://github.com/Eifi1/ui-kit/commit/5c41d6f7b540c949df31b234507b05d2dc5190c6))
+* **tooling:** the repo scripts every app copied, as kit bins ([61ed81e](https://github.com/Eifi1/ui-kit/commit/61ed81e80c246e099cc567e091e818d0e3113f90))
+* **vite:** @eifi1/ui-kit/vite — flagSubset, kitManualChunks, firstWaveGuard ([0f72b59](https://github.com/Eifi1/ui-kit/commit/0f72b5945a5ad06d3347df0eb7f781d901c40e36))
+
+### Fixed
+
+* **reorder:** ReorderRow's drag is optional, absent without the option ([d0430d4](https://github.com/Eifi1/ui-kit/commit/d0430d4d35e01083740184756d8a8bcf8d40e93d))
+
+### Changed
+
+* remove ConsentAgainNotice and the consentAgain namespace ([64c51a6](https://github.com/Eifi1/ui-kit/commit/64c51a6bfae7e0fe6cbcbf1c261833618bb044a9))
+* remove the 0.66 deprecations from the surface ([45e819d](https://github.com/Eifi1/ui-kit/commit/45e819d86b669b92dbb5c047b03bd17b55136e50))
+
 ## [0.66.4](https://github.com/Eifi1/ui-kit/compare/v0.66.3...v0.66.4) (2026-11-30)
 
 ### Fixed

@@ -99,8 +99,8 @@ new RuleTester({
 });
 
 describe("the plugin", () => {
-  it("offers the rule, and leaves the recommended config as it was", () => {
+  it("offers the rule, and keeps it out of the recommended config", () => {
     expect(rule).toBeDefined();
-    expect(Object.keys(plugin.configs.recommended.rules)).toEqual(["@eifi1/ui-kit/role-utilities"]);
+    expect(Object.keys(plugin.configs.recommended.rules)).not.toContain("@eifi1/ui-kit/pending-not-disabled");
   });
 });

@@ -37,6 +37,12 @@
  * Since 0.55, {@link watchSessionElsewhere} beside it: the session ending in ANOTHER tab,
  * or while this page sat in the back/forward cache (kastlan reuse audit 2026-11-02,
  * proposal 6).
+ *
+ * Since 0.67, **renewing ahead** (kit round A, A12): a request about to go out with a token
+ * that runs out within `renewAheadMs` waits for the flight first and goes out with the
+ * renewal. keksdose's production showed why (2026-11-30): after a pause the whole burst of
+ * a page opening went out with the expired token — 11 of 15 requests answered 401, then
+ * went again — which doubled the burst a cold server instance had to take.
  */
 
 import type { AxiosLikeInstance, ServerWakeAxiosConfig } from "./server-wake";
@@ -106,6 +112,24 @@ export interface SessionRefreshOptions<R extends SessionRenewal> {
   backoffMs?: readonly number[];
   /** Each attempt is cut off after this, and its `signal` aborted. Default 15 000. */
   timeoutMs?: number;
+  /**
+   * Renew a token this long before it runs out (0.67): a request about to go out with a
+   * token that runs out sooner, or has run out, joins the flight first — or starts it — and
+   * goes out with the renewal, so the burst after a pause is not answered 401 and sent
+   * twice. `0` turns it off. Default 60 000.
+   *
+   * Once per token: a renewal ahead that comes to nothing (offline, a 5xx, no refresh
+   * token) leaves the requests to the 401 path, as before. A token the server has just
+   * issued that already looks due — the device's clock runs ahead, or a shared device's
+   * session is about to end — turns it off for the tab, so it never renews on every request.
+   */
+  renewAheadMs?: number;
+  /**
+   * When a token runs out, in milliseconds since the epoch, or `null` when that cannot be
+   * told; a `null` token is never renewed ahead. Default: the JWT's `exp` claim, which all
+   * the apps' access tokens carry (server-kit `access_claims`). Read on the device's clock.
+   */
+  expiresAt?: (token: string) => number | null;
 }
 
 /** What `session.refresh()` resolves (§11.4), by `result`:
@@ -195,6 +219,28 @@ export function isTransientRefreshFailure(error: unknown): boolean {
   return typeof error === "object" && error !== null && (error as Record<symbol, unknown>)[TRANSIENT] === true;
 }
 
+// ── Renewing ahead ────────────────────────────────────────────────────────────
+
+/**
+ * A JWT's `exp`, in milliseconds since the epoch; `null` for anything that is no JWT or
+ * carries no numeric `exp`. Reads the payload only — the signature is the server's to check.
+ *
+ * @internal Package-private — not re-exported from the barrel: the default of
+ * {@link SessionRefreshOptions.expiresAt}.
+ */
+export function jwtExpiresAt(token: string): number | null {
+  const payload = token.split(".")[1];
+  if (!payload || typeof atob !== "function") return null;
+  try {
+    const base64 = payload.replace(/-/g, "+").replace(/_/g, "/");
+    const claims: unknown = JSON.parse(atob(base64 + "=".repeat((4 - (base64.length % 4)) % 4)));
+    const exp = typeof claims === "object" && claims !== null ? (claims as { exp?: unknown }).exp : undefined;
+    return typeof exp === "number" && Number.isFinite(exp) ? exp * 1000 : null;
+  } catch {
+    return null;
+  }
+}
+
 // ── The flight ────────────────────────────────────────────────────────────────
 
 /** A flight's result, as the interceptor needs it: `"ended"` keeps the session it ended. */
@@ -215,6 +261,10 @@ interface Engine {
   isSignedOutStep(url: string, config?: { baseURL?: string }): boolean;
   join(): Promise<Flight<SessionRenewal>>;
   end(token: string | null, demo: boolean): void;
+  /** Before a request goes out: wait for a renewal when its token is due (0.67). */
+  ahead(url: string, config: { baseURL?: string }): Promise<void>;
+  /** Whether a renewal ahead found this token's session definitively over (0.67). */
+  endedAhead(token: string | null): boolean;
 }
 
 const engines = new WeakMap<SessionRefresh<SessionRenewal>, Engine>();
@@ -272,7 +322,14 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
  * isDemo, onEnded })`, then {@link attachSessionRefresh}`(api, session)`. One per tab.
  */
 export function createSessionRefresh<R extends SessionRenewal>(options: SessionRefreshOptions<R>): SessionRefresh<R> {
-  const { attempts = 3, backoffMs = [1000, 3000], timeoutMs = 15_000 } = options;
+  const {
+    attempts = 3,
+    backoffMs = [1000, 3000],
+    timeoutMs = 15_000,
+    renewAheadMs = 60_000,
+    expiresAt = jwtExpiresAt,
+  } = options;
+  const signedOutStep = options.isSignedOutStep ?? isSignedOutStep;
   // An empty string is no token: the stamp and the flight compare tokens, and "" against
   // `null` must not read as a change of session.
   const token = () => options.currentToken() || null;
@@ -319,7 +376,24 @@ export function createSessionRefresh<R extends SessionRenewal>(options: SessionR
     if (outcome === "definitive") return { result: "ended", token: noted };
     if (outcome === "retry" || outcome === "transient") return { result: "transient" };
     options.store(outcome.renewal);
+    // A token the server has just issued that is already due: the device's clock runs
+    // ahead, or the session is near its end (a shared device's absolute limit). Renewing
+    // ahead would renew on every request from now on.
+    if (due(outcome.renewal.token)) aheadOff = true;
     return { result: "renewed", renewal: outcome.renewal };
+  };
+
+  /** Renewing ahead is off for this tab: see {@link SessionRefreshOptions.renewAheadMs}. */
+  let aheadOff = renewAheadMs <= 0;
+  /** The token a renewal ahead was last started for: once per token. */
+  let triedAhead: string | null = null;
+  /** The token whose renewal ahead was definitively refused: its request's 401 ends the
+   *  session without asking the server a second time. */
+  let endedAheadFor: string | null = null;
+  const due = (value: string) => {
+    if (aheadOff) return false;
+    const at = expiresAt(value);
+    return at !== null && at - Date.now() <= renewAheadMs;
   };
 
   let flight: Promise<Flight<R>> | null = null;
@@ -344,13 +418,26 @@ export function createSessionRefresh<R extends SessionRenewal>(options: SessionR
   engines.set(session, {
     token,
     isDemo: () => options.isDemo(),
-    isSignedOutStep: options.isSignedOutStep ?? isSignedOutStep,
+    isSignedOutStep: signedOutStep,
     join,
     end(endedToken, demo) {
       if (ended && ended.token === endedToken) return;
       ended = { token: endedToken };
       options.onEnded({ demo });
     },
+    async ahead(url, config) {
+      const now = token();
+      if (now === null || options.isDemo() || signedOutStep(url, config) || !due(now)) return;
+      // A flight already in the air is joined, whoever started it: the rest of a burst waits
+      // for the renewal its first request asked for. A new one, once per token and online.
+      if (flight === null) {
+        if (now === triedAhead || isOffline()) return;
+        triedAhead = now;
+      }
+      const outcome = await join();
+      if (outcome.result === "ended") endedAheadFor = outcome.token;
+    },
+    endedAhead: (value) => value !== null && value === endedAheadFor,
   });
   return session;
 }
@@ -468,7 +555,12 @@ export function attachSessionRefresh<C extends SessionRefreshAxiosConfig, R exte
         engine.end(now, false);
         throw error;
       }
-      // 5. The flight.
+      // 5. The flight — unless a renewal ahead has just been refused for this very token
+      // (0.67): the server would only say so again.
+      if (engine.endedAhead(now)) {
+        engine.end(now, false);
+        throw error;
+      }
       const flight = await engine.join();
       if (flight.result === "changed") continue;
       if (flight.result === "ended") {
@@ -486,7 +578,10 @@ export function attachSessionRefresh<C extends SessionRefreshAxiosConfig, R exte
   };
 
   const request = instance.interceptors.request.use(
-    (config) => {
+    async (config) => {
+      // Renew ahead first (0.67), so the stamp — and the app's own interceptor, which axios
+      // runs after this last-attached one — read the renewed token.
+      await engine.ahead(config.url ?? "", config as { baseURL?: string });
       (config as C & Marked)[STAMP] = engine.token();
       return config;
     },

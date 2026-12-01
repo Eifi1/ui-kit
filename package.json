@@ -1,6 +1,6 @@
 {
   "name": "@eifi1/ui-kit",
-  "version": "0.66.4",
+  "version": "0.67.0",
   "type": "module",
   "description": "App-agnostic shared design system: domain-free React components, theme and tokens.",
   "_sideEffects": "The barrel (src/index.ts) re-exports EVERY component, including components/chart, which statically imports recharts. Without this field a bundler must assume each of those modules has side effects, so it cannot drop the unused ones: importing a Button from '@eifi1/ui-kit' dragged all 433KB of recharts into the consumer's ENTRY chunk, and Keksdose was preloading it on every page load, login included. Nothing in src/ imports for side effects (no bare imports, no CSS imports from JS, no module-level global writes) — the token stylesheet is its own './tokens.css' export — so this is safe. CSS is still listed so any future stylesheet survives. Re-checked when `flag-icons` left `dependencies` and tsup started emitting a `\"use client\"` banner: neither touches this. The flag stylesheet was never imported from JS in the first place (that was the finding), and a directive prologue is a string literal every bundler lifts out before it decides whether a module is inert.",
@@ -55,6 +55,10 @@
     "./eslint": {
       "types": "./dist/eslint/index.d.ts",
       "import": "./dist/eslint/index.js"
+    },
+    "./vite": {
+      "types": "./dist/vite.d.ts",
+      "import": "./dist/vite.js"
     },
     "./testing": {
       "types": "./dist/testing/index.d.ts",
@@ -122,9 +126,9 @@
     "check": "node scripts/check.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build": "node scripts/tsup-quiet.mjs && node scripts/build-dts.mjs && node scripts/fix-esm-extensions.mjs && node scripts/flatten-en.mjs && node scripts/build-pay-page.mjs && node scripts/build-npm-audit.mjs",
+    "build": "node scripts/tsup-quiet.mjs && node scripts/build-dts.mjs && node scripts/fix-esm-extensions.mjs && node scripts/flatten-en.mjs && node scripts/build-pay-page.mjs && node scripts/build-npm-audit.mjs && node scripts/build-tooling.mjs",
     "verify:package": "npm run build && node scripts/verify-package.mjs",
-    "dev": "tsup --watch --onSuccess \"node scripts/build-dts.mjs && node scripts/fix-esm-extensions.mjs && node scripts/flatten-en.mjs && node scripts/build-pay-page.mjs && node scripts/build-npm-audit.mjs\"",
+    "dev": "tsup --watch --onSuccess \"node scripts/build-dts.mjs && node scripts/fix-esm-extensions.mjs && node scripts/flatten-en.mjs && node scripts/build-pay-page.mjs && node scripts/build-npm-audit.mjs && node scripts/build-tooling.mjs\"",
     "dev:showcase": "vite --config showcase/vite.config.ts",
     "build:showcase": "vite build --config showcase/vite.config.ts --logLevel warn",
     "preview:showcase": "vite preview --config showcase/vite.config.ts",
@@ -248,10 +252,16 @@
   "publishConfig": {
     "access": "public"
   },
-  "_bin": "`eifi1-npm-audit` is every repo's dependency audit (npm-audit/bin.mjs over cli.ts, README → The dependency audit): high and critical block, an advisory without a fix is accepted only by id with a reason until a fix ships, never for a runtime dependency; built by scripts/build-npm-audit.mjs into dist/bin, standard library only. `eifi1-pay-page` copies the kit's static pay page (dist/pay/, docs/billing-harmonization.md §14.4) into an app's web build and writes its pay-config.json. Built by scripts/build-pay-page.mjs from pay-page/; it ships inside `dist`, so `files` needs nothing more.",
+  "_bin": "`eifi1-npm-audit` is every repo's dependency audit (npm-audit/bin.mjs over cli.ts, README → The dependency audit): high and critical block, an advisory without a fix is accepted only by id with a reason until a fix ships, never for a runtime dependency; built by scripts/build-npm-audit.mjs into dist/bin, standard library only. `eifi1-pay-page` copies the kit's static pay page (dist/pay/, docs/billing-harmonization.md §14.4) into an app's web build and writes its pay-config.json. Built by scripts/build-pay-page.mjs from pay-page/; it ships inside `dist`, so `files` needs nothing more. The repo tooling the apps copied (0.67, README → Repo tooling): `eifi1-version-sync` (every bumpFiles entry of .versionrc at one version), `eifi1-dead-code` (ts-prune / vulture against a baseline), `eifi1-ui-kit-status` (declared, installed, linked or a local build, the sibling clone's work in flight), and the commit checks `eifi1-commit-msg`, `eifi1-pushed-commits`, `eifi1-commit-range` (shared-workflows' files at the pin, and the kit's range check); built by scripts/build-tooling.mjs, which also copies the commit-and-tag-version updaters to dist/tooling/bump-{init,pyproject,uvlock,package-lock}.cjs.",
   "bin": {
     "eifi1-pay-page": "dist/bin/eifi1-pay-page.mjs",
-    "eifi1-npm-audit": "dist/bin/eifi1-npm-audit.mjs"
+    "eifi1-npm-audit": "dist/bin/eifi1-npm-audit.mjs",
+    "eifi1-version-sync": "dist/bin/eifi1-version-sync.mjs",
+    "eifi1-dead-code": "dist/bin/eifi1-dead-code.mjs",
+    "eifi1-ui-kit-status": "dist/bin/eifi1-ui-kit-status.mjs",
+    "eifi1-commit-msg": "dist/bin/check-commit-msg.cjs",
+    "eifi1-pushed-commits": "dist/bin/check-pushed-commits.cjs",
+    "eifi1-commit-range": "dist/bin/check-commit-range.cjs"
   },
   "main": "./dist/index.js",
   "module": "./dist/index.js",

@@ -32,10 +32,8 @@ export interface SortStripProps extends Omit<ComponentPropsWithRef<"div">, "chil
    *  `sortDescending`. */
   labels?: LabelOverride<DataTableSortLabels>;
   /** A pick in the select: the option's `value`, `null` for "Default order" — the kit's
-   *  `value` + `onChange(value)` (CONTRIBUTING §4). Give this or {@link onPick}. */
-  onChange?: (value: string | null) => void;
-  /** @deprecated 0.66 — `onChange`, the same call under the kit's name; removed in 0.67 */
-  onPick?: (value: string | null) => void;
+   *  `value` + `onChange(value)` (CONTRIBUTING §4). 0.66's `onPick` left in 0.67. */
+  onChange: (value: string | null) => void;
   /** The direction button: the caller turns `dir` round. */
   onFlip: () => void;
 }
@@ -63,13 +61,12 @@ export function SortStrip({
   compact = false,
   labels: labelsProp,
   onChange,
-  onPick,
   onFlip,
   className,
   ...rest
 }: SortStripProps) {
   const selectId = useId();
-  const pick = onChange ?? onPick;
+  const pick = onChange;
   const labels = useKitLabels("dataTable", DEFAULT_DATA_TABLE_LABELS, labelsProp);
   const desc = dir === "desc";
   return (

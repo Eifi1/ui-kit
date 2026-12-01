@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SeriesChart, ToggleGroup } from "@eifi1/ui-kit";
+import { SeriesChart, ToggleGroup, formatNumber, log10Value, logAxis, logX } from "@eifi1/ui-kit";
 import type { SeriesChartHit } from "@eifi1/ui-kit";
 import { Example, Note, OutTable, Row } from "../lib/section";
 import { numberFormat } from "../lib/number-format";
@@ -152,6 +152,50 @@ export function KeyboardPointsDemo() {
           <code className="font-mono">role=&quot;img&quot;</code> to read: ↵ does nothing there.
         </Note>
       </div>
+    </Example>
+  );
+}
+
+/** A first-order low-pass over four decades of frequency: its gain falls a decade per decade
+ *  past the corner — a straight line on log–log axes, a hairline in a corner on linear ones. */
+const BODE = Array.from({ length: 41 }, (_, i) => {
+  const f = 10 ** (i / 10);
+  const gain = 1 / Math.sqrt(1 + (f / 10) ** 2);
+  return { x: log10Value(f), gain: log10Value(gain) };
+});
+
+export function LogAxesDemo() {
+  const [grid, setGrid] = useState<"faint" | "strong">("strong");
+  return (
+    <Example
+      label="Logarithmic axes and the strong grid"
+      hint='the rows carry log₁₀; logAxis and logX tick decades and write 10⁻⁶; grid="strong" for a plot read with a ruler'
+    >
+      <Row>
+        <ToggleGroup<"faint" | "strong">
+          aria-label="Grid"
+          value={grid}
+          onChange={setGrid}
+          options={[
+            { value: "faint", label: "faint" },
+            { value: "strong", label: "strong" },
+          ]}
+        />
+      </Row>
+      <SeriesChart
+        rows={BODE}
+        series={[{ key: "gain", label: "Gain", axis: "gain" }]}
+        axes={[logAxis({ id: "gain", title: "Gain", locale: "en-GB" })]}
+        x={logX({ title: "Frequency (Hz)", locale: "en-GB" })}
+        valueFormat={(v) => formatNumber(10 ** v, { significant: 3, locale: "en-GB" })}
+        grid={grid}
+        height="16rem"
+      />
+      <Note>
+        {"log10Value(v)"} is a gap at or below zero, never −∞. {"decadeTicks"} ticks each decade (with 2× and 5× across
+        three or fewer) and every n-th across many; {"formatDecade"} writes the value between 0.001 and 10 000, a power
+        of ten outside. The tooltip writes the value back, {"10 ** v"}.
+      </Note>
     </Example>
   );
 }

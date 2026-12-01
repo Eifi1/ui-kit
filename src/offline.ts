@@ -54,3 +54,7 @@ export {
 // a persisted cache keeps it for offline reading — keksdose's hook, for every app.
 export { useFeedbackCommentsQuery, feedbackCommentsQueryKey } from "./offline/feedback-comments-query";
 export type { UseFeedbackCommentsQueryOptions } from "./offline/feedback-comments-query";
+// 0.67 (kit round A, A19): a server's answer once the inputs held still, the last answer kept on
+// screen meanwhile — Staunlabor's useSettledQuery, which Kurvenschmiede wrote inline three times.
+export { useSettledQuery } from "./offline/settled-query";
+export type { SettledQueryOptions } from "./offline/settled-query";

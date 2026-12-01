@@ -2065,17 +2065,6 @@ export function uiKitLabelsZh(numberLocale = "zh-CN"): UiKitLabels {
       clear: "清除",
       clearName: (field) => (field ? `清除“${field}”的建议值` : "清除建议值"),
     },
-    // 0.55: keksdose's words (price_pool.reconsent.*), translated; it ships no Chinese.
-    consentAgain: {
-      agree: "同意",
-      notNow: "暂不",
-      changesToggle: "查看变更内容",
-      wordingToggle: "显示完整条文：此前与今后",
-      beforeHeading: "此前",
-      nowHeading: "今后",
-      removed: "已删除：",
-      added: "已新增：",
-    },
     // 0.55: keksdose's headings (changelog.section_*), translated; it ships no Chinese.
     releaseNotes: {
       version: (version) => `v${version}`,
@@ -2278,6 +2267,31 @@ export function uiKitLabelsZh(numberLocale = "zh-CN"): UiKitLabels {
         manager_kept_by_admin: (email) => `${email} 是此团队的管理者；只有管理员才能更改。`,
         manager_removed_by_admin: "只有管理员才能移除团队的管理者。",
       },
+    },
+    // 0.67: `describeApiFailure` (kit round A, A14). The words it shares with `accountFailure`
+    // are that namespace's; the rest is Kurvenschmiede's reviewed `error.status`.
+    apiFailure: {
+      offline: "无法连接到服务器，请检查网络连接后重试。",
+      timeout: "服务器响应时间过长，请重试。",
+      sessionEnded: "您的会话已结束，请重新登录。",
+      forbidden: "您无权执行此操作。",
+      notFound: "该内容已不存在——可能已被他人删除。",
+      conflict: "已被他人先行修改。",
+      tooLarge: "文件过大。",
+      rateLimited,
+      server: "服务器出错，请稍后重试。",
+      rejected: (status) => `服务器拒绝了该请求（${status}）。`,
+      withId: (message, id) => `${message}（参考编号 ${id}）`,
+      andMore: (message, count) => `${message}——另有 ${n(count)} 个问题`,
+      failed: "操作未成功，请重试。",
+    },
+    // 0.67: `QueryState` and `CardPending` (kit round A, A17) — the error boundary's and the
+    // feedback page's words for the same two cards.
+    queryState: {
+      offlineTitle: "当前处于离线状态",
+      offlineHint: "此内容需要网络连接，恢复联网后会自动加载。",
+      failed: "加载失败。",
+      retry: "重试",
     },
   };
 }

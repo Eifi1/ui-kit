@@ -2170,17 +2170,6 @@ export function uiKitLabelsHu(numberLocale = "hu-HU"): UiKitLabels {
       clear: "Törlés",
       clearName: (field) => (field ? `Javaslat törlése: ${field}` : "Javaslat törlése"),
     },
-    // 0.55: keksdose's words (price_pool.reconsent.*), translated; it ships no Hungarian.
-    consentAgain: {
-      agree: "Elfogadom",
-      notNow: "Most nem",
-      changesToggle: "A változások megtekintése",
-      wordingToggle: "A teljes szöveg megjelenítése, korábban és most",
-      beforeHeading: "Eddig",
-      nowHeading: "Mostantól",
-      removed: "Törölve:",
-      added: "Hozzáadva:",
-    },
     // 0.55: keksdose's headings (changelog.section_*), translated; it ships no Hungarian.
     releaseNotes: {
       version: (version) => `v${version}`,
@@ -2400,6 +2389,31 @@ export function uiKitLabelsHu(numberLocale = "hu-HU"): UiKitLabels {
           `A(z) ${email} fiók vezeti ezt a csapatot; ezt csak adminisztrátor módosíthatja.`,
         manager_removed_by_admin: "Egy csapat vezetőjét csak adminisztrátor távolíthatja el.",
       },
+    },
+    // 0.67: `describeApiFailure` (kit round A, A14). The words it shares with `accountFailure`
+    // are that namespace's; the rest is Kurvenschmiede's reviewed `error.status`.
+    apiFailure: {
+      offline: "A kiszolgáló nem érhető el. Ellenőrizze a kapcsolatot, és próbálja újra.",
+      timeout: "A kiszolgáló túl sokáig nem válaszolt. Kérjük, próbálja újra.",
+      sessionEnded: "A munkamenete véget ért. Kérjük, jelentkezzen be újra.",
+      forbidden: "Ehhez nincs jogosultsága.",
+      notFound: "Ez már nem létezik — lehet, hogy valaki törölte.",
+      conflict: "Valaki más előbb módosította.",
+      tooLarge: "A fájl túl nagy.",
+      rateLimited,
+      server: "Hiba történt a kiszolgálón. Kérjük, próbálja újra később.",
+      rejected: (status) => `A kiszolgáló elutasította a kérést (${status}).`,
+      withId: (message, id) => `${message} (hivatkozás: ${id})`,
+      andMore: (message, count) => `${message} — és még ${n(count)} probléma`,
+      failed: "Ez nem sikerült. Kérjük, próbálja újra.",
+    },
+    // 0.67: `QueryState` and `CardPending` (kit round A, A17) — the error boundary's and the
+    // feedback page's words for the same two cards.
+    queryState: {
+      offlineTitle: "Nincs internetkapcsolat",
+      offlineHint: "Ehhez internetkapcsolat kell. Amint újra online lesz, betöltődik.",
+      failed: "Nem sikerült betölteni.",
+      retry: "Újrapróbálás",
     },
   };
 }

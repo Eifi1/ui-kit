@@ -72,6 +72,9 @@ export {
   NEXT_PARAM,
   DEFAULT_LAST_VISITED_EXCLUDES,
 } from "./landing/routing";
+// 0.67 (kit round A, A18): one page and none beneath it, as a PathPattern — `publicPaths`'
+// exact entries (Kurvenschmiede's `/steering`, whose curves are private).
+export { exactPath } from "./lib/path-pattern";
 export type {
   RootEntryProps,
   RedirectIfAuthedProps,

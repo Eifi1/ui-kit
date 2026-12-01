@@ -72,6 +72,8 @@ describe("uiKitLabelsEn (@eifi1/ui-kit/i18n/en)", () => {
       "adminArea.waiting",
       // 0.45.0: an IconButton's name with its count.
       "adminArea.waitingLabel",
+      // 0.67: a 422's further field errors.
+      "apiFailure.andMore",
       "billing.grantEnding",
       "billing.trialEnding",
       "billing.waitingChanges",

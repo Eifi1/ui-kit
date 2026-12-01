@@ -25,9 +25,11 @@ type Look = Pick<FeedbackAttachmentFieldSingleProps, "buttonVariant" | "buttonSi
 
 function field(mode: Mode, look: Look = {}) {
   const common = { onCaptureScreenshot: capture, ...look };
-  if (mode === "single") return <FeedbackAttachmentField value={null} onChange={vi.fn()} {...common} />;
-  if (mode === "multiple") return <FeedbackAttachmentField multiple value={[]} onChange={vi.fn()} {...common} />;
-  return <FeedbackAttachmentField refs value={[]} onChange={vi.fn()} onUpload={upload} {...common} />;
+  if (mode === "single")
+    return <FeedbackAttachmentField picker="buttons" value={null} onChange={vi.fn()} {...common} />;
+  if (mode === "multiple")
+    return <FeedbackAttachmentField picker="buttons" multiple value={[]} onChange={vi.fn()} {...common} />;
+  return <FeedbackAttachmentField picker="buttons" refs value={[]} onChange={vi.fn()} onUpload={upload} {...common} />;
 }
 
 const buttons = () => [
@@ -85,6 +87,7 @@ describe("FeedbackAttachmentField refs, with a long name inside a flex row", () 
     render(
       <div className="flex">
         <FeedbackAttachmentField
+          picker="buttons"
           refs
           value={[{ key: "a", name, size: 1000, type: "image/png" }]}
           onChange={vi.fn()}
@@ -117,13 +120,13 @@ describe("FeedbackAttachmentField at Large (0.33, docs/text-size-harmonization.m
   }
 
   it("single: the name", () => {
-    render(<FeedbackAttachmentField value={file} onChange={vi.fn()} />);
+    render(<FeedbackAttachmentField picker="buttons" value={file} onChange={vi.fn()} />);
     expect(lines().own).toHaveClass("truncate-until-large");
     expect(lines().own).not.toHaveClass("truncate");
   });
 
   it("multiple: the name and its size line", () => {
-    render(<FeedbackAttachmentField multiple value={[file]} onChange={vi.fn()} />);
+    render(<FeedbackAttachmentField picker="buttons" multiple value={[file]} onChange={vi.fn()} />);
     const { own, size } = lines();
     for (const line of [own, size]) {
       expect(line).toHaveClass("truncate-until-large");
@@ -134,6 +137,7 @@ describe("FeedbackAttachmentField at Large (0.33, docs/text-size-harmonization.m
   it("refs: the name and its size line", () => {
     render(
       <FeedbackAttachmentField
+        picker="buttons"
         refs
         value={[{ key: "a", name, size: 4, type: "application/pdf" }]}
         onChange={vi.fn()}

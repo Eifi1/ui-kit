@@ -3,6 +3,7 @@ import { dirname, join, resolve } from "node:path";
 import * as root from "../../../src/index";
 import * as currencies from "../../../src/currencies";
 import * as eslintPlugin from "../../../src/eslint";
+import * as vitePlugins from "../../../src/vite";
 import * as pushWorker from "../../../src/push-worker";
 import * as testingReact from "../../../src/testing/react";
 import * as chart from "../../../src/chart";
@@ -52,6 +53,7 @@ const ENTRIES: Record<string, Record<string, unknown>> = {
   ".": root,
   "./currencies": currencies,
   "./eslint": eslintPlugin,
+  "./vite": vitePlugins,
   "./push-worker": pushWorker,
   "./testing/react": testingReact,
   "./chart": chart,
@@ -108,6 +110,7 @@ const ENTRY_FILES = [
  * specimen and a list entry in the showcase merge, refactor plan DOC-8.)
  */
 const NOT_ON_A_PAGE: Record<string, string> = {
+  MockResponse: "a test helper (`@eifi1/ui-kit/testing`'s `mockApi`): an answer with headers, never rendered",
   CardHeader: "a part of Card (the Buttons & surfaces page)",
   CardTitle: "a part of Card (the Buttons & surfaces page)",
   CardDescription: "a part of Card (the Buttons & surfaces page)",
@@ -176,6 +179,7 @@ const APPEARANCE =
 const OWED = "a pure helper still owed its input → output table (CONTRIBUTING, the showcase; DOC-12)";
 const ACCOUNTS =
   "the account layer's session client (`@eifi1/ui-kit/accounts`, 0.63): no markup of its own; shown with the account pages its later rounds wire to it";
+const VITE = "build tooling for an app's vite.config.ts (`@eifi1/ui-kit/vite`), run in Node: nothing to render";
 const NOT_SHOWN: Record<string, string> = {
   createFakeSyncTransport: TEST_HELPER,
   rowMenuAction: TEST_HELPER,
@@ -184,6 +188,20 @@ const NOT_SHOWN: Record<string, string> = {
   stubViewportWidth: TEST_HELPER,
   viewportMatchMedia: TEST_HELPER,
   tourStepContext: TEST_HELPER,
+  watchActWarnings: TEST_HELPER,
+  stubJsdomGaps: TEST_HELPER,
+  mockApi: TEST_HELPER,
+  catalogueKeyGaps: TEST_HELPER,
+  cataloguePlaceholderMismatches: TEST_HELPER,
+  catalogueTextEntries: TEST_HELPER,
+  dottedCatalogueKeys: TEST_HELPER,
+  informalAddress: TEST_HELPER,
+  flagSubset: VITE,
+  kitManualChunks: VITE,
+  firstWaveGuard: VITE,
+  firstWaveProblems: VITE,
+  useSettledQuery:
+    "a TanStack query against the app's server (`@eifi1/ui-kit/offline`): a specimen would need one; SliderField is what drives it",
   useFeedbackCategoryLabels: LABEL_HOOK,
   useFeedbackNotificationTypesLabels: LABEL_HOOK,
   useFeedbackRepliesLabels: LABEL_HOOK,
@@ -203,7 +221,6 @@ const NOT_SHOWN: Record<string, string> = {
   resubscribeAfterChange: WORKER,
   createAccountsClient: ACCOUNTS,
   accountStorageEntries: ACCOUNTS,
-  describeAccountFailure: ACCOUNTS,
   useDescribeAccountFailure: ACCOUNTS,
   passkeysAvailable: ACCOUNTS,
   useAccountsClient: ACCOUNTS,

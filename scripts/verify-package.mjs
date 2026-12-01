@@ -82,6 +82,18 @@ for (const need of [
   // The dependency audit's bin (0.65.1), every app's security gate: required since 0.66
   // (refactor audit 2026-11-22, TST-3), and run once installed, below.
   "dist/bin/eifi1-npm-audit.mjs",
+  // The repo tooling the apps copied (0.67): three bundled bins, the commit checks, and the
+  // version updaters an app's .versionrc.json names by path.
+  "dist/bin/eifi1-version-sync.mjs",
+  "dist/bin/eifi1-dead-code.mjs",
+  "dist/bin/eifi1-ui-kit-status.mjs",
+  "dist/bin/check-commit-msg.cjs",
+  "dist/bin/check-pushed-commits.cjs",
+  "dist/bin/check-commit-range.cjs",
+  "dist/tooling/bump-init.cjs",
+  "dist/tooling/bump-pyproject.cjs",
+  "dist/tooling/bump-uvlock.cjs",
+  "dist/tooling/bump-package-lock.cjs",
 ]) {
   if (shipped.has(need)) ok(need);
   else fail(`${need} is missing from the tarball`);
@@ -317,7 +329,8 @@ try {
   const lintExpected = JSON.stringify([
     "undefined",
     pkg.version,
-    { "@eifi1/ui-kit/role-utilities": "error" },
+    // 0.67 (kit round A, A15): `text-size` joined `role-utilities` in `recommended`.
+    { "@eifi1/ui-kit/role-utilities": "error", "@eifi1/ui-kit/text-size": "error" },
     ['"p-2 hover:text-muted/70 bg-[var(--chart-1)]"'],
   ]);
   if (lint === lintExpected) ok("the role-utilities rule fixes a class by package name without ESLint");
@@ -390,6 +403,46 @@ try {
         ok("eifi1-npm-audit runs from node_modules/.bin and refuses a wrong flag with exit 2");
       else fail(`eifi1-npm-audit answered a wrong flag with exit ${e.status}: ${e.stderr || e.message}`);
     }
+  }
+
+  log("• the repo tooling's bins reach their mains as installed");
+  // The same proof as the audit's, for each bundled tool: a wrong call answers exit 2 with
+  // its usage before it touches the repo. The commit check runs for real on a message file:
+  // outside a git repo it takes the standard types.
+  for (const name of ["eifi1-version-sync", "eifi1-dead-code", "eifi1-ui-kit-status"]) {
+    const bin = join(scratch, "node_modules", ".bin", name);
+    if (!existsSync(bin)) {
+      fail(`npm linked no ${name} into node_modules/.bin`);
+      continue;
+    }
+    try {
+      run(bin, ["--bogus"], scratch);
+      fail(`${name} accepted --bogus`);
+    } catch (e) {
+      if (e.status === 2 && new RegExp(`usage: ${name}`).test(e.stderr ?? ""))
+        ok(`${name} runs from node_modules/.bin and refuses a wrong call with exit 2`);
+      else fail(`${name} answered a wrong call with exit ${e.status}: ${e.stderr || e.message}`);
+    }
+  }
+  for (const name of ["eifi1-pushed-commits", "eifi1-commit-range"]) {
+    if (existsSync(join(scratch, "node_modules", ".bin", name))) ok(`npm linked ${name} into node_modules/.bin`);
+    else fail(`npm linked no ${name} into node_modules/.bin`);
+  }
+  const commitMsg = join(scratch, "node_modules", ".bin", "eifi1-commit-msg");
+  const message = join(scratch, "COMMIT_EDITMSG");
+  writeFileSync(message, "feat(kit): a subject\n");
+  try {
+    run(commitMsg, [message], scratch);
+    writeFileSync(message, "a subject with no type\n");
+    try {
+      run(commitMsg, [message], scratch);
+      fail("eifi1-commit-msg passed a message with no type");
+    } catch (e) {
+      if (e.status === 1) ok("eifi1-commit-msg passes a conventional message and refuses one with no type");
+      else fail(`eifi1-commit-msg answered a bad message with exit ${e.status}: ${e.stderr || e.message}`);
+    }
+  } catch (e) {
+    fail(`eifi1-commit-msg refused "feat(kit): a subject": ${e.stderr || e.message}`);
   }
 
   log("• testing is pure and knows the installed kit's tokens");

@@ -107,11 +107,12 @@ import { DEFAULT_TOP_BAR_PARTS_LABELS } from "../shell/top-bar-parts-labels";
 import { DEFAULT_TOP_BAR_NAV_LABELS } from "../shell/top-bar-nav-labels";
 import { DEFAULT_HELD_CHANGES_BANNER_LABELS } from "../shell/held-changes-banner-labels";
 import { DEFAULT_FIELD_SUGGESTION_LABELS } from "../components/field-suggestion-labels";
-import { DEFAULT_CONSENT_AGAIN_LABELS } from "../components/consent-again-notice-labels";
 import { DEFAULT_RELEASE_NOTES_LABELS } from "../components/release-notes-labels";
 import { DEFAULT_QUANTITY_LABELS } from "../components/quantity-labels";
 import { DEFAULT_REORDER_LABELS } from "../components/reorder-labels";
 import { DEFAULT_ACCOUNT_FAILURE_LABELS } from "../accounts/account-failure-labels";
+import { DEFAULT_API_FAILURE_LABELS } from "../lib/api-failure-labels";
+import { DEFAULT_QUERY_STATE_LABELS } from "../components/query-state-labels";
 import { DEFAULT_ACCOUNT_ROSTER_LABELS } from "../accounts/account-roster-labels";
 import { DEFAULT_ACCOUNT_TRANSLATIONS_LABELS } from "../accounts/account-translations-labels";
 import { DEFAULT_ACCOUNT_TEAMS_LABELS } from "../accounts/account-teams-labels";
@@ -286,7 +287,6 @@ export const DEFAULT_UI_KIT_LABELS: UiKitLabels = {
   sharedComputer: DEFAULT_SHARED_COMPUTER_LABELS,
   heldChanges: DEFAULT_HELD_CHANGES_BANNER_LABELS,
   fieldSuggestion: DEFAULT_FIELD_SUGGESTION_LABELS,
-  consentAgain: DEFAULT_CONSENT_AGAIN_LABELS,
   releaseNotes: DEFAULT_RELEASE_NOTES_LABELS,
   quantity: DEFAULT_QUANTITY_LABELS,
   reorder: DEFAULT_REORDER_LABELS,
@@ -294,4 +294,6 @@ export const DEFAULT_UI_KIT_LABELS: UiKitLabels = {
   accountRoster: DEFAULT_ACCOUNT_ROSTER_LABELS,
   accountTranslations: DEFAULT_ACCOUNT_TRANSLATIONS_LABELS,
   accountTeams: DEFAULT_ACCOUNT_TEAMS_LABELS,
+  apiFailure: DEFAULT_API_FAILURE_LABELS,
+  queryState: DEFAULT_QUERY_STATE_LABELS,
 };

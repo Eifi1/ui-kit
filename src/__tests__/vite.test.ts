@@ -1,0 +1,103 @@
+// @vitest-environment node
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+
+import { CURRENCY_FLAG_COUNTRIES, firstWaveGuard, firstWaveProblems, flagSubset, kitManualChunks } from "../vite";
+
+/** `@eifi1/ui-kit/vite` (0.67, kit round A, A20). */
+
+describe("flagSubset", () => {
+  const plugin = flagSubset({
+    root: process.cwd(),
+    sheets: {
+      "virtual:flags-languages.css": { countries: ["ch", "FR", "gb", "ch"], base: true },
+      "virtual:flags-currencies.css": { countries: CURRENCY_FLAG_COUNTRIES, atLeast: 20 },
+      "virtual:flags-none.css": { countries: [] },
+      "virtual:flags-bad.css": { countries: ["zz"] },
+    },
+  });
+  const load = (id: string) => plugin.load!(plugin.resolveId!(id)!);
+
+  it("resolves its own virtual ids only", () => {
+    expect(plugin.resolveId!("virtual:flags-languages.css")).toBe("\0virtual:flags-languages.css");
+    expect(plugin.resolveId!("./app.css")).toBeNull();
+    expect(plugin.load!("virtual:flags-languages.css")).toBeNull();
+  });
+
+  it("writes one data-URI rule per country, once each, the base rules where asked", () => {
+    const css = load("virtual:flags-languages.css")!;
+    expect(css.match(/\.fi-[a-z]{2}\{/g)).toEqual([".fi-ch{", ".fi-fr{", ".fi-gb{"]);
+    expect(css).toContain(".fi{background-size:contain");
+    expect(css).toContain("data:image/svg+xml;base64,");
+    expect(load("virtual:flags-currencies.css")!).not.toContain(".fi{");
+  });
+
+  it("the currency sheet holds every flag the kit's pickers draw", () => {
+    const css = load("virtual:flags-currencies.css")!;
+    expect(CURRENCY_FLAG_COUNTRIES).toContain("ch");
+    expect(CURRENCY_FLAG_COUNTRIES).toContain("eu");
+    for (const code of CURRENCY_FLAG_COUNTRIES) expect(css).toContain(`.fi-${code}{`);
+  });
+
+  it("fails the build on an empty sheet or a country flag-icons has no flag for", () => {
+    expect(() => load("virtual:flags-none.css")).toThrow(/empty box/);
+    expect(() => load("virtual:flags-bad.css")).toThrow(/"zz"/);
+  });
+});
+
+describe("kitManualChunks", () => {
+  const chunk = kitManualChunks({ maps: ["maplibre-gl"], charts: ["recharts", "d3-scale"] });
+  const at = (pkg: string) => `/app/node_modules/${pkg}/dist/index.js`;
+
+  it("groups React with what every page calls — clsx included — and the lazy libraries apart", () => {
+    expect(chunk(at("react-dom"))).toBe("react");
+    expect(chunk(at("clsx"))).toBe("react");
+    expect(chunk(at("recharts"))).toBe("charts");
+    expect(chunk(at("d3-scale"))).toBe("charts");
+    expect(chunk(at("katex"))).toBe("katex");
+    expect(chunk(at("@tanstack/react-query"))).toBe("query");
+    expect(chunk(at("maplibre-gl"))).toBe("maps");
+    expect(chunk(at("lodash"))).toBeUndefined();
+    expect(chunk("/app/src/main.tsx")).toBeUndefined();
+  });
+});
+
+describe("the first wave", () => {
+  const html = (preloads: string[]) =>
+    `<script type="module" crossorigin src="/assets/index-AbCdEf12.js"></script>` +
+    preloads.map((p) => `<link rel="modulepreload" crossorigin href="/assets/${p}.js">`).join("");
+
+  it("names the lazy-only chunks the entry preloads", () => {
+    expect(firstWaveProblems(html(["react-AbCdEf12", "query-AbCdEf12"]), ["charts", "katex"])).toEqual([]);
+    expect(firstWaveProblems(html(["react-AbCdEf12", "charts-Zz9_-Yy8"]), ["charts"])).toEqual([
+      "/assets/charts-Zz9_-Yy8.js",
+    ]);
+  });
+
+  it("refuses to pass on HTML that holds nothing to check", () => {
+    expect(() => firstWaveProblems("<html></html>", ["charts"])).toThrow(/has Vite's output changed/);
+  });
+
+  let dir: string | undefined;
+  afterEach(() => {
+    if (dir) rmSync(dir, { recursive: true, force: true });
+    dir = undefined;
+  });
+
+  it("firstWaveGuard fails the build through the plugin context", () => {
+    dir = mkdtempSync(join(tmpdir(), "first-wave-"));
+    writeFileSync(join(dir, "index.html"), html(["react-AbCdEf12", "katex-AbCdEf12"]));
+    const guard = firstWaveGuard();
+    const context = {
+      error(message: string): never {
+        throw new Error(message);
+      },
+    };
+    expect(() => guard.writeBundle!.call(context, { dir })).toThrow(/katex-AbCdEf12/);
+    writeFileSync(join(dir, "index.html"), html(["react-AbCdEf12"]));
+    expect(() => guard.writeBundle!.call(context, { dir })).not.toThrow();
+    expect(readFileSync(join(dir, "index.html"), "utf8")).toContain("react-");
+  });
+});

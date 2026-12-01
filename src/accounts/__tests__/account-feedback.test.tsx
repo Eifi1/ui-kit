@@ -148,12 +148,17 @@ describe("AccountFeedbackPage", () => {
 
   it("offers no screenshot capture with onCaptureScreenshot={null}, for an app without its peer (RC-1)", async () => {
     const routes = { "get /feedback": () => ({ status: 200, data: [report(2, "Die Pendelwelle")] }) };
+    // The capture is the attach menu's Screenshot entry (the field's picker is the sheet since
+    // 0.67, a menu on a desktop).
     mount(<AccountFeedbackPage mine={false} />, { routes, entry: "/feedback?row=2" });
-    expect((await screen.findAllByRole("button", { name: "Capture screenshot" })).length).toBeGreaterThan(0);
+    const [withCapture] = await screen.findAllByRole("button", { name: "Add attachment" });
+    await act(async () => fireEvent.click(withCapture));
+    expect(await screen.findByRole("button", { name: "Screenshot" })).toBeInTheDocument();
     cleanup();
     mount(<AccountFeedbackPage mine={false} onCaptureScreenshot={null} />, { routes, entry: "/feedback?row=2" });
-    expect((await screen.findAllByRole("button", { name: "Add attachment" })).length).toBeGreaterThan(0);
-    expect(screen.queryByRole("button", { name: "Capture screenshot" })).not.toBeInTheDocument();
+    const [withoutCapture] = await screen.findAllByRole("button", { name: "Add attachment" });
+    await act(async () => fireEvent.click(withoutCapture));
+    expect(screen.queryByRole("button", { name: "Screenshot" })).not.toBeInTheDocument();
   });
 
   it("lists the caller's own reports on their page", async () => {

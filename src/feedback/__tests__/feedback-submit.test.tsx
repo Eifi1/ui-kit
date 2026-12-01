@@ -79,6 +79,13 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
+/** The attach menu's Screenshot entry, opened — where the capture button was until 0.67, when
+ *  the attachment field's picker became the sheet (a menu on a desktop). */
+async function screenshotEntry(): Promise<HTMLElement> {
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: /Add attachment/ })));
+  return screen.findByRole("button", { name: "Screenshot" });
+}
+
 describe("useFeedbackSubmit — the dialog", () => {
   it("is closed until opened, then opens on the row's category with the canon words", async () => {
     render(<Host />);
@@ -91,8 +98,9 @@ describe("useFeedbackSubmit — the dialog", () => {
     expect(Array.from(category.options).map((o) => o.textContent)).toEqual(["Bug", "Idea", "Question", "Other"]);
     expect(within(dialog).getByLabelText("What happened? (optional)")).toBeInTheDocument();
     expect(within(dialog).getByText("Ctrl+Enter to send")).toBeInTheDocument();
-    expect(within(dialog).getByRole("button", { name: /Add attachment/ })).toBeInTheDocument();
-    expect(within(dialog).getByRole("button", { name: /Capture screenshot/ })).toBeInTheDocument();
+    // One trigger with a menu behind it — Files, Screenshot (the picker's default since 0.67).
+    expect(within(dialog).getByRole("button", { name: /Add attachment/ })).toHaveAttribute("aria-haspopup", "dialog");
+    expect(within(dialog).queryByRole("button", { name: /Capture screenshot/ })).toBeNull();
     // The context box, from the same values the report will carry.
     expect(within(dialog).getByText("Ada Example (ada@example.com)")).toBeInTheDocument();
     const box = within(dialog).getByRole("checkbox", { name: "Attach current page URL" });
@@ -158,7 +166,7 @@ describe("useFeedbackSubmit — the dialog", () => {
     const shot = png("screenshot.webp");
     render(<Host upload={upload} create={create} capture={async () => shot} />);
     await open("BUG");
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: /Capture screenshot/ })));
+    await act(async () => fireEvent.click(await screenshotEntry()));
     pick([
       new File(["%PDF"], "log.pdf", { type: "application/pdf" }),
       new File(["t"], "trace.txt", { type: "text/plain" }),
@@ -309,13 +317,13 @@ describe("useFeedbackSubmit — files and capture", () => {
     domToBlob.mockResolvedValue(new Blob(["x"], { type: "image/webp" }));
     render(<Host />);
     await open("BUG");
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: /Capture screenshot/ })));
+    await act(async () => fireEvent.click(await screenshotEntry()));
     expect(domToBlob).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("button", { name: "Remove Screenshot" })).toBeInTheDocument();
     close();
     domToBlob.mockRejectedValue(new Error("tainted"));
     await open("BUG");
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: /Capture screenshot/ })));
+    await act(async () => fireEvent.click(await screenshotEntry()));
     expect(toast.error).toHaveBeenCalledWith("Could not capture a screenshot");
     expect(screen.queryByRole("button", { name: "Remove Screenshot" })).toBeNull();
     document.getElementById("root")?.remove();

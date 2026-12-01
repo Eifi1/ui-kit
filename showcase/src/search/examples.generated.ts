@@ -157,6 +157,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "Slider — unlabelled, and commit on release",
     "Slider — log scale",
     "Right-to-left",
+    "SliderField — the slider with its typed number",
     "SwatchPicker",
     "IconPicker",
     "SwatchPicker & IconPicker — mixed, disabled, class colours and labels",
@@ -478,6 +479,8 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "ErrorBoundary — Retry, details and a fallback of your own",
     "ProgressBar — unlimited, hint, overage and legend values",
     "LoadingState — hidden label and compact padding",
+    "QueryState, CardPending — a read with nothing to draw",
+    "describeApiFailure — a failed API request as one sentence",
     "ErrorBoundary — the one crash screen",
     "onReport — filed once per page load, the reference on screen",
     "A lazy chunk that did not load — a new version, or offline",
@@ -518,7 +521,8 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "MenuItem — links, current and renderLink",
     "BulkActionBar — sticky and inline",
     "BulkActionBar — floating, count, clear and labels",
-    "useReorder — Move up, Move down and Alt+arrows",
+    "useReorder — Move up, Move down, Alt+arrows and drag",
+    "useReorder — drag on a row of your own, with DropLine",
     "ListItem — targetProps: the whole row is the drag source",
     "ListItem — bordered, in a wrapping strip",
     "ListItem — content, overline, trailingTone",
@@ -619,6 +623,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "SeriesChart — labels, locale and right-to-left",
     "Series chart helpers",
     "SeriesChart — whole-number y ticks (integerTicks)",
+    "Logarithmic axes and the strong grid",
     "SeriesChart — a row budget (maxRows)",
   ],
   "series-chart-marks": [
@@ -838,7 +843,6 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "LegalLayout — Imprint, Privacy Policy, Terms",
     "LegalPage — the three pages, the kit's wording, numbers and references",
     "LegalAcceptCheckbox and LegalLinks — sign-up and the account menu",
-    "ConsentAgainNotice — a consent asked again after its text changed",
     "LegalChangeNotice — an announced change to the terms or the privacy policy",
     "OneTimeCodeInput — the sign-in verification code",
     "OneTimeCodeInput — named by its prompt",
@@ -1265,6 +1269,7 @@ export const PAGE_SECTIONS: Readonly<Record<string, readonly string[]>> = {
   ],
   "choices": [
     "Choices",
+    "SliderFieldDemo",
     "SelectionDemo",
     "ActionCardDemo",
     "TileRadioGroup022Demo",
@@ -1370,6 +1375,8 @@ export const PAGE_SECTIONS: Readonly<Record<string, readonly string[]>> = {
     "SessionRefresh034Demo",
     "StatesDemo",
     "LoadingState016Demo",
+    "QueryState067Demo",
+    "ApiFailure067Demo",
     "ErrorBoundary013Demo",
   ],
   "description-list": [
@@ -1421,6 +1428,7 @@ export const PAGE_SECTIONS: Readonly<Record<string, readonly string[]>> = {
   "series-chart": [
     "SeriesChartDemo",
     "IntegerTicksDemo",
+    "LogAxesDemo",
     "RowBudgetDemo",
   ],
   "series-chart-marks": [

@@ -1,12 +1,13 @@
 import { useState } from "react";
 import type { DragEvent } from "react";
 import { GripVertical, Trash2, User } from "lucide-react";
-import { Button, List, ListItem, RowActions, useReorder } from "@eifi1/ui-kit";
+import { Button, DropLine, List, ListItem, RowActions, useReorder } from "@eifi1/ui-kit";
 import { Example, Note, OutTable } from "../lib/section";
 
 /**
- * Rows in an order the app keeps: `useReorder`'s Move up / Move down and Alt+arrows, and
- * ListItem `targetProps` and `bordered`. `targetProps` hands extra attributes and
+ * Rows in an order the app keeps: `useReorder`'s Move up / Move down and Alt+arrows, its
+ * `drag` on ListItems and on rows of your own with `DropLine`, and ListItem
+ * `targetProps` and `bordered`. `targetProps` hands extra attributes and
  * handlers to the row's main target — here HTML5 drag-and-drop on the WHOLE row, which a
  * grip inside a button cannot start in Firefox — and `bordered` gives unselected rows a
  * visible border, for rows laid out as a wrapping strip.
@@ -26,6 +27,7 @@ const PLAN = ["Warm-up", "Drills", "Intervals 4 × 4 min", "Tempo", "Cool-down",
 function ReorderRows() {
   const [steps, setSteps] = useState(PLAN);
   const [log, setLog] = useState("—");
+  const [drag, setDrag] = useState(true);
   const reorder = useReorder({
     items: steps,
     rowKey: (step) => step,
@@ -33,12 +35,17 @@ function ReorderRows() {
       setSteps((list) => moved(list, from, to));
       setLog(`onReorder(${from}, ${to})`);
     },
+    drag,
   });
   return (
     <Example
-      label="useReorder — Move up, Move down and Alt+arrows"
-      hint="focus a row and press Alt+↑ or Alt+↓, or use its arrows; the focus stays on what moved"
+      label="useReorder — Move up, Move down, Alt+arrows and drag"
+      hint="focus a row and press Alt+↑ or Alt+↓, use its arrows, or drag it with a mouse; the focus stays on what moved"
     >
+      <label className="mb-3 flex items-center gap-2 text-sm text-secondary">
+        <input type="checkbox" checked={drag} onChange={(e) => setDrag(e.target.checked)} />
+        <code className="font-mono">drag</code>
+      </label>
       <List aria-label="Session plan" separator="divider" className="max-w-md">
         {steps.map((step, index) => {
           const row = reorder.row(index);
@@ -46,6 +53,9 @@ function ReorderRows() {
             <ListItem
               key={step}
               {...row.props}
+              leading={
+                drag ? <GripVertical className="size-4 shrink-0 cursor-grab text-placeholder" aria-hidden /> : undefined
+              }
               title={step}
               subtitle={`Step ${index + 1} of ${steps.length}`}
               onClick={() => setLog(`opened “${step}”`)}
@@ -93,6 +103,64 @@ function ReorderRows() {
           <code className="font-mono">aria-keyshortcuts</code>. At an end the arrow stays, focusable, and says why
           (&ldquo;Already at the top&rdquo;). Pass <code className="font-mono">commit</code> when a move saves: a write
           lock refuses both arrows and the keys with its reason.
+        </Note>
+        <Note>
+          <code className="font-mono">drag</code> adds a mouse&apos;s way beside them, not instead: a touch browser
+          fires no drag events, and a keyboard has nothing to drag. <code className="font-mono">row.props</code> then
+          makes the row&apos;s target the drag source and the drop zone; the half of a row under the pointer says above
+          or below, one line shows where the row would land, and the dragged row fades. A drop that would leave the row
+          where it is draws no line. The drop is a <code className="font-mono">move(from, to)</code>, announced and
+          followed as an arrow&apos;s move is — and under a write lock no row can be picked up.
+        </Note>
+      </div>
+    </Example>
+  );
+}
+
+const RAMPS = ["Accelerate to 30 km/h", "Hold 2 min", "Brake to 10 km/h", "Stop"];
+
+function RowsOfYourOwn() {
+  const [ramps, setRamps] = useState(RAMPS);
+  const reorder = useReorder({
+    items: ramps,
+    rowKey: (ramp) => ramp,
+    onReorder: (from, to) => setRamps((list) => moved(list, from, to)),
+    drag: true,
+  });
+  return (
+    <Example
+      label="useReorder — drag on a row of your own, with DropLine"
+      hint="pick a ramp up by its grip and drop it above or below another"
+    >
+      <div className="max-w-md rounded-md border border-subtle">
+        {ramps.map((ramp, index) => {
+          const drag = reorder.row(index).drag!;
+          return (
+            <div
+              key={ramp}
+              className={`relative flex items-center gap-2 border-b border-subtle px-2 py-2 last:border-b-0 ${drag.dragging ? "opacity-40" : ""}`}
+              {...drag.zoneProps}
+            >
+              {drag.dropLine && <DropLine at={drag.dropLine} />}
+              <span {...drag.handleProps} className="flex cursor-grab items-center text-placeholder">
+                <GripVertical className="size-4" aria-hidden />
+              </span>
+              <span className="text-sm">{ramp}</span>
+            </div>
+          );
+        })}
+      </div>
+      {reorder.element}
+      <OutTable rows={[["order", ramps.join(" → ")]]} />
+      <div className="mt-3">
+        <Note>
+          A row that is not a <code className="font-mono">ListItem</code> takes{" "}
+          <code className="font-mono">row.drag</code>
+          &apos;s pieces where they belong: <code className="font-mono">handleProps</code> on the grip that picks it up,{" "}
+          <code className="font-mono">zoneProps</code> on its box, and <code className="font-mono">DropLine</code> in
+          that box (<code className="font-mono">relative</code>) at <code className="font-mono">drag.dropLine</code>. A
+          real list gives such rows the arrows too (<code className="font-mono">row.actions</code>): this one shows the
+          drag alone.
         </Note>
       </div>
     </Example>
@@ -169,9 +237,9 @@ function DraggableRows() {
           <code className="font-mono">onDragEnd</code>, and an <code className="font-mono">aria-roledescription</code>.
           They also pass <code className="font-mono">role: &quot;listitem&quot;</code>, which is dropped: inspect a row
           and it is still a <code className="font-mono">button</code> — a role from outside would silently turn the row
-          into something else. Drag needs a mouse; the keyboard&apos;s and the thumb&apos;s way is{" "}
-          <code className="font-mono">useReorder</code> (above), whose <code className="font-mono">move(from, to)</code>{" "}
-          a drop can call to have the move announced.
+          into something else. To reorder by drag, take <code className="font-mono">useReorder</code>&apos;s{" "}
+          <code className="font-mono">drag</code> (above) rather than these handlers: it does the arithmetic, the line,
+          the announcement, and keeps the arrows for a keyboard and a thumb.
         </Note>
       </div>
     </Example>
@@ -221,6 +289,7 @@ export function ListDragDemo() {
   return (
     <>
       <ReorderRows />
+      <RowsOfYourOwn />
       <DraggableRows />
       <BorderedStrip />
     </>
