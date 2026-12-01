@@ -2,6 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { DATE_FORMAT_PREFERENCES } from "../../lib/date-format";
 import { deviceSettings, resetDeviceSettings } from "../../lib/device-settings";
+import type { KitDateFormatContext } from "../../i18n/kit-labels";
 import { createDateFormatStore } from "../date-format-store";
 
 /**
@@ -49,13 +50,17 @@ describe("the stored preference, read back at a cold start", () => {
   });
 });
 
+/** What a DatePicker's trigger hands the provider's formatter. */
+const DAY: KitDateFormatContext = { unit: "day", source: "datePicker", locale: undefined, weekday: false };
+const MONTH: KitDateFormatContext = { unit: "month", source: "monthPicker", locale: undefined, weekday: false };
+
 describe("useDateFormatter — the provider's formatDate for the stored preference", () => {
   it("writes a day in the preference and leaves a month to the language", () => {
     const { result } = renderHook(() => useDateFormatter("en"));
-    expect(result.current("2026-08-01", { unit: "day" })).toBe("01 Aug 2026");
+    expect(result.current("2026-08-01", DAY)).toBe("01 Aug 2026");
     act(() => useDateFormat.getState().setPreference("sv-SE"));
-    expect(result.current("2026-08-01", { unit: "day" })).toBe("2026-08-01");
-    expect(result.current("2026-08", { unit: "month" })).toBe("");
+    expect(result.current("2026-08-01", DAY)).toBe("2026-08-01");
+    expect(result.current("2026-08", MONTH)).toBe("");
   });
 
   it("keeps its identity while neither the preference nor the language changes", () => {
