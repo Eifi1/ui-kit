@@ -870,6 +870,7 @@ export function ChatComposer({
                 maxBytes={config.maxBytes}
                 onError={config.onError}
                 onCaptureScreenshot={config.onCaptureScreenshot}
+                picker={config.picker}
                 buttonVariant={config.buttonVariant}
                 buttonSize={config.buttonSize}
                 // The box is this field's sibling; a paste in it bubbles to `root`.

@@ -56,20 +56,20 @@ const dialog = {
 
 describe("FeedbackDialog attachment buttons (0.25)", () => {
   it("keep the field's secondary / md look by default", () => {
-    render(<FeedbackDialog {...dialog} onSubmit={() => {}} />);
+    render(<FeedbackDialog picker="buttons" {...dialog} onSubmit={() => {}} />);
     expectDefaultLook();
   });
 
   it("take attachmentButtonVariant and attachmentButtonSize — single mode", () => {
     render(
-      <FeedbackDialog {...dialog} onSubmit={() => {}} attachmentButtonVariant="ghost" attachmentButtonSize="sm" />,
+      <FeedbackDialog picker="buttons" {...dialog} onSubmit={() => {}} attachmentButtonVariant="ghost" attachmentButtonSize="sm" />,
     );
     expectGhostSmall();
   });
 
   it("take them in multiple mode too", () => {
     render(
-      <FeedbackDialog
+      <FeedbackDialog picker="buttons"
         {...dialog}
         attachments="multiple"
         onSubmit={() => {}}
@@ -81,7 +81,7 @@ describe("FeedbackDialog attachment buttons (0.25)", () => {
   });
 
   it("take one without the other", () => {
-    render(<FeedbackDialog {...dialog} onSubmit={() => {}} attachmentButtonSize="sm" />);
+    render(<FeedbackDialog picker="buttons" {...dialog} onSubmit={() => {}} attachmentButtonSize="sm" />);
     for (const button of buttons()) {
       // Still the secondary border, at the small size.
       expect(button).toHaveClass("border", "px-2", "py-1", "text-xs");
@@ -90,7 +90,7 @@ describe("FeedbackDialog attachment buttons (0.25)", () => {
 
   it("leave the dialog's own Cancel / Send alone", () => {
     render(
-      <FeedbackDialog {...dialog} onSubmit={() => {}} attachmentButtonVariant="ghost" attachmentButtonSize="sm" />,
+      <FeedbackDialog picker="buttons" {...dialog} onSubmit={() => {}} attachmentButtonVariant="ghost" attachmentButtonSize="sm" />,
     );
     expect(screen.getByRole("button", { name: "Send" })).toHaveClass("px-3", "py-2", "text-sm");
   });
@@ -106,6 +106,7 @@ describe("FeedbackNoteEditor attachment buttons (0.25)", () => {
       saveLabel="Save"
       cancelLabel="Cancel"
       attachment={{
+        picker: "buttons",
         labels: { attachmentAdd: "Add attachment", attachmentRemove: "Remove" },
         onCaptureScreenshot: capture,
         ...look,

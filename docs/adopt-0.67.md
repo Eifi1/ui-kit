@@ -23,6 +23,15 @@ Kurvenschmiede, Staunlabor and kastlan on 2026-12-01: none reads one (keksdose n
 
 ## Behaviour changes (no edit needed)
 
+- **The attachment field's picker is the sheet** (planned in 0.66): `FeedbackAttachmentField`,
+  `FeedbackDialog`, the kit's feedback submit and pages, `FeedbackNoteEditor` and the reply composer show one
+  **Add attachment** trigger — a sheet of tiles on a phone (Camera · Photos · Files · Screenshot), a menu on a
+  desktop — where the add and capture buttons stood. `picker="buttons"` keeps the two (on the note editor's
+  and the composer's `attachment` config too). An app test that clicked **Capture screenshot** opens **Add
+  attachment** and picks **Screenshot** now. keksdose's support chat (`features/support/support-attachments.tsx`,
+  `refs` mode, no `picker`) turns into the sheet with it: its test, or `picker="buttons"` to keep the quiet
+  ghost button beside Send.
+
 - **The session is renewed ahead** (A12). `createSessionRefresh` — and so `@eifi1/ui-kit/accounts`' client —
   renews an access token that runs out within a minute BEFORE the request goes out, and the rest of a burst
   waits for that one renewal. keksdose's production showed the cost of renewing only on a 401 (2026-11-30):

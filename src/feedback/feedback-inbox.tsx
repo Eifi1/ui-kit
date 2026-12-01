@@ -454,6 +454,7 @@ export function FeedbackNoteEditor({
           maxBytes={attachment.maxBytes}
           onError={attachment.onError}
           onCaptureScreenshot={attachment.onCaptureScreenshot}
+          picker={attachment.picker}
           buttonVariant={attachment.buttonVariant}
           buttonSize={attachment.buttonSize}
           // Within THIS editor's subtree, not on `document`: the editor sits
@@ -490,6 +491,9 @@ export interface FeedbackNoteAttachment {
   /** `info` (0.23.0) names the refused file and the limit. */
   onError?: (kind: "type" | "size", info: FeedbackAttachmentErrorInfo) => void;
   onCaptureScreenshot?: () => Promise<File | null>;
+  /** The field's `picker` (0.67): `"sheet"` (the default since 0.67) is one AttachButton;
+   *  `"buttons"` keeps the add and capture buttons. */
+  picker?: "buttons" | "sheet";
   /**
    * The add and capture buttons' look (0.25.0) — the field's `buttonVariant` (0.24.0),
    * Button's own `variant`. Default `"secondary"`, as before.
