@@ -2438,6 +2438,14 @@ export function uiKitLabelsIt(numberLocale = "it-IT"): UiKitLabels {
         count === 1 ? `${message} — e un altro problema` : `${message} — e altri ${n(count)} problemi`,
       failed: "Non ha funzionato. Riprovi.",
     },
+    // 0.67: `QueryState` and `CardPending` (kit round A, A17) — the error boundary's and the
+    // feedback page's words for the same two cards.
+    queryState: {
+      offlineTitle: "Nessuna connessione",
+      offlineHint: "Serve una connessione. Il caricamento riprenderà appena sarà di nuovo online.",
+      failed: "Impossibile caricare.",
+      retry: "Riprova",
+    },
   };
 }
 

@@ -216,6 +216,8 @@ const ServerWake018Demo = lazySection(() => import("./sections/server-wake-018-d
 const SessionRefresh034Demo = lazySection(() => import("./sections/session-refresh-034-demo"), "SessionRefresh034Demo");
 const HotkeyDemo = lazySection(() => import("./sections/states-012-demo"), "HotkeyDemo");
 const StatesDemo = lazySection(() => import("./sections/states-012-demo"), "StatesDemo");
+const QueryState067Demo = lazySection(() => import("./sections/query-state"), "QueryState067Demo");
+const ApiFailure067Demo = lazySection(() => import("./sections/query-state"), "ApiFailure067Demo");
 const ErrorBoundary013Demo = lazySection(() => import("./sections/error-boundary-013-demo"), "ErrorBoundary013Demo");
 const PieChartDemo = lazySection(() => import("./sections/pie-chart-demo"), "PieChartDemo");
 const HeatmapRampDemo = lazySection(() => import("./sections/heatmap-012-demo"), "HeatmapRampDemo");
@@ -1140,6 +1142,12 @@ export const GROUPS: ShowcaseGroup[] = [
           "LoadingState",
           "ErrorBoundary",
           "ServerWakeNotice",
+          "QueryState",
+          "CardPending",
+          "UnreadyCard",
+          "isQueryUnready",
+          "describeApiFailure",
+          "useDescribeApiFailure",
         ],
         Body: () => (
           <>
@@ -1156,6 +1164,8 @@ export const GROUPS: ShowcaseGroup[] = [
             <SessionRefresh034Demo />
             <StatesDemo />
             <LoadingState016Demo />
+            <QueryState067Demo />
+            <ApiFailure067Demo />
             <ErrorBoundary013Demo />
           </>
         ),

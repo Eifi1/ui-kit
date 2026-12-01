@@ -693,6 +693,22 @@ export { routerLink } from "./components/router-link";
 // `apiErrorMessage`, which all four apps had in some form.
 export { describeApiFailure, useDescribeApiFailure, DEFAULT_API_FAILURE_LABELS } from "./lib/api-failure";
 export type { ApiFailureLabels, DescribeApiFailureOptions } from "./lib/api-failure";
+// A read with nothing to draw — offline, failed with a Try again, loading — never the empty
+// state (0.67, A17): keksdose's QueryState and CardPending, kastlan's useQueryGate.
+export {
+  QueryState,
+  CardPending,
+  UnreadyCard,
+  isQueryUnready,
+  DEFAULT_QUERY_STATE_LABELS,
+} from "./components/query-state";
+export type {
+  QueryStateProps,
+  CardPendingProps,
+  UnreadyCardProps,
+  QueryStateQuery,
+  QueryStateLabels,
+} from "./components/query-state";
 export type {
   TextLinkProps,
   TextLinkRenderProps,

@@ -113,6 +113,7 @@ import { DEFAULT_QUANTITY_LABELS } from "../components/quantity-labels";
 import { DEFAULT_REORDER_LABELS } from "../components/reorder-labels";
 import { DEFAULT_ACCOUNT_FAILURE_LABELS } from "../accounts/account-failure-labels";
 import { DEFAULT_API_FAILURE_LABELS } from "../lib/api-failure-labels";
+import { DEFAULT_QUERY_STATE_LABELS } from "../components/query-state-labels";
 import { DEFAULT_ACCOUNT_ROSTER_LABELS } from "../accounts/account-roster-labels";
 import { DEFAULT_ACCOUNT_TRANSLATIONS_LABELS } from "../accounts/account-translations-labels";
 import { DEFAULT_ACCOUNT_TEAMS_LABELS } from "../accounts/account-teams-labels";
@@ -296,4 +297,5 @@ export const DEFAULT_UI_KIT_LABELS: UiKitLabels = {
   accountTranslations: DEFAULT_ACCOUNT_TRANSLATIONS_LABELS,
   accountTeams: DEFAULT_ACCOUNT_TEAMS_LABELS,
   apiFailure: DEFAULT_API_FAILURE_LABELS,
+  queryState: DEFAULT_QUERY_STATE_LABELS,
 };

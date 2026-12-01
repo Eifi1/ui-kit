@@ -420,7 +420,9 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // the line all four apps had written.
   // 0.67 (+3, kit round A, A14): `describeApiFailure`, `useDescribeApiFailure` and
   // `DEFAULT_API_FAILURE_LABELS` — a failed request to the app's API as one sentence.
-  ["@eifi1/ui-kit", barrel, 1045],
+  // 0.67 (+5, kit round A, A17): `QueryState`, `CardPending`, `UnreadyCard`, `isQueryUnready`
+  // and `DEFAULT_QUERY_STATE_LABELS` — a read with nothing to draw, never the empty state.
+  ["@eifi1/ui-kit", barrel, 1050],
   // 0.8.0 series-chart marks (+5 here and in the barrel): `anchoredBand`,
   // `visibleSeries`, `seriesLegendEntries`, `axisExtent`, `defaultZoomAxes`.
   // 0.15.4: `resolveTooltipPlacement` (+1 here and in the barrel).

@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useMemo } from "react";
 import type { ReactNode } from "react";
-import { AlertTriangle, CloudOff, RefreshCw } from "lucide-react";
-import { Button } from "../components/button";
-import { EmptyState } from "../components/empty-state";
 import { DEFAULT_ERROR_BOUNDARY_LABELS } from "../components/error-boundary-labels";
 import { PageHeader } from "../components/page-header";
+import { UnreadyCard } from "../components/query-state";
 import { Skeleton } from "../components/skeleton";
 import { toast } from "../components/toast";
 import type { CommitScope } from "../components/write-lock";
@@ -301,10 +299,10 @@ export interface FeedbackPublicPageProps {
 /* ── The read states ─────────────────────────────────────────────────────────── */
 
 /**
- * A read with nothing to draw (keksdose's `QueryState`, shared/components/query-state.tsx):
- * offline, or failed with a Try again — never the empty state, which would tell the reader
- * there is nothing there. `box` stands in for the opened report; `inline` sits in the
- * table's empty row and in the conversation, inside frames of their own.
+ * A read with nothing to draw: the kit's `UnreadyCard` (0.67, A17 — keksdose's `QueryState`,
+ * which this page had re-implemented), in the feedback page's own words, so an app's
+ * `feedbackPublic` overrides keep applying. `box` stands in for the opened report; `inline`
+ * sits in the table's empty row and in the conversation, inside frames of their own.
  */
 function ReadState({
   offline,
@@ -318,30 +316,13 @@ function ReadState({
   labels: FeedbackPublicLabels;
 }) {
   const words = useKitLabels("errorBoundary", DEFAULT_ERROR_BOUNDARY_LABELS);
-  if (offline) {
-    // No button: it loads by itself once the connection is back.
-    return (
-      <EmptyState
-        variant={variant}
-        icon={<CloudOff />}
-        title={words.offlineTitle}
-        hint={labels.offlineHint}
-        data-feedback-public-read="offline"
-      />
-    );
-  }
   return (
-    <EmptyState
+    <UnreadyCard
+      state={offline ? "offline" : "failed"}
+      onRetry={onRetry}
       variant={variant}
-      icon={<AlertTriangle />}
-      title={labels.loadFailed}
-      data-feedback-public-read="failed"
-      action={
-        <Button type="button" variant="secondary" size={variant === "inline" ? "sm" : undefined} onClick={onRetry}>
-          <RefreshCw className="size-4" aria-hidden />
-          {words.retry}
-        </Button>
-      }
+      labels={{ offlineTitle: words.offlineTitle, offlineHint: labels.offlineHint, failed: labels.loadFailed, retry: words.retry }}
+      data-feedback-public-read={offline ? "offline" : "failed"}
     />
   );
 }

@@ -108,6 +108,7 @@ const ENTRY_FILES = [
  * specimen and a list entry in the showcase merge, refactor plan DOC-8.)
  */
 const NOT_ON_A_PAGE: Record<string, string> = {
+  MockResponse: "a test helper (`@eifi1/ui-kit/testing`'s `mockApi`): an answer with headers, never rendered",
   CardHeader: "a part of Card (the Buttons & surfaces page)",
   CardTitle: "a part of Card (the Buttons & surfaces page)",
   CardDescription: "a part of Card (the Buttons & surfaces page)",
@@ -184,6 +185,14 @@ const NOT_SHOWN: Record<string, string> = {
   stubViewportWidth: TEST_HELPER,
   viewportMatchMedia: TEST_HELPER,
   tourStepContext: TEST_HELPER,
+  watchActWarnings: TEST_HELPER,
+  stubJsdomGaps: TEST_HELPER,
+  mockApi: TEST_HELPER,
+  catalogueKeyGaps: TEST_HELPER,
+  cataloguePlaceholderMismatches: TEST_HELPER,
+  catalogueTextEntries: TEST_HELPER,
+  dottedCatalogueKeys: TEST_HELPER,
+  informalAddress: TEST_HELPER,
   useFeedbackCategoryLabels: LABEL_HOOK,
   useFeedbackNotificationTypesLabels: LABEL_HOOK,
   useFeedbackRepliesLabels: LABEL_HOOK,
@@ -203,7 +212,6 @@ const NOT_SHOWN: Record<string, string> = {
   resubscribeAfterChange: WORKER,
   createAccountsClient: ACCOUNTS,
   accountStorageEntries: ACCOUNTS,
-  describeAccountFailure: ACCOUNTS,
   useDescribeAccountFailure: ACCOUNTS,
   passkeysAvailable: ACCOUNTS,
   useAccountsClient: ACCOUNTS,

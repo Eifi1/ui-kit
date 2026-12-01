@@ -2418,6 +2418,14 @@ export function uiKitLabelsHu(numberLocale = "hu-HU"): UiKitLabels {
       andMore: (message, count) => `${message} — és még ${n(count)} probléma`,
       failed: "Ez nem sikerült. Kérjük, próbálja újra.",
     },
+    // 0.67: `QueryState` and `CardPending` (kit round A, A17) — the error boundary's and the
+    // feedback page's words for the same two cards.
+    queryState: {
+      offlineTitle: "Nincs internetkapcsolat",
+      offlineHint: "Ehhez internetkapcsolat kell. Amint újra online lesz, betöltődik.",
+      failed: "Nem sikerült betölteni.",
+      retry: "Újrapróbálás",
+    },
   };
 }
 

@@ -72,3 +72,10 @@ backend half. Rule (Marcel): a part comes into the kit once a second app is like
   - Kurvenschmiede, Staunlabor: `test/settle.ts` and `test/api-mock.ts` go; `setup.ts` keeps its teardown order,
     `configure({ asyncUtilTimeout })` and the text-size reset, and calls the kit for the rest. keksdose: its own
     stubs in `test/setup.ts`. kastlan (after the pause): its `locale-*.test.ts` call the catalogue checks.
+- **`QueryState`, `CardPending`, `UnreadyCard`, `isQueryUnready`** (A17) — a read with nothing to draw:
+  offline when paused (no button: it loads by itself), failed with a Try again that refetches, else the
+  spinner (a skeleton in a card) — never the empty state, which told a reader whose server was down that their
+  rules did not exist. keksdose's `shared/components/query-state.tsx` and `card-pending.tsx` (their
+  `offlineKey`/`failedKey` become `offline`/`failed` nodes), kastlan's `useQueryGate`; the kit's feedback page
+  now draws `UnreadyCard` too. Words: the new namespace `queryState`, the error boundary's and the feedback
+  page's sentences in all seven catalogues.

@@ -478,6 +478,8 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "ErrorBoundary — Retry, details and a fallback of your own",
     "ProgressBar — unlimited, hint, overage and legend values",
     "LoadingState — hidden label and compact padding",
+    "QueryState, CardPending — a read with nothing to draw",
+    "describeApiFailure — a failed API request as one sentence",
     "ErrorBoundary — the one crash screen",
     "onReport — filed once per page load, the reference on screen",
     "A lazy chunk that did not load — a new version, or offline",
@@ -1370,6 +1372,8 @@ export const PAGE_SECTIONS: Readonly<Record<string, readonly string[]>> = {
     "SessionRefresh034Demo",
     "StatesDemo",
     "LoadingState016Demo",
+    "QueryState067Demo",
+    "ApiFailure067Demo",
     "ErrorBoundary013Demo",
   ],
   "description-list": [

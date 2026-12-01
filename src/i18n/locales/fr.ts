@@ -2461,6 +2461,14 @@ export function uiKitLabelsFr(numberLocale = "fr-FR"): UiKitLabels {
         `${message} — et ${n(count)} ${plural(count, "autre problème", "autres problèmes")}`,
       failed: "Cela n’a pas fonctionné. Veuillez réessayer.",
     },
+    // 0.67: `QueryState` and `CardPending` (kit round A, A17) — the error boundary's and the
+    // feedback page's words for the same two cards.
+    queryState: {
+      offlineTitle: "Vous êtes hors ligne",
+      offlineHint: "Une connexion est nécessaire. Le chargement reprendra dès que vous serez de retour en ligne.",
+      failed: "Le chargement a échoué.",
+      retry: "Réessayer",
+    },
   };
 }
 

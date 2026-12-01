@@ -131,6 +131,7 @@ import type { AccountRosterLabels } from "../accounts/account-roster-labels";
 import type { AccountTranslationsLabels } from "../accounts/account-translations-labels";
 import type { AccountTeamsLabels } from "../accounts/account-teams-labels";
 import type { ApiFailureLabels } from "../lib/api-failure";
+import type { QueryStateLabels } from "../components/query-state";
 import type { HeldChangesBannerLabels } from "../shell/held-changes-banner-labels";
 import type { FieldSuggestionLabels } from "../components/field-parts";
 import type { ConsentAgainLabels } from "../components/consent-again-notice-labels";
@@ -574,6 +575,9 @@ export interface UiKitLabels {
    *  the session's end, the status groups, a throttle, the server's fault with its
    *  `error_id`, and a 422's field errors (kit round A, A14). */
   apiFailure: ApiFailureLabels;
+  /** 0.67: `QueryState`, `CardPending` and `UnreadyCard` — a read with nothing to draw:
+   *  offline, or failed with a Try again (kit round A, A17). */
+  queryState: QueryStateLabels;
 }
 
 /**

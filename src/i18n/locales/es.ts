@@ -2415,6 +2415,14 @@ export function uiKitLabelsEs(numberLocale = "es-ES"): UiKitLabels {
       andMore: (message, count) => `${message} — y ${n(count)} ${plural(count, "problema más", "problemas más")}`,
       failed: "No ha funcionado. Inténtelo de nuevo.",
     },
+    // 0.67: `QueryState` and `CardPending` (kit round A, A17) — the error boundary's and the
+    // feedback page's words for the same two cards.
+    queryState: {
+      offlineTitle: "Sin conexión",
+      offlineHint: "Se necesita conexión. Se cargará en cuanto vuelva a estar en línea.",
+      failed: "No se pudo cargar.",
+      retry: "Reintentar",
+    },
   };
 }
 

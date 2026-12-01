@@ -2498,5 +2498,13 @@ export function germanLabels(numberLocale: string): UiKitLabels {
         `${message} — und ${n(count)} ${count === 1 ? "weiteres Problem" : "weitere Probleme"}`,
       failed: "Das hat nicht geklappt. Bitte erneut versuchen.",
     },
+    // 0.67: `QueryState` and `CardPending` (kit round A, A17) — the error boundary's and the
+    // feedback page's words for the same two cards.
+    queryState: {
+      offlineTitle: "Keine Internetverbindung",
+      offlineHint: "Dafür ist eine Verbindung nötig. Es lädt, sobald Sie wieder online sind.",
+      failed: "Das konnte nicht geladen werden.",
+      retry: "Erneut versuchen",
+    },
   };
 }

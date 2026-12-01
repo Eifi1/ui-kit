@@ -2296,6 +2296,14 @@ export function uiKitLabelsZh(numberLocale = "zh-CN"): UiKitLabels {
       andMore: (message, count) => `${message}——另有 ${n(count)} 个问题`,
       failed: "操作未成功，请重试。",
     },
+    // 0.67: `QueryState` and `CardPending` (kit round A, A17) — the error boundary's and the
+    // feedback page's words for the same two cards.
+    queryState: {
+      offlineTitle: "当前处于离线状态",
+      offlineHint: "此内容需要网络连接，恢复联网后会自动加载。",
+      failed: "加载失败。",
+      retry: "重试",
+    },
   };
 }
 
