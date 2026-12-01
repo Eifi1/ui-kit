@@ -91,3 +91,8 @@ backend half. Rule (Marcel): a part comes into the kit once a second app is like
     a 1 px line on hover (the selected-row recipe `rowClassName` documents) and marked `aria-current="true"`,
     on the desktop row and the phone card. Kurvenschmiede's `SELECTED_ROW` (four gear tables) and keksdose's
     price book (`bg-brand-soft`) become `activeRowId={selectedId}`; a screen reader now hears which row is open.
+  - **NumberField / IntegerField: `onCommit` typed by `nullable`** — without `nullable` the field never commits
+    `null`, so `onCommit={(next: number) => …}` fits; Kurvenschmiede's and Staunlabor's `if (next !== null)`
+    guards can go. Type-only, inferred from the `nullable` prop; the bare `NumberFieldProps` keeps the wider
+    `number | null`. Their other ask, a sentence as the field's "?", is the fields' `help="…"` since 0.36 (the
+    "?" on the label line, "About “<label>”"); `hint: <FieldHint label={…} />` becomes `help={…}`.

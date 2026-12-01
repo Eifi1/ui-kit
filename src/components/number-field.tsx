@@ -8,7 +8,14 @@ import { useKitLocale } from "../i18n/kit-labels";
 
 type NumberInputProps = ComponentProps<typeof NumberInput>;
 
-export interface NumberFieldProps extends Omit<
+/**
+ * `Nullable` (0.67, kit round A, A18) types `onCommit` by `nullable`: a field that is not
+ * `nullable` never commits `null`, so its `onCommit` takes a `number` — Kurvenschmiede and
+ * Staunlabor wrapped every field in a `(next) => { if (next !== null) … }` for the type alone.
+ * Inferred from the `nullable` prop on `<NumberField>`; the bare `NumberFieldProps` is the
+ * old, wider `number | null`.
+ */
+export interface NumberFieldProps<Nullable extends boolean = boolean> extends Omit<
   NumberInputProps,
   "value" | "onChange" | "onCommit" | "suffix" | "invalid" | "error" | "locale"
 > {
@@ -19,9 +26,10 @@ export interface NumberFieldProps extends Omit<
    * The parsed number, on blur or Enter and once per calculator session (see
    * {@link NumberInput}'s `onCommit`) — never per keystroke — and only when it differs
    * from the last one committed. Already rounded to `digits` and clamped into
-   * `[min, max]`. `null` only when `nullable` and the field was emptied.
+   * `[min, max]`. `null` only when `nullable` and the field was emptied — so without
+   * `nullable` it takes a `number` (0.67).
    */
-  onCommit: (value: number | null) => void;
+  onCommit: (value: Nullable extends true ? number | null : number) => void;
   /**
    * LIVE MODE: the number the text reads as, on every keystroke (and every step
    * key) — for a calculator that recomputes as the user types, while `onCommit`
@@ -49,7 +57,7 @@ export interface NumberFieldProps extends Omit<
   max?: number;
   /** An emptied field commits `null`. Without it an empty field is not an answer
    *  and snaps back to the last value, like any other unparsable text. */
-  nullable?: boolean;
+  nullable?: Nullable;
   /** The unit — "mm", "%", "km/h". */
   unit?: ReactNode;
   /** Where `unit` goes: `"suffix"` (default) is NumberInput's read-out at the
@@ -160,10 +168,10 @@ function roundTo(n: number, digits: number | undefined): number {
  * (string value). A NumberField whose `unit` is a currency says so on the console in
  * development — see NumberInput's money guard.
  */
-export function NumberField(props: NumberFieldProps) {
+export function NumberField<Nullable extends boolean = false>(props: NumberFieldProps<Nullable>) {
   const {
     value: stored,
-    onCommit,
+    onCommit: onCommitTyped,
     onValueChange,
     digits,
     min,
@@ -181,6 +189,8 @@ export function NumberField(props: NumberFieldProps) {
     "aria-required": ariaRequired,
     ...rest
   } = props;
+  // `null` reaches it only when `nullable` (see `NumberFieldProps`' `Nullable`).
+  const onCommit = onCommitTyped as (value: number | null) => void;
   // A number that is not finite is no value. NaN in particular never equals itself, and
   // the external-change check below re-read it as new on every render until React threw
   // "Too many re-renders" (refactor audit 2026-10-30, INP-11).
@@ -322,6 +332,6 @@ export function NumberField(props: NumberFieldProps) {
  * `??` rather than a spread over the defaults, so a wrapper forwarding its own optional
  * `digits={props.digits}` still gets the preset.
  */
-export function IntegerField(props: NumberFieldProps) {
-  return <NumberField {...props} digits={props.digits ?? 0} calculator={props.calculator ?? false} />;
+export function IntegerField<Nullable extends boolean = false>(props: NumberFieldProps<Nullable>) {
+  return <NumberField<Nullable> {...props} digits={props.digits ?? 0} calculator={props.calculator ?? false} />;
 }
