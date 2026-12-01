@@ -525,6 +525,15 @@ export const KIT_LABEL_SAMPLES: Readonly<Record<string, readonly (readonly unkno
   "accountTeams.codes.team_name_taken": [["{{name}}"]],
   "accountTeams.codes.team_changed": [["{{name}}"]],
   "accountTeams.codes.manager_kept_by_admin": [["{{email}}"]],
+  // 0.67 (kit round A, A14): a failed API request — the throttle with and without a wait, a
+  // status, the error id after a sentence, a 422's further field errors.
+  "apiFailure.rateLimited": [[], [30], [300]],
+  "apiFailure.rejected": [[422], [418]],
+  "apiFailure.withId": [["{{message}}", "{{id}}"]],
+  "apiFailure.andMore": [
+    ["{{message}}", 1],
+    ["{{message}}", 3],
+  ],
   "adminArea.forbiddenBody": [["{{app}}"]],
   "adminArea.tiles.usersNew": one,
   // 0.42.0 (docs/top-bar-harmonization.md §3.1): the sync indicator's counts, its time, the

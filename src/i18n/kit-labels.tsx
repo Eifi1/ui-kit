@@ -130,6 +130,7 @@ import type { AccountFailureLabels } from "../accounts/account-failure";
 import type { AccountRosterLabels } from "../accounts/account-roster-labels";
 import type { AccountTranslationsLabels } from "../accounts/account-translations-labels";
 import type { AccountTeamsLabels } from "../accounts/account-teams-labels";
+import type { ApiFailureLabels } from "../lib/api-failure";
 import type { HeldChangesBannerLabels } from "../shell/held-changes-banner-labels";
 import type { FieldSuggestionLabels } from "../components/field-parts";
 import type { ConsentAgainLabels } from "../components/consent-again-notice-labels";
@@ -569,6 +570,10 @@ export interface UiKitLabels {
    *  admin's list and a member's page, their questions, what each change says once done,
    *  and the six coded refusals of a team. */
   accountTeams: AccountTeamsLabels;
+  /** 0.67: `describeApiFailure` — a failed request to the app's own API: offline, a timeout,
+   *  the session's end, the status groups, a throttle, the server's fault with its
+   *  `error_id`, and a 422's field errors (kit round A, A14). */
+  apiFailure: ApiFailureLabels;
 }
 
 /**

@@ -689,6 +689,10 @@ export * from "./components/breadcrumbs";
 export { TextLink } from "./components/text-link";
 // The provider's router link, the line all four apps wrote (0.67, A13).
 export { routerLink } from "./components/router-link";
+// A failed request to the app's own API as one sentence (0.67, A14): Kurvenschmiede's
+// `apiErrorMessage`, which all four apps had in some form.
+export { describeApiFailure, useDescribeApiFailure, DEFAULT_API_FAILURE_LABELS } from "./lib/api-failure";
+export type { ApiFailureLabels, DescribeApiFailureOptions } from "./lib/api-failure";
 export type {
   TextLinkProps,
   TextLinkRenderProps,

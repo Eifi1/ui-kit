@@ -25,3 +25,23 @@ backend half. Rule (Marcel): a part comes into the kit once a second app is like
   Kurvenschmiede and Staunlabor, `RouterLink` in keksdose's `shared/i18n/kit-labels.tsx` and kastlan's
   `app/providers.tsx`) with the import, and hand it to your test harness's provider too. Not the provider's
   default: outside a Router, or under a `vi.mock("react-router")` without `Link`, a router link throws.
+- **`describeApiFailure(error, labels, options)` and `useDescribeApiFailure()`** (A14) — a failed request to
+  the app's own API as one sentence in the reader's language, Kurvenschmiede's `apiErrorMessage` for every
+  app (keksdose's `extractApiErrorMessage`, kastlan's `serverDetail`, Staunlabor's `apiErrorMessage`). No
+  answer → offline or a timeout; a request the refresh could not get through → offline; a signed-in 401 → the
+  session has ended; 429 with the wait; a 5xx → the server's fault with its `error_id` ("(reference e-7f3a)",
+  server-kit 0.33's handlers send it); a 422 → its first three field errors, path first, and how many more; a
+  `detail` sentence → the server's own words; else by status (403, 404, 409, 413, `rejected`). Coded
+  refusals first: billing's ten codes (the hook passes the provider's `billing` words), then your `appCode(code,
+  body)`. An error that is no HTTP failure at all is the call site's `fallback`, never its `message` (keksdose's
+  rule: "locked" is nothing a reader can act on). Words: the new namespace `apiFailure`, in all seven
+  catalogues; offline, timeout, the server's fault, the throttle and the session's end read as `accountFailure`
+  says them. The account routes' refusals stay `describeAccountFailure`'s: chain it in `appCode` where one
+  call covers both.
+  - Kurvenschmiede: `shared/api/client.ts` `apiErrorMessage(error, fallback)` becomes
+    `describeApiFailure(error, kitLabels(i18n.language).apiFailure, { billing, appCode, fallback })`, with
+    `refusalMessage` as `appCode`; its `error.status.*`, `error.with_id` and `error.and_more` keys can go. One
+    difference: a 5xx now says the kit's "Something went wrong on the server…" with the reference, where it
+    showed the server's `detail`.
+  - keksdose: `extractApiErrorMessage` keeps its `REFUSAL_KEYS` as `appCode`; the rest is the kit's.
+  - Staunlabor, kastlan: replace `apiErrorMessage` / `serverDetail` at the toasts.

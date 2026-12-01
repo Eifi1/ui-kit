@@ -2401,6 +2401,23 @@ export function uiKitLabelsHu(numberLocale = "hu-HU"): UiKitLabels {
         manager_removed_by_admin: "Egy csapat vezetőjét csak adminisztrátor távolíthatja el.",
       },
     },
+    // 0.67: `describeApiFailure` (kit round A, A14). The words it shares with `accountFailure`
+    // are that namespace's; the rest is Kurvenschmiede's reviewed `error.status`.
+    apiFailure: {
+      offline: "A kiszolgáló nem érhető el. Ellenőrizze a kapcsolatot, és próbálja újra.",
+      timeout: "A kiszolgáló túl sokáig nem válaszolt. Kérjük, próbálja újra.",
+      sessionEnded: "A munkamenete véget ért. Kérjük, jelentkezzen be újra.",
+      forbidden: "Ehhez nincs jogosultsága.",
+      notFound: "Ez már nem létezik — lehet, hogy valaki törölte.",
+      conflict: "Valaki más előbb módosította.",
+      tooLarge: "A fájl túl nagy.",
+      rateLimited,
+      server: "Hiba történt a kiszolgálón. Kérjük, próbálja újra később.",
+      rejected: (status) => `A kiszolgáló elutasította a kérést (${status}).`,
+      withId: (message, id) => `${message} (hivatkozás: ${id})`,
+      andMore: (message, count) => `${message} — és még ${n(count)} probléma`,
+      failed: "Ez nem sikerült. Kérjük, próbálja újra.",
+    },
   };
 }
 

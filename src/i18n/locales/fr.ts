@@ -2443,6 +2443,24 @@ export function uiKitLabelsFr(numberLocale = "fr-FR"): UiKitLabels {
         manager_removed_by_admin: "Seul un administrateur retire le responsable d’une équipe.",
       },
     },
+    // 0.67: `describeApiFailure` (kit round A, A14). The words it shares with `accountFailure`
+    // are that namespace's; the rest is Kurvenschmiede's reviewed `error.status`.
+    apiFailure: {
+      offline: "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
+      timeout: "Le serveur a mis trop de temps à répondre. Veuillez réessayer.",
+      sessionEnded: "Votre session a pris fin. Veuillez vous reconnecter.",
+      forbidden: "Vous n’êtes pas autorisé à effectuer cette action.",
+      notFound: "Cet élément n’existe plus — quelqu’un l’a peut-être supprimé.",
+      conflict: "Quelqu’un d’autre l’a modifié avant vous.",
+      tooLarge: "Ce fichier est trop volumineux.",
+      rateLimited,
+      server: "Une erreur s’est produite sur le serveur. Veuillez réessayer plus tard.",
+      rejected: (status) => `Le serveur a refusé la requête (${status}).`,
+      withId: (message, id) => `${message} (référence ${id})`,
+      andMore: (message, count) =>
+        `${message} — et ${n(count)} ${plural(count, "autre problème", "autres problèmes")}`,
+      failed: "Cela n’a pas fonctionné. Veuillez réessayer.",
+    },
   };
 }
 

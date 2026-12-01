@@ -418,7 +418,9 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // "Sign in" that turns into its icon where its words do not fit.
   // 0.67 (+1, kit round A, A13): `routerLink`, react-router's Link as the provider's link,
   // the line all four apps had written.
-  ["@eifi1/ui-kit", barrel, 1042],
+  // 0.67 (+3, kit round A, A14): `describeApiFailure`, `useDescribeApiFailure` and
+  // `DEFAULT_API_FAILURE_LABELS` — a failed request to the app's API as one sentence.
+  ["@eifi1/ui-kit", barrel, 1045],
   // 0.8.0 series-chart marks (+5 here and in the barrel): `anchoredBand`,
   // `visibleSeries`, `seriesLegendEntries`, `axisExtent`, `defaultZoomAxes`.
   // 0.15.4: `resolveTooltipPlacement` (+1 here and in the barrel).

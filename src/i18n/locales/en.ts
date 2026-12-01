@@ -308,5 +308,10 @@ export function uiKitLabelsEn(numberLocale = "en-US"): UiKitLabels {
       countGrants: (count) => (count === 1 ? "1 share" : `${n(count)} shares`),
       countInvitations: (count) => (count === 1 ? "1 invitation" : `${n(count)} invitations`),
     },
+    // 0.67: how many more field errors a 422 had.
+    apiFailure: {
+      ...d.apiFailure,
+      andMore: (message, count) => `${message} — and ${n(count)} more ${count === 1 ? "problem" : "problems"}`,
+    },
   };
 }
