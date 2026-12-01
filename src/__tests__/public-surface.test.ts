@@ -434,7 +434,8 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // `DEFAULT_CONSENT_AGAIN_LABELS`, with the `consentAgain` namespace.
   // 0.68 (+3, kit round B, keksdose's general parts): `csvDialect`, `toCsv`, `downloadCsv` —
   // a CSV that opens in Excel as a table. (+1) `createDateFormatStore`, the preference's device store.
-  ["@eifi1/ui-kit", barrel, 1055],
+  // (+1) `createPresentationModeStore`, the switch that blurs every `data-private` figure.
+  ["@eifi1/ui-kit", barrel, 1056],
   // 0.8.0 series-chart marks (+5 here and in the barrel): `anchoredBand`,
   // `visibleSeries`, `seriesLegendEntries`, `axisExtent`, `defaultZoomAxes`.
   // 0.15.4: `resolveTooltipPlacement` (+1 here and in the barrel).

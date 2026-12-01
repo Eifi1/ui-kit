@@ -5,6 +5,7 @@ import {
   applyTextSize,
   applyTokenSet,
   createContrastStore,
+  createPresentationModeStore,
   createTextSizeStore,
   createThemeStore,
   DEFAULT_PRESET,
@@ -167,3 +168,8 @@ export function useContentsPosition(): [ContentsPosition, (next: ContentsPositio
   }, []);
   return [position, set];
 }
+
+/** Presentation mode: every `data-private` figure on every page blurs. Not one of the
+ *  device settings a reset clears — a mask, not a look. */
+export const PRESENTATION_KEY = "uikit-showcase-presentation";
+export const { usePresentationMode, applyPersistedPresentationMode } = createPresentationModeStore(PRESENTATION_KEY);

@@ -995,6 +995,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
   "formatting": [
     "Formatters — one input, five locales",
     "useKitFormat() — bound to the provider's locale",
+    "createPresentationModeStore — every private figure blurred, on every page",
     "SignedAmount — sign, tone, arrow and spoken words",
     "Delta — a change, judged or not",
     "Tone and toneTextClass — the kit's text colours",

@@ -2118,6 +2118,7 @@ export const GROUPS: ShowcaseGroup[] = [
           "Delta",
           "Tone",
           "toneTextClass",
+          "createPresentationModeStore",
         ],
         Body: () => (
           <>
