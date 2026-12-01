@@ -580,7 +580,13 @@ export const hu: Dictionary = {
       title: "Korlátok, hibák, CORS és szinkronizálás",
       short: "Korlátok",
       blurb:
-        "A csúszóablakos sebességkorlátozó és az, hogy kinek a címét számolja, a csomag minden elutasítása a szerződés szerinti státusszal megválaszolva, CORS néhány további originre, az ütemező tokenje a feladatútvonalakon, és a local-first szinkronizálás: a legutóbbi módosítás nyer, elutasítás módosításonként. És a függőségek ellenőrzése, amelyet minden backend kapuja lefuttat.",
+        "A csúszóablakos sebességkorlátozó és az, hogy kinek a címét számolja, a csomag minden elutasítása a szerződés szerinti státusszal megválaszolva, CORS néhány további originre, az ütemező tokenje a feladatútvonalakon, és a local-first szinkronizálás: a legutóbbi módosítás nyer, elutasítás módosításonként. És a függőségek ellenőrzése, amelyet minden backend kapuja lefuttat, valamint a helyi Dependabot, amelyet a pre-push hookja futtat.",
+    },
+    "server-app": {
+      title: "Alkalmazás, adatbázis és állapot",
+      short: "App",
+      blurb:
+        "Az egyszer és gyorsan felépített útvonalak, az adatbázis kérésenként egy munkaegységgel és a commit után esedékes munkával, a séma induláskor a modellekhez mérve, workerenként egy tesztadatbázis és a helyi adatbázis egyszeri beállítása. És a futó verzió a változásnaplójával és állapotával, valamint kérésenként egy naplósor.",
     },
     "server-translation-review": {
       title: "Fordítások ellenőrzése",
@@ -1339,6 +1345,18 @@ export const hu: Dictionary = {
       "a csomag hibáinak leképezése HTTP-státuszokra",
       "további CORS-origin engedélyezése",
       "hibaválasz kóddal",
+    ],
+    "server-app": [
+      "útvonalak egyszeri felépítése induláskor",
+      "gyorsabb hidegindítás",
+      "kérésenként egy adatbázis-munkamenet",
+      "a kérés munkájának véglegesítése vagy visszagörgetése",
+      "levél küldése a commit után",
+      "a séma ellenőrzése a modellekkel induláskor",
+      "tesztadatbázis pytest-workerenként",
+      "a helyi Postgres beállítása",
+      "verzió- és állapotútvonal",
+      "kérésenként egy naplósor",
     ],
     "server-translation-review": [
       "fordítások ellenőrzése API-n keresztül",

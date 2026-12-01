@@ -8,7 +8,10 @@ backend half. Rule (Marcel): a part comes into the kit once a second app is like
 
 The 0.66 deprecations are removed (`docs/adopt-0.66.md`, "Deprecated"). Searched in keksdose,
 Kurvenschmiede, Staunlabor and kastlan on 2026-12-01: none reads one (keksdose names
-`releaseThisDevicePush` in a comment only; kastlan's `useAdminActions` is its own hook).
+`releaseThisDevicePush` in a comment only; kastlan's `useAdminActions` is its own hook). The search saw the
+pushed branches only: Kurvenschmiede's unpushed `refactor/kit-reuse` reads `focusIsLost` in
+`features/setpoint/segment-list.tsx`, and its adoption replaced it with three lines beside the windowed list's
+focus follow (`document.activeElement` is the body or gone). Search your unpushed branches too.
 
 - **`ConsentAgainNotice`** is gone, with `DEFAULT_CONSENT_AGAIN_LABELS`, `ConsentAgainNoticeProps`,
   `ConsentAgainCardProps`, `ConsentAgainBannerProps`, `ConsentAgainLabels` and `UiKitLabels`' `consentAgain`
@@ -32,6 +35,9 @@ Kurvenschmiede, Staunlabor and kastlan on 2026-12-01: none reads one (keksdose n
   attachment** and picks **Screenshot** now. keksdose's support chat (`features/support/support-attachments.tsx`,
   `refs` mode, no `picker`) turns into the sheet with it: its test, or `picker="buttons"` to keep the quiet
   ghost button beside Send.
+  A test that uploaded through the first `input[type=file]` in the field now reaches **Photos**
+  (`accept="image/*"`), the sheet's first input (Kurvenschmiede's adoption): pick the input by its name or
+  accept, or use `picker="buttons"` in that test.
 
 - **The session is renewed ahead** (A12). `createSessionRefresh` — and so `@eifi1/ui-kit/accounts`' client —
   renews an access token that runs out within a minute BEFORE the request goes out, and the rest of a burst

@@ -100,6 +100,19 @@ export const KIT_COUNTERPARTS: Readonly<Record<string, readonly string[]>> = {
   // server-kit 0.22: a legal change's list and mail, behind the Account page's
   // `LegalChangeNotice` (legal §3.5).
   legal: ["auth-account"],
+  // server-kit 0.33 (round A of the kit inventory): what every backend wrote around its
+  // FastAPI app. None has a page of its own here: they serve the routes, not a screen.
+  app_routes: [],
+  database: [],
+  "database.dependencies": [],
+  "database.schema": [],
+  "database.testing": [],
+  "database.local_setup": [],
+  version: [],
+  "version.router": [],
+  request_log: [],
+  "dev_switch.router": ["shell"],
+  dependency_check: [],
 };
 
 /** The Server kit page a module is documented on (routes.tsx `serverModules`). */

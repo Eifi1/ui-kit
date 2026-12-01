@@ -581,7 +581,13 @@ export const en: Dictionary = {
       title: "Limits, errors, CORS & sync",
       short: "Limits",
       blurb:
-        "The sliding-window rate limiter and whose address it counts, every kit refusal answered with its contract status, CORS for a few extra origins, the scheduler's token on job routes, and local-first sync: the latest edit wins, refusals per change. And the dependency audit every backend's gate runs.",
+        "The sliding-window rate limiter and whose address it counts, every kit refusal answered with its contract status, CORS for a few extra origins, the scheduler's token on job routes, and local-first sync: the latest edit wins, refusals per change. And the dependency audit every backend's gate runs, and the local Dependabot its pre-push hook runs.",
+    },
+    "server-app": {
+      title: "App, database & health",
+      short: "App",
+      blurb:
+        "The routes built once and quickly, the database with one unit of work per request and the work owed after its commit, the schema checked against the models at boot, a test database per worker and the local one set up once. And the running version with its changelog and health, and one log line per request.",
     },
     "server-translation-review": {
       title: "Translation review",
@@ -1315,6 +1321,18 @@ export const en: Dictionary = {
       "map kit errors to HTTP statuses",
       "allow an extra CORS origin",
       "error response with a code",
+    ],
+    "server-app": [
+      "build the routes once at startup",
+      "faster cold start",
+      "one database session per request",
+      "commit or roll back the request's work",
+      "send a mail after the commit",
+      "check the schema against the models at boot",
+      "a test database per pytest worker",
+      "set up the local Postgres",
+      "version and health route",
+      "log one line per request",
     ],
     "server-translation-review": [
       "review translations through the API",

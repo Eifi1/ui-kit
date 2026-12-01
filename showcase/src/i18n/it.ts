@@ -572,7 +572,13 @@ export const it: Dictionary = {
       title: "Limiti, errori, CORS e sincronizzazione",
       short: "Limiti",
       blurb:
-        "Il rate limiter a finestra scorrevole e di chi conta l’indirizzo, ogni rifiuto del kit restituito con lo stato del suo contratto, CORS per qualche origine in più il token dello scheduler sulle rotte dei job e la sincronizzazione local-first: vince la modifica più recente, rifiuti per singola modifica. E l’audit delle dipendenze che il controllo di ogni backend esegue.",
+        "Il rate limiter a finestra scorrevole e di chi conta l’indirizzo, ogni rifiuto del kit restituito con lo stato del suo contratto, CORS per qualche origine in più il token dello scheduler sulle rotte dei job e la sincronizzazione local-first: vince la modifica più recente, rifiuti per singola modifica. E l’audit delle dipendenze che il controllo di ogni backend esegue, e il Dependabot locale che il suo hook pre-push esegue.",
+    },
+    "server-app": {
+      title: "App, database e stato",
+      short: "App",
+      blurb:
+        "Le rotte costruite una volta e in fretta, il database con un’unità di lavoro per richiesta e il lavoro dovuto dopo il suo commit, lo schema verificato con i modelli all’avvio, un database di test per worker e quello locale configurato una volta. E la versione in esecuzione con il suo changelog e il suo stato, e una riga di log per richiesta.",
     },
     "server-translation-review": {
       title: "Revisione delle traduzioni",
@@ -1331,6 +1337,18 @@ export const it: Dictionary = {
       "mappare gli errori del kit sugli stati HTTP",
       "consentire un’origine CORS aggiuntiva",
       "risposta di errore con codice",
+    ],
+    "server-app": [
+      "costruire le rotte una volta all’avvio",
+      "avvio a freddo più rapido",
+      "una sessione di database per richiesta",
+      "confermare o annullare il lavoro della richiesta",
+      "inviare una mail dopo il commit",
+      "verificare lo schema con i modelli all’avvio",
+      "un database di test per worker pytest",
+      "configurare il Postgres locale",
+      "rotta di versione e di stato",
+      "una riga di log per richiesta",
     ],
     "server-translation-review": [
       "rivedere le traduzioni tramite API",

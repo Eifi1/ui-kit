@@ -575,7 +575,13 @@ export const es: Dictionary = {
       title: "Límites, errores, CORS y sincronización",
       short: "Límites",
       blurb:
-        "El limitador de frecuencia de ventana deslizante y de quién es la dirección que cuenta, cada rechazo del kit respondido con el estado de su contrato, CORS para algunos orígenes más el token del planificador en las rutas de tareas y la sincronización local-first: gana la edición más reciente, rechazos por cambio. Y la auditoría de dependencias que ejecuta la comprobación de cada backend.",
+        "El limitador de frecuencia de ventana deslizante y de quién es la dirección que cuenta, cada rechazo del kit respondido con el estado de su contrato, CORS para algunos orígenes más el token del planificador en las rutas de tareas y la sincronización local-first: gana la edición más reciente, rechazos por cambio. Y la auditoría de dependencias que ejecuta la comprobación de cada backend, y el Dependabot local que ejecuta su hook pre-push.",
+    },
+    "server-app": {
+      title: "App, base de datos y salud",
+      short: "App",
+      blurb:
+        "Las rutas construidas una vez y rápido, la base de datos con una unidad de trabajo por petición y el trabajo pendiente tras su commit, el esquema comprobado contra los modelos al arrancar, una base de datos de pruebas por worker y la local configurada una vez. Y la versión en ejecución con su registro de cambios y su estado de salud, y una línea de log por petición.",
     },
     "server-translation-review": {
       title: "Revisión de traducciones",
@@ -1328,6 +1334,18 @@ export const es: Dictionary = {
       "asignar errores del kit a estados HTTP",
       "permitir un origen CORS adicional",
       "respuesta de error con un código",
+    ],
+    "server-app": [
+      "construir las rutas una vez al arrancar",
+      "arranque en frío más rápido",
+      "una sesión de base de datos por petición",
+      "confirmar o revertir el trabajo de la petición",
+      "enviar un correo tras el commit",
+      "comprobar el esquema contra los modelos al arrancar",
+      "una base de datos de pruebas por worker de pytest",
+      "configurar el Postgres local",
+      "ruta de versión y de salud",
+      "una línea de log por petición",
     ],
     "server-translation-review": [
       "revisar traducciones a través de la API",
