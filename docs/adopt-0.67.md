@@ -4,6 +4,20 @@ ui-kit 0.67 is kit round A of the inventory of 2026-11-30 (`vorschlag.md`, Marce
 parts that two or more apps had built for themselves move into the kit, together with server-kit 0.33's
 backend half. Rule (Marcel): a part comes into the kit once a second app is likely to need it.
 
+## Must change (breaking)
+
+The 0.66 deprecations are removed (`docs/adopt-0.66.md`, "Deprecated"). Searched in keksdose,
+Kurvenschmiede, Staunlabor and kastlan on 2026-12-01: none reads one (keksdose names
+`releaseThisDevicePush` in a comment only; kastlan's `useAdminActions` is its own hook).
+
+- `SortStrip`'s `onPick` → `onChange`, which is now required.
+- `useAdminActions` (`/accounts`) → `useAdminActionLog`.
+- `releaseThisDevicePush` → `dropPushSubscription`, the same call that never rejects.
+- Off the surface: `FEEDBACK_SWIPE_ACTIONS` and `TRANSLATION_REVIEW_SWIPE_ACTIONS` (the swipe settings are
+  `createSwipeSettingsStore` with `FEEDBACK_SWIPE_SURFACE` / `TRANSLATION_REVIEW_SWIPE_SURFACE`), and
+  `isQuietFocus`, `focusIsLost`, `focusFirst`, `returnFocus`, `FocusReturn` (a row leaving a list:
+  `useRowLeaves`).
+
 ## Behaviour changes (no edit needed)
 
 - **The session is renewed ahead** (A12). `createSessionRefresh` — and so `@eifi1/ui-kit/accounts`' client —

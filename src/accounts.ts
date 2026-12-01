@@ -83,7 +83,6 @@ export {
   useAccountExport,
   useAccountSessions,
   useAdminActionLog,
-  useAdminActions,
   useAdminAttention,
   useAdminMail,
   useAdminRoster,

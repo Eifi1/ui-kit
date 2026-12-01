@@ -360,15 +360,6 @@ export function useAdminActionLog(query: AccountAdminActionQuery, options: { ena
   });
 }
 
-/**
- * {@link useAdminActionLog} under its 0.64 name, which read as a bundle of the admin's
- * actions beside `useAdminUserActions`, `useTeamActions` and `useAdminTeamActions` (those
- * are mutations; this is the log's query).
- *
- * @deprecated 0.66 — `useAdminActionLog`, the same hook; removed in 0.67
- */
-export const useAdminActions = useAdminActionLog;
-
 /** The overview's counts (`GET /admin/attention`). */
 export function useAdminAttention(options: { enabled?: boolean } = {}) {
   const client = useAccountsClient();

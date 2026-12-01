@@ -428,7 +428,10 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // `significant` (Staunlabor's and Kurvenschmiede's formatSig and powers of ten).
   // 0.67 (+5, via /chart; A18): the logarithmic axes' helpers.
   // 0.67 (+1, A19): `SliderField`, the slider with its typed number.
-  ["@eifi1/ui-kit", barrel, 1059],
+  // 0.67 (−7, the 0.66 deprecations removed): `isQuietFocus`, `focusIsLost`, `focusFirst`,
+  // `returnFocus`, `TRANSLATION_REVIEW_SWIPE_ACTIONS`, `releaseThisDevicePush`, and (via
+  // /feedback) `FEEDBACK_SWIPE_ACTIONS`.
+  ["@eifi1/ui-kit", barrel, 1052],
   // 0.8.0 series-chart marks (+5 here and in the barrel): `anchoredBand`,
   // `visibleSeries`, `seriesLegendEntries`, `axisExtent`, `defaultZoomAxes`.
   // 0.15.4: `resolveTooltipPlacement` (+1 here and in the barrel).
@@ -466,7 +469,8 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.61: `useFeedbackPublicPage`, `FeedbackPublicPage` — the public page assembled once
   // (§14) (+2 here and in the barrel).
   // 0.66: `isFeedbackBulkPatch` (+1 here and in the barrel).
-  ["@eifi1/ui-kit/feedback", feedback, 100],
+  // 0.67 (−1): `FEEDBACK_SWIPE_ACTIONS`, deprecated in 0.66.
+  ["@eifi1/ui-kit/feedback", feedback, 99],
   // 0.53 (−3, breaking): what 0.52 deprecated — `SEARCH_TIER_POINTS`, `matchEntries`,
   // `normalizeSearchText` (API-4).
   ["@eifi1/ui-kit/search", search, 6],
@@ -570,7 +574,8 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // `AccountTeamsSection`, `AccountTeamsPage` and their words, `DEFAULT_ACCOUNT_TEAMS_LABELS`.
   // 0.66 (+1, refactor audit 2026-11-22, API-5): `useAdminActionLog`, the log's query under its
   // own name; `useAdminActions` stays one minor, deprecated.
-  ["@eifi1/ui-kit/accounts", accounts, 64],
+  // 0.67 (−1): `useAdminActions`, deprecated in 0.66 for `useAdminActionLog`.
+  ["@eifi1/ui-kit/accounts", accounts, 63],
   // 0.46.0: local-first phase 3 (docs/local-first-harmonization.md §2.3) — `createSyncDb`,
   // `SYNC_DB_STORES`, `createSyncEngine`, `DEFAULT_HOLD_CODES`, `DEFAULT_SYNC_BACKOFF_MS`,
   // `syncEngineFor`, `releaseSyncEngine`, `useSyncWorker`, `useSyncStatus`, `useSyncQuery` and the
