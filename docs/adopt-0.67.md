@@ -182,6 +182,11 @@ focus follow (`document.activeElement` is the body or gone). Search your unpushe
   - `eifi1-version-sync` replaces `check-version-sync.cjs`: it reads `.versionrc`'s `bumpFiles` instead of a
     second list, so nothing names the app. `eifi1-commit-range` replaces `check-commit-range.cjs` and finds
     `origin/main` itself: `"check:versioning": "eifi1-version-sync && eifi1-commit-range"`.
+    **Before deleting `check-version-sync.cjs`** (Kurvenschmiede's adoption): shared-workflows' `release.yml`
+    runs `pre-release-check`, whose default is `node scripts/check-version-sync.cjs`, so the next release fails
+    before the cut. Pass `pre-release-check: npm run version:check` in the app's release workflow, with
+    `"version:check": "eifi1-version-sync"` in package.json — a bare `run:` has no `node_modules/.bin` on its
+    `PATH`, an npm script has.
   - `.husky/pre-push`: `… | eifi1-pushed-commits "$1"`; `.husky/commit-msg` (keksdose, kastlan):
     `eifi1-commit-msg "$1"`. `check-commit-msg.cjs` and `check-pushed-commits.cjs` go; the kit holds its
     copies to shared-workflows' pin, which Kurvenschmiede's and Staunlabor's hand-edited copies were not.
@@ -195,4 +200,19 @@ focus follow (`document.activeElement` is the body or gone). Search your unpushe
     or move to the bin once its extras are gone.
   - Kurvenschmiede `"ui-kit": "eifi1-ui-kit-status"` (`ui-kit-status.sh` goes); kastlan, after the pause,
     `ui:status` likewise. It now also names a `file:` build (the round's dev tarballs) and fails CI on one.
+
+## 0.67.1
+
+- **`describeApiFailure` keeps an app's own words** (keksdose's adoption):
+  - a 5xx with the app's own `detail` says it, with its `error_id` — a bank connection's 502 with what the bank
+    said, an upload guard's 503. The `server` sentence is for a crash: no `detail`, a proxy's page, or
+    server-kit's `SERVER_ERROR_DETAIL` (Kurvenschmiede's `apiErrorMessage` did the same before 0.67; an app test
+    that asserted 0.67.0's sentence for an app-worded 5xx flips back);
+  - a refusal without words (403, 404, 409, any other status, a signed-out step's 401) is the call site's
+    `fallback` when it gives one — it names what failed. 413 keeps `tooLarge`, a signed-in 401 `sessionEnded`,
+    no answer `offline`. keksdose can move `extractApiErrorMessage` onto it with `REFUSAL_KEYS` as `appCode`
+    and its read-only wording as a wrapper in front.
+- The showcase's Server kit pages document server-kit 0.33 (a new page, "App, database & health").
+- This note, corrected: the search for removed names saw pushed branches only; a test's first file input is
+  now Photos; and the release workflow's `pre-release-check` (above).
 
