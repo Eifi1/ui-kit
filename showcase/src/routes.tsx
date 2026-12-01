@@ -85,6 +85,7 @@ const ChipsToggles = lazySection(() => import("./sections/chips-toggles"), "Chip
 const Fields = lazySection(() => import("./sections/fields"), "Fields");
 const FormsRhf = lazySection(() => import("./sections/forms-rhf"), "FormsRhf");
 const Choices = lazySection(() => import("./sections/choices"), "Choices");
+const SliderFieldDemo = lazySection(() => import("./sections/choices"), "SliderFieldDemo");
 const TimeInputDemo = lazySection(() => import("./sections/number-time-demo"), "TimeInputDemo");
 const FileInputs = lazySection(() => import("./sections/file-inputs"), "FileInputs");
 const ComboboxDemo = lazySection(() => import("./sections/combobox"), "ComboboxDemo");
@@ -769,6 +770,7 @@ export const GROUPS: ShowcaseGroup[] = [
           "Checkbox",
           "Switch",
           "Slider",
+          "SliderField",
           "SwatchPicker",
           "IconPicker",
           "ChoiceCard",
@@ -780,6 +782,7 @@ export const GROUPS: ShowcaseGroup[] = [
         Body: () => (
           <>
             <Choices />
+            <SliderFieldDemo />
             <SelectionDemo />
             <ActionCardDemo />
             <TileRadioGroup022Demo />

@@ -693,6 +693,10 @@ export { routerLink } from "./components/router-link";
 // `apiErrorMessage`, which all four apps had in some form.
 export { describeApiFailure, useDescribeApiFailure, DEFAULT_API_FAILURE_LABELS } from "./lib/api-failure";
 export type { ApiFailureLabels, DescribeApiFailureOptions } from "./lib/api-failure";
+// A slider with its typed number beside it (0.67, A19): Kurvenschmiede's SliderField, which
+// Staunlabor copied.
+export { SliderField } from "./components/slider-field";
+export type { SliderFieldProps } from "./components/slider-field";
 // A read with nothing to draw — offline, failed with a Try again, loading — never the empty
 // state (0.67, A17): keksdose's QueryState and CardPending, kastlan's useQueryGate.
 export {

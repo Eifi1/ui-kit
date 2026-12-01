@@ -193,6 +193,8 @@ const NOT_SHOWN: Record<string, string> = {
   catalogueTextEntries: TEST_HELPER,
   dottedCatalogueKeys: TEST_HELPER,
   informalAddress: TEST_HELPER,
+  useSettledQuery:
+    "a TanStack query against the app's server (`@eifi1/ui-kit/offline`): a specimen would need one; SliderField is what drives it",
   useFeedbackCategoryLabels: LABEL_HOOK,
   useFeedbackNotificationTypesLabels: LABEL_HOOK,
   useFeedbackRepliesLabels: LABEL_HOOK,

@@ -107,3 +107,12 @@ backend half. Rule (Marcel): a part comes into the kit once a second app is like
     the keyboard stops saying "−6" where the line stands at 10⁻⁶, so the chart keeps reading the plotted
     number and `valueFormat` writes it back (`10 ** v`). Staunlabor's `shared/charts/series-chart.tsx` wrapper
     becomes `grid="strong" empty={null}` (`empty={null}` already shows nothing on an empty chart).
+- **`SliderField`** and **`useSettledQuery`** (A19) — the explainer pair Staunlabor copied from Kurvenschmiede.
+  `SliderField` is the `Slider` with a typed `NumberField` beside it: the number is the truth (a value typed
+  outside the track is kept, the thumb pins at the end), it commits on blur or Enter, and a screen reader
+  hears the value with its `unit` in the provider's locale; `label`, `unit`, `digits`, `scale`, `zeroStop`,
+  `hint`/`help` as the Slider takes them. `useSettledQuery({ body, queryKey, ask, settleMs })` in
+  `@eifi1/ui-kit/offline` (the entry that holds TanStack Query) asks once the inputs held still and keeps the
+  last answer on screen while the next loads; `null` asks nothing. Kurvenschmiede: `shared/ui/slider-field.tsx`
+  and the three inline debounced queries; Staunlabor: `shared/ui/slider-field.tsx`, `shared/api/settled-query.ts`
+  (its server's `settle_s` becomes `settleMs: settleS * 1000`).

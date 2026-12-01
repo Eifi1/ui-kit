@@ -6,6 +6,7 @@ import {
   Input,
   NumberInput,
   Slider,
+  SliderField,
   Switch,
   IconPicker,
   SwatchPicker,
@@ -359,6 +360,27 @@ export function Choices() {
         </div>
       </Example>
     </>
+  );
+}
+
+/** The slider with its typed number (0.67, A19): drag for the shape, type for the value. */
+export function SliderFieldDemo() {
+  const [gain, setGain] = useState(12);
+  const [kp, setKp] = useState(2);
+  return (
+    <Example
+      label="SliderField — the slider with its typed number"
+      hint="the number is the truth: a value typed outside the track is kept and the thumb pins at the end; it commits on blur or Enter"
+    >
+      <div className="max-w-md space-y-4">
+        <SliderField label="Gain" unit="dB" digits={1} value={gain} min={0} max={40} step={0.5} onChange={setGain} />
+        <SliderField label="Proportional gain" scale="log" value={kp} min={0.1} max={100} digits={2} onChange={setKp} />
+      </div>
+      <Note>
+        Type 500 into the gain: the value is 500 and the thumb stands at the end. A screen reader hears {code("12\u202fdB")}
+        — the number with its unit, in the provider&apos;s locale.
+      </Note>
+    </Example>
   );
 }
 

@@ -18,6 +18,7 @@ import { QuantityField } from "../quantity-field";
 import { ToggleGroup } from "../toggle-group";
 import { ChoiceField } from "../choice-field";
 import { Slider } from "../slider";
+import { SliderField } from "../slider-field";
 import { CountrySelect } from "../country-select";
 import { CurrencySelect } from "../currency-select";
 import { OneTimeCodeInput } from "../one-time-code-input";
@@ -277,6 +278,7 @@ const SWEEP: Record<SweptField, (hint: ReactNode) => ReactElement> = {
   AmountInput: (hint) => <AmountInput label="Status" value="1" onChange={noop} hint={hint} />,
   MoneyField: (hint) => <MoneyField label="Status" value={1} onCommit={noop} hint={hint} />,
   Slider: (hint) => <Slider label="Status" value={1} min={0} max={10} onChange={noop} hint={hint} />,
+  SliderField: (hint) => <SliderField label="Status" value={1} min={0} max={10} onChange={noop} hint={hint} />,
   CurrencySelect: (hint) => <CurrencySelect label="Status" value="CHF" onChange={noop} hint={hint} />,
   CountrySelect: (hint) => <CountrySelect label="Status" value="CH" onChange={noop} hint={hint} />,
   LanguageSelect: (hint) => <LanguageSelect label="Status" value="en" onChange={noop} hint={hint} />,

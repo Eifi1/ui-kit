@@ -157,6 +157,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "Slider — unlabelled, and commit on release",
     "Slider — log scale",
     "Right-to-left",
+    "SliderField — the slider with its typed number",
     "SwatchPicker",
     "IconPicker",
     "SwatchPicker & IconPicker — mixed, disabled, class colours and labels",
@@ -1268,6 +1269,7 @@ export const PAGE_SECTIONS: Readonly<Record<string, readonly string[]>> = {
   ],
   "choices": [
     "Choices",
+    "SliderFieldDemo",
     "SelectionDemo",
     "ActionCardDemo",
     "TileRadioGroup022Demo",

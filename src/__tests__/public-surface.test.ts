@@ -426,7 +426,8 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.67 (+2, A18): `formatPowerOfTen` and `superscriptNumber`, beside formatNumber's new
   // `significant` (Staunlabor's and Kurvenschmiede's formatSig and powers of ten).
   // 0.67 (+5, via /chart; A18): the logarithmic axes' helpers.
-  ["@eifi1/ui-kit", barrel, 1058],
+  // 0.67 (+1, A19): `SliderField`, the slider with its typed number.
+  ["@eifi1/ui-kit", barrel, 1059],
   // 0.8.0 series-chart marks (+5 here and in the barrel): `anchoredBand`,
   // `visibleSeries`, `seriesLegendEntries`, `axisExtent`, `defaultZoomAxes`.
   // 0.15.4: `resolveTooltipPlacement` (+1 here and in the barrel).
@@ -534,7 +535,8 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // `useSharedComputerIdleSignOut`.
   // 0.66 (+2, refactor audit 2026-11-22, DUP-4): `randomUuid` and `uuid5Sync`, the ids that
   // work over plain http (keksdose's and kastlan's copies).
-  ["@eifi1/ui-kit/offline", offline, 24],
+  // 0.67 (+1, A19): `useSettledQuery`, an answer once the inputs held still.
+  ["@eifi1/ui-kit/offline", offline, 25],
   // 0.63 (docs/auth-harmonization.md §12.9): the account layer's frontend half, its first
   // part the session — `createAccountsClient`, `accountStorageEntries`. Standalone: an API of
   // its own, whose later rounds bring TanStack Query hooks the barrel must not reach.
