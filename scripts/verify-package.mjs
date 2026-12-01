@@ -317,7 +317,8 @@ try {
   const lintExpected = JSON.stringify([
     "undefined",
     pkg.version,
-    { "@eifi1/ui-kit/role-utilities": "error" },
+    // 0.67 (kit round A, A15): `text-size` joined `role-utilities` in `recommended`.
+    { "@eifi1/ui-kit/role-utilities": "error", "@eifi1/ui-kit/text-size": "error" },
     ['"p-2 hover:text-muted/70 bg-[var(--chart-1)]"'],
   ]);
   if (lint === lintExpected) ok("the role-utilities rule fixes a class by package name without ESLint");
