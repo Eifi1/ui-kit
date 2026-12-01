@@ -2094,6 +2094,8 @@ export const GROUPS: ShowcaseGroup[] = [
         icon: Percent,
         components: [
           "formatNumber",
+          "formatPowerOfTen",
+          "superscriptNumber",
           "formatMoney",
           "formatPercent",
           "formatDate",

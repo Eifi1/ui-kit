@@ -96,3 +96,7 @@ backend half. Rule (Marcel): a part comes into the kit once a second app is like
     guards can go. Type-only, inferred from the `nullable` prop; the bare `NumberFieldProps` keeps the wider
     `number | null`. Their other ask, a sentence as the field's "?", is the fields' `help="…"` since 0.36 (the
     "?" on the label line, "About “<label>”"); `hint: <FieldHint label={…} />` becomes `help={…}`.
+  - **`formatNumber(v, { significant: 4 })`**, **`formatPowerOfTen(v)`** ("3.2·10⁻⁹", a plain power "10⁻⁴")
+    and **`superscriptNumber(-17)`** ("⁻¹⁷") — a computed figure as a reader writes it, with the kit's minus
+    and the reader's separators. Staunlabor's `shared/lib/format.ts` (`formatSig`, `formatPowerOfTen`,
+    `superscript`, `powerOfTen`) and Kurvenschmiede's `formatSig` (`features/dynamics/exercise.tsx`) go.

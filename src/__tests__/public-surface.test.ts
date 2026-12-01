@@ -423,7 +423,9 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.67 (+5, kit round A, A17): `QueryState`, `CardPending`, `UnreadyCard`, `isQueryUnready`
   // and `DEFAULT_QUERY_STATE_LABELS` — a read with nothing to draw, never the empty state.
   // 0.67 (+1, here and in /shell; A18): `exactPath`, one page as a PathPattern.
-  ["@eifi1/ui-kit", barrel, 1051],
+  // 0.67 (+2, A18): `formatPowerOfTen` and `superscriptNumber`, beside formatNumber's new
+  // `significant` (Staunlabor's and Kurvenschmiede's formatSig and powers of ten).
+  ["@eifi1/ui-kit", barrel, 1053],
   // 0.8.0 series-chart marks (+5 here and in the barrel): `anchoredBand`,
   // `visibleSeries`, `seriesLegendEntries`, `axisExtent`, `defaultZoomAxes`.
   // 0.15.4: `resolveTooltipPlacement` (+1 here and in the barrel).
