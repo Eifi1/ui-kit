@@ -321,7 +321,12 @@ function ReadState({
       state={offline ? "offline" : "failed"}
       onRetry={onRetry}
       variant={variant}
-      labels={{ offlineTitle: words.offlineTitle, offlineHint: labels.offlineHint, failed: labels.loadFailed, retry: words.retry }}
+      labels={{
+        offlineTitle: words.offlineTitle,
+        offlineHint: labels.offlineHint,
+        failed: labels.loadFailed,
+        retry: words.retry,
+      }}
       data-feedback-public-read={offline ? "offline" : "failed"}
     />
   );

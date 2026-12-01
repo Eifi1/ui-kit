@@ -6,7 +6,19 @@ import { SliderField } from "../slider-field";
 describe("SliderField (0.67, A19)", () => {
   it("drags and types one value; the typed number is named by the label and commits once", () => {
     const onChange = vi.fn();
-    render(<SliderField label="Gain" unit="dB" value={12} min={0} max={40} step={1} digits={1} onChange={onChange} locale="en" />);
+    render(
+      <SliderField
+        label="Gain"
+        unit="dB"
+        value={12}
+        min={0}
+        max={40}
+        step={1}
+        digits={1}
+        onChange={onChange}
+        locale="en"
+      />,
+    );
     const slider = screen.getByRole("slider", { name: "Gain" });
     expect(slider).toHaveAttribute("aria-valuetext", "12 dB");
     fireEvent.change(slider, { target: { value: "20" } });

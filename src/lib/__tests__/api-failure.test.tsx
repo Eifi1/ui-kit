@@ -69,7 +69,9 @@ describe("describeApiFailure (0.67, A14)", () => {
     expect(describeIt(answer(422, { detail: [loc("a"), loc("b"), loc("c"), loc("d"), loc("e")] }))).toBe(
       "profiles → 0 → a: a is wrong; profiles → 0 → b: b is wrong; profiles → 0 → c: c is wrong — and 2 more problems",
     );
-    expect(describeIt(answer(422, { detail: [loc("a"), loc("b"), loc("c"), loc("d")] }))).toMatch(/and 1 more problem$/);
+    expect(describeIt(answer(422, { detail: [loc("a"), loc("b"), loc("c"), loc("d")] }))).toMatch(
+      /and 1 more problem$/,
+    );
     expect(describeIt(answer(422, { detail: [{ msg: "no path" }, "plain"] }))).toBe("no path; plain");
     // A list with nothing readable falls to the status.
     expect(describeIt(answer(422, { detail: [{}] }))).toBe(L.rejected(422));
@@ -93,14 +95,17 @@ describe("describeApiFailure (0.67, A14)", () => {
   it("a coded refusal: billing's words, then the app's, before the status or the detail", () => {
     const appCode = (code: string, body: Record<string, unknown>) =>
       code === "share_invite_self" ? `You can't invite ${String(body.email)}.` : undefined;
-    expect(
-      describeIt(answer(409, { detail: "English", code: "share_invite_self", email: "a@b.c" }), { appCode }),
-    ).toBe("You can't invite a@b.c.");
+    expect(describeIt(answer(409, { detail: "English", code: "share_invite_self", email: "a@b.c" }), { appCode })).toBe(
+      "You can't invite a@b.c.",
+    );
     // A code the app has no words for goes on to the detail.
     expect(describeIt(answer(409, { detail: "English", code: "other_code" }), { appCode })).toBe("English");
     // Billing's codes, worded by the kit when the billing labels are given.
     expect(
-      describeIt(answer(402, { detail: "x", code: "billing_plan_unchanged" }), { billing: DEFAULT_BILLING_LABELS, appCode }),
+      describeIt(answer(402, { detail: "x", code: "billing_plan_unchanged" }), {
+        billing: DEFAULT_BILLING_LABELS,
+        appCode,
+      }),
     ).toBe(DEFAULT_BILLING_LABELS.planUnchanged);
     // FastAPI's nested `detail: {code}` too.
     expect(describeIt(answer(409, { detail: { code: "share_invite_self", email: "d@e.f" } }), { appCode })).toBe(
@@ -126,7 +131,9 @@ describe("useDescribeApiFailure", () => {
     expect(result.current(answer(422, { detail: Array.from({ length: 4 }, () => ({ msg: "m" })) }))).toBe(
       "m; m; m — und 1 weiteres Problem",
     );
-    expect(result.current(answer(402, { code: "billing_plan_unchanged" }))).toBe(UI_KIT_LABELS_DE_CH.billing.planUnchanged);
+    expect(result.current(answer(402, { code: "billing_plan_unchanged" }))).toBe(
+      UI_KIT_LABELS_DE_CH.billing.planUnchanged,
+    );
     expect(result.current(new Error("bug"), "Nicht gespeichert.")).toBe("Nicht gespeichert.");
   });
 });

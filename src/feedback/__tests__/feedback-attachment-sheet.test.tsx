@@ -40,7 +40,9 @@ const tileNames = () => Array.from(sheet()!.querySelectorAll("[data-attach-tile]
 
 describe('FeedbackAttachmentField picker="sheet"', () => {
   it('is the default since 0.67; picker="buttons" keeps the add and capture buttons', () => {
-    const { unmount } = render(<FeedbackAttachmentField value={null} onChange={vi.fn()} onCaptureScreenshot={vi.fn()} />);
+    const { unmount } = render(
+      <FeedbackAttachmentField value={null} onChange={vi.fn()} onCaptureScreenshot={vi.fn()} />,
+    );
     expect(screen.getByRole("button", { name: "Add attachment" })).toHaveAttribute("aria-haspopup", "dialog");
     expect(screen.queryByRole("button", { name: "Capture screenshot" })).toBeNull();
     unmount();

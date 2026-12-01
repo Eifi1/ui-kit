@@ -41,7 +41,15 @@ function Harness({
   const [files, setFiles] = useState<File[]>(initial);
   return (
     <>
-      <FeedbackAttachmentField picker="buttons" multiple value={files} onChange={setFiles} max={max} onError={onError} accept={accept} />
+      <FeedbackAttachmentField
+        picker="buttons"
+        multiple
+        value={files}
+        onChange={setFiles}
+        max={max}
+        onError={onError}
+        accept={accept}
+      />
       <output data-testid="names">{files.map((f) => f.name).join(",")}</output>
     </>
   );
@@ -165,7 +173,13 @@ describe("FeedbackDialog attachments", () => {
     const onSubmit = vi.fn();
     const shot = png("screenshot.png");
     render(
-      <FeedbackDialog picker="buttons" {...base} attachments="multiple" onSubmit={onSubmit} onCaptureScreenshot={async () => shot} />,
+      <FeedbackDialog
+        picker="buttons"
+        {...base}
+        attachments="multiple"
+        onSubmit={onSubmit}
+        onCaptureScreenshot={async () => shot}
+      />,
     );
     expect(screen.getByText("Attachments")).toBeInTheDocument();
     await act(async () => fireEvent.click(screen.getByRole("button", { name: /Capture screenshot/ })));
@@ -185,7 +199,8 @@ describe("FeedbackDialog attachments", () => {
 
   it("multiple: maxAttachments caps the photos, not the screenshot", async () => {
     render(
-      <FeedbackDialog picker="buttons"
+      <FeedbackDialog
+        picker="buttons"
         {...base}
         attachments="multiple"
         maxAttachments={1}

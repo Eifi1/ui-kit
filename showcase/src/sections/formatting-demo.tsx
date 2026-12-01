@@ -53,7 +53,10 @@ const SPECIMENS: Specimen[] = [
     expr: "formatNumber(v / 1e6, { significant: 3 })",
     run: (locale, v) => formatNumber(v === null ? null : v / 1e6, { locale, significant: 3 }),
   },
-  { expr: "formatPowerOfTen(v / 1e12)", run: (locale, v) => formatPowerOfTen(v === null ? null : v / 1e12, { locale }) },
+  {
+    expr: "formatPowerOfTen(v / 1e12)",
+    run: (locale, v) => formatPowerOfTen(v === null ? null : v / 1e12, { locale }),
+  },
   {
     expr: 'formatNumber(-v, { signDisplay: "exceptZero" })',
     run: (locale, v) => formatNumber(neg(v), { locale, signDisplay: "exceptZero" }),

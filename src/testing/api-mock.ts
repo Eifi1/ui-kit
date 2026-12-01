@@ -32,8 +32,7 @@ export class MockResponse {
 /** A route's answer: a body, a {@link MockResponse}, an Error to reject with, or a function
  *  of the request answering one of those. */
 export type MockRoute =
-  | unknown
-  | ((request: { method: string; url: string; body?: unknown; config?: unknown }) => unknown);
+  unknown | ((request: { method: string; url: string; body?: unknown; config?: unknown }) => unknown);
 
 /** `"<METHOD> <path>"` → its answer. */
 export type MockApiRoutes = Record<string, MockRoute>;

@@ -121,8 +121,10 @@ export interface QueryStateProps {
  * (`LoadingState`, its words for a screen reader only). `children` when it is ready.
  */
 export function QueryState({ query, variant = "box", labels, children = null }: QueryStateProps) {
-  if (query.isPaused) return <UnreadyCard state="offline" onRetry={() => void query.refetch()} variant={variant} labels={labels} />;
-  if (query.isError) return <UnreadyCard state="failed" onRetry={() => void query.refetch()} variant={variant} labels={labels} />;
+  if (query.isPaused)
+    return <UnreadyCard state="offline" onRetry={() => void query.refetch()} variant={variant} labels={labels} />;
+  if (query.isError)
+    return <UnreadyCard state="failed" onRetry={() => void query.refetch()} variant={variant} labels={labels} />;
   if (query.isPending) return <LoadingState compact labelVisibility="sr-only" />;
   return <>{children}</>;
 }

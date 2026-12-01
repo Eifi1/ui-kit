@@ -2642,7 +2642,9 @@ export function DataTable<T>({
                         rowsFocusable={rowsFocusable}
                         rowInteractive={!!onRowClick || !!selection}
                         tabbable={key === tabRowKey}
-                        className={cn(rowClassName?.(row), isActiveRow(key) && DATA_TABLE_ACTIVE_ROW_CLASS) || undefined}
+                        className={
+                          cn(rowClassName?.(row), isActiveRow(key) && DATA_TABLE_ACTIVE_ROW_CLASS) || undefined
+                        }
                         attrs={withCurrent(rowAttributes?.(row), isActiveRow(key))}
                         compact={compact}
                         totalColSpan={totalColSpan}

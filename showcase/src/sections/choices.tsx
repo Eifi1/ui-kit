@@ -377,8 +377,8 @@ export function SliderFieldDemo() {
         <SliderField label="Proportional gain" scale="log" value={kp} min={0.1} max={100} digits={2} onChange={setKp} />
       </div>
       <Note>
-        Type 500 into the gain: the value is 500 and the thumb stands at the end. A screen reader hears {code("12\u202fdB")}
-        — the number with its unit, in the provider&apos;s locale.
+        Type 500 into the gain: the value is 500 and the thumb stands at the end. A screen reader hears{" "}
+        {code("12\u202fdB")}— the number with its unit, in the provider&apos;s locale.
       </Note>
     </Example>
   );

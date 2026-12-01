@@ -148,7 +148,9 @@ function packageOf(id: string): string | undefined {
  * Name a dependency the shell shares with a lazy group into `react` — and keep the group out
  * of the first wave with {@link firstWaveGuard}.
  */
-export function kitManualChunks(extra: Readonly<Record<string, readonly string[]>> = {}): (id: string) => string | undefined {
+export function kitManualChunks(
+  extra: Readonly<Record<string, readonly string[]>> = {},
+): (id: string) => string | undefined {
   const groups = { ...KIT_VENDOR_CHUNKS, ...extra };
   const owner = new Map<string, string>();
   const scopes: Array<[string, string]> = [];
@@ -182,7 +184,9 @@ export function firstWaveProblems(html: string, lazyOnly: readonly string[]): st
   const entry = [...html.matchAll(/<script\b[^>]*\btype="module"[^>]*\bsrc="([^"]+\.js)"/g)].map((m) => m[1]);
   const preloaded = [...html.matchAll(/<link\b[^>]*\brel="modulepreload"[^>]*\bhref="([^"]+\.js)"/g)].map((m) => m[1]);
   if (entry.length === 0 || preloaded.length === 0) {
-    throw new Error("firstWaveProblems: no entry script or no modulepreload in index.html — has Vite's output changed?");
+    throw new Error(
+      "firstWaveProblems: no entry script or no modulepreload in index.html — has Vite's output changed?",
+    );
   }
   return [...entry, ...preloaded].filter((url) => lazyOnly.includes(chunkName(url)));
 }

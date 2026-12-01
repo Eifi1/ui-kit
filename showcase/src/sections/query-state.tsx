@@ -91,7 +91,10 @@ export function ApiFailure067Demo() {
     >
       <OutTable
         rows={[
-          ["no answer (axios ERR_NETWORK)", describe(Object.assign(new Error("Network Error"), { isAxiosError: true }))],
+          [
+            "no answer (axios ERR_NETWORK)",
+            describe(Object.assign(new Error("Network Error"), { isAxiosError: true })),
+          ],
           ["ECONNABORTED", describe(Object.assign(new Error("timeout"), { isAxiosError: true, code: "ECONNABORTED" }))],
           ["401 on /api/rules", describe(answer(401, { detail: "Invalid token" }))],
           ["401 on /auth/login", describe(answer(401, { detail: "Wrong password" }, "/auth/login"))],
@@ -99,7 +102,12 @@ export function ApiFailure067Demo() {
           ["422, five fields missing", describe(answer(422, { detail: ["a", "b", "c", "d", "e"].map(field) }))],
           ['400 {detail: "Too fast to stop here."}', describe(answer(400, { detail: "Too fast to stop here." }))],
           ["409", describe(answer(409))],
-          ['409 {code: "share_invite_self"} with appCode', describeApiFailure(answer(409, { code: "share_invite_self" }), L, { appCode: () => "You can’t invite yourself." })],
+          [
+            '409 {code: "share_invite_self"} with appCode',
+            describeApiFailure(answer(409, { code: "share_invite_self" }), L, {
+              appCode: () => "You can’t invite yourself.",
+            }),
+          ],
           ['new Error("locked"), fallback', describe(new Error("locked"), "Could not save the rule.")],
         ]}
       />

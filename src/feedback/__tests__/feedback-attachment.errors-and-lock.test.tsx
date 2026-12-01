@@ -51,7 +51,8 @@ function Multiple({
   const [files, setFiles] = useState(initial);
   return (
     <>
-      <FeedbackAttachmentField picker="buttons"
+      <FeedbackAttachmentField
+        picker="buttons"
         multiple
         value={files}
         onChange={setFiles}
@@ -69,7 +70,8 @@ function Refs(props: Partial<FeedbackAttachmentFieldRefsProps> & { initial?: Fee
   const [refs, setRefs] = useState(initial);
   return (
     <>
-      <FeedbackAttachmentField picker="buttons"
+      <FeedbackAttachmentField
+        picker="buttons"
         onUpload={vi.fn(() => new Promise<FeedbackAttachmentRef>(() => {}))}
         {...rest}
         refs
@@ -84,7 +86,9 @@ function Refs(props: Partial<FeedbackAttachmentFieldRefsProps> & { initial?: Fee
 describe("G5a: onError names the file and the limit", () => {
   it("single: the refused file, the ceiling and a sentence that says both", () => {
     const onError = vi.fn();
-    const { container } = render(<FeedbackAttachmentField picker="buttons" value={null} onChange={() => {}} onError={onError} />);
+    const { container } = render(
+      <FeedbackAttachmentField picker="buttons" value={null} onChange={() => {}} onError={onError} />,
+    );
     const huge = png("huge.png", HUGE);
     pick(container, [huge]);
     const [kind, info] = onError.mock.calls[0] as [string, FeedbackAttachmentErrorInfo];
@@ -101,7 +105,8 @@ describe("G5a: onError names the file and the limit", () => {
   it("single: a type refusal names what IS accepted, as FileButton's does", () => {
     const onError = vi.fn();
     const { container } = render(
-      <FeedbackAttachmentField picker="buttons"
+      <FeedbackAttachmentField
+        picker="buttons"
         value={null}
         onChange={() => {}}
         onError={onError}
@@ -120,7 +125,9 @@ describe("G5a: onError names the file and the limit", () => {
 
   it("single: a refused paste is named as the field names a paste", () => {
     const onError = vi.fn();
-    const { container } = render(<FeedbackAttachmentField picker="buttons" value={null} onChange={() => {}} onError={onError} />);
+    const { container } = render(
+      <FeedbackAttachmentField picker="buttons" value={null} onChange={() => {}} onError={onError} />,
+    );
     fireEvent.paste(container.firstElementChild!, clipboard(png("image.png", HUGE)));
     expect(onError.mock.calls[0][1].file.name).toBe("pasted.png");
     expect(onError.mock.calls[0][1].message).toBe("“pasted.png” is larger than 10 MB");
@@ -235,7 +242,13 @@ describe("G5b: disabled holds the field while a send is in flight", () => {
   it("single: no add, no capture, no remove, no file input — and the chosen file stays", () => {
     const onChange = vi.fn();
     const { rerender, container } = render(
-      <FeedbackAttachmentField picker="buttons" value={null} onChange={onChange} onCaptureScreenshot={async () => null} disabled />,
+      <FeedbackAttachmentField
+        picker="buttons"
+        value={null}
+        onChange={onChange}
+        onCaptureScreenshot={async () => null}
+        disabled
+      />,
     );
     expect(screen.getByRole("button", { name: /Add attachment/ })).toBeDisabled();
     expect(screen.getByRole("button", { name: /Capture screenshot/ })).toBeDisabled();
@@ -250,7 +263,9 @@ describe("G5b: disabled holds the field while a send is in flight", () => {
 
   it("a paste is left alone — not taken, not swallowed", () => {
     const onChange = vi.fn();
-    const { container } = render(<FeedbackAttachmentField picker="buttons" value={null} onChange={onChange} disabled />);
+    const { container } = render(
+      <FeedbackAttachmentField picker="buttons" value={null} onChange={onChange} disabled />,
+    );
     const event = new Event("paste", { bubbles: true, cancelable: true });
     Object.assign(event, clipboard(png("image.png")));
     container.firstElementChild!.dispatchEvent(event);

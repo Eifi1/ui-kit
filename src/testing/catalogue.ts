@@ -48,7 +48,10 @@ const withoutPlural = (key: string) => key.replace(PLURAL, "");
  * Plural forms are compared by their base key — Hungarian's `_one`/`_other` and Chinese's
  * `_other` alone both cover English's `_one`/`_other`. Sorted.
  */
-export function catalogueKeyGaps(reference: Catalogue, translated: Catalogue): { missing: string[]; orphans: string[] } {
+export function catalogueKeyGaps(
+  reference: Catalogue,
+  translated: Catalogue,
+): { missing: string[]; orphans: string[] } {
   const ours = new Set(catalogueKeys(reference).map(withoutPlural));
   const theirs = new Set(catalogueKeys(translated).map(withoutPlural));
   return {

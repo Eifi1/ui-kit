@@ -37,7 +37,8 @@ describe("FeedbackAttachmentField labels", () => {
   it("lets the prop win over the provider, and falls back to English without either", () => {
     render(
       <UiKitProvider labels={{ feedbackAttachment: { attachmentCapture: "Screenshot aufnehmen" } }}>
-        <FeedbackAttachmentField picker="buttons"
+        <FeedbackAttachmentField
+          picker="buttons"
           value={null}
           onChange={() => {}}
           onCaptureScreenshot={capture}
@@ -55,7 +56,11 @@ describe("FeedbackAttachmentField labels", () => {
     vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
     render(
       <UiKitProvider labels={{ feedbackAttachment: { attachmentRemove: "Anhang entfernen" } }}>
-        <FeedbackAttachmentField picker="buttons" value={new File(["x"], "a.txt", { type: "text/plain" })} onChange={() => {}} />
+        <FeedbackAttachmentField
+          picker="buttons"
+          value={new File(["x"], "a.txt", { type: "text/plain" })}
+          onChange={() => {}}
+        />
       </UiKitProvider>,
     );
     expect(screen.getByRole("button", { name: "Anhang entfernen" })).toBeInTheDocument();

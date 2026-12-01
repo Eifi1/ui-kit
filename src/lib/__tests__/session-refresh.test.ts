@@ -910,7 +910,12 @@ describe("renewing ahead (0.67, A12)", () => {
     await plenty.api.get("/a");
     expect(plenty.refresh).not.toHaveBeenCalled();
 
-    const wide = setup({ token: later, valid: [fresh], renewAheadMs: 10 * 60_000, refresh: async () => ({ token: fresh }) });
+    const wide = setup({
+      token: later,
+      valid: [fresh],
+      renewAheadMs: 10 * 60_000,
+      refresh: async () => ({ token: fresh }),
+    });
     await wide.api.get("/a");
     expect(wide.refresh).toHaveBeenCalledTimes(1);
   });
@@ -986,12 +991,20 @@ describe("renewing ahead (0.67, A12)", () => {
 
   it("a token just issued that already looks due turns it off for the tab — never a refresh per request", async () => {
     const short = expiring(10_000, "u1b");
-    const { api, refresh } = setup({ token: expiring(-60_000), valid: [short], refresh: async () => ({ token: short }) });
+    const { api, refresh } = setup({
+      token: expiring(-60_000),
+      valid: [short],
+      refresh: async () => ({ token: short }),
+    });
     await api.get("/a");
     await api.get("/b");
     await api.get("/c");
     expect(refresh).toHaveBeenCalledTimes(1);
-    expect(api.sent.map((c) => c.headers?.Authorization)).toEqual([`Bearer ${short}`, `Bearer ${short}`, `Bearer ${short}`]);
+    expect(api.sent.map((c) => c.headers?.Authorization)).toEqual([
+      `Bearer ${short}`,
+      `Bearer ${short}`,
+      `Bearer ${short}`,
+    ]);
   });
 
   it("never for a demo, a signed-out step, or while offline", async () => {

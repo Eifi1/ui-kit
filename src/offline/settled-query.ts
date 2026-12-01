@@ -24,7 +24,12 @@ export interface SettledQueryOptions<Body, Answer> {
   settleMs?: number;
 }
 
-export function useSettledQuery<Body, Answer>({ body, queryKey, ask, settleMs = 150 }: SettledQueryOptions<Body, Answer>) {
+export function useSettledQuery<Body, Answer>({
+  body,
+  queryKey,
+  ask,
+  settleMs = 150,
+}: SettledQueryOptions<Body, Answer>) {
   // Keyed by the body's JSON, so an equal body built anew on every render does not restart
   // the wait.
   const settled = useDebounce(body, settleMs, { key: JSON.stringify(body) });

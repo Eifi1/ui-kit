@@ -62,14 +62,21 @@ describe("FeedbackDialog attachment buttons (0.25)", () => {
 
   it("take attachmentButtonVariant and attachmentButtonSize — single mode", () => {
     render(
-      <FeedbackDialog picker="buttons" {...dialog} onSubmit={() => {}} attachmentButtonVariant="ghost" attachmentButtonSize="sm" />,
+      <FeedbackDialog
+        picker="buttons"
+        {...dialog}
+        onSubmit={() => {}}
+        attachmentButtonVariant="ghost"
+        attachmentButtonSize="sm"
+      />,
     );
     expectGhostSmall();
   });
 
   it("take them in multiple mode too", () => {
     render(
-      <FeedbackDialog picker="buttons"
+      <FeedbackDialog
+        picker="buttons"
         {...dialog}
         attachments="multiple"
         onSubmit={() => {}}
@@ -90,7 +97,13 @@ describe("FeedbackDialog attachment buttons (0.25)", () => {
 
   it("leave the dialog's own Cancel / Send alone", () => {
     render(
-      <FeedbackDialog picker="buttons" {...dialog} onSubmit={() => {}} attachmentButtonVariant="ghost" attachmentButtonSize="sm" />,
+      <FeedbackDialog
+        picker="buttons"
+        {...dialog}
+        onSubmit={() => {}}
+        attachmentButtonVariant="ghost"
+        attachmentButtonSize="sm"
+      />,
     );
     expect(screen.getByRole("button", { name: "Send" })).toHaveClass("px-3", "py-2", "text-sm");
   });

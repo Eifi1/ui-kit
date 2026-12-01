@@ -25,8 +25,10 @@ type Look = Pick<FeedbackAttachmentFieldSingleProps, "buttonVariant" | "buttonSi
 
 function field(mode: Mode, look: Look = {}) {
   const common = { onCaptureScreenshot: capture, ...look };
-  if (mode === "single") return <FeedbackAttachmentField picker="buttons" value={null} onChange={vi.fn()} {...common} />;
-  if (mode === "multiple") return <FeedbackAttachmentField picker="buttons" multiple value={[]} onChange={vi.fn()} {...common} />;
+  if (mode === "single")
+    return <FeedbackAttachmentField picker="buttons" value={null} onChange={vi.fn()} {...common} />;
+  if (mode === "multiple")
+    return <FeedbackAttachmentField picker="buttons" multiple value={[]} onChange={vi.fn()} {...common} />;
   return <FeedbackAttachmentField picker="buttons" refs value={[]} onChange={vi.fn()} onUpload={upload} {...common} />;
 }
 
@@ -84,7 +86,8 @@ describe("FeedbackAttachmentField refs, with a long name inside a flex row", () 
     const name = "Screenshot 2026-10-03 at 07.45.12 of the whole overview page.png";
     render(
       <div className="flex">
-        <FeedbackAttachmentField picker="buttons"
+        <FeedbackAttachmentField
+          picker="buttons"
           refs
           value={[{ key: "a", name, size: 1000, type: "image/png" }]}
           onChange={vi.fn()}
@@ -133,7 +136,8 @@ describe("FeedbackAttachmentField at Large (0.33, docs/text-size-harmonization.m
 
   it("refs: the name and its size line", () => {
     render(
-      <FeedbackAttachmentField picker="buttons"
+      <FeedbackAttachmentField
+        picker="buttons"
         refs
         value={[{ key: "a", name, size: 4, type: "application/pdf" }]}
         onChange={vi.fn()}

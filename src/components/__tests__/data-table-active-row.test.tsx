@@ -36,8 +36,7 @@ describe.each([
   ["a wide screen", "row"],
   ["a phone", "listitem"],
 ] as const)("activeRowId on %s", (where, role) => {
-  const rowOf = (name: string) =>
-    screen.getAllByRole(role).find((el) => el.textContent?.includes(name)) as HTMLElement;
+  const rowOf = (name: string) => screen.getAllByRole(role).find((el) => el.textContent?.includes(name)) as HTMLElement;
 
   it("marks the open row — aria-current and the well — and joins its own rowClassName", () => {
     if (where === "a phone") stubPhone();

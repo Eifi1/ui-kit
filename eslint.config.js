@@ -134,10 +134,7 @@ export default tseslint.config(
       // out of the feedback parts (2026-10-30 FLW-3); 0.63's accounts layer brought back 13,
       // and Staunlabor's admin roster lost a reset mail's toast and its one-time link to a
       // second row's send. Tests are left free: they may pin TanStack's own behaviour.
-      "no-restricted-syntax": [
-        "error",
-        { selector: MUTATE_CALLBACKS, message: MUTATE_CALLBACKS_MESSAGE },
-      ],
+      "no-restricted-syntax": ["error", { selector: MUTATE_CALLBACKS, message: MUTATE_CALLBACKS_MESSAGE }],
     },
   },
 

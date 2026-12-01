@@ -601,7 +601,15 @@ export function StatTile({
         <dl data-slot="stat-tile-figures" className={cn("mt-1.5", large ? "space-y-1.5" : "space-y-0.5")}>
           {large &&
             projections.map((p, i) => (
-              <FigureRow key={`projection-${i}`} figure={p} tileTone={tone} show={show} priv={priv} caps={caps} stacked />
+              <FigureRow
+                key={`projection-${i}`}
+                figure={p}
+                tileTone={tone}
+                show={show}
+                priv={priv}
+                caps={caps}
+                stacked
+              />
             ))}
           {subValues?.map((sv, i) => (
             <FigureRow key={i} figure={sv} tileTone={tone} show={show} priv={priv} caps={caps} stacked={large} />

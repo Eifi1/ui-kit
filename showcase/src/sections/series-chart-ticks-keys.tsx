@@ -169,7 +169,7 @@ export function LogAxesDemo() {
   return (
     <Example
       label="Logarithmic axes and the strong grid"
-      hint="the rows carry log₁₀; logAxis and logX tick decades and write 10⁻⁶; grid=&quot;strong&quot; for a plot read with a ruler"
+      hint='the rows carry log₁₀; logAxis and logX tick decades and write 10⁻⁶; grid="strong" for a plot read with a ruler'
     >
       <Row>
         <ToggleGroup<"faint" | "strong">
@@ -192,9 +192,9 @@ export function LogAxesDemo() {
         height="16rem"
       />
       <Note>
-        {"log10Value(v)"} is a gap at or below zero, never −∞. {"decadeTicks"} ticks each decade (with 2× and 5×
-        across three or fewer) and every n-th across many; {"formatDecade"} writes the value between 0.001 and 10
-        000, a power of ten outside. The tooltip writes the value back, {"10 ** v"}.
+        {"log10Value(v)"} is a gap at or below zero, never −∞. {"decadeTicks"} ticks each decade (with 2× and 5× across
+        three or fewer) and every n-th across many; {"formatDecade"} writes the value between 0.001 and 10 000, a power
+        of ten outside. The tooltip writes the value back, {"10 ** v"}.
       </Note>
     </Example>
   );

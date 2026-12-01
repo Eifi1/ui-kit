@@ -2446,8 +2446,7 @@ export function uiKitLabelsFr(numberLocale = "fr-FR"): UiKitLabels {
       server: "Une erreur s’est produite sur le serveur. Veuillez réessayer plus tard.",
       rejected: (status) => `Le serveur a refusé la requête (${status}).`,
       withId: (message, id) => `${message} (référence ${id})`,
-      andMore: (message, count) =>
-        `${message} — et ${n(count)} ${plural(count, "autre problème", "autres problèmes")}`,
+      andMore: (message, count) => `${message} — et ${n(count)} ${plural(count, "autre problème", "autres problèmes")}`,
       failed: "Cela n’a pas fonctionné. Veuillez réessayer.",
     },
     // 0.67: `QueryState` and `CardPending` (kit round A, A17) — the error boundary's and the

@@ -29,11 +29,7 @@ export function stubJsdomGaps(): () => void {
     replace(Element.prototype, "scrollIntoView", () => undefined);
   }
   if (typeof HTMLCanvasElement !== "undefined") {
-    replace(
-      HTMLCanvasElement.prototype,
-      "getContext",
-      (() => null) as unknown as HTMLCanvasElement["getContext"],
-    );
+    replace(HTMLCanvasElement.prototype, "getContext", (() => null) as unknown as HTMLCanvasElement["getContext"]);
   }
   let urls = 0;
   replace(URL, "createObjectURL", () => `blob:test/${++urls}`);
