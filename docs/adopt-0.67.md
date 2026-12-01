@@ -87,3 +87,7 @@ backend half. Rule (Marcel): a part comes into the kit once a second app is like
     its subtree, so `"/steering"` made `/steering/curves` public too. For `publicPaths`, `privatePaths`,
     `useLastVisitedPage`'s `exclude` and the feedback guard alike. Kurvenschmiede: its exact `PUBLIC_PATHS`
     become `exactPath(…)` entries the day it moves to `createAccountsClient`.
+  - **DataTable `activeRowId`** — the open row, its detail beside or under the table: drawn in the well with
+    a 1 px line on hover (the selected-row recipe `rowClassName` documents) and marked `aria-current="true"`,
+    on the desktop row and the phone card. Kurvenschmiede's `SELECTED_ROW` (four gear tables) and keksdose's
+    price book (`bg-brand-soft`) become `activeRowId={selectedId}`; a screen reader now hears which row is open.
