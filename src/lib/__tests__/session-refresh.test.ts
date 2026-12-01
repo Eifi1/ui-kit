@@ -7,6 +7,7 @@ import {
   createSessionRefresh,
   isSignedOutStep,
   isTransientRefreshFailure,
+  jwtExpiresAt,
   markUnanswered,
 } from "../session-refresh";
 import type { SessionRefreshOptions, SessionRenewal } from "../session-refresh";
@@ -863,5 +864,185 @@ describe("attachSessionRefresh", () => {
     );
     await api.get("/a");
     expect(wake.getInFlight()).toBe(0);
+  });
+});
+
+/** A JWT whose payload carries `claims` (unsigned: the kit reads the payload only). */
+function jwt(claims: Record<string, unknown>): string {
+  const part = (value: unknown) =>
+    btoa(JSON.stringify(value)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return `${part({ alg: "HS256", typ: "JWT" })}.${part(claims)}.sig`;
+}
+
+/** A token that runs out `ms` from now (negative: ran out that long ago). */
+const expiring = (ms: number, sub = "u1") => jwt({ sub, exp: Math.floor((Date.now() + ms) / 1000) });
+
+describe("renewing ahead (0.67, A12)", () => {
+  // keksdose's production, 2026-11-30: after a pause the page's burst went out with the
+  // expired token, 11 of 15 answered 401 and went again.
+  it("a burst with an expired token makes one refresh, and every request goes out with the renewal — no 401", async () => {
+    const fresh = expiring(15 * 60_000, "u1b");
+    const { api, refresh, store } = setup({
+      token: expiring(-5 * 60_000),
+      valid: [fresh],
+      refresh: async () => ({ token: fresh }),
+    });
+    const answers = await Promise.all(["/a", "/b", "/c", "/d", "/e"].map((url) => api.get(url)));
+    expect(answers.map((a) => a.status)).toEqual([200, 200, 200, 200, 200]);
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(store).toHaveBeenCalledTimes(1);
+    expect(api.sent).toHaveLength(5);
+    for (const sent of api.sent) {
+      expect(sent.headers?.Authorization).toBe(`Bearer ${fresh}`);
+      expect(sent._sessionStamp).toBe(fresh);
+    }
+  });
+
+  it("renews a token that runs out within renewAheadMs (default a minute); one with time left goes as is", async () => {
+    const fresh = expiring(15 * 60_000, "u1b");
+    const soon = setup({ token: expiring(30_000), valid: [fresh], refresh: async () => ({ token: fresh }) });
+    await soon.api.get("/a");
+    expect(soon.refresh).toHaveBeenCalledTimes(1);
+    expect(soon.api.sent.map((c) => c.headers?.Authorization)).toEqual([`Bearer ${fresh}`]);
+
+    const later = expiring(5 * 60_000);
+    const plenty = setup({ token: later, valid: [later] });
+    await plenty.api.get("/a");
+    expect(plenty.refresh).not.toHaveBeenCalled();
+
+    const wide = setup({ token: later, valid: [fresh], renewAheadMs: 10 * 60_000, refresh: async () => ({ token: fresh }) });
+    await wide.api.get("/a");
+    expect(wide.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("renewAheadMs: 0 turns it off — the 401 path, as before 0.67", async () => {
+    const fresh = expiring(15 * 60_000, "u1b");
+    const { api, refresh } = setup({
+      token: expiring(-60_000),
+      valid: [fresh],
+      renewAheadMs: 0,
+      refresh: async () => ({ token: fresh }),
+    });
+    await api.get("/a");
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(api.sent).toHaveLength(2);
+    expect(api.sent[0].headers?.Authorization).not.toBe(`Bearer ${fresh}`);
+  });
+
+  it("a token that is no JWT, or carries no exp, is never renewed ahead", async () => {
+    for (const token of ["t1", jwt({ sub: "u1" }), jwt({ sub: "u1", exp: "soon" })]) {
+      const { api, refresh } = setup({ token });
+      await api.get("/a");
+      // Only the 401 path refreshed: the first request went out with the old token.
+      expect(refresh).toHaveBeenCalledTimes(1);
+      expect(api.sent[0].headers?.Authorization).toBe(`Bearer ${token}`);
+    }
+  });
+
+  it("takes the app's own expiresAt", async () => {
+    const expiresAt = vi.fn((token: string) => (token === "t1" ? Date.now() - 1 : null));
+    const { api, refresh } = setup({ expiresAt });
+    await api.get("/a");
+    expect(expiresAt).toHaveBeenCalledWith("t1");
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(api.sent.map((c) => c.headers?.Authorization)).toEqual(["Bearer t2"]);
+  });
+
+  it("once per token: a renewal ahead that comes to nothing leaves the request to the 401 path", async () => {
+    const stale = expiring(-60_000);
+    const fresh = expiring(15 * 60_000, "u1b");
+    const refresh = vi
+      .fn<SessionRefreshOptions<Renewal>["refresh"]>()
+      .mockRejectedValueOnce(httpError(503))
+      .mockResolvedValue({ token: fresh });
+    const { api } = setup({ token: stale, valid: [fresh], refresh, attempts: 1 });
+    await expect(api.get("/a")).resolves.toMatchObject({ status: 200 });
+    // Ahead (503), then the request's own 401 and its flight.
+    expect(refresh).toHaveBeenCalledTimes(2);
+    expect(api.sent.map((c) => c.headers?.Authorization)).toEqual([`Bearer ${stale}`, `Bearer ${fresh}`]);
+  });
+
+  it("does not ask again ahead for a token it already tried", async () => {
+    const stale = expiring(-60_000);
+    const refresh = vi.fn<SessionRefreshOptions<Renewal>["refresh"]>().mockRejectedValue(httpError(503));
+    const { api, onEnded } = setup({ token: stale, valid: [stale], refresh, attempts: 1 });
+    await api.get("/a");
+    await api.get("/b");
+    // One renewal ahead for the token; the server took it (valid), so no 401 path either.
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(onEnded).not.toHaveBeenCalled();
+  });
+
+  it("a definitive refusal ahead ends the session at the request's 401, asking the server once", async () => {
+    const stale = expiring(-60_000);
+    const { api, refresh, onEnded } = setup({ token: stale, refresh: async () => null });
+    const outcome = await settle(api.get("/a"));
+    expect(outcome.ok).toBe(false);
+    expect(!outcome.ok && outcome.error.response.status).toBe(401);
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(onEnded).toHaveBeenCalledTimes(1);
+    expect(onEnded).toHaveBeenCalledWith({ demo: false });
+  });
+
+  it("a token just issued that already looks due turns it off for the tab — never a refresh per request", async () => {
+    const short = expiring(10_000, "u1b");
+    const { api, refresh } = setup({ token: expiring(-60_000), valid: [short], refresh: async () => ({ token: short }) });
+    await api.get("/a");
+    await api.get("/b");
+    await api.get("/c");
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(api.sent.map((c) => c.headers?.Authorization)).toEqual([`Bearer ${short}`, `Bearer ${short}`, `Bearer ${short}`]);
+  });
+
+  it("never for a demo, a signed-out step, or while offline", async () => {
+    const stale = expiring(-60_000);
+    const demo = setup({ token: stale, demo: true });
+    await settle(demo.api.get("/a"));
+    expect(demo.refresh).not.toHaveBeenCalled();
+
+    const step = setup({ token: stale, valid: [stale] });
+    await step.api.get("/api/auth/login");
+    expect(step.refresh).not.toHaveBeenCalled();
+
+    setOnline(false);
+    const offline = setup({ token: stale, valid: [stale] });
+    await offline.api.get("/a");
+    expect(offline.refresh).not.toHaveBeenCalled();
+  });
+
+  it("a request sent while a 401's flight runs waits for it when its token is due", async () => {
+    const stale = expiring(-60_000);
+    const fresh = expiring(15 * 60_000, "u1b");
+    const gate = deferred<Renewal | null>();
+    // Off at first, so the first request takes the 401 path and starts the flight.
+    const { api, refresh } = setup({
+      token: stale,
+      valid: [fresh],
+      refresh: () => gate.promise,
+      expiresAt: (token) => (token === stale && api.sent.length > 0 ? Date.now() - 1 : null),
+    });
+    const first = api.get("/a");
+    await vi.waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
+    const second = api.get("/b");
+    gate.resolve({ token: fresh });
+    await Promise.all([first, second]);
+    expect(refresh).toHaveBeenCalledTimes(1);
+    // /a: 401, then its replay; /b: once, straight with the renewal.
+    const sent = (url: string) => api.sent.filter((c) => c.url === url).map((c) => c.headers?.Authorization);
+    expect(sent("/a")).toEqual([`Bearer ${stale}`, `Bearer ${fresh}`]);
+    expect(sent("/b")).toEqual([`Bearer ${fresh}`]);
+  });
+});
+
+describe("jwtExpiresAt", () => {
+  it("reads exp in milliseconds; null for anything else", () => {
+    expect(jwtExpiresAt(jwt({ exp: 1_800_000_000 }))).toBe(1_800_000_000_000);
+    expect(jwtExpiresAt(jwt({ exp: 1_800_000_000.5 }))).toBe(1_800_000_000_500);
+    expect(jwtExpiresAt("t1")).toBeNull();
+    expect(jwtExpiresAt("a.%%%.c")).toBeNull();
+    expect(jwtExpiresAt(jwt({ sub: "u1" }))).toBeNull();
+    expect(jwtExpiresAt(jwt({ exp: null }))).toBeNull();
+    expect(jwtExpiresAt(`h.${btoa("[1]")}.s`)).toBeNull();
+    expect(jwtExpiresAt(`h.${btoa("null")}.s`)).toBeNull();
   });
 });
