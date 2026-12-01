@@ -129,8 +129,8 @@ export interface ReorderRow {
   actions: [RowAction, RowAction];
   /** Spread onto the row: `<ListItem {...row.props} … />`. See {@link ReorderRowProps}. */
   props: ReorderRowProps;
-  /** With `drag` (0.67): the drag's pieces, for a row of your own. `null` without. */
-  drag: ReorderDrag | null;
+  /** With `drag` (0.67): the drag's pieces, for a row of your own. Absent without. */
+  drag?: ReorderDrag;
 }
 
 export interface UseReorderReturn {
@@ -365,7 +365,7 @@ export function useReorder<T>({
         "data-reorder-key": keyAt(index),
         ...(rowDrag && { dropLine: rowDrag.dropLine, dragging: rowDrag.dragging }),
       },
-      drag: rowDrag,
+      ...(rowDrag && { drag: rowDrag }),
     };
   };
 

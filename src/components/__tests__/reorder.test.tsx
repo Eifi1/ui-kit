@@ -501,7 +501,7 @@ describe("useReorder: drag (0.67)", () => {
   it("without `drag` the rows are as before: nothing draggable, no drag pieces", () => {
     const { result } = renderHook(() => useReorder({ items: ["a", "b"], rowKey: (x) => x, onReorder: () => {} }));
     const row = result.current.row(0);
-    expect(row.drag).toBeNull();
+    expect("drag" in row).toBe(false);
     expect(Object.keys(row.props.targetProps)).toEqual(["onKeyDown"]);
     expect("dropLine" in row.props).toBe(false);
     expect("dragging" in row.props).toBe(false);
