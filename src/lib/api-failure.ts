@@ -38,7 +38,8 @@ export interface ApiFailureLabels {
   tooLarge: string;
   /** 429, given the wait its `Retry-After` asks for in seconds, or `undefined`. */
   rateLimited: (seconds?: number) => string;
-  /** A 5xx: the server's fault, not the reader's. */
+  /** A 5xx without the app's own words — a crash, or a proxy's page: the server's fault, not
+   *  the reader's. */
   server: string;
   /** Any other refusal without words of its own, given its status. */
   rejected: (status: number) => string;
@@ -69,13 +70,21 @@ export interface DescribeApiFailureOptions {
   /** Whether a request's URL is a signed-out step, whose 401 is the form's to word (a wrong
    *  password) and never the session's end. Default: the session refresh's list. */
   isSignedOutStep?: (url: string) => boolean;
-  /** The words for an error that is no HTTP failure at all (a bug, a guard on the device):
-   *  the call site's own sentence. Default `labels.failed`. Never the error's `message`: a
-   *  developer's string ("locked") is nothing a reader can act on (keksdose). */
+  /** The call site's own sentence ("Could not save the rule."): for an error that is no HTTP
+   *  failure at all (a bug, a guard on the device), and since 0.67.1 for a 403, 404, 409 or
+   *  other refusal that came without words of its own — it names WHAT failed, which the
+   *  status sentence cannot (keksdose's ~130 translated fallbacks). Default `labels.failed`,
+   *  and the status sentences. Never the error's `message`: a developer's string ("locked")
+   *  is nothing a reader can act on (keksdose). */
   fallback?: string;
 }
 
 type Bag = Record<string, unknown>;
+
+/** server-kit's `errors.SERVER_ERROR_DETAIL` (0.33): the `detail` of a crash its handler
+ *  answered — with `expose_error_detail` the exception follows it. Not an app's words. */
+/** @internal */
+export const SERVER_ERROR_DETAIL = "The server hit an unexpected error.";
 const isBag = (value: unknown): value is Bag => typeof value === "object" && value !== null;
 
 /** How many field errors a 422 spells out: enough to see the shape of what is wrong. */
@@ -124,12 +133,14 @@ function fieldErrors(detail: readonly unknown[], labels: ApiFailureLabels): stri
 }
 
 /** The status words, grouped: what a reader needs is the difference between "you sent
- *  something wrong", "you may not" and "the server broke". */
-function statusWords(status: number, labels: ApiFailureLabels): string {
+ *  something wrong", "you may not" and "the server broke". A call site's `fallback` names
+ *  what failed and wins over all but 413, whose sentence says what to do (a smaller file). */
+function statusWords(status: number, labels: ApiFailureLabels, fallback: string | undefined): string {
+  if (status === 413) return labels.tooLarge;
+  if (fallback !== undefined) return fallback;
   if (status === 403) return labels.forbidden;
   if (status === 404) return labels.notFound;
   if (status === 409) return labels.conflict;
-  if (status === 413) return labels.tooLarge;
   return labels.rejected(status);
 }
 
@@ -144,11 +155,15 @@ function statusWords(status: number, labels: ApiFailureLabels): string {
  *  3. a coded refusal → billing's words (with `billing`), then the app's `appCode`;
  *  4. a signed-in request's 401 → `sessionEnded`;
  *  5. a 429 → `rateLimited`, with the wait `Retry-After` asks for;
- *  6. a 5xx → `server` — with the answer's `error_id` after it (`withId`);
+ *  6. a 5xx → `server`, with the answer's `error_id` after it (`withId`) — unless the app
+ *     wrote its own `detail` (0.67.1, keksdose: a bank connection's 502 with what the bank
+ *     said, an upload guard's 503): those are its words. A crash's detail — none, a proxy's
+ *     page, or server-kit's {@link SERVER_ERROR_DETAIL} — is not;
  *  7. FastAPI's list of field errors (a 422) → the first three, path first, and how many more;
  *  8. a `detail` sentence → the server's own words (`withId` when it carries an `error_id`):
  *     an app's domain refusal is written to be read;
- *  9. else by status: 403, 404, 409, 413, or `rejected` with the status.
+ *  9. else the call site's `fallback` (0.67.1), but 413's `tooLarge` first; without one, by
+ *     status: 403, 404, 409, or `rejected` with the status.
  *
  * Reads the status and the body wherever the kit's other readers do (axios, ofetch, a
  * generated client). The server's `detail` is English on every locale; an app that wants a
@@ -183,14 +198,17 @@ export function describeApiFailure(
   if (isRateLimited(error)) return labels.rateLimited(retryAfterSeconds(error));
   const id = typeof body?.error_id === "string" && body.error_id ? body.error_id : undefined;
   const withId = (message: string) => (id === undefined ? message : labels.withId(message, id));
-  if (status >= 500) return withId(labels.server);
   const detail = body?.detail;
+  if (status >= 500) {
+    const own = typeof detail === "string" ? detail.trim() : "";
+    return withId(own && !own.startsWith(SERVER_ERROR_DETAIL) ? own : labels.server);
+  }
   if (Array.isArray(detail)) {
     const listed = fieldErrors(detail, labels);
     if (listed !== undefined) return listed;
   }
   if (typeof detail === "string" && detail.trim()) return withId(detail.trim());
-  return statusWords(status, labels);
+  return statusWords(status, labels, options.fallback);
 }
 
 /**

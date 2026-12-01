@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import { renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 
-import { describeApiFailure, DEFAULT_API_FAILURE_LABELS as L, useDescribeApiFailure } from "../api-failure";
+import {
+  describeApiFailure,
+  DEFAULT_API_FAILURE_LABELS as L,
+  SERVER_ERROR_DETAIL,
+  useDescribeApiFailure,
+} from "../api-failure";
 import { DEFAULT_BILLING_LABELS } from "../../billing/billing-labels";
 import { UiKitProvider } from "../../i18n/kit-labels";
 import { UI_KIT_LABELS_DE_CH } from "../../i18n/locales/de-CH";
@@ -55,12 +60,26 @@ describe("describeApiFailure (0.67, A14)", () => {
     expect(describeIt(answer(429))).toBe(L.rateLimited(undefined));
   });
 
-  it("a 5xx is the server's fault, with the error_id that ties it to the log", () => {
+  it("a crash is the server's fault, with the error_id that ties it to the log", () => {
     expect(describeIt(answer(500, "Internal Server Error"))).toBe(L.server);
-    expect(describeIt(answer(500, { detail: "Internal Server Error", error_id: "e-7f3a" }))).toBe(
+    expect(describeIt(answer(502))).toBe(L.server);
+    expect(describeIt(answer(500, { detail: SERVER_ERROR_DETAIL, error_id: "e-7f3a" }))).toBe(
       "Something went wrong on the server. Please try again later. (reference e-7f3a)",
     );
-    expect(describeIt(answer(503, { detail: "Maintenance" }))).toBe(L.server);
+    // expose_error_detail puts the exception after it: still a crash, not the app's words.
+    expect(describeIt(answer(500, { detail: `${SERVER_ERROR_DETAIL} KeyError: 'x'`, error_id: "e1" }))).toBe(
+      "Something went wrong on the server. Please try again later. (reference e1)",
+    );
+  });
+
+  it("a 5xx with the app's own detail keeps its words (0.67.1, keksdose's bank and upload guard)", () => {
+    expect(describeIt(answer(502, { detail: "The bank did not answer in time." }))).toBe(
+      "The bank did not answer in time.",
+    );
+    expect(describeIt(answer(503, { detail: "Uploads are paused for maintenance.", error_id: "u2" }))).toBe(
+      "Uploads are paused for maintenance. (reference u2)",
+    );
+    expect(describeIt(answer(503, { detail: "  " }))).toBe(L.server);
   });
 
   it("a 422 lists the first three field errors, path first, and how many more", () => {
@@ -90,6 +109,18 @@ describe("describeApiFailure (0.67, A14)", () => {
     expect(describeIt(answer(409))).toBe(L.conflict);
     expect(describeIt(answer(413))).toBe(L.tooLarge);
     expect(describeIt(answer(418))).toBe("The server rejected that (418).");
+  });
+
+  it("without words, a call site's fallback names what failed (0.67.1) — but a 413 says what to do", () => {
+    const fallback = "Could not save the rule.";
+    for (const status of [403, 404, 409, 418]) expect(describeIt(answer(status), { fallback })).toBe(fallback);
+    expect(describeIt(answer(401, undefined, "/x"), { fallback, isSignedOutStep: () => true })).toBe(fallback);
+    expect(describeIt(answer(413), { fallback })).toBe(L.tooLarge);
+    // Words of the server's own, a signed-in 401, no answer and a crash keep theirs.
+    expect(describeIt(answer(409, { detail: "Already archived." }), { fallback })).toBe("Already archived.");
+    expect(describeIt(answer(401, undefined, "/x"), { fallback, isSignedOutStep: () => false })).toBe(L.sessionEnded);
+    expect(describeIt(answer(500), { fallback })).toBe(L.server);
+    expect(describeIt(new TypeError("Failed to fetch"), { fallback })).toBe(L.offline);
   });
 
   it("a coded refusal: billing's words, then the app's, before the status or the detail", () => {
