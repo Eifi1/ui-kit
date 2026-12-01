@@ -687,6 +687,8 @@ export * from "./components/breadcrumbs";
 // The one inline link (kastlan's EntityLink / CellLink / legal and source links), through
 // `<UiKitProvider linkComponent>`. Named: the file also holds the kit's internal link picker.
 export { TextLink } from "./components/text-link";
+// The provider's router link, the line all four apps wrote (0.67, A13).
+export { routerLink } from "./components/router-link";
 export type {
   TextLinkProps,
   TextLinkRenderProps,

@@ -416,7 +416,9 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // the scroll margin of the headings PageContents' new `variant="bar"` jumps to.
   // 0.66.3 (+1, Kurvenschmiede in Hungarian, via `/shell`): `TopBarSignIn`, the signed-out
   // "Sign in" that turns into its icon where its words do not fit.
-  ["@eifi1/ui-kit", barrel, 1041],
+  // 0.67 (+1, kit round A, A13): `routerLink`, react-router's Link as the provider's link,
+  // the line all four apps had written.
+  ["@eifi1/ui-kit", barrel, 1042],
   // 0.8.0 series-chart marks (+5 here and in the barrel): `anchoredBand`,
   // `visibleSeries`, `seriesLegendEntries`, `axisExtent`, `defaultZoomAxes`.
   // 0.15.4: `resolveTooltipPlacement` (+1 here and in the barrel).

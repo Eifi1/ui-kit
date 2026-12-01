@@ -17,3 +17,11 @@ backend half. Rule (Marcel): a part comes into the kit once a second app is like
   ahead, a shared device's session is ending) turns it off for the tab. An app test that sends an expired
   JWT and expects the 401, the refresh and the replay now sees the refresh first and no 401; pass
   `renewAheadMs: 0` there, or assert the new order.
+
+## New
+
+- **`routerLink`** (A13) — react-router's `<Link>` as the kit's link, the line all four apps wrote
+  themselves: `<UiKitProvider linkComponent={routerLink}>`. Replace your own (`app/router-link.tsx` in
+  Kurvenschmiede and Staunlabor, `RouterLink` in keksdose's `shared/i18n/kit-labels.tsx` and kastlan's
+  `app/providers.tsx`) with the import, and hand it to your test harness's provider too. Not the provider's
+  default: outside a Router, or under a `vi.mock("react-router")` without `Link`, a router link throws.
