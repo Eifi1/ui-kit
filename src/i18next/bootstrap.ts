@@ -149,7 +149,7 @@ export interface I18nextBootstrap<Code extends KitLanguageCode, Part extends str
   /** A page's part of the catalogue, in the fallback and in the language on screen. */
   loadWords(part: Part, into?: I18n): Promise<void>;
   /** A page and its part of the catalogue, fetched in one wave: `lazy(() =>
-   *  withWords("sizing", import("./sizing-page")))`. */
+   *  withWords("sizing", import("@/features/sizing/page")))`. */
   withWords<T>(part: Part, page: Promise<T>): Promise<T>;
   /** One language's whole catalogue as shipped — the core and every part, without the
    *  filled plurals — for a translation review. Needs `load` (or `bundled`, for the
