@@ -1124,7 +1124,8 @@ already uses or names as peers.
   `RequireSession` for the private routes.
 - **The account's settings**: the cards wired (profile, password, language, address, sessions
   with the device list, passkeys, export, deletion) as sections the app puts into its own
-  `SettingsLayout`, beside its own.
+  `SettingsLayout`, beside its own. (As built: the language and the appearance are no sections —
+  their wiring is, see "The account in the shell" below.)
 - **Refusals**: `describeAccountFailure`: every coded refusal (§12.5 item 3) in the kit's seven
   languages, offline and timeouts, and the app's own codes through its catalogue.
 - **Usable outside `AppShell`**: the account menu's rows, the sign-out and the role chip work in
@@ -1188,6 +1189,62 @@ member's teams; a manager's adds, removals and invitations), the six team refusa
 `accountTeams`. Kurvenschmiede's `TeamsPanel`, `TeamsPage` and `TeamCard`, whose wire server-kit
 lifted, were the model; nothing appears unless the app mounts them.
 
+**The layer-2 routes' hooks** (0.68, kit round B — Marcel, 2026-12-01: "Ja, ganze Runde B" —
+with server-kit 0.34): the client half of the routes server-kit holds beside `auth_router`, each
+the three apps' hand-written calls made one (the inventory of 2026-11-30, Kurvenschmiede's
+`endpoints.ts:125-197` and its `use-billing.ts`). Each part's routes in a module of its own on the
+client's `http`, not on `client.api`, so `createAccountsClient` keeps its size and an app that
+draws no billing loads none; the hooks gate on the client's session (`useLandingSession`: nothing
+signed out, nothing a demo is refused):
+- billing (`billing_router`, `billing_admin_router`): `accountBillingApi(http, paths?)` (kastlan's
+  `/platform` admin prefix and plan path), `useBillingSwitch`, `useBillingOverview`,
+  `useBillingPlans`, `useBillingActions`, `useBillingPortal`, `useBillingCheckoutReturn`,
+  `useAdminPlans`, `useAdminPlanChange`. Who reads the overview is the app's rule (`enabled`): the
+  kit cannot know roles. The status is not asked for a demo, is 5 minutes fresh, and a failed or
+  offline first answer counts as "maybe" (Kurvenschmiede's), so a payment-failed banner is not
+  hidden by a transient failure;
+- the notification settings (`notification_settings_router`): `accountNotificationsApi`,
+  `useNotificationSettings`, `useUpdateNotificationSettings` (the answer, the whole resource,
+  replaces the cache), `useUnsubscribe` for `UnsubscribePanel`;
+- the legal changes (`legal.router`): `accountLegalApi`, `useLegalChanges` (public, an hour fresh,
+  kept across accounts), `useAdminLegalChanges`, `useLegalChangeSend` (keksdose's batch loop);
+- the demo's start (`demo_session_router`): `useDemoStart({ locale, home })` for `DemoStart`,
+  through `client.storeSession`;
+- the tours (`tour_progress_router`): `accountTourProgress(http, { storageKey, accountKey?,
+  migrate?, adopt? })` and `useAccountTourProgress`; a demo's marks under a key of their own,
+  dropped at its end.
+
+Their query keys join `accountQueryKeys` in the apps' own spellings (`["billing", …]`,
+`["notifications", "settings"]`, `["legal", "changes"]`), so an app's invalidations and its
+persister's deny list keep working; `AccountsProvider` drops billing's and the notification
+settings' when the account changes, and keeps the public legal changes.
+
+**The account in the shell** (0.68, kit round B): what each app wrote between its session and the
+kit's account-dependent parts, a few lines each over its own store and `useUpdateProfile`
+(Kurvenschmiede's `complete-name-gate.tsx`, `device-zone-report.tsx`, `use-session-user.ts`,
+`use-choose-language.ts`, `landing/access.ts` and its settings page's appearance wiring; keksdose's
+`complete-name-prompt.tsx`, `account-language.tsx`, `use-appearance-picks.ts`,
+`use-landing-session.ts`; kastlan's prompt, layout and settings page), on the client's session:
+- `useLandingSession()` (and `landingSessionOf` in the barrel, for an app on its own store);
+- `AccountCompleteNamePrompt` (§3.3): `CompleteNameDialog` while `/auth/me` answers
+  `name_incomplete`, never for a demo. "Later" holds until the next sign-in, in the tab's
+  `sessionStorage` under the app's key, tied to the account and the token's `sid` — the server
+  session a sign-in starts and a renewal or a password change keeps (§6.3) — so no app forgets it
+  in a session-end hook, and another account is asked;
+- `useAccountZoneReport()` (the notifications contract §10.3): `useDeviceZoneReport` on the
+  session;
+- the account's language (§6.2 of the settings contract): `useAccountLocale()`, the locale as
+  `/auth/me` answered it, for the i18n bootstrap's `useFollowAccount` (`@eifi1/ui-kit/i18next`),
+  and `useAccountLanguageSave()`, the account's side of every switcher's `usePickLanguage`. The
+  accounts entry never imports i18next: applying a language is that entry's, and each hands the
+  other plain values;
+- `useAccountAppearancePicks(stores)`: `useAccountAppearance` on the session and the app's two kit
+  stores; a failed save is the kit's `appearance.saveFailed`, the pick kept on the device.
+
+The appearance and language cards stay the apps': the three lay them out differently (two
+sections, one section with more fields, one with the theme and the language), and each field is
+one line on the hooks above.
+
 **Found on the way** (Staunlabor's inventory):
 - `@eifi1/ui-kit/offline` imports `idb-keyval` and `@tanstack/query-async-storage-persister`
   statically, so an app that needs only `SharedComputerChoice` must install both: the
@@ -1201,5 +1258,6 @@ lifted, were the model; nothing appears unless the app mounts them.
 invitations panel, the `offline` split, plus the legal credits and the link referrer collected
 for 0.63); ui-kit **0.64** with server-kit 0.30 (the admin pages) and 0.32 (the second factor),
 then the feedback and review pages. Staunlabor goes live on 0.63/0.29 for accounts and on 0.64/0.30 for the admin, with no
-account wiring of its own.
+account wiring of its own. ui-kit **0.68** with server-kit 0.34: the layer-2 routes' hooks and the
+account in the shell.
 
