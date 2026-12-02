@@ -223,6 +223,10 @@ focus follow (`document.activeElement` is the body or gone). Search your unpushe
   notwithstanding. `AmountInput` and `NumberInput` now refuse a focus nobody tapped in the 1.5 s after the
   return (and any while the app is hidden), let go of a field that kept its focus through the trip, and the pad
   is put away on `pagehide` and `freeze` as well as on the visibility change. A tap opens the pad as ever.
+- **A `StatTile`'s projection reads as the headline's** (keksdose live #548, Marcel: "so that it is clear they
+  belong to the current top month"): its rows are a step smaller (`text-caption`) and still tight under the
+  headline, and the `subValues` below start after a clear gap (`mt-3`) when a projection is there. At Large
+  text the stacked figures are unchanged.
 - **`mockApi` stubs `request(config)`** where the client has one — the kit's accounts client sends through it.
 - The showcase's Server kit pages document server-kit 0.33 (a new page, "App, database & health").
 - This note, corrected: the search for removed names saw pushed branches only; a test's first file input is

@@ -295,6 +295,35 @@ describe("StatTile 0.8.0 (keksdose B22)", () => {
     expect(projected).not.toHaveClass("text-money-expense");
   });
 
+  it("a projection reads as the headline's: a step smaller, and the past months a gap below (#548)", () => {
+    const { container, rerender } = render(
+      <StatTile
+        label="Outflow"
+        valueLabel="DEC"
+        value={2892}
+        projection={[
+          { label: "Fixed", value: 1200 },
+          { label: "Projected", value: 3100 },
+        ]}
+        subValues={[
+          { label: "NOV", value: 2700 },
+          { label: "OCT", value: 2500 },
+        ]}
+      />,
+    );
+    const projection = container.querySelector('[data-slot="stat-tile-projection"]')!;
+    for (const row of projection.children) {
+      expect(row).toHaveClass("text-caption");
+      expect(row).not.toHaveClass("text-xs");
+    }
+    const past = container.querySelector('[data-slot="stat-tile-figures"]')!;
+    expect(past).toHaveClass("mt-3");
+    expect(past.firstElementChild).toHaveClass("text-xs");
+    // Without a projection the past months sit where they always did.
+    rerender(<StatTile label="Outflow" value={2892} subValues={[{ label: "NOV", value: 2700 }]} />);
+    expect(container.querySelector('[data-slot="stat-tile-figures"]')).toHaveClass("mt-1.5");
+  });
+
   it("an empty projection list draws nothing", () => {
     const { container } = render(<StatTile label="Spend" value={1} projection={[]} />);
     expect(container.querySelector("dl")).toBeNull();

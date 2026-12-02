@@ -582,9 +582,12 @@ export function StatTile({
       {/* At Large the delta and description follow the figure at once, and the
           projection moves down with the other figures (see `subValues`). */}
       {!large && !loading && projections.length > 0 && (
-        <dl className="mt-0.5 space-y-0.5">
+        // One step smaller than the rows below and held tight to the headline (0.67.1,
+        // keksdose live #548, Marcel: "so that it is clear they belong to the current top
+        // month"): "Fix" and "Prognose" under DEZ read as DEZ's, not as one more past month.
+        <dl data-slot="stat-tile-projection" className="mt-0.5 space-y-0.5">
           {projections.map((p, i) => (
-            <FigureRow key={i} figure={p} tileTone={tone} show={show} priv={priv} caps={caps} />
+            <FigureRow key={i} figure={p} tileTone={tone} show={show} priv={priv} caps={caps} size="caption" />
           ))}
         </dl>
       )}
@@ -598,7 +601,12 @@ export function StatTile({
       {!large && graphic && <div className="mt-2">{graphic}</div>}
 
       {!loading && ((large && projections.length > 0) || (subValues && subValues.length > 0)) && (
-        <dl data-slot="stat-tile-figures" className={cn("mt-1.5", large ? "space-y-1.5" : "space-y-0.5")}>
+        // A clear gap after a projection, so the past months start a group of their own
+        // (#548); without one, as before.
+        <dl
+          data-slot="stat-tile-figures"
+          className={cn(!large && projections.length > 0 ? "mt-3" : "mt-1.5", large ? "space-y-1.5" : "space-y-0.5")}
+        >
           {large &&
             projections.map((p, i) => (
               <FigureRow
@@ -645,6 +653,7 @@ function FigureRow({
   priv,
   caps,
   stacked = false,
+  size = "xs",
 }: {
   figure: StatTileSubValue;
   tileTone: StatTileTone;
@@ -654,6 +663,9 @@ function FigureRow({
   caps: string | undefined;
   /** The label over the figure (Large, §4) instead of beside it. */
   stacked?: boolean;
+  /** `caption`, a step under the sub-values: a projection belongs to the headline (#548).
+   *  At Large text the projection joins the figures' list in their size. */
+  size?: "xs" | "caption";
 }) {
   const own = figure.tone ?? (tileTone === "neutral" ? undefined : tileTone);
   const svTone = own === "none" ? undefined : own;
@@ -672,7 +684,8 @@ function FigureRow({
   return (
     <div
       className={cn(
-        "flex text-xs tabular-nums text-muted",
+        "flex tabular-nums text-muted",
+        size === "caption" ? "text-caption" : "text-xs",
         stacked ? "flex-col items-start" : "flex-wrap items-baseline gap-x-2",
       )}
     >
