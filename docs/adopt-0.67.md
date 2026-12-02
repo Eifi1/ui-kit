@@ -212,6 +212,11 @@ focus follow (`document.activeElement` is the body or gone). Search your unpushe
     `fallback` when it gives one — it names what failed. 413 keeps `tooLarge`, a signed-in 401 `sessionEnded`,
     no answer `offline`. keksdose can move `extractApiErrorMessage` onto it with `REFUSAL_KEYS` as `appCode`
     and its read-only wording as a wrapper in front.
+- **`describeApiFailure`, from Kurvenschmiede's adoption:** only `fetch`'s own network TypeError ("Failed to
+  fetch" and each engine's wording) is `offline` — any other TypeError is a bug in the page and gets the call
+  site's `fallback`; and the app's `appCode` is asked before billing's words, so it can keep its own sentence for
+  one billing code (`billing_read_only`, `plan_limit` with its figure) and answer `undefined` for the rest.
+- **`mockApi` stubs `request(config)`** where the client has one — the kit's accounts client sends through it.
 - The showcase's Server kit pages document server-kit 0.33 (a new page, "App, database & health").
 - This note, corrected: the search for removed names saw pushed branches only; a test's first file input is
   now Photos; and the release workflow's `pre-release-check` (above).
