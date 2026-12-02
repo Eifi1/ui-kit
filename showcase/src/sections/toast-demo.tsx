@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Trash2 } from "lucide-react";
-import { Button, RowActions, Switch, toast } from "@eifi1/ui-kit";
+import { Button, RowActions, Switch, createUndoJournal, toast, useUndoRedo } from "@eifi1/ui-kit";
+import type { UndoCommand } from "@eifi1/ui-kit";
 import { Example, Note, Row } from "../lib/section";
 
 /**
@@ -220,11 +221,108 @@ function ToastRedact() {
   );
 }
 
+/* ── The journal ─────────────────────────────────────────────────────────── */
+
+/** The specimen's data, outside React as an app's store would be: a few rows and a setter
+ *  the page subscribes to. */
+let journalRows: readonly string[] = FRUIT;
+const rowListeners = new Set<(rows: readonly string[]) => void>();
+const setJournalRows = (rows: readonly string[]) => {
+  journalRows = rows;
+  rowListeners.forEach((listener) => listener(rows));
+};
+
+/** One action: the rows a bulk delete took, with their places — one step however many. */
+interface DeleteRows extends UndoCommand {
+  kind: "delete-rows";
+  removed: readonly string[];
+}
+
+/** One journal for the app, at module scope; the feature registers its kind beside it. */
+const journal = createUndoJournal();
+journal.register<DeleteRows>("delete-rows", {
+  async undo({ removed }) {
+    setJournalRows(FRUIT.filter((name) => removed.includes(name) || journalRows.includes(name)));
+    return removed.length === 1 ? `“${removed[0]}” restored` : `${removed.length} rows restored`;
+  },
+  async redo({ removed }) {
+    setJournalRows(journalRows.filter((name) => !removed.includes(name)));
+    return removed.length === 1 ? `“${removed[0]}” deleted` : `${removed.length} rows deleted`;
+  },
+});
+
+function deleteRows(removed: readonly string[]) {
+  setJournalRows(journalRows.filter((name) => !removed.includes(name)));
+  journal.record<DeleteRows>({ kind: "delete-rows", removed });
+  toast.undo(removed.length === 1 ? `“${removed[0]}” deleted` : `${removed.length} rows deleted`, {
+    id: "undo-journal",
+    onUndo: () => void journal.undo(),
+  });
+}
+
+function UndoJournalDemo() {
+  const [rows, setRows] = useState(journalRows);
+  useEffect(() => {
+    rowListeners.add(setRows);
+    return () => void rowListeners.delete(setRows);
+  }, []);
+  // Mounted once in an app's shell; here, while the specimen is on screen.
+  useUndoRedo(journal, undefined);
+  return (
+    <Example
+      label="createUndoJournal · useUndoRedo — one action, one step back"
+      hint="delete rows, then Ctrl+Z (Cmd+Z) and Ctrl+Shift+Z, or the toast's button"
+    >
+      <ul className="max-w-xs divide-y divide-subtle rounded-md border border-subtle">
+        {rows.map((name) => (
+          <li key={name} className="flex items-center justify-between px-3 py-1.5 text-sm text-primary">
+            {name}
+            <RowActions
+              name={name}
+              actions={[
+                { label: "Delete", icon: Trash2, tone: "danger", confirm: false, onSelect: () => deleteRows([name]) },
+              ]}
+            />
+          </li>
+        ))}
+        {rows.length === 0 && <li className="px-3 py-1.5 text-sm text-muted">Nothing left.</li>}
+      </ul>
+      <Row className="mt-3">
+        <Button variant="secondary" disabled={rows.length === 0} onClick={() => deleteRows(rows)}>
+          Delete all ({rows.length})
+        </Button>
+        <Button
+          variant="ghost"
+          onClick={() => {
+            journal.clear();
+            setJournalRows(FRUIT);
+          }}
+        >
+          Reset
+        </Button>
+      </Row>
+      <div className="mt-3">
+        <Note>
+          The journal keeps one entry per ACTION — &ldquo;Delete all&rdquo; is one step, however many rows it took — and
+          dispatches on the command&apos;s <code className="font-mono">kind</code> to the handler its feature
+          registered; the handler puts the rows back and says what it did. Each step&apos;s toast offers the opposite
+          one, in one slot, so redo is reachable on a phone. A new action drops what was undone; another{" "}
+          <code className="font-mono">scope</code> (a different workspace) starts a new stack; an entry from another
+          session, older than a day or past twenty steps is gone. Two presses in one tick take one step. It lives in
+          memory: a reload ends it. <code className="font-mono">useUndoRedo</code> binds Ctrl+Z (Cmd+Z on a Mac) and
+          Ctrl+Shift+Z or Ctrl+Y, and leaves Ctrl+Z to a text field, whose own undo is the one meant there.
+        </Note>
+      </div>
+    </Example>
+  );
+}
+
 export function ToastsDemo() {
   return (
     <>
       <ToastTones />
       <ToastUndo />
+      <UndoJournalDemo />
       <ToastReplaceAndPromise />
       <ToastRedact />
     </>

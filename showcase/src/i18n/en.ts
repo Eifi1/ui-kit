@@ -408,6 +408,12 @@ export const en: Dictionary = {
       blurb:
         "Days as shaded squares: a year of weeks or one month, a day that can be picked, the scale's steps, top and colour, a long window cut to its latest days, and right-to-left.",
     },
+    explainers: {
+      title: "Formulas, motion & drawings",
+      short: "Explainers",
+      blurb:
+        "What a page that teaches with a drawing needs: formulas typeset and explained symbol by symbol, an animation's frame loop with its Run/Pause and Restart, and a handle the reader drags in a drawing.",
+    },
     layout: {
       title: "Disclosure & dialog frame",
       short: "Disclosure",
@@ -560,16 +566,10 @@ export const en: Dictionary = {
         "Plans and their limits, the subscription's standing with the trial's and the beta's dates, the read-only gate on lapse, and Paddle's webhooks: signatures checked, events normalised, one dispatch.",
     },
     "server-mail": {
-      title: "Mail",
+      title: "Mail & notifications",
       short: "Mail",
       blurb:
-        "Account mail: the words per language, one escaped layout, two transports that never raise — and the sample mails of the release, rendered. And the legal-change announcement: the list the in-app notice reads, and its mail to every account.",
-    },
-    "server-notifications": {
-      title: "Notifications",
-      short: "Notifications",
-      blurb:
-        "The app's notification types and each account's switches, the settings PATCH, who gets an inbox row, a push or a mail, quiet hours and the digest, the push payload and a push service's answer, and the signed one-click unsubscribe token.",
+        "Account mail: the words per language, one escaped layout, two transports that never raise — and the sample mails of the release, rendered. And the legal-change announcement: the list the in-app notice reads, and its mail to every account. The app's notification types and each account's switches, the settings PATCH, who gets an inbox row, a push or a mail, quiet hours and the digest, the push payload and a push service's answer, and the signed one-click unsubscribe token.",
     },
     "server-feedback": {
       title: "Feedback & uploads",
@@ -581,7 +581,13 @@ export const en: Dictionary = {
       title: "Limits, errors, CORS & sync",
       short: "Limits",
       blurb:
-        "The sliding-window rate limiter and whose address it counts, every kit refusal answered with its contract status, CORS for a few extra origins, the scheduler's token on job routes, and local-first sync: the latest edit wins, refusals per change. And the dependency audit every backend's gate runs.",
+        "The sliding-window rate limiter and whose address it counts, every kit refusal answered with its contract status, CORS for a few extra origins, the scheduler's token on job routes, and local-first sync: the latest edit wins, refusals per change. And the dependency audit every backend's gate runs, and the local Dependabot its pre-push hook runs.",
+    },
+    "server-app": {
+      title: "App, database & health",
+      short: "App",
+      blurb:
+        "The routes built once and quickly, the database with one unit of work per request and the work owed after its commit, the schema checked against the models at boot, a test database per worker and the local one set up once. And the running version with its changelog and health, and one log line per request.",
     },
     "server-translation-review": {
       title: "Translation review",
@@ -1062,6 +1068,19 @@ export const en: Dictionary = {
       "shade days by value",
       "year at a glance",
     ],
+    explainers: [
+      "typeset a formula",
+      "LaTeX or KaTeX maths",
+      "explain the symbols of an equation",
+      "a number inside a formula",
+      "animate a simulation",
+      "play and pause button",
+      "restart an animation",
+      "requestAnimationFrame loop",
+      "drag a point in an SVG",
+      "pointer position in SVG units",
+      "drag on a phone without blocking scroll",
+    ],
     overlays: ["show something on top of the page", "open a dialog", "popup or menu", "tooltip", "command palette"],
     dialogs: [
       "open a modal dialog",
@@ -1286,8 +1305,6 @@ export const en: Dictionary = {
       "send mail through Resend",
       "log mail in development",
       "reply-to support address",
-    ],
-    "server-notifications": [
       "register the app's notification types",
       "notification settings endpoint",
       "who gets a push or a mail",
@@ -1315,6 +1332,18 @@ export const en: Dictionary = {
       "map kit errors to HTTP statuses",
       "allow an extra CORS origin",
       "error response with a code",
+    ],
+    "server-app": [
+      "build the routes once at startup",
+      "faster cold start",
+      "one database session per request",
+      "commit or roll back the request's work",
+      "send a mail after the commit",
+      "check the schema against the models at boot",
+      "a test database per pytest worker",
+      "set up the local Postgres",
+      "version and health route",
+      "log one line per request",
     ],
     "server-translation-review": [
       "review translations through the API",

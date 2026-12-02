@@ -72,6 +72,8 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "Completeness per language",
     "One DEFAULT_*_LABELS per namespace",
     "The key tree",
+    "createAppLanguages — an app's languages, decided once",
+    "createI18nextBootstrap — the start on i18next",
     "TranslationReviewPanel — one locale at a time",
     "ReviewStatusChip — the vocabulary",
     "TranslationProgress — one locale's bar and legend",
@@ -469,6 +471,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "EmptyState — inline size sm",
     "Toasts — every tone, with and without a description",
     "Toasts — an action, undo and redo",
+    "createUndoJournal · useUndoRedo — one action, one step back",
     "Toasts — replace by id, and loading to success",
     "Toasts — redact, and where they appear on a phone",
     "Toaster — dismissOnMiddleClick",
@@ -662,6 +665,14 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "CalendarHeatmap — right-to-left and weekStartsOn",
     "CalendarHeatmap — colorFrom/colorTo, fill and emptyColor",
     "CalendarHeatmap — anchor, where a long window ends",
+  ],
+  "explainers": [
+    "Tex — a formula inline or on a line of its own",
+    "texNumber — a number written into a formula",
+    "Equation — the formula, what it says, and every symbol",
+    "useFrameLoop with Run/Pause and Restart",
+    "The play buttons, icon only",
+    "svgPoint and holdTouch — a handle in a drawing",
   ],
   "dialogs": [
     "Modal",
@@ -967,6 +978,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "cn(...inputs)",
     "logger · setStoreLog(enabled)",
     "saveBlob(blob, filename) · filenameFromDisposition(header, fallback)",
+    "downloadCsv(filename, rows, locale) · toCsv · csvDialect",
     "useHotkey(combo, handler, options)",
   ],
   "clipboard-timing": [
@@ -994,6 +1006,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
   "formatting": [
     "Formatters — one input, five locales",
     "useKitFormat() — bound to the provider's locale",
+    "createPresentationModeStore — every private figure blurred, on every page",
     "SignedAmount — sign, tone, arrow and spoken words",
     "Delta — a change, judged or not",
     "Tone and toneTextClass — the kit's text colours",
@@ -1009,6 +1022,8 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "useTabParam — the open tab in ?tab",
     "Modal urlParam — an edit dialog that survives reload",
     "useDialogParam — several dialogs on one param",
+    "useRememberedSearchParams — a page looks the way it was left",
+    "useLeaveGuard — Back asks before unsaved edits are thrown away",
     "useSearchParamsState — a filter object in the URL",
     "useSearchParamState — setters called in a row compose",
   ],
@@ -1026,6 +1041,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
   "release-notes": [
     "ReleaseNotes — one release, on the kit's parser",
     "parseChangelogItem · changelogSectionKey · groupByScope",
+    "WhatsNewDialog — the releases since this device last looked",
   ],
   "server-auth": [
     "auth · Functions",
@@ -1115,6 +1131,9 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "dev_switch · Models",
     "dev_switch · Enums",
     "dev_switch · Constants",
+    "dev_switch.router · Functions",
+    "dev_switch.router · Classes",
+    "dev_switch.router · Protocols",
   ],
   "server-billing": [
     "billing · Functions",
@@ -1137,8 +1156,6 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "legal · Models",
     "legal · Enums",
     "legal · Constants",
-  ],
-  "server-notifications": [
     "notifications · Functions",
     "notifications · Classes",
     "notifications · Models",
@@ -1173,6 +1190,8 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
   "server-limits": [
     "limiter · Functions",
     "limiter · Classes",
+    "limiter · Models",
+    "limiter · Protocols",
     "limiter · Constants",
     "errors · Functions",
     "errors · Constants",
@@ -1191,6 +1210,35 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "dependency_audit · Functions",
     "dependency_audit · Classes",
     "dependency_audit · Constants",
+    "dependency_check · Functions",
+    "dependency_check · Classes",
+    "dependency_check · Constants",
+  ],
+  "server-app": [
+    "app_routes · Functions",
+    "app_routes · Classes",
+    "app_routes · Constants",
+    "database · Functions",
+    "database · Classes",
+    "database · Models",
+    "database · Constants",
+    "database.dependencies · Functions",
+    "database.dependencies · Constants",
+    "database.schema · Functions",
+    "database.schema · Classes",
+    "database.schema · Constants",
+    "database.testing · Functions",
+    "database.testing · Classes",
+    "database.testing · Constants",
+    "database.local_setup · Functions",
+    "database.local_setup · Classes",
+    "database.local_setup · Constants",
+    "version · Functions",
+    "version · Models",
+    "version.router · Functions",
+    "request_log · Functions",
+    "request_log · Classes",
+    "request_log · Constants",
   ],
   "server-translation-review": [
     "translation_review · Functions",
@@ -1232,6 +1280,7 @@ export const PAGE_SECTIONS: Readonly<Record<string, readonly string[]>> = {
   ],
   "localisation": [
     "Localisation",
+    "AppLanguagesDemo",
     "TranslationReviewDemo",
     "TranslationReview025Demo",
   ],
@@ -1443,6 +1492,11 @@ export const PAGE_SECTIONS: Readonly<Record<string, readonly string[]>> = {
     "CalendarHeatmapDemo",
     "HeatmapRampDemo",
   ],
+  "explainers": [
+    "FormulasDemo",
+    "FrameLoopDemo",
+    "SvgPointerDemo",
+  ],
   "dialogs": [
     "Dialogs",
     "DialogOpenDemo",
@@ -1615,13 +1669,13 @@ export const PAGE_SECTIONS: Readonly<Record<string, readonly string[]>> = {
   "server-mail": [
     "ServerModules",
   ],
-  "server-notifications": [
-    "ServerModules",
-  ],
   "server-feedback": [
     "ServerModules",
   ],
   "server-limits": [
+    "ServerModules",
+  ],
+  "server-app": [
     "ServerModules",
   ],
   "server-translation-review": [

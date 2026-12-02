@@ -21,6 +21,37 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 (commit-and-tag-version); write the entry in the commit, not here.
 
 
+## [0.68.0](https://github.com/Eifi1/ui-kit/compare/v0.67.0...v0.68.0) (2026-12-02)
+
+### Added
+
+* **accounts:** billing layer 2's routes and hooks, and useLandingSession ([d3fe347](https://github.com/Eifi1/ui-kit/commit/d3fe3478c26806141f29929b6cee4126ebc87b24))
+* **accounts:** notification settings, legal changes, demo start, tours on the account ([7f9e21e](https://github.com/Eifi1/ui-kit/commit/7f9e21e30fa276164fdc33bc801aa23c32aaf8ab))
+* **accounts:** the account wired into the shell: name prompt, zone, language, appearance ([572420c](https://github.com/Eifi1/ui-kit/commit/572420c8ca954592577b5031d1213c70431c5460))
+* **csv:** downloadCsv, toCsv, csvDialect — a CSV Excel opens as a table ([d04917b](https://github.com/Eifi1/ui-kit/commit/d04917b0e43a302f65ab8e256fed4929d0725c7b))
+* **date-format:** createDateFormatStore — the preference's device store ([e250f33](https://github.com/Eifi1/ui-kit/commit/e250f33a9042028751f6e7330d5fbbfbf795320d))
+* **explainers:** useFrameLoop, RunPauseButton, RestartButton, svgPoint, holdTouch ([6a60330](https://github.com/Eifi1/ui-kit/commit/6a60330a7d8a33d167d26c8055e5e602277b66b4))
+* **i18next:** useFollowAccount, the account's language followed in the shell ([7685437](https://github.com/Eifi1/ui-kit/commit/7685437595fcfa09d06e4e8753cc698177dc1c01))
+* **i18n:** the i18n bootstrap: createAppLanguages, and @eifi1/ui-kit/i18next on i18next ([0d2cd6d](https://github.com/Eifi1/ui-kit/commit/0d2cd6df51e132040c08a187a372aa6892c672a2))
+* **landing:** landingSessionOf, the apps' useLandingSession rule over a store ([1b50001](https://github.com/Eifi1/ui-kit/commit/1b50001e6ccdb32668f0927bf4701699f46bfd7e))
+* **leave-guard:** useLeaveGuard — Back asks before unsaved edits are lost ([d7defcb](https://github.com/Eifi1/ui-kit/commit/d7defcb32bd6809b962330c11210f6ee2aaf407d))
+* **math:** @eifi1/ui-kit/math — Tex, Equation and texNumber, KaTeX an optional peer ([e9ac3f0](https://github.com/Eifi1/ui-kit/commit/e9ac3f0e8b4c2137422173106db4ba58488b3ce3))
+* **presentation-mode:** createPresentationModeStore and the blur in tokens.css ([fec4341](https://github.com/Eifi1/ui-kit/commit/fec43415d976507043c7dcf45b1ac1f7fbbce5ac))
+* **undo:** createUndoJournal and useUndoRedo — one action, one step back ([1529ebb](https://github.com/Eifi1/ui-kit/commit/1529ebb77be37362a03b60daa94ec468f7970b9a))
+* **url-state:** useRememberedSearchParams — a page looks the way it was left ([889f7b5](https://github.com/Eifi1/ui-kit/commit/889f7b5cb70cee81020f16c1088cf34b316c27e1))
+* **vite:** flagSubset's inlineLimit, a large flag left to Vite as a file ([192e4cb](https://github.com/Eifi1/ui-kit/commit/192e4cb20974879c1b36aed963b5c471f9f29694))
+* **whats-new:** WhatsNewDialog, compareVersions, releasesSince ([7ac961f](https://github.com/Eifi1/ui-kit/commit/7ac961f35e5065bcc3d52768767ff36e1ad85a51))
+
+### Fixed
+
+* **errors,testing:** fetch's network TypeError alone is offline; appCode first; mockApi request() ([541641c](https://github.com/Eifi1/ui-kit/commit/541641c93d83f7063085ebe7f2bcb77ef77233e5))
+* **errors:** describeApiFailure keeps an app's own 5xx words and the call site's fallback ([2eb8b49](https://github.com/Eifi1/ui-kit/commit/2eb8b495e593ba3e8158420df0f54afd51f2f14f))
+* **i18next:** a doc example the build read as a relative import ([adad443](https://github.com/Eifi1/ui-kit/commit/adad44384ed73b25183424d8ef90dc0a13d6a3f0))
+* **numpad:** no pad and no system keyboard on the focus Android hands back (live #544) ([e73de18](https://github.com/Eifi1/ui-kit/commit/e73de18bc9d85604df5cff05ee7a346a69fb1f89))
+* **showcase:** mail and notifications share one Server kit page ([3173fb3](https://github.com/Eifi1/ui-kit/commit/3173fb30ddf090c875f32b477457dbc2347c02f6))
+* **showcase:** server-app is a PageSlug ([92bd0a7](https://github.com/Eifi1/ui-kit/commit/92bd0a7de039e9ac992c5c79dc3e15aa07dc4796))
+* **stat-tile:** a projection reads as the headline's, the past months a gap below (#548) ([ac6d6f5](https://github.com/Eifi1/ui-kit/commit/ac6d6f5ef6ae8058ffe8ab464a93296edd72cfa8))
+
 ## [0.67.0](https://github.com/Eifi1/ui-kit/compare/v0.66.4...v0.67.0) (2026-12-01)
 
 ### ⚠ BREAKING CHANGES

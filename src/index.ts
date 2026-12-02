@@ -317,6 +317,11 @@ export * from "./i18n/languages";
 // forms of an app's word a kit part picks from by count (0.33.1, `PlanColumnUsage.label`).
 export { withAllPlurals } from "./i18n/plurals";
 export type { PluralForms } from "./i18n/plurals";
+// An app's languages decided once — offered, fallback, the device's pick, the start order,
+// `<html lang>` (0.68, the i18n bootstrap's framework-free half; i18next's is
+// `@eifi1/ui-kit/i18next`).
+export { createAppLanguages } from "./i18n/app-languages";
+export type { AppLanguages, AppLanguagesOptions, StartLanguage } from "./i18n/app-languages";
 
 // ── components ───────────────────────────────────────────────────────────────
 // The kit's core controls, one module each since 0.34 (MOD-2, refactor audit 2026-10):
@@ -1359,6 +1364,9 @@ export { accessAction, useAccessAction } from "./landing/access";
 export type { AccessChoice, AccessLink, AccessLabels } from "./landing/access";
 export { LandingActions } from "./landing/landing-actions";
 export type { LandingActionsProps, LandingSession } from "./landing/landing-actions";
+// 0.68 (kit round B): the three apps' `useLandingSession` rule over a session store's state.
+export { landingSessionOf } from "./landing/landing-session";
+export type { LandingSessionSource } from "./landing/landing-session";
 export { Hero, FeatureRows, FeatureRow, TrustStrip, CtaBand, PublicFooter } from "./landing/landing-sections";
 export type {
   HeroProps,
@@ -1389,3 +1397,57 @@ export { DemoBanner } from "./demo/demo-banner";
 export type { DemoBannerProps } from "./demo/demo-banner";
 export { DemoEnded } from "./demo/demo-ended";
 export type { DemoEndedProps } from "./demo/demo-ended";
+
+// ── keksdose's general parts (0.68, kit round B) ─────────────────────────────
+// Each from keksdose alone, but general enough that a second app is likely to need it
+// (Marcel's kit-candidate rule, 2026-12-01).
+// A CSV that opens in Excel as a table: a byte-order mark, the reader's separator and
+// decimal mark, formulas neutralised (keksdose's download-csv, live #414).
+export { csvDialect, toCsv, downloadCsv } from "./lib/csv";
+export type { CsvCell } from "./lib/csv";
+// The date-format preference's device store, beside the theme's (keksdose's
+// date-format-store, feedback #180): the kit had the vocabulary since 0.46, not the value.
+export { createDateFormatStore } from "./theme/date-format-store";
+export type { DateFormatState, DateFormatStore } from "./theme/date-format-store";
+// Presentation mode: the switch, its pre-paint apply, and (in tokens.css) the rule that
+// blurs every `data-private` figure under it (keksdose's ui-prefs-store and app.css, #286).
+export { createPresentationModeStore } from "./theme/presentation-mode";
+export type { PresentationModeOptions, PresentationModeState, PresentationModeStore } from "./theme/presentation-mode";
+// A page that looks the way it was left: its search params kept and restored on a bare
+// visit (keksdose's use-persisted-search-params, feedback #4).
+export { useRememberedSearchParams, forgetRememberedSearchParams } from "./hooks/use-remembered-search-params";
+export type { RememberedSearchParamsOptions } from "./hooks/use-remembered-search-params";
+// The unsaved-changes guard: Back, a mouse's side button, a reload or a closed tab asks
+// before edits are thrown away (keksdose's use-soft-leave-guard and its three helpers, #48).
+export {
+  useLeaveGuard,
+  useUnsavedGuard,
+  useDirtyReport,
+  warnBeforeUnload,
+  DEFAULT_LEAVE_GUARD_LABELS,
+} from "./hooks/use-leave-guard";
+export type { LeaveGuardOptions, LeaveGuardLabels } from "./hooks/use-leave-guard";
+// The undo/redo journal: one entry per action, the handler per kind, the toast that
+// offers the opposite step, and Mod+Z / Mod+Shift+Z (keksdose's shared/undo, #184).
+export { createUndoJournal, useUndoRedo, DEFAULT_UNDO_JOURNAL_LABELS } from "./hooks/use-undo-journal";
+export type {
+  UndoCommand,
+  UndoEntry,
+  UndoHandler,
+  UndoJournal,
+  UndoJournalOptions,
+  UndoJournalLabels,
+  UseUndoRedoOptions,
+} from "./hooks/use-undo-journal";
+// "What's new" after an update: the releases since this device's last visit, once, or the
+// latest few by hand (keksdose's whats-new dialog, #171), and the version order under it.
+export { compareVersions, releasesSince } from "./lib/changelog";
+export { WhatsNewDialog, whatsNewNeedsReleases, DEFAULT_WHATS_NEW_LABELS } from "./components/whats-new-dialog";
+export type { WhatsNewDialogProps, WhatsNewLabels } from "./components/whats-new-dialog";
+// ── explainers ───────────────────────────────────────────────────────────────
+// 0.68 (kit round B): what Kurvenschmiede's course and Staunlabor's exhibits both animate and
+// drag with. The formulas, which need KaTeX, are `@eifi1/ui-kit/math`.
+export { useFrameLoop } from "./hooks/use-frame-loop";
+export { RunPauseButton, RestartButton, DEFAULT_PLAY_CONTROLS_LABELS } from "./components/play-controls";
+export type { RunPauseButtonProps, RestartButtonProps, PlayControlsLabels } from "./components/play-controls";
+export { svgPoint, holdTouch } from "./lib/svg-pointer";

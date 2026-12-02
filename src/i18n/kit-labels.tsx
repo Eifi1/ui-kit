@@ -132,11 +132,16 @@ import type { AccountTranslationsLabels } from "../accounts/account-translations
 import type { AccountTeamsLabels } from "../accounts/account-teams-labels";
 import type { ApiFailureLabels } from "../lib/api-failure";
 import type { QueryStateLabels } from "../components/query-state";
+import type { WhatsNewLabels } from "../components/whats-new-dialog";
+import type { UndoJournalLabels } from "../hooks/use-undo-journal";
+import type { LeaveGuardLabels } from "../hooks/use-leave-guard";
 import type { HeldChangesBannerLabels } from "../shell/held-changes-banner-labels";
 import type { FieldSuggestionLabels } from "../components/field-parts";
 import type { ReleaseNotesLabels } from "../components/release-notes-labels";
 import type { QuantityLabels } from "../components/quantity-input";
 import type { ReorderLabels } from "../components/reorder";
+import type { PlayControlsLabels } from "../components/play-controls";
+import type { EquationLabels } from "../math/equation-labels";
 
 /**
  * EVERY string the kit renders, as one typed tree — and an optional provider that
@@ -568,6 +573,20 @@ export interface UiKitLabels {
   /** 0.67: `QueryState`, `CardPending` and `UnreadyCard` — a read with nothing to draw:
    *  offline, or failed with a Try again (kit round A, A17). */
   queryState: QueryStateLabels;
+  /** 0.68: `useLeaveGuard`'s question before a Back throws unsaved edits away (keksdose's
+   *  unsaved-changes guard, kit round B). */
+  leaveGuard: LeaveGuardLabels;
+  /** 0.68: the undo journal's failure toasts (keksdose's undo/redo journal, kit round B); its
+   *  buttons are the toast's own `toast.undo` and `toast.redo`. */
+  undoJournal: UndoJournalLabels;
+  /** 0.68: `WhatsNewDialog` — the releases since this device's last visit (keksdose's
+   *  what's-new dialog, kit round B). */
+  whatsNew: WhatsNewLabels;
+  /** 0.68: `RunPauseButton` and `RestartButton` — an animation's Run, Pause and Start again
+   *  (kit round B, Staunlabor's play cards). */
+  playControls: PlayControlsLabels;
+  /** 0.68: `Equation` (`@eifi1/ui-kit/math`) — the name of a formula's symbol legend. */
+  equation: EquationLabels;
 }
 
 /**

@@ -8,7 +8,10 @@ backend half. Rule (Marcel): a part comes into the kit once a second app is like
 
 The 0.66 deprecations are removed (`docs/adopt-0.66.md`, "Deprecated"). Searched in keksdose,
 Kurvenschmiede, Staunlabor and kastlan on 2026-12-01: none reads one (keksdose names
-`releaseThisDevicePush` in a comment only; kastlan's `useAdminActions` is its own hook).
+`releaseThisDevicePush` in a comment only; kastlan's `useAdminActions` is its own hook). The search saw the
+pushed branches only: Kurvenschmiede's unpushed `refactor/kit-reuse` reads `focusIsLost` in
+`features/setpoint/segment-list.tsx`, and its adoption replaced it with three lines beside the windowed list's
+focus follow (`document.activeElement` is the body or gone). Search your unpushed branches too.
 
 - **`ConsentAgainNotice`** is gone, with `DEFAULT_CONSENT_AGAIN_LABELS`, `ConsentAgainNoticeProps`,
   `ConsentAgainCardProps`, `ConsentAgainBannerProps`, `ConsentAgainLabels` and `UiKitLabels`' `consentAgain`
@@ -32,6 +35,9 @@ Kurvenschmiede, Staunlabor and kastlan on 2026-12-01: none reads one (keksdose n
   attachment** and picks **Screenshot** now. keksdose's support chat (`features/support/support-attachments.tsx`,
   `refs` mode, no `picker`) turns into the sheet with it: its test, or `picker="buttons"` to keep the quiet
   ghost button beside Send.
+  A test that uploaded through the first `input[type=file]` in the field now reaches **Photos**
+  (`accept="image/*"`), the sheet's first input (Kurvenschmiede's adoption): pick the input by its name or
+  accept, or use `picker="buttons"` in that test.
 
 - **The session is renewed ahead** (A12). `createSessionRefresh` — and so `@eifi1/ui-kit/accounts`' client —
   renews an access token that runs out within a minute BEFORE the request goes out, and the rest of a burst
@@ -176,6 +182,12 @@ Kurvenschmiede, Staunlabor and kastlan on 2026-12-01: none reads one (keksdose n
   - `eifi1-version-sync` replaces `check-version-sync.cjs`: it reads `.versionrc`'s `bumpFiles` instead of a
     second list, so nothing names the app. `eifi1-commit-range` replaces `check-commit-range.cjs` and finds
     `origin/main` itself: `"check:versioning": "eifi1-version-sync && eifi1-commit-range"`.
+    **Before deleting `check-version-sync.cjs`** (Kurvenschmiede's adoption): shared-workflows' `release.yml`
+    runs `pre-release-check`, whose default is `node scripts/check-version-sync.cjs`, so the next release fails
+    before the cut. Pass `pre-release-check: npm run version:check` in the app's release workflow, with
+    `"version:check": "eifi1-version-sync"` in package.json — a bare `run:` has no `node_modules/.bin` on its
+    `PATH`, an npm script has. `pre-release-check: npx --no-install eifi1-version-sync` works as well
+    (keksdose's): npx finds `node_modules/.bin` itself.
   - `.husky/pre-push`: `… | eifi1-pushed-commits "$1"`; `.husky/commit-msg` (keksdose, kastlan):
     `eifi1-commit-msg "$1"`. `check-commit-msg.cjs` and `check-pushed-commits.cjs` go; the kit holds its
     copies to shared-workflows' pin, which Kurvenschmiede's and Staunlabor's hand-edited copies were not.
@@ -189,4 +201,34 @@ Kurvenschmiede, Staunlabor and kastlan on 2026-12-01: none reads one (keksdose n
     or move to the bin once its extras are gone.
   - Kurvenschmiede `"ui-kit": "eifi1-ui-kit-status"` (`ui-kit-status.sh` goes); kastlan, after the pause,
     `ui:status` likewise. It now also names a `file:` build (the round's dev tarballs) and fails CI on one.
+
+## 0.67.1
+
+- **`describeApiFailure` keeps an app's own words** (keksdose's adoption):
+  - a 5xx with the app's own `detail` says it, with its `error_id` — a bank connection's 502 with what the bank
+    said, an upload guard's 503. The `server` sentence is for a crash: no `detail`, a proxy's page, or
+    server-kit's `SERVER_ERROR_DETAIL` (Kurvenschmiede's `apiErrorMessage` did the same before 0.67; an app test
+    that asserted 0.67.0's sentence for an app-worded 5xx flips back);
+  - a refusal without words (403, 404, 409, any other status, a signed-out step's 401) is the call site's
+    `fallback` when it gives one — it names what failed. 413 keeps `tooLarge`, a signed-in 401 `sessionEnded`,
+    no answer `offline`. keksdose can move `extractApiErrorMessage` onto it with `REFUSAL_KEYS` as `appCode`
+    and its read-only wording as a wrapper in front.
+- **`describeApiFailure`, from Kurvenschmiede's adoption:** only `fetch`'s own network TypeError ("Failed to
+  fetch" and each engine's wording) is `offline` — any other TypeError is a bug in the page and gets the call
+  site's `fallback`; and the app's `appCode` is asked before billing's words, so it can keep its own sentence for
+  one billing code (`billing_read_only`, `plan_limit` with its figure) and answer `undefined` for the rest.
+- **The number pad after an app switch, again** (keksdose live #544, Marcel on Android Chrome with 0.66.3: the
+  pad open on return, Gboard over it). Chrome hands the last focused field its focus back when the app returns;
+  the field opened its pad on that focus, and Chrome raised its own keyboard for it, `inputMode="none"`
+  notwithstanding. `AmountInput` and `NumberInput` now refuse a focus nobody tapped in the 1.5 s after the
+  return (and any while the app is hidden), let go of a field that kept its focus through the trip, and the pad
+  is put away on `pagehide` and `freeze` as well as on the visibility change. A tap opens the pad as ever.
+- **A `StatTile`'s projection reads as the headline's** (keksdose live #548, Marcel: "so that it is clear they
+  belong to the current top month"): its rows are a step smaller (`text-caption`) and still tight under the
+  headline, and the `subValues` below start after a clear gap (`mt-3`) when a projection is there. At Large
+  text the stacked figures are unchanged.
+- **`mockApi` stubs `request(config)`** where the client has one — the kit's accounts client sends through it.
+- The showcase's Server kit pages document server-kit 0.33 (a new page, "App, database & health").
+- This note, corrected: the search for removed names saw pushed branches only; a test's first file input is
+  now Photos; and the release workflow's `pre-release-check` (above).
 

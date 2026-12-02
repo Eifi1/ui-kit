@@ -399,6 +399,12 @@ export const es: Dictionary = {
       blurb:
         "Los días como cuadrados sombreados: un año en semanas o un mes, un día que se puede elegir, los niveles, el tope y el color de la escala, un periodo largo recortado a sus últimos días, y de derecha a izquierda.",
     },
+    explainers: {
+      title: "Fórmulas, movimiento y dibujos",
+      short: "Explicaciones",
+      blurb:
+        "Lo que necesita una página que explica con un dibujo: fórmulas compuestas y explicadas símbolo a símbolo, el bucle de fotogramas de una animación con Seguir/Pausa y Empezar de nuevo, y un tirador que el lector arrastra en un dibujo.",
+    },
     layout: {
       title: "Sección plegable y marco de diálogo",
       short: "Plegable",
@@ -554,16 +560,10 @@ export const es: Dictionary = {
         "Los planes y sus límites, la situación de la suscripción con las fechas de la prueba y de la beta, el bloqueo de solo lectura al vencer, y los webhooks de Paddle: firmas comprobadas, eventos normalizados, un solo dispatch.",
     },
     "server-mail": {
-      title: "Correo",
+      title: "Correo y Notificaciones",
       short: "Correo",
       blurb:
-        "El correo de la cuenta: los textos por idioma, una sola plantilla que escapa cada valor, dos transportes que nunca lanzan excepciones — y los correos de ejemplo de la versión, renderizados. Y el anuncio de un cambio legal: la lista que lee el aviso en la app y su correo a cada cuenta.",
-    },
-    "server-notifications": {
-      title: "Notificaciones",
-      short: "Notificaciones",
-      blurb:
-        "Los tipos de notificación de la app y los interruptores de cada cuenta, el PATCH de los ajustes, quién recibe una entrada en la bandeja, un push o un correo, las horas de silencio y el resumen, la carga del push y la respuesta de un servicio push, y el token firmado para darse de baja con un clic.",
+        "El correo de la cuenta: los textos por idioma, una sola plantilla que escapa cada valor, dos transportes que nunca lanzan excepciones — y los correos de ejemplo de la versión, renderizados. Y el anuncio de un cambio legal: la lista que lee el aviso en la app y su correo a cada cuenta. Los tipos de notificación de la app y los interruptores de cada cuenta, el PATCH de los ajustes, quién recibe una entrada en la bandeja, un push o un correo, las horas de silencio y el resumen, la carga del push y la respuesta de un servicio push, y el token firmado para darse de baja con un clic.",
     },
     "server-feedback": {
       title: "Comentarios y subidas",
@@ -575,7 +575,13 @@ export const es: Dictionary = {
       title: "Límites, errores, CORS y sincronización",
       short: "Límites",
       blurb:
-        "El limitador de frecuencia de ventana deslizante y de quién es la dirección que cuenta, cada rechazo del kit respondido con el estado de su contrato, CORS para algunos orígenes más el token del planificador en las rutas de tareas y la sincronización local-first: gana la edición más reciente, rechazos por cambio. Y la auditoría de dependencias que ejecuta la comprobación de cada backend.",
+        "El limitador de frecuencia de ventana deslizante y de quién es la dirección que cuenta, cada rechazo del kit respondido con el estado de su contrato, CORS para algunos orígenes más el token del planificador en las rutas de tareas y la sincronización local-first: gana la edición más reciente, rechazos por cambio. Y la auditoría de dependencias que ejecuta la comprobación de cada backend, y el Dependabot local que ejecuta su hook pre-push.",
+    },
+    "server-app": {
+      title: "App, base de datos y salud",
+      short: "App",
+      blurb:
+        "Las rutas construidas una vez y rápido, la base de datos con una unidad de trabajo por petición y el trabajo pendiente tras su commit, el esquema comprobado contra los modelos al arrancar, una base de datos de pruebas por worker y la local configurada una vez. Y la versión en ejecución con su registro de cambios y su estado de salud, y una línea de log por petición.",
     },
     "server-translation-review": {
       title: "Revisión de traducciones",
@@ -1068,6 +1074,19 @@ export const es: Dictionary = {
       "sombrear días por valor",
       "el año de un vistazo",
     ],
+    explainers: [
+      "componer una fórmula",
+      "matemáticas LaTeX o KaTeX",
+      "explicar los símbolos de una ecuación",
+      "un número dentro de una fórmula",
+      "animar una simulación",
+      "botón de reproducir y pausa",
+      "reiniciar una animación",
+      "bucle requestAnimationFrame",
+      "arrastrar un punto en un SVG",
+      "posición del puntero en unidades SVG",
+      "arrastrar en el móvil sin bloquear el desplazamiento",
+    ],
     overlays: [
       "mostrar algo encima de la página",
       "abrir un diálogo",
@@ -1299,8 +1318,6 @@ export const es: Dictionary = {
       "enviar correo con Resend",
       "registrar el correo en desarrollo",
       "dirección de respuesta del soporte",
-    ],
-    "server-notifications": [
       "registrar los tipos de notificación de la app",
       "endpoint de ajustes de notificaciones",
       "quién recibe un push o un correo",
@@ -1328,6 +1345,18 @@ export const es: Dictionary = {
       "asignar errores del kit a estados HTTP",
       "permitir un origen CORS adicional",
       "respuesta de error con un código",
+    ],
+    "server-app": [
+      "construir las rutas una vez al arrancar",
+      "arranque en frío más rápido",
+      "una sesión de base de datos por petición",
+      "confirmar o revertir el trabajo de la petición",
+      "enviar un correo tras el commit",
+      "comprobar el esquema contra los modelos al arrancar",
+      "una base de datos de pruebas por worker de pytest",
+      "configurar el Postgres local",
+      "ruta de versión y de salud",
+      "una línea de log por petición",
     ],
     "server-translation-review": [
       "revisar traducciones a través de la API",

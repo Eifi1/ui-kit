@@ -188,3 +188,70 @@ export { AccountTeamsPage, AccountTeamsSection } from "./accounts/account-teams"
 export type { AccountTeamsPageProps, AccountTeamsSectionProps } from "./accounts/account-teams";
 export { DEFAULT_ACCOUNT_TEAMS_LABELS } from "./accounts/account-teams-labels";
 export type { AccountTeamRefusalLabels, AccountTeamsLabels } from "./accounts/account-teams-labels";
+// 0.68 (kit round B): the client half of server-kit 0.34's layer-2 routes and the account
+// wired into the shell. TanStack Query hooks, so here and not in the barrel; each part's
+// routes in a module of its own, on the client's `http`, so `createAccountsClient` stays
+// what it was and an app that draws no billing loads none.
+export { useLandingSession } from "./accounts/account-session";
+export { accountBillingApi } from "./accounts/account-billing-api";
+export type {
+  AccountAdminPlan,
+  AccountBillingApi,
+  AccountBillingPaths,
+  AccountBillingPlan,
+  AccountBillingStatus,
+  AccountPlanGrant,
+  AccountProviderPage,
+} from "./accounts/account-billing-api";
+export {
+  useAdminPlanChange,
+  useAdminPlans,
+  useBillingActions,
+  useBillingCheckoutReturn,
+  useBillingOverview,
+  useBillingPlans,
+  useBillingPortal,
+  useBillingSwitch,
+} from "./accounts/account-billing-hooks";
+export type { BillingCheckoutOptions, BillingQueryOptions, BillingSwitch } from "./accounts/account-billing-hooks";
+export { accountNotificationsApi } from "./accounts/account-notifications-api";
+export type {
+  AccountNotificationSettings,
+  AccountNotificationsApi,
+  AccountUnsubscribed,
+} from "./accounts/account-notifications-api";
+export {
+  useNotificationSettings,
+  useUnsubscribe,
+  useUpdateNotificationSettings,
+} from "./accounts/account-notifications-hooks";
+export { accountLegalApi } from "./accounts/account-legal-api";
+export type {
+  AccountLegalApi,
+  AccountLegalChangeSendResult,
+  AccountLegalChangeSendState,
+  AccountLegalChangeStanding,
+  AccountLegalChangeStop,
+} from "./accounts/account-legal-api";
+export { useAdminLegalChanges, useLegalChanges, useLegalChangeSend } from "./accounts/account-legal-hooks";
+export { useDemoStart } from "./accounts/account-demo";
+export type { DemoStartOptions } from "./accounts/account-demo";
+export { accountTourProgress, useAccountTourProgress } from "./accounts/account-tours";
+export type { AccountTourProgress, AccountTourProgressOptions } from "./accounts/account-tours";
+// 0.68 (kit round B, the account wired into the shell): the name question, the device's zone,
+// the account's language and its appearance on the client's session — what each app wrote
+// between its store and the kit's parts. The language's side only: applying it is
+// `@eifi1/ui-kit/i18next`'s (`useFollowAccount`, `usePickLanguage`).
+export { AccountCompleteNamePrompt } from "./accounts/account-name-prompt";
+export type { AccountCompleteNamePromptProps } from "./accounts/account-name-prompt";
+export {
+  useAccountAppearancePicks,
+  useAccountLanguageSave,
+  useAccountLocale,
+  useAccountZoneReport,
+} from "./accounts/account-shell";
+export type {
+  AccountAppearancePicksOptions,
+  AccountAppearanceStores,
+  AccountLanguageSave,
+} from "./accounts/account-shell";

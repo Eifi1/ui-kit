@@ -396,6 +396,12 @@ export const it: Dictionary = {
       blurb:
         "I giorni come quadrati sfumati: un anno in settimane o un mese, un giorno selezionabile, i livelli, il massimo e il colore della scala, un periodo lungo ridotto agli ultimi giorni, e da destra a sinistra.",
     },
+    explainers: {
+      title: "Formule, movimento e disegni",
+      short: "Spiegazioni",
+      blurb:
+        "Ciò che serve a una pagina che spiega con un disegno: formule composte e spiegate simbolo per simbolo, il ciclo dei fotogrammi di un'animazione con Continua/Pausa e Ricomincia, e una maniglia che il lettore trascina in un disegno.",
+    },
     layout: {
       title: "Sezione espandibile e cornice dei dialoghi",
       short: "Espandibile",
@@ -551,16 +557,10 @@ export const it: Dictionary = {
         "I piani e i loro limiti, la posizione dell’abbonamento con le date della prova e della beta, il blocco di sola lettura alla scadenza, e i webhook di Paddle: firme verificate, eventi normalizzati, un solo dispatch.",
     },
     "server-mail": {
-      title: "Email",
+      title: "Email e Notifiche",
       short: "Email",
       blurb:
-        "Le email dell’account: i testi per lingua, un unico layout che fa l’escape di ogni valore, due trasporti che non sollevano mai eccezioni — e le email di esempio della release, renderizzate. E l’annuncio di una modifica legale: l’elenco che legge l’avviso nell’app e la sua email a ogni account.",
-    },
-    "server-notifications": {
-      title: "Notifiche",
-      short: "Notifiche",
-      blurb:
-        "I tipi di notifica dell’app e gli interruttori di ogni account, il PATCH delle impostazioni, chi riceve una voce nella posta in arrivo, un push o un’e-mail, le ore di silenzio e il riepilogo, il payload del push e la risposta di un servizio push, e il token firmato per la disiscrizione con un clic.",
+        "Le email dell’account: i testi per lingua, un unico layout che fa l’escape di ogni valore, due trasporti che non sollevano mai eccezioni — e le email di esempio della release, renderizzate. E l’annuncio di una modifica legale: l’elenco che legge l’avviso nell’app e la sua email a ogni account. I tipi di notifica dell’app e gli interruttori di ogni account, il PATCH delle impostazioni, chi riceve una voce nella posta in arrivo, un push o un’e-mail, le ore di silenzio e il riepilogo, il payload del push e la risposta di un servizio push, e il token firmato per la disiscrizione con un clic.",
     },
     "server-feedback": {
       title: "Feedback e upload",
@@ -572,7 +572,13 @@ export const it: Dictionary = {
       title: "Limiti, errori, CORS e sincronizzazione",
       short: "Limiti",
       blurb:
-        "Il rate limiter a finestra scorrevole e di chi conta l’indirizzo, ogni rifiuto del kit restituito con lo stato del suo contratto, CORS per qualche origine in più il token dello scheduler sulle rotte dei job e la sincronizzazione local-first: vince la modifica più recente, rifiuti per singola modifica. E l’audit delle dipendenze che il controllo di ogni backend esegue.",
+        "Il rate limiter a finestra scorrevole e di chi conta l’indirizzo, ogni rifiuto del kit restituito con lo stato del suo contratto, CORS per qualche origine in più il token dello scheduler sulle rotte dei job e la sincronizzazione local-first: vince la modifica più recente, rifiuti per singola modifica. E l’audit delle dipendenze che il controllo di ogni backend esegue, e il Dependabot locale che il suo hook pre-push esegue.",
+    },
+    "server-app": {
+      title: "App, database e stato",
+      short: "App",
+      blurb:
+        "Le rotte costruite una volta e in fretta, il database con un’unità di lavoro per richiesta e il lavoro dovuto dopo il suo commit, lo schema verificato con i modelli all’avvio, un database di test per worker e quello locale configurato una volta. E la versione in esecuzione con il suo changelog e il suo stato, e una riga di log per richiesta.",
     },
     "server-translation-review": {
       title: "Revisione delle traduzioni",
@@ -1065,6 +1071,19 @@ export const it: Dictionary = {
       "colorare i giorni per valore",
       "l'anno a colpo d'occhio",
     ],
+    explainers: [
+      "comporre una formula",
+      "matematica LaTeX o KaTeX",
+      "spiegare i simboli di un'equazione",
+      "un numero in una formula",
+      "animare una simulazione",
+      "pulsante play e pausa",
+      "riavviare un'animazione",
+      "ciclo requestAnimationFrame",
+      "trascinare un punto in un SVG",
+      "posizione del puntatore in unità SVG",
+      "trascinare sul telefono senza bloccare lo scorrimento",
+    ],
     overlays: [
       "mostrare qualcosa sopra la pagina",
       "aprire una finestra di dialogo",
@@ -1302,8 +1321,6 @@ export const it: Dictionary = {
       "inviare email tramite Resend",
       "registrare le email in sviluppo",
       "indirizzo di risposta del supporto",
-    ],
-    "server-notifications": [
       "registrare i tipi di notifica dell’app",
       "endpoint delle impostazioni di notifica",
       "chi riceve un push o un’e-mail",
@@ -1331,6 +1348,18 @@ export const it: Dictionary = {
       "mappare gli errori del kit sugli stati HTTP",
       "consentire un’origine CORS aggiuntiva",
       "risposta di errore con codice",
+    ],
+    "server-app": [
+      "costruire le rotte una volta all’avvio",
+      "avvio a freddo più rapido",
+      "una sessione di database per richiesta",
+      "confermare o annullare il lavoro della richiesta",
+      "inviare una mail dopo il commit",
+      "verificare lo schema con i modelli all’avvio",
+      "un database di test per worker pytest",
+      "configurare il Postgres locale",
+      "rotta di versione e di stato",
+      "una riga di log per richiesta",
     ],
     "server-translation-review": [
       "rivedere le traduzioni tramite API",

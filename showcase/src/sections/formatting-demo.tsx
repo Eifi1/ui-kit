@@ -7,6 +7,7 @@ import {
   EMPTY_FORMATTED_VALUE,
   Input,
   SignedAmount,
+  Switch,
   Tone,
   ToggleGroup,
   formatDate,
@@ -21,6 +22,7 @@ import {
 } from "@eifi1/ui-kit";
 import type { TextTone } from "@eifi1/ui-kit";
 import { Example, Note, OutTable, Row, code, READOUT } from "../lib/section";
+import { usePresentationMode } from "../stores";
 
 /**
  * The 0.12 formatters (`formatNumber`, `formatMoney`, `formatPercent`, `formatDate`,
@@ -392,11 +394,40 @@ function ToneDemo() {
   );
 }
 
+/** The showcase's own presentation-mode store (stores.ts): the switch blurs every page. */
+function PresentationModeDemo() {
+  const on = usePresentationMode((s) => s.on);
+  const setOn = usePresentationMode((s) => s.setOn);
+  return (
+    <Example
+      label="createPresentationModeStore — every private figure blurred, on every page"
+      hint="for a shared screen: the switch below is the showcase's own, and it stays on through a reload"
+    >
+      <Row className="mb-3">
+        <Switch label="Presentation mode" checked={on} onCheckedChange={setOn} />
+        <SignedAmount value={-1240.5} currency="EUR" sensitive />
+        <SignedAmount value={3800} currency="EUR" sensitive />
+        <span data-private="">Jäger Immobilien</span>
+        <span className={READOUT}>public: 12 rows</span>
+      </Row>
+      <Note>
+        {code("createPresentationModeStore(key)")} keeps the switch on the device and puts the {code("demo-mode")} class
+        on {code("<html>")} on every change; {code("tokens.css")} blurs everything tagged {code("data-private")} under
+        it. The figure is still rendered, so flipping the switch re-renders nothing and a row keeps its width. The entry
+        point calls the store&rsquo;s {code("applyPersistedPresentationMode()")} before {code("createRoot")}, so a
+        reload never flashes a figure. A reset of the device&rsquo;s settings leaves it as it is: it is a mask, not a
+        look. Its {code("initial")} option reads an app&rsquo;s old switch once, for a device with nothing stored yet.
+      </Note>
+    </Example>
+  );
+}
+
 export function FormattingDemo() {
   return (
     <>
       <FormatterTable />
       <KitFormatDemo />
+      <PresentationModeDemo />
       <SignedAmountDemo />
       <DeltaDemo />
       <ToneDemo />

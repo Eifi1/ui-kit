@@ -404,6 +404,12 @@ export const hu: Dictionary = {
       blurb:
         "Napok árnyalt négyzetekként: egy év hetekben vagy egy hónap, kiválasztható nap, a skála fokozatai, felső határa és színe, a legutóbbi napokra vágott hosszú időszak, és jobbról balra.",
     },
+    explainers: {
+      title: "Képletek, mozgás és rajzok",
+      short: "Magyarázók",
+      blurb:
+        "Amire egy rajzzal magyarázó oldalnak szüksége van: szedett képletek jelölésről jelölésre elmagyarázva, egy animáció képkocka-ciklusa Tovább/Szünet és Újrakezdés gombbal, és egy fogantyú, amelyet az olvasó a rajzon húz.",
+    },
     layout: {
       title: "Lenyíló szakasz és párbeszédkeret",
       short: "Lenyíló",
@@ -559,16 +565,10 @@ export const hu: Dictionary = {
         "A csomagok és korlátaik, az előfizetés helyzete a próbaidő és a béta dátumaival, a csak olvasható zár lejáratkor, valamint a Paddle webhookjai: ellenőrzött aláírások, egységesített események, egyetlen dispatch.",
     },
     "server-mail": {
-      title: "E-mail",
+      title: "E-mail és Értesítések",
       short: "E-mail",
       blurb:
-        "A fiók e-mailjei: a szövegek nyelvenként, egyetlen elrendezés, amely minden értéket escape-el, két küldési mód, amely soha nem dob kivételt — és a kiadás minta-e-mailjei, renderelve. És egy jogi változás bejelentése: a lista, amelyet az alkalmazáson belüli értesítés olvas, és a levele minden fióknak.",
-    },
-    "server-notifications": {
-      title: "Értesítések",
-      short: "Értesítések",
-      blurb:
-        "Az alkalmazás értesítéstípusai és minden fiók kapcsolói, a beállítások PATCH-e, hogy ki kap bejegyzést a postafiókba, pusht vagy e-mailt, a csendes órák és az összefoglaló, a push tartalma és egy push-szolgáltatás válasza, valamint az aláírt, egykattintásos leiratkozási token.",
+        "A fiók e-mailjei: a szövegek nyelvenként, egyetlen elrendezés, amely minden értéket escape-el, két küldési mód, amely soha nem dob kivételt — és a kiadás minta-e-mailjei, renderelve. És egy jogi változás bejelentése: a lista, amelyet az alkalmazáson belüli értesítés olvas, és a levele minden fióknak. Az alkalmazás értesítéstípusai és minden fiók kapcsolói, a beállítások PATCH-e, hogy ki kap bejegyzést a postafiókba, pusht vagy e-mailt, a csendes órák és az összefoglaló, a push tartalma és egy push-szolgáltatás válasza, valamint az aláírt, egykattintásos leiratkozási token.",
     },
     "server-feedback": {
       title: "Visszajelzés és feltöltés",
@@ -580,7 +580,13 @@ export const hu: Dictionary = {
       title: "Korlátok, hibák, CORS és szinkronizálás",
       short: "Korlátok",
       blurb:
-        "A csúszóablakos sebességkorlátozó és az, hogy kinek a címét számolja, a csomag minden elutasítása a szerződés szerinti státusszal megválaszolva, CORS néhány további originre, az ütemező tokenje a feladatútvonalakon, és a local-first szinkronizálás: a legutóbbi módosítás nyer, elutasítás módosításonként. És a függőségek ellenőrzése, amelyet minden backend kapuja lefuttat.",
+        "A csúszóablakos sebességkorlátozó és az, hogy kinek a címét számolja, a csomag minden elutasítása a szerződés szerinti státusszal megválaszolva, CORS néhány további originre, az ütemező tokenje a feladatútvonalakon, és a local-first szinkronizálás: a legutóbbi módosítás nyer, elutasítás módosításonként. És a függőségek ellenőrzése, amelyet minden backend kapuja lefuttat, valamint a helyi Dependabot, amelyet a pre-push hookja futtat.",
+    },
+    "server-app": {
+      title: "Alkalmazás, adatbázis és állapot",
+      short: "App",
+      blurb:
+        "Az egyszer és gyorsan felépített útvonalak, az adatbázis kérésenként egy munkaegységgel és a commit után esedékes munkával, a séma induláskor a modellekhez mérve, workerenként egy tesztadatbázis és a helyi adatbázis egyszeri beállítása. És a futó verzió a változásnaplójával és állapotával, valamint kérésenként egy naplósor.",
     },
     "server-translation-review": {
       title: "Fordítások ellenőrzése",
@@ -1073,6 +1079,19 @@ export const hu: Dictionary = {
       "napok színezése érték szerint",
       "az év egy pillantásra",
     ],
+    explainers: [
+      "képlet szedése",
+      "LaTeX vagy KaTeX matematika",
+      "egyenlet jelöléseinek magyarázata",
+      "szám egy képletben",
+      "szimuláció animálása",
+      "lejátszás és szünet gomb",
+      "animáció újraindítása",
+      "requestAnimationFrame ciklus",
+      "pont húzása egy SVG-ben",
+      "mutató helyzete SVG-egységekben",
+      "húzás telefonon a görgetés letiltása nélkül",
+    ],
     overlays: [
       "tartalom az oldal felett",
       "párbeszédablak megnyitása",
@@ -1310,8 +1329,6 @@ export const hu: Dictionary = {
       "e-mail küldése Resenden keresztül",
       "e-mailek naplózása fejlesztés közben",
       "ügyfélszolgálati válaszcím",
-    ],
-    "server-notifications": [
       "az alkalmazás értesítéstípusainak regisztrálása",
       "értesítési beállítások végpontja",
       "ki kap pusht vagy e-mailt",
@@ -1339,6 +1356,18 @@ export const hu: Dictionary = {
       "a csomag hibáinak leképezése HTTP-státuszokra",
       "további CORS-origin engedélyezése",
       "hibaválasz kóddal",
+    ],
+    "server-app": [
+      "útvonalak egyszeri felépítése induláskor",
+      "gyorsabb hidegindítás",
+      "kérésenként egy adatbázis-munkamenet",
+      "a kérés munkájának véglegesítése vagy visszagörgetése",
+      "levél küldése a commit után",
+      "a séma ellenőrzése a modellekkel induláskor",
+      "tesztadatbázis pytest-workerenként",
+      "a helyi Postgres beállítása",
+      "verzió- és állapotútvonal",
+      "kérésenként egy naplósor",
     ],
     "server-translation-review": [
       "fordítások ellenőrzése API-n keresztül",

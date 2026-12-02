@@ -2495,5 +2495,37 @@ export function germanLabels(numberLocale: string): UiKitLabels {
       failed: "Das konnte nicht geladen werden.",
       retry: "Erneut versuchen",
     },
+    // 0.68: `useLeaveGuard` (keksdose's unsaved-changes guard, kit round B) — the question
+    // before a Back throws edits away.
+    leaveGuard: {
+      confirm: "Nicht gespeicherte Änderungen verwerfen?",
+    },
+    // 0.68: the undo journal (keksdose's, kit round B) — its failure toasts; the buttons are
+    // `toast.undo` and `toast.redo`.
+    undoJournal: {
+      undoFailed: "Rückgängig machen hat nicht geklappt – es wurde nichts zurückgesetzt.",
+      redoFailed: "Wiederholen hat nicht geklappt.",
+    },
+    // 0.68: `WhatsNewDialog` (keksdose's what's-new dialog, kit round B) — its heading, the line
+    // under it, the switch and the two buttons.
+    whatsNew: {
+      title: (version) => `Neu in v${version}`,
+      since: (version) => `Änderungen seit v${version} – der Version, die dieses Gerät zuletzt hatte.`,
+      latest: "Die neuesten Versionen.",
+      dontShowAgain: "Nach künftigen Updates nicht mehr anzeigen",
+      allReleases: "Alle Versionen",
+      close: "Schließen",
+    },
+    // 0.68: `RunPauseButton` and `RestartButton` (kit round B) — Staunlabor's reviewed
+    // `experiments.play.*`.
+    playControls: {
+      run: "Weiter",
+      pause: "Anhalten",
+      restart: "Neu starten",
+    },
+    // 0.68: `Equation` (`@eifi1/ui-kit/math`) — Staunlabor's `experiments.equation.symbols`.
+    equation: {
+      symbols: "Was die Zeichen bedeuten",
+    },
   };
 }

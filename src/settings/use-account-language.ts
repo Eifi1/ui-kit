@@ -104,7 +104,9 @@ export interface AccountLanguage extends ResolvedAccountLanguage {
   pick: (code: string) => Promise<unknown>;
 }
 
-function navigatorLanguages(): readonly string[] {
+/** The browser's languages, most wanted first; none outside a browser. Module-public for
+ *  `createAppLanguages` (0.68), not part of the barrel. */
+export function navigatorLanguages(): readonly string[] {
   if (typeof navigator === "undefined") return [];
   return navigator.languages?.length ? navigator.languages : navigator.language ? [navigator.language] : [];
 }

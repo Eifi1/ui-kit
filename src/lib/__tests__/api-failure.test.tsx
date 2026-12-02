@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import { renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 
-import { describeApiFailure, DEFAULT_API_FAILURE_LABELS as L, useDescribeApiFailure } from "../api-failure";
+import {
+  describeApiFailure,
+  DEFAULT_API_FAILURE_LABELS as L,
+  SERVER_ERROR_DETAIL,
+  useDescribeApiFailure,
+} from "../api-failure";
 import { DEFAULT_BILLING_LABELS } from "../../billing/billing-labels";
 import { UiKitProvider } from "../../i18n/kit-labels";
 import { UI_KIT_LABELS_DE_CH } from "../../i18n/locales/de-CH";
@@ -27,6 +32,15 @@ describe("describeApiFailure (0.67, A14)", () => {
       L.timeout,
     );
     expect(describeIt(new TypeError("Failed to fetch"))).toBe(L.offline);
+    for (const engine of ["NetworkError when attempting to fetch resource.", "Load failed", "fetch failed"]) {
+      expect(describeIt(new TypeError(engine))).toBe(L.offline);
+    }
+  });
+
+  it("any other TypeError is a bug in the page, not a lost connection (0.67.1)", () => {
+    const bug = new TypeError("Cannot read properties of undefined (reading 'id')");
+    expect(describeIt(bug)).toBe(L.failed);
+    expect(describeIt(bug, { fallback: "Could not save the rule." })).toBe("Could not save the rule.");
   });
 
   it("a request the refresh could not get through is offline, never the session's end", () => {
@@ -55,12 +69,26 @@ describe("describeApiFailure (0.67, A14)", () => {
     expect(describeIt(answer(429))).toBe(L.rateLimited(undefined));
   });
 
-  it("a 5xx is the server's fault, with the error_id that ties it to the log", () => {
+  it("a crash is the server's fault, with the error_id that ties it to the log", () => {
     expect(describeIt(answer(500, "Internal Server Error"))).toBe(L.server);
-    expect(describeIt(answer(500, { detail: "Internal Server Error", error_id: "e-7f3a" }))).toBe(
+    expect(describeIt(answer(502))).toBe(L.server);
+    expect(describeIt(answer(500, { detail: SERVER_ERROR_DETAIL, error_id: "e-7f3a" }))).toBe(
       "Something went wrong on the server. Please try again later. (reference e-7f3a)",
     );
-    expect(describeIt(answer(503, { detail: "Maintenance" }))).toBe(L.server);
+    // expose_error_detail puts the exception after it: still a crash, not the app's words.
+    expect(describeIt(answer(500, { detail: `${SERVER_ERROR_DETAIL} KeyError: 'x'`, error_id: "e1" }))).toBe(
+      "Something went wrong on the server. Please try again later. (reference e1)",
+    );
+  });
+
+  it("a 5xx with the app's own detail keeps its words (0.67.1, keksdose's bank and upload guard)", () => {
+    expect(describeIt(answer(502, { detail: "The bank did not answer in time." }))).toBe(
+      "The bank did not answer in time.",
+    );
+    expect(describeIt(answer(503, { detail: "Uploads are paused for maintenance.", error_id: "u2" }))).toBe(
+      "Uploads are paused for maintenance. (reference u2)",
+    );
+    expect(describeIt(answer(503, { detail: "  " }))).toBe(L.server);
   });
 
   it("a 422 lists the first three field errors, path first, and how many more", () => {
@@ -92,7 +120,19 @@ describe("describeApiFailure (0.67, A14)", () => {
     expect(describeIt(answer(418))).toBe("The server rejected that (418).");
   });
 
-  it("a coded refusal: billing's words, then the app's, before the status or the detail", () => {
+  it("without words, a call site's fallback names what failed (0.67.1) — but a 413 says what to do", () => {
+    const fallback = "Could not save the rule.";
+    for (const status of [403, 404, 409, 418]) expect(describeIt(answer(status), { fallback })).toBe(fallback);
+    expect(describeIt(answer(401, undefined, "/x"), { fallback, isSignedOutStep: () => true })).toBe(fallback);
+    expect(describeIt(answer(413), { fallback })).toBe(L.tooLarge);
+    // Words of the server's own, a signed-in 401, no answer and a crash keep theirs.
+    expect(describeIt(answer(409, { detail: "Already archived." }), { fallback })).toBe("Already archived.");
+    expect(describeIt(answer(401, undefined, "/x"), { fallback, isSignedOutStep: () => false })).toBe(L.sessionEnded);
+    expect(describeIt(answer(500), { fallback })).toBe(L.server);
+    expect(describeIt(new TypeError("Failed to fetch"), { fallback })).toBe(L.offline);
+  });
+
+  it("a coded refusal: the app's words, then billing's, before the status or the detail", () => {
     const appCode = (code: string, body: Record<string, unknown>) =>
       code === "share_invite_self" ? `You can't invite ${String(body.email)}.` : undefined;
     expect(describeIt(answer(409, { detail: "English", code: "share_invite_self", email: "a@b.c" }), { appCode })).toBe(
@@ -107,6 +147,13 @@ describe("describeApiFailure (0.67, A14)", () => {
         appCode,
       }),
     ).toBe(DEFAULT_BILLING_LABELS.planUnchanged);
+    // The app first (0.67.1): it may keep its own sentence for one billing code.
+    const readOnly = (code: string) => (code === "billing_read_only" ? "Guests can only look." : undefined);
+    const billing = { billing: DEFAULT_BILLING_LABELS, appCode: readOnly };
+    expect(describeIt(answer(402, { detail: "x", code: "billing_read_only" }), billing)).toBe("Guests can only look.");
+    expect(describeIt(answer(402, { detail: "x", code: "billing_plan_unchanged" }), billing)).toBe(
+      DEFAULT_BILLING_LABELS.planUnchanged,
+    );
     // FastAPI's nested `detail: {code}` too.
     expect(describeIt(answer(409, { detail: { code: "share_invite_self", email: "d@e.f" } }), { appCode })).toBe(
       "You can't invite d@e.f.",

@@ -298,6 +298,31 @@ export function peekUiKitLabels(code: string, formatLocale: string = catalogueFo
 }
 
 /**
+ * Hand the loader a catalogue the app already holds — its fallback language's, imported
+ * statically into the entry chunk — so {@link loadUiKitLabels}, {@link peekUiKitLabels}
+ * and {@link useUiKitLabels} answer with it and never fetch that language's chunk.
+ *
+ * Kurvenschmiede and Staunlabor bundle the kit's `de-CH` beside their own German for the
+ * reason they bundle their own: most readers are German, and a German reader's start then
+ * awaits no request at all. Until 0.68 each kept the bundled object in a module of its own
+ * (`kitLabels(code) = peekUiKitLabels(code) ?? BUNDLED`), so every other reader of the
+ * kit's cache — `useUiKitLabels` in a provider, a translation review's `loadUiKitLabels` —
+ * missed it and fetched the same German a second time. Primed, there is one answer.
+ *
+ * Keyed like the loader: the same `code` and `formatLocale` a later load asks with
+ * (`formatLocale` defaults to the language's own, {@link formatLocaleOf}).
+ */
+export function primeUiKitLabels(
+  code: string,
+  labels: UiKitLabels,
+  formatLocale: string = catalogueFormat(code),
+): void {
+  const key = cacheKey(code, formatLocale)[1];
+  loaded.set(key, Promise.resolve(labels));
+  ready.set(key, labels);
+}
+
+/**
  * The kit's catalogue for `code`, loading it on first use: `<UiKitProvider
  * labels={useUiKitLabels(language)} locale={formatLocaleOf(language)}>`.
  *

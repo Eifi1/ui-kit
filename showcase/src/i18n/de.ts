@@ -407,6 +407,12 @@ export const de: Dictionary = {
       blurb:
         "Tage als schattierte Quadrate: ein Jahr in Wochen oder ein Monat, ein auswählbarer Tag, Stufen, Obergrenze und Farbe der Skala, ein langer Zeitraum auf die letzten Tage gekürzt, und von rechts nach links.",
     },
+    explainers: {
+      title: "Formeln, Bewegung & Zeichnungen",
+      short: "Erklären",
+      blurb:
+        "Was eine Seite braucht, die mit einer Zeichnung erklärt: gesetzte Formeln, Zeichen für Zeichen erklärt, die Bildschleife einer Animation mit Weiter/Anhalten und Neustart, und ein Griff, den man in einer Zeichnung zieht.",
+    },
     layout: {
       title: "Aufklappbereich & Dialograhmen",
       short: "Aufklappen",
@@ -563,16 +569,10 @@ export const de: Dictionary = {
         "Tarife und ihre Limits, der Stand des Abonnements mit den Daten der Testphase und der Beta, die Nur-Lesen-Sperre bei Ablauf und die Webhooks von Paddle: Signaturen geprüft, Ereignisse vereinheitlicht, ein Dispatch.",
     },
     "server-mail": {
-      title: "E-Mail",
+      title: "E-Mail & Benachrichtigungen",
       short: "E-Mail",
       blurb:
-        "E-Mails zum Konto: die Texte pro Sprache, ein einziges Layout, das jeden Wert escapt, zwei Transporte, die nie eine Ausnahme werfen — und die Beispiel-E-Mails des Releases, gerendert. Dazu die Ankündigung einer Rechtsänderung: die Liste, die der Hinweis in der App liest, und ihre E-Mail an jedes Konto.",
-    },
-    "server-notifications": {
-      title: "Benachrichtigungen",
-      short: "Benachrichtigungen",
-      blurb:
-        "Die Benachrichtigungsarten der App und die Schalter jedes Kontos, der PATCH der Einstellungen, wer einen Eintrag im Posteingang, einen Push oder eine E-Mail bekommt, Ruhezeiten und die Zusammenfassung, die Push-Nutzlast und die Antwort eines Push-Dienstes, und das signierte Token zum Abmelden mit einem Klick.",
+        "E-Mails zum Konto: die Texte pro Sprache, ein einziges Layout, das jeden Wert escapt, zwei Transporte, die nie eine Ausnahme werfen — und die Beispiel-E-Mails des Releases, gerendert. Dazu die Ankündigung einer Rechtsänderung: die Liste, die der Hinweis in der App liest, und ihre E-Mail an jedes Konto. Die Benachrichtigungsarten der App und die Schalter jedes Kontos, der PATCH der Einstellungen, wer einen Eintrag im Posteingang, einen Push oder eine E-Mail bekommt, Ruhezeiten und die Zusammenfassung, die Push-Nutzlast und die Antwort eines Push-Dienstes, und das signierte Token zum Abmelden mit einem Klick.",
     },
     "server-feedback": {
       title: "Feedback & Uploads",
@@ -584,7 +584,13 @@ export const de: Dictionary = {
       title: "Limits, Fehler, CORS & Sync",
       short: "Limits",
       blurb:
-        "Der Rate-Limiter mit gleitendem Fenster und wessen Adresse er zählt, jede Ablehnung des Kits mit ihrem Status aus dem Vertrag beantwortet, CORS für einige zusätzliche Origins das Token des Schedulers auf Job-Routen und die Local-first-Synchronisation: Die jüngste Änderung gilt, Ablehnungen je Änderung. Und die Abhängigkeitsprüfung, die das Gate jedes Backends ausführt.",
+        "Der Rate-Limiter mit gleitendem Fenster und wessen Adresse er zählt, jede Ablehnung des Kits mit ihrem Status aus dem Vertrag beantwortet, CORS für einige zusätzliche Origins das Token des Schedulers auf Job-Routen und die Local-first-Synchronisation: Die jüngste Änderung gilt, Ablehnungen je Änderung. Und die Abhängigkeitsprüfung, die das Gate jedes Backends ausführt, und der lokale Dependabot, den sein Pre-Push-Hook ausführt.",
+    },
+    "server-app": {
+      title: "App, Datenbank & Health",
+      short: "App",
+      blurb:
+        "Die Routen einmal und schnell gebaut, die Datenbank mit einer Unit of Work je Anfrage und der Arbeit, die nach ihrem Commit fällig ist, das Schema beim Start gegen die Modelle geprüft, eine Testdatenbank je Worker und die lokale einmal eingerichtet. Dazu die laufende Version mit ihrem Changelog und Health, und eine Logzeile je Anfrage.",
     },
     "server-translation-review": {
       title: "Übersetzungsprüfung",
@@ -1077,6 +1083,19 @@ export const de: Dictionary = {
       "Tage nach Wert einfärben",
       "Jahr auf einen Blick",
     ],
+    explainers: [
+      "Formel setzen",
+      "LaTeX- oder KaTeX-Mathematik",
+      "Zeichen einer Gleichung erklären",
+      "Zahl in einer Formel",
+      "Simulation animieren",
+      "Abspielen- und Pause-Knopf",
+      "Animation neu starten",
+      "requestAnimationFrame-Schleife",
+      "Punkt in einem SVG ziehen",
+      "Zeigerposition in SVG-Einheiten",
+      "auf dem Handy ziehen, ohne das Scrollen zu sperren",
+    ],
     overlays: ["etwas über der Seite anzeigen", "Dialog öffnen", "Popup oder Menü", "Tooltip", "Befehlspalette"],
     dialogs: [
       "modalen Dialog öffnen",
@@ -1308,8 +1327,6 @@ export const de: Dictionary = {
       "E-Mail über Resend senden",
       "E-Mails in der Entwicklung protokollieren",
       "Support-Adresse als Antwortadresse",
-    ],
-    "server-notifications": [
       "Benachrichtigungsarten der App registrieren",
       "Endpunkt für Benachrichtigungseinstellungen",
       "wer einen Push oder eine E-Mail bekommt",
@@ -1337,6 +1354,18 @@ export const de: Dictionary = {
       "Kit-Fehler auf HTTP-Status abbilden",
       "zusätzlichen CORS-Origin erlauben",
       "Fehlerantwort mit Code",
+    ],
+    "server-app": [
+      "Routen beim Start einmal bauen",
+      "schnellerer Kaltstart",
+      "eine Datenbank-Session je Anfrage",
+      "Arbeit der Anfrage committen oder zurückrollen",
+      "Mail nach dem Commit senden",
+      "Schema beim Start gegen die Modelle prüfen",
+      "Testdatenbank je pytest-Worker",
+      "lokales Postgres einrichten",
+      "Version- und Health-Route",
+      "eine Logzeile je Anfrage",
     ],
     "server-translation-review": [
       "Übersetzungen über die API prüfen",

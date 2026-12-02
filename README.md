@@ -76,6 +76,9 @@ when it chooses. To work on the design system and an app together, use
 | `idb-keyval` | peer, `^6`, **optional** | The persisted cache's default IndexedDB store, in `@eifi1/ui-kit/offline` only, reached only through `await import()` (0.63): an app that passes its own `storage`, or persists nothing, need not install it. |
 | `dexie` | peer, `^4`, **optional** | The sync engine's device copy, in `@eifi1/ui-kit/sync` only (0.46); `/offline` loads without it. |
 | `@testing-library/react` | peer, `>=16`, **optional** | `rowMenuAction` in `@eifi1/ui-kit/testing/react` only (0.50), for an app's own tests; `@eifi1/ui-kit/testing` stays pure. |
+| `katex` | peer, `>=0.19`, **optional** | `Tex` and `Equation` in `@eifi1/ui-kit/math` only (0.68); the main barrel does not import it. Its stylesheet is yours to load beside the pages that draw formulas: `import "katex/dist/katex.min.css"`. |
+| `i18next` | peer, `>=25`, **optional** | Only `@eifi1/ui-kit/i18next` (0.68, the i18n bootstrap) names it, for its types: the instance is the app's. `createAppLanguages` in the main barrel needs no i18n library. |
+| `react-i18next` | peer, `>=15`, **optional** | `@eifi1/ui-kit/i18next` only: its hooks read the instance a tree renders under through `useTranslation`, so a test's own `I18nextProvider` instance is the one they see. |
 | `clsx`, `tailwind-merge`, `zustand` | dependency | Small, imported directly, and the kit owns the version. Add `zustand` to Vite's `dedupe` (below) — the appearance stores are singletons. |
 | `flag-icons` | **nothing — you supply the stylesheet** | See below. |
 
@@ -134,6 +137,10 @@ plugins: [
 ],
 build: { rollupOptions: { output: { manualChunks: kitManualChunks() } } },
 ```
+
+A few flags are large (`es.svg` 81 kB, `mx.svg` 38 kB). `flagSubset({ inlineLimit: 4096, sheets })`
+(0.68) names a flag above the limit by its file, and Vite emits it as an asset of its own that the
+browser fetches only when that flag is drawn; the rest stay inline.
 
 ## Wiring
 
@@ -663,7 +670,7 @@ columns, strings and permissions (see the note at the top of `src/feedback/feedb
 
 <!-- BEGIN GENERATED: exports — node scripts/gen-export-inventory.mjs -->
 
-**2342 names from 399 modules** in the main barrel — 1051 values and 1291 types — and 394 more in 18 standalone entries. _Italic_ is a type-only export.
+**2396 names from 411 modules** in the main barrel — 1080 values and 1316 types — and 461 more in 20 standalone entries. _Italic_ is a type-only export.
 
 Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 `node scripts/gen-export-inventory.mjs`; the counts are pinned by
@@ -671,7 +678,7 @@ Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 
 | Entry point | Names |
 |---|---|
-| `@eifi1/ui-kit` | 2342 |
+| `@eifi1/ui-kit` | 2396 |
 | `@eifi1/ui-kit/chart` | 109 |
 | `@eifi1/ui-kit/shell` | 117 |
 | `@eifi1/ui-kit/data-table` | 57 |
@@ -688,10 +695,11 @@ Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 | `@eifi1/ui-kit/testing/react` | 3 |
 | `@eifi1/ui-kit/rhf` | 52 |
 | `@eifi1/ui-kit/offline` | 42 |
-| `@eifi1/ui-kit/accounts` | 150 |
+| `@eifi1/ui-kit/accounts` | 201 |
 | `@eifi1/ui-kit/sync` | 39 |
 | `@eifi1/ui-kit/sync/testing` | 3 |
 | `@eifi1/ui-kit/push-worker` | 10 |
+| `@eifi1/ui-kit/math` | 9 |
 | `@eifi1/ui-kit/i18n/de-CH` | 2 |
 | `@eifi1/ui-kit/i18n/en` | 1 |
 | `@eifi1/ui-kit/i18n/es` | 2 |
@@ -699,6 +707,7 @@ Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 | `@eifi1/ui-kit/i18n/hu` | 2 |
 | `@eifi1/ui-kit/i18n/it` | 2 |
 | `@eifi1/ui-kit/i18n/zh` | 2 |
+| `@eifi1/ui-kit/i18next` | 7 |
 
 The main barrel's names first; the standalone entries follow and share no name with it.
 Every other subpath is a re-slicing of the barrel, never a second API.
@@ -719,7 +728,7 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `lib/qr-encode` | `encodeQr`, _`QrEncodeOptions`_, _`QrErrorCorrection`_, _`QrMatrix`_ |
 | `lib/server-wake` | `attachServerWake`, `createServerWake`, `serverWake`, `watchReadsAnd`, `wrapFetch`, _`AxiosLikeInstance`_, _`ServerWakeAxiosConfig`_, _`ServerWakeFilter`_, _`ServerWakeOptions`_, _`ServerWakeRequest`_, _`ServerWakeStage`_, _`ServerWakeToken`_, _`ServerWakeWatcher`_ |
 | `lib/session-refresh` | `attachSessionRefresh`, `createSessionRefresh`, `isSignedOutStep`, `isTransientRefreshFailure`, `watchSessionElsewhere`, _`SessionElsewhereOptions`_, _`SessionRefresh`_, _`SessionRefreshOptions`_, _`SessionRefreshOutcome`_, _`SessionRenewal`_ |
-| `lib/changelog` | `changelogSectionKey`, `groupByScope`, `parseChangelog`, `parseChangelogItem`, _`ChangelogItem`_, _`ChangelogRelease`_, _`ChangelogScopeGroup`_, _`ChangelogSection`_, _`ChangelogSectionKey`_ |
+| `lib/changelog` | `changelogSectionKey`, `compareVersions`, `groupByScope`, `parseChangelog`, `parseChangelogItem`, `releasesSince`, _`ChangelogItem`_, _`ChangelogRelease`_, _`ChangelogScopeGroup`_, _`ChangelogSection`_, _`ChangelogSectionKey`_ |
 | `lib/person-name` | `formatPersonName`, `personInitials`, _`PersonName`_ |
 | `lib/translation-review` | `clearReviewsInChunks`, `DEFAULT_TRANSLATION_REVIEW_FILTER`, `DEFAULT_TRANSLATION_REVIEW_SWIPE`, `dropReviews`, `filterTranslationRows`, `flattenStrings`, `fromApiReview`, `groupTranslationRows`, `keyInArea`, `keyInAreas`, `keyNamespace`, `mergeReviews`, `placeholderMismatch`, `placeholderTokens`, `REVIEW_STATUSES`, `reviewAreaOf`, `reviewStatus`, `reviewUndo`, `reviewWrite`, `saveReviewsInChunks`, `summariseRows`, `toApiWrite`, `translationCorrections`, `translationReviewSwipePlan`, `translationRows`, `unreviewedRows`, _`ApiTranslationReview`_, _`ApiTranslationReviewsResponse`_, _`ApiTranslationReviewWrite`_, _`ReviewStatus`_, _`TranslationCorrection`_, _`TranslationReview`_, _`TranslationReviewFilter`_, _`TranslationReviewKey`_, _`TranslationReviewSwipeAction`_, _`TranslationReviewSwipeBinding`_, _`TranslationReviewUndo`_, _`TranslationReviewWrite`_, _`TranslationRow`_, _`TranslationRowGroup`_, _`TranslationRowsInput`_, _`TranslationSummary`_, _`TranslationVerdict`_ |
 | `lib/countries` | `COUNTRY_CODES`, `countryName` |
@@ -733,6 +742,8 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `lib/date-format` | `DATE_FORMAT_PREFERENCES`, `dateFormatSample`, `dateFormatterFor`, `formatDateTimeWithPreference`, `formatDateWithPreference`, `isDateFormatPreference`, `resolveDateFormat`, _`DateFormatOptions`_, _`DateFormatPreference`_, _`ResolvedDateFormat`_ |
 | `lib/path-pattern` | `exactPath` |
 | `lib/device-settings` | `deviceSettings`, `registerDeviceSetting`, `resetDeviceSettings`, _`DeviceSetting`_, _`DeviceSettingKind`_ |
+| `lib/csv` | `csvDialect`, `downloadCsv`, `toCsv`, _`CsvCell`_ |
+| `lib/svg-pointer` | `holdTouch`, `svgPoint` |
 | `lib/minus` | `formatWithMinus`, _`MinusStyle`_ |
 | `lib/clipping` | `CLIPS_ATTRIBUTE` |
 | `lib/chip-edge-snap` | `refreshChipEdges` |
@@ -899,6 +910,8 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `components/data-table-virtual` | _`DataTableVirtualize`_ |
 | `components/data-table-cells` | `booleanColumn`, `BooleanMark`, _`BooleanColumnOptions`_, _`BooleanMarkProps`_ |
 | `components/use-table-state` | `useTableUrlState`, _`TableUrlState`_, _`TableUrlStateProps`_, _`TableUrlSync`_, _`UseTableUrlStateOptions`_, _`UseTableUrlStateReturn`_ |
+| `components/whats-new-dialog` | `DEFAULT_WHATS_NEW_LABELS`, `WhatsNewDialog`, `whatsNewNeedsReleases`, _`WhatsNewDialogProps`_, _`WhatsNewLabels`_ |
+| `components/play-controls` | `DEFAULT_PLAY_CONTROLS_LABELS`, `RestartButton`, `RunPauseButton`, _`PlayControlsLabels`_, _`RestartButtonProps`_, _`RunPauseButtonProps`_ |
 | `components/camera-labels` | `DEFAULT_CAMERA_LABELS`, _`CameraLabels`_ |
 | `components/attach-button-labels` | `DEFAULT_ATTACH_LABELS`, _`AttachLabels`_ |
 | `components/translation-review-editor` | `TranslationReviewEditor`, _`TranslationReviewEditorProps`_ |
@@ -940,6 +953,10 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `hooks/use-large-text` | `useCoarsePointer`, `useInlineFacts`, `useLargeText` |
 | `hooks/use-has-camera` | `useHasCamera` |
 | `hooks/use-row-leaves` | `useRowLeaves`, _`RowLeavesProps`_, _`UseRowLeavesOptions`_, _`UseRowLeavesReturn`_ |
+| `hooks/use-remembered-search-params` | `forgetRememberedSearchParams`, `useRememberedSearchParams`, _`RememberedSearchParamsOptions`_ |
+| `hooks/use-leave-guard` | `DEFAULT_LEAVE_GUARD_LABELS`, `useDirtyReport`, `useLeaveGuard`, `useUnsavedGuard`, `warnBeforeUnload`, _`LeaveGuardLabels`_, _`LeaveGuardOptions`_ |
+| `hooks/use-undo-journal` | `createUndoJournal`, `DEFAULT_UNDO_JOURNAL_LABELS`, `useUndoRedo`, _`UndoCommand`_, _`UndoEntry`_, _`UndoHandler`_, _`UndoJournal`_, _`UndoJournalLabels`_, _`UndoJournalOptions`_, _`UseUndoRedoOptions`_ |
+| `hooks/use-frame-loop` | `useFrameLoop` |
 | `hooks/use-file-picker` | `matchesAccept`, `useFilePicker`, _`FilePickerLabels`_, _`FileRejection`_, _`FileRejectionReason`_, _`FileScreenOptions`_, _`UseFilePickerOptions`_, _`UseFilePickerReturn`_ |
 
 ### theme, palettes, colour
@@ -954,6 +971,8 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `theme/text-size` | `applyPersistedTextSize`, `applyTextSize`, `createTextSizeStore`, `isTextSize`, `readPersistedTextSize`, `readTextSize`, `resolveTextSize`, `TEXT_SCALE`, `TEXT_SIZE_INLINE_SCRIPT`, `TEXT_SIZES`, `useTextSize`, _`ApplyTextSizeOptions`_, _`PersistedAppearanceOptions`_, _`PersistedTextSize`_, _`TextSize`_, _`TextSizeInfo`_, _`TextSizeState`_, _`TextSizeStore`_ |
 | `theme/contrast` | `applyContrast`, `applyPersistedContrast`, `CONTRAST_MODES`, `contrastLevel`, `createContrastStore`, `isContrastMode`, `prefersMoreContrast`, `readContrastLevel`, `readPersistedContrast`, `resolveContrastMode`, _`ApplyContrastOptions`_, _`ContrastLevel`_, _`ContrastMode`_, _`ContrastState`_, _`ContrastStore`_, _`PersistedContrast`_ |
 | `theme/chart-palette` | `CHART_COLORS`, `CHART_MUTED_HEX`, `CHART_ROLES`, `chartEdge`, `CVD_ORDER`, `HEATMAP_HEX`, `lerpHex`, `PALETTE_HEX`, `PALETTE_SIZE`, `paletteFor`, `textOn`, _`HeatStops`_, _`PaletteForOptions`_ |
+| `theme/date-format-store` | `createDateFormatStore`, _`DateFormatState`_, _`DateFormatStore`_ |
+| `theme/presentation-mode` | `createPresentationModeStore`, _`PresentationModeOptions`_, _`PresentationModeState`_, _`PresentationModeStore`_ |
 
 ### i18n
 
@@ -962,8 +981,9 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `i18n/kit-labels` | `DEFAULT_APP_SHELL_LABELS`, `DEFAULT_CALCULATOR_LABELS`, `DEFAULT_COMBOBOX_LABELS`, `DEFAULT_COMMON_LABELS`, `DEFAULT_CURRENCY_LABELS`, `DEFAULT_DATE_PICKER_LABELS`, `DEFAULT_FILE_LABELS`, `DEFAULT_MULTI_SELECT_LABELS`, `DEFAULT_PICKER_SHEET_LABELS`, `DEFAULT_SWIPEABLE_ROW_LABELS`, `DEFAULT_TOP_BAR_LABELS`, `formatFileSize`, `missingKitLabels`, `UiKitProvider`, `useKitChartTooltipPlacement`, `useKitDateFormatter`, `useKitDocumentTitle`, `useKitFileLabels`, `useKitLabelOverrides`, `useKitLabels`, `useKitLink`, `useKitLocale`, `useKitTableStorage`, `useKitTableStorageKeyPrefix`, `useKitTimeZone`, `useKitWeekStart`, _`AppShellLabels`_, _`CalculatorLabels`_, _`ChartTooltipPlacement`_, _`ComboboxLabels`_, _`CommonLabels`_, _`CurrencyLabels`_, _`DatePickerLabels`_, _`FileLabels`_, _`KitDateFormatContext`_, _`KitDateFormatter`_, _`KitLinkComponent`_, _`KitLinkProps`_, _`LabelOverride`_, _`MultiSelectLabels`_, _`PickerSheetLabels`_, _`SwipeableRowLabels`_, _`TopBarLabels`_, _`UiKitLabelOverrides`_, _`UiKitLabels`_, _`UiKitProviderProps`_ |
 | `i18n/defaults` | `DEFAULT_UI_KIT_LABELS` |
 | `i18n/review` | `kitLabelStrings`, _`KitLabelStringsOptions`_ |
-| `i18n/languages` | `formatLocaleOf`, `KIT_LANGUAGES`, `languageOptions`, `loadUiKitLabels`, `peekUiKitLabels`, `resolveLanguage`, `useUiKitLabels`, _`KitLanguage`_, _`KitLanguageCode`_ |
+| `i18n/languages` | `formatLocaleOf`, `KIT_LANGUAGES`, `languageOptions`, `loadUiKitLabels`, `peekUiKitLabels`, `primeUiKitLabels`, `resolveLanguage`, `useUiKitLabels`, _`KitLanguage`_, _`KitLanguageCode`_ |
 | `i18n/plurals` | `withAllPlurals`, _`PluralForms`_ |
+| `i18n/app-languages` | `createAppLanguages`, _`AppLanguages`_, _`AppLanguagesOptions`_, _`StartLanguage`_ |
 
 ### shell
 
@@ -1017,6 +1037,7 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `landing/landing-labels` | `DEFAULT_LANDING_LABELS`, `useLandingLabels`, _`LandingLabels`_ |
 | `landing/access` | `accessAction`, `useAccessAction`, _`AccessChoice`_, _`AccessLabels`_, _`AccessLink`_ |
 | `landing/landing-actions` | `LandingActions`, _`LandingActionsProps`_, _`LandingSession`_ |
+| `landing/landing-session` | `landingSessionOf`, _`LandingSessionSource`_ |
 | `landing/landing-sections` | `CtaBand`, `FeatureRow`, `FeatureRows`, `Hero`, `PublicFooter`, `TrustStrip`, _`CtaBandProps`_, _`FeatureRowProps`_, _`FeatureRowsProps`_, _`HeroProps`_, _`PublicFooterProps`_, _`TrustItem`_, _`TrustStripProps`_ |
 | `landing/page-seo` | `metaContent`, `seoCopyProblems`, `usePageSeo`, _`PageSeo`_, _`SeoCopy`_, _`SeoCopyLimits`_, _`SeoCopyProblem`_, _`SeoCopyProblemCode`_ |
 | `landing/public-page` | `PublicPage`, _`PublicPageProps`_ |
@@ -1290,6 +1311,17 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `accounts/account-teams-hooks` | `useAdminTeamActions`, `useAdminTeams`, `useMyTeams`, `useTeamActions` |
 | `accounts/account-teams` | `AccountTeamsPage`, `AccountTeamsSection`, _`AccountTeamsPageProps`_, _`AccountTeamsSectionProps`_ |
 | `accounts/account-teams-labels` | `DEFAULT_ACCOUNT_TEAMS_LABELS`, _`AccountTeamRefusalLabels`_, _`AccountTeamsLabels`_ |
+| `accounts/account-session` | `useLandingSession` |
+| `accounts/account-billing-api` | `accountBillingApi`, _`AccountAdminPlan`_, _`AccountBillingApi`_, _`AccountBillingPaths`_, _`AccountBillingPlan`_, _`AccountBillingStatus`_, _`AccountPlanGrant`_, _`AccountProviderPage`_ |
+| `accounts/account-billing-hooks` | `useAdminPlanChange`, `useAdminPlans`, `useBillingActions`, `useBillingCheckoutReturn`, `useBillingOverview`, `useBillingPlans`, `useBillingPortal`, `useBillingSwitch`, _`BillingCheckoutOptions`_, _`BillingQueryOptions`_, _`BillingSwitch`_ |
+| `accounts/account-notifications-api` | `accountNotificationsApi`, _`AccountNotificationsApi`_, _`AccountNotificationSettings`_, _`AccountUnsubscribed`_ |
+| `accounts/account-notifications-hooks` | `useNotificationSettings`, `useUnsubscribe`, `useUpdateNotificationSettings` |
+| `accounts/account-legal-api` | `accountLegalApi`, _`AccountLegalApi`_, _`AccountLegalChangeSendResult`_, _`AccountLegalChangeSendState`_, _`AccountLegalChangeStanding`_, _`AccountLegalChangeStop`_ |
+| `accounts/account-legal-hooks` | `useAdminLegalChanges`, `useLegalChanges`, `useLegalChangeSend` |
+| `accounts/account-demo` | `useDemoStart`, _`DemoStartOptions`_ |
+| `accounts/account-tours` | `accountTourProgress`, `useAccountTourProgress`, _`AccountTourProgress`_, _`AccountTourProgressOptions`_ |
+| `accounts/account-name-prompt` | `AccountCompleteNamePrompt`, _`AccountCompleteNamePromptProps`_ |
+| `accounts/account-shell` | `useAccountAppearancePicks`, `useAccountLanguageSave`, `useAccountLocale`, `useAccountZoneReport`, _`AccountAppearancePicksOptions`_, _`AccountAppearanceStores`_, _`AccountLanguageSave`_ |
 
 ### @eifi1/ui-kit/sync (standalone)
 
@@ -1308,6 +1340,14 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 |---|---|
 | `sync/testing` | `createFakeSyncTransport`, _`FakeSyncAnswer`_, _`FakeSyncTransport`_ |
 
+### @eifi1/ui-kit/math (standalone)
+
+| Module | Exports |
+|---|---|
+| `math/tex` | `Tex`, _`TexProps`_ |
+| `math/tex-number` | `texNumber`, _`TexNumberOptions`_ |
+| `math/equation` | `DEFAULT_EQUATION_LABELS`, `Equation`, _`EquationLabels`_, _`EquationProps`_, _`EquationSymbol`_ |
+
 ### @eifi1/ui-kit/i18n/* (standalone)
 
 | Entry point | Exports |
@@ -1319,6 +1359,12 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `@eifi1/ui-kit/i18n/hu` | `UI_KIT_LABELS_HU`, `uiKitLabelsHu` |
 | `@eifi1/ui-kit/i18n/it` | `UI_KIT_LABELS_IT`, `uiKitLabelsIt` |
 | `@eifi1/ui-kit/i18n/zh` | `UI_KIT_LABELS_ZH`, `uiKitLabelsZh` |
+
+### @eifi1/ui-kit/i18next (standalone)
+
+| Module | Exports |
+|---|---|
+| `i18next/bootstrap` | `createI18nextBootstrap`, _`CatalogueWords`_, _`ChangeLanguageOptions`_, _`I18nextBootstrap`_, _`I18nextBootstrapOptions`_, _`I18nextStartOptions`_, _`PickLanguageOptions`_ |
 
 <!-- END GENERATED: exports -->
 
@@ -1361,6 +1407,32 @@ and `field.ref` reaches the focusable element, so a failed submit focuses the fi
 in error. The message is the form's own; the kit adds no text. The shadcn scaffold the
 adapter started as (`FormField`, `FormItem`, `FormLabel`, `FormControl`,
 `FormDescription`, `FormMessage`, `useFormField`) left the public surface in 0.35.
+
+### Formulas — `@eifi1/ui-kit/math` (optional)
+
+`Tex` (a formula inline, or `block` on a line of its own that scrolls inside itself),
+`Equation` (the formula, a sentence saying what it means, and a legend of every symbol with
+its unit) and `texNumber` (a number written into a formula the reader's way, its sign in
+math mode). The only entry that needs `katex` (an **optional** peer, `>=0.19`); the main
+barrel does not import it. KaTeX's stylesheet is yours to load, beside the pages that draw
+formulas, so its fonts arrive with them only:
+
+```tsx
+import "katex/dist/katex.min.css";
+import { Equation, Tex, texNumber } from "@eifi1/ui-kit/math";
+
+<p>A mass on a spring swings at <Tex tex="\omega_0 = \sqrt{k/m}" />.</p>
+<Tex block tex={`\\omega_0 = ${texNumber(omega, { digits: 2, locale })}\\,\\text{s}^{-1}`} />
+<Equation
+  tex="\omega_0 = \sqrt{k/m}"
+  reads="The stiffer the spring and the lighter the mass, the faster it swings."
+  symbols={[{ tex: "k", meaning: "spring stiffness", unit: "N/m" }, { tex: "m", meaning: "mass", unit: "kg" }]}
+/>
+```
+
+The animation and the drawing beside such a formula need no peer and come from the main
+barrel: `useFrameLoop(running, (dt, now) => …)` with `RunPauseButton` and `RestartButton`,
+and `svgPoint` / `holdTouch` for a handle the reader drags.
 
 ### Pasted and imported tables — `@eifi1/ui-kit/table-text`
 
@@ -1570,6 +1642,57 @@ keeps the previous language's catalogue through a switch until the next one is i
 Italian and Spanish `many`) from each `key_other`, so a catalogue written with English's
 `_one`/`_other` never falls back to another language for a million. `languageOptions` feeds `LanguageMenu` (which draws `fi fi-<country>` — the app loads
 the flag CSS) and `LanguageSetting` (a native select: names only).
+
+### The i18n bootstrap
+
+The start every app wrote around the registry, once (0.68). Its framework-free half is in the
+main barrel: `createAppLanguages({ offered, storageKey, fallback?, legacyKeys? })` decides an
+app's languages once and answers `resolve(...tags)`, `tagOf(code)`, `options` (the switchers'
+rows), `stored()` / `remember(code)` / `forget()` (this device's pick, through the guarded
+storage helpers; an old spelling such as `de` is written back as `de-CH`, a legacy key moved
+over once), `start({ account, browser })` (H5's order, with the source that decided it) and
+`syncHtmlLang(code)`.
+
+The i18next half is its own entry, `@eifi1/ui-kit/i18next`, with i18next and react-i18next
+optional peers of it alone:
+
+```tsx
+import i18n from "i18next";
+import { createAppLanguages } from "@eifi1/ui-kit";
+import { createI18nextBootstrap } from "@eifi1/ui-kit/i18next";
+import { uiKitLabelsDeCh } from "@eifi1/ui-kit/i18n/de-CH";
+import deCH from "./locales/de-CH.json";
+
+export const languages = createAppLanguages({ offered: ["de-CH", "en", "fr", "it"], storageKey: "myapp-lang" });
+const FETCHED = import.meta.glob<{ default: Record<string, unknown> }>(["./locales/*.json", "!./locales/de-CH.json"]);
+
+export const { init, changeLanguage, followAccount, useLanguage, useLocale, useKitLabels, usePickLanguage } =
+  createI18nextBootstrap({
+    i18n,
+    languages,
+    bundled: deCH, // the fallback, compiled in; leave out to fetch it like the others
+    load: (code) => FETCHED[`./locales/${code}.json`]?.().then((m) => m.default),
+    kitLabels: uiKitLabelsDeCh(), // the kit's fallback words, compiled in (primeUiKitLabels)
+    account: () => useAuth.getState().user?.locale,
+  });
+
+await init(); // before the first render
+<UiKitProvider labels={useKitLabels()} locale={useLocale()}>…</UiKitProvider>
+const pick = usePickLanguage({ account: user ? (user.locale ?? null) : undefined, save, isDemo });
+```
+
+A switch fetches the app's catalogue and the kit's together, then changes the language;
+`<html lang>` follows i18next's `languageChanged`; every catalogue is registered through
+`withAllPlurals`. `init` starts in the fallback when the reader's language cannot be fetched.
+Without `load`, an i18next backend plugin loads the catalogues (`i18n.loadLanguages` before
+the switch). `parts` and `withWords(part, import(page))` fetch words only some pages use with
+those pages; a part asked for during a switch holds it until the part is in. `followAccount`
+applies the account's language where the device has no pick; `changeLanguage(code)` shows a
+language without choosing it (`{ remember: true }` for a reader's pick without an account);
+`usePickLanguage` remembers it and saves it to a signed-in, non-demo account. Creating the
+bootstrap joins the device settings: a reset forgets the pick and shows what a new device
+starts in. The hooks read the instance the tree renders under (`useTranslation`), so a test's
+own `I18nextProvider` instance is the one they see.
 
 ### The worked example
 

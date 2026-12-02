@@ -22,6 +22,8 @@ import * as testing from "../testing";
 import * as testingReact from "../testing/react";
 import * as eslintPlugin from "../eslint";
 import * as vitePlugins from "../vite";
+import * as math from "../math";
+import * as i18nextEntry from "../i18next";
 import * as i18nDeCh from "../i18n/locales/de-CH";
 import * as i18nEn from "../i18n/locales/en";
 import * as i18nEs from "../i18n/locales/es";
@@ -432,7 +434,22 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // `returnFocus`, `TRANSLATION_REVIEW_SWIPE_ACTIONS`, `releaseThisDevicePush`, and (via
   // /feedback) `FEEDBACK_SWIPE_ACTIONS`; (−2) `ConsentAgainNotice` and
   // `DEFAULT_CONSENT_AGAIN_LABELS`, with the `consentAgain` namespace.
-  ["@eifi1/ui-kit", barrel, 1051],
+  // 0.68 (+3, kit round B, keksdose's general parts): `csvDialect`, `toCsv`, `downloadCsv` —
+  // a CSV that opens in Excel as a table. (+1) `createDateFormatStore`, the preference's device store.
+  // (+1) `createPresentationModeStore`, the switch that blurs every `data-private` figure.
+  // (+2) `useRememberedSearchParams`, `forgetRememberedSearchParams`: a page as it was left.
+  // (+5) `useLeaveGuard`, `useUnsavedGuard`, `useDirtyReport`, `warnBeforeUnload` and
+  // `DEFAULT_LEAVE_GUARD_LABELS`: the unsaved-changes guard. (+3) `createUndoJournal`,
+  // `useUndoRedo` and `DEFAULT_UNDO_JOURNAL_LABELS`: the undo/redo journal. (+5) `WhatsNewDialog`,
+  // `whatsNewNeedsReleases`, `DEFAULT_WHATS_NEW_LABELS`, `compareVersions`, `releasesSince`.
+  // 0.68 (+6, kit round B, the explainers): `useFrameLoop`, `RunPauseButton`, `RestartButton`,
+  // `DEFAULT_PLAY_CONTROLS_LABELS`, `svgPoint` and `holdTouch` (Staunlabor's play.ts,
+  // play-controls.tsx, svg-point.ts and grab.ts).
+  // 0.68 (+2, kit round C, the i18n bootstrap): `createAppLanguages`, an app's languages
+  // decided once (all four apps), and `primeUiKitLabels`, the fallback's bundled kit
+  // catalogue handed to the loader (Kurvenschmiede, Staunlabor).
+  // 0.68 (+1, kit round B): `landingSessionOf`, the three apps' `useLandingSession` rule.
+  ["@eifi1/ui-kit", barrel, 1080],
   // 0.8.0 series-chart marks (+5 here and in the barrel): `anchoredBand`,
   // `visibleSeries`, `seriesLegendEntries`, `axisExtent`, `defaultZoomAxes`.
   // 0.15.4: `resolveTooltipPlacement` (+1 here and in the barrel).
@@ -576,7 +593,18 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.66 (+1, refactor audit 2026-11-22, API-5): `useAdminActionLog`, the log's query under its
   // own name; `useAdminActions` stays one minor, deprecated.
   // 0.67 (−1): `useAdminActions`, deprecated in 0.66 for `useAdminActionLog`.
-  ["@eifi1/ui-kit/accounts", accounts, 63],
+  // 0.68 (+10, kit round B, server-kit 0.34's billing layer 2): `useLandingSession`; billing's
+  // `accountBillingApi` and `useBillingSwitch`, `useBillingOverview`, `useBillingPlans`,
+  // `useBillingActions`, `useBillingPortal`, `useBillingCheckoutReturn`, `useAdminPlans`,
+  // `useAdminPlanChange`.
+  // 0.68 (+11, kit round B, the rest of server-kit 0.34's layer 2): `accountNotificationsApi`,
+  // `useNotificationSettings`, `useUpdateNotificationSettings`, `useUnsubscribe`;
+  // `accountLegalApi`, `useLegalChanges`, `useAdminLegalChanges`, `useLegalChangeSend`;
+  // `useDemoStart`; `accountTourProgress`, `useAccountTourProgress`.
+  // 0.68 (+5, kit round B, the account wired into the shell): `AccountCompleteNamePrompt`,
+  // `useAccountZoneReport`, `useAccountLocale`, `useAccountLanguageSave`,
+  // `useAccountAppearancePicks`.
+  ["@eifi1/ui-kit/accounts", accounts, 89],
   // 0.46.0: local-first phase 3 (docs/local-first-harmonization.md §2.3) — `createSyncDb`,
   // `SYNC_DB_STORES`, `createSyncEngine`, `DEFAULT_HOLD_CODES`, `DEFAULT_SYNC_BACKOFF_MS`,
   // `syncEngineFor`, `releaseSyncEngine`, `useSyncWorker`, `useSyncStatus`, `useSyncQuery` and the
@@ -630,6 +658,12 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // `CURRENCY_FLAG_COUNTRIES`, `kitManualChunks`, `KIT_VENDOR_CHUNKS`, `firstWaveGuard`,
   // `firstWaveProblems`.
   ["@eifi1/ui-kit/vite", vitePlugins, 6],
+  // 0.68 (kit round B, the explainers): `Tex`, `texNumber`, `Equation` and
+  // `DEFAULT_EQUATION_LABELS` — formulas, with KaTeX an optional peer of this entry alone.
+  ["@eifi1/ui-kit/math", math, 4],
+  // 0.68 (kit round C, the i18n bootstrap): `createI18nextBootstrap` — i18next and
+  // react-i18next optional peers of this entry alone.
+  ["@eifi1/ui-kit/i18next", i18nextEntry, 1],
   // 0.18.0: the only German left (see the history above); `uiKitLabelsDeCh` (+1).
   ["@eifi1/ui-kit/i18n/de-CH", i18nDeCh, 2],
   // 0.17.0: `uiKitLabelsEn(numberLocale)`, the English defaults with grouped counts
@@ -664,6 +698,10 @@ const STANDALONE = new Set([
   "@eifi1/ui-kit/eslint",
   // Build tooling (0.67), the same.
   "@eifi1/ui-kit/vite",
+  // KaTeX's entry (0.68): the barrel may not import an optional peer.
+  "@eifi1/ui-kit/math",
+  // i18next's entry (0.68): the barrel may not import an optional peer.
+  "@eifi1/ui-kit/i18next",
   ...ENTRIES.map(([name]) => name).filter((name) => name.startsWith("@eifi1/ui-kit/i18n/")),
 ]);
 

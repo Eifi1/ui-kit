@@ -4,6 +4,8 @@ import * as root from "../../../src/index";
 import * as currencies from "../../../src/currencies";
 import * as eslintPlugin from "../../../src/eslint";
 import * as vitePlugins from "../../../src/vite";
+import * as math from "../../../src/math";
+import * as i18nextEntry from "../../../src/i18next";
 import * as pushWorker from "../../../src/push-worker";
 import * as testingReact from "../../../src/testing/react";
 import * as chart from "../../../src/chart";
@@ -78,6 +80,8 @@ const ENTRIES: Record<string, Record<string, unknown>> = {
   "./i18n/hu": i18nHu,
   "./i18n/it": i18nIt,
   "./i18n/zh": i18nZh,
+  "./math": math,
+  "./i18next": i18nextEntry,
 };
 
 /** The source file behind each entry, for the type-only names a namespace import drops. */
@@ -100,6 +104,8 @@ const ENTRY_FILES = [
   "src/eslint/index.ts",
   "src/push-worker.ts",
   "src/lib/dates.ts",
+  "src/math.ts",
+  "src/i18next.ts",
   ...["de-CH", "en", "es", "fr", "hu", "it", "zh"].map((code) => `src/i18n/locales/${code}.ts`),
 ];
 
@@ -159,6 +165,8 @@ const NOT_ON_A_PAGE: Record<string, string> = {
     "server-kit 0.32's opt-in teams for the admin: DataTable, AdminActionConfirm and the roster's patterns wired through AccountsProvider; each part is on its own page",
   AccountTeamsPage:
     "server-kit 0.32's opt-in teams for a member and a manager, wired through AccountsProvider; its Card, Chip, ToggleGroup and RowActions are on their own pages",
+  AccountCompleteNamePrompt:
+    "CompleteNameDialog wired to the session and server-kit's routes through AccountsProvider; CompleteNameDialog is on its own page",
 };
 
 /**
@@ -255,6 +263,33 @@ const NOT_SHOWN: Record<string, string> = {
   useFailureBeside: ACCOUNTS,
   stubDocumentNavigation: TEST_HELPER,
   accountRoutes: ACCOUNTS,
+  // 0.68 (kit round B): server-kit 0.34's layer-2 routes on the client, and the shell's session.
+  useLandingSession: ACCOUNTS,
+  accountBillingApi: ACCOUNTS,
+  useBillingSwitch: ACCOUNTS,
+  useBillingPlans: ACCOUNTS,
+  useBillingActions: ACCOUNTS,
+  useBillingPortal: ACCOUNTS,
+  useBillingCheckoutReturn: ACCOUNTS,
+  useAdminPlans: ACCOUNTS,
+  useAdminPlanChange: ACCOUNTS,
+  accountNotificationsApi: ACCOUNTS,
+  useNotificationSettings: ACCOUNTS,
+  useUpdateNotificationSettings: ACCOUNTS,
+  useUnsubscribe: ACCOUNTS,
+  accountLegalApi: ACCOUNTS,
+  useLegalChanges: ACCOUNTS,
+  useAdminLegalChanges: ACCOUNTS,
+  useLegalChangeSend: ACCOUNTS,
+  useDemoStart: ACCOUNTS,
+  accountTourProgress: ACCOUNTS,
+  useAccountTourProgress: ACCOUNTS,
+  // 0.68 (kit round B): the account wired into the shell.
+  useAccountZoneReport: ACCOUNTS,
+  useAccountLocale: ACCOUNTS,
+  useAccountLanguageSave: ACCOUNTS,
+  useAccountAppearancePicks: ACCOUNTS,
+  landingSessionOf: "the landing's `session` from a session store's state; shown through the landing specimen",
   releaseSyncEngine: ENGINE,
   syncEngineFor: ENGINE,
   rowByPk: ENGINE,

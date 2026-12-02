@@ -402,6 +402,12 @@ export const fr: Dictionary = {
       blurb:
         "Les jours en carrés ombrés : une année en semaines ou un mois, un jour que l'on peut choisir, les paliers, le plafond et la couleur de l'échelle, une longue période réduite à ses derniers jours, et de droite à gauche.",
     },
+    explainers: {
+      title: "Formules, mouvement et dessins",
+      short: "Explications",
+      blurb:
+        "Ce dont a besoin une page qui explique avec un dessin : des formules composées et expliquées symbole par symbole, la boucle d'images d'une animation avec Reprendre/Pause et Recommencer, et une poignée que le lecteur fait glisser dans un dessin.",
+    },
     layout: {
       title: "Section repliable et cadre de dialogue",
       short: "Repliable",
@@ -557,16 +563,10 @@ export const fr: Dictionary = {
         "Les formules et leurs limites, la situation de l’abonnement avec les dates de l’essai et de la bêta, le verrou de lecture seule à l’expiration, et les webhooks de Paddle\u00a0: signatures vérifiées, événements normalisés, un seul dispatch.",
     },
     "server-mail": {
-      title: "E-mails",
+      title: "E-mails et Notifications",
       short: "E-mails",
       blurb:
-        "Les e-mails du compte\u00a0: les textes par langue, une seule mise en page qui échappe chaque valeur, deux transports qui ne lèvent jamais d’exception — et les e-mails d’exemple de la version, rendus. Et l’annonce d’un changement juridique\u00a0: la liste que lit l’avis dans l’app, et son e-mail à chaque compte.",
-    },
-    "server-notifications": {
-      title: "Notifications",
-      short: "Notifications",
-      blurb:
-        "Les types de notification de l’app et les interrupteurs de chaque compte, le PATCH des réglages, qui reçoit une entrée dans la boîte de réception, un push ou un e-mail, les heures calmes et le résumé, la charge utile du push et la réponse d’un service push, et le jeton signé de désabonnement en un clic.",
+        "Les e-mails du compte : les textes par langue, une seule mise en page qui échappe chaque valeur, deux transports qui ne lèvent jamais d’exception — et les e-mails d’exemple de la version, rendus. Et l’annonce d’un changement juridique : la liste que lit l’avis dans l’app, et son e-mail à chaque compte. Les types de notification de l’app et les interrupteurs de chaque compte, le PATCH des réglages, qui reçoit une entrée dans la boîte de réception, un push ou un e-mail, les heures calmes et le résumé, la charge utile du push et la réponse d’un service push, et le jeton signé de désabonnement en un clic.",
     },
     "server-feedback": {
       title: "Retours et téléversements",
@@ -578,7 +578,13 @@ export const fr: Dictionary = {
       title: "Limites, erreurs, CORS et synchronisation",
       short: "Limites",
       blurb:
-        "Le limiteur de débit à fenêtre glissante et à qui appartient l’adresse qu’il compte, chaque refus du kit renvoyé avec le statut de son contrat, CORS pour quelques origines supplémentaires, le jeton du planificateur sur les routes de tâches, et la synchronisation local-first : la modification la plus récente l’emporte, refus par modification. Et l’audit des dépendances que lance la vérification de chaque backend.",
+        "Le limiteur de débit à fenêtre glissante et à qui appartient l’adresse qu’il compte, chaque refus du kit renvoyé avec le statut de son contrat, CORS pour quelques origines supplémentaires, le jeton du planificateur sur les routes de tâches, et la synchronisation local-first : la modification la plus récente l’emporte, refus par modification. Et l’audit des dépendances que lance la vérification de chaque backend, et le Dependabot local que lance son hook pre-push.",
+    },
+    "server-app": {
+      title: "App, base de données et santé",
+      short: "App",
+      blurb:
+        "Les routes construites une fois et vite, la base de données avec une unité de travail par requête et le travail dû après son commit, le schéma vérifié contre les modèles au démarrage, une base de test par worker et la base locale configurée une fois. Et la version en cours avec son journal des modifications et son état de santé, et une ligne de log par requête.",
     },
     "server-translation-review": {
       title: "Relecture des traductions",
@@ -1071,6 +1077,19 @@ export const fr: Dictionary = {
       "colorer les jours selon la valeur",
       "l'année d'un coup d'œil",
     ],
+    explainers: [
+      "composer une formule",
+      "mathématiques LaTeX ou KaTeX",
+      "expliquer les symboles d'une équation",
+      "un nombre dans une formule",
+      "animer une simulation",
+      "bouton lecture et pause",
+      "relancer une animation",
+      "boucle requestAnimationFrame",
+      "faire glisser un point dans un SVG",
+      "position du pointeur en unités SVG",
+      "glisser sur mobile sans bloquer le défilement",
+    ],
     overlays: [
       "afficher quelque chose par-dessus la page",
       "ouvrir une boîte de dialogue",
@@ -1308,8 +1327,6 @@ export const fr: Dictionary = {
       "envoyer des e-mails via Resend",
       "journaliser les e-mails en développement",
       "adresse de réponse du support",
-    ],
-    "server-notifications": [
       "enregistrer les types de notification de l’app",
       "point d’accès des réglages de notification",
       "qui reçoit un push ou un e-mail",
@@ -1337,6 +1354,18 @@ export const fr: Dictionary = {
       "associer les erreurs du kit aux statuts HTTP",
       "autoriser une origine CORS supplémentaire",
       "réponse d’erreur avec un code",
+    ],
+    "server-app": [
+      "construire les routes une fois au démarrage",
+      "démarrage à froid plus rapide",
+      "une session de base de données par requête",
+      "valider ou annuler le travail de la requête",
+      "envoyer un e-mail après le commit",
+      "vérifier le schéma contre les modèles au démarrage",
+      "une base de test par worker pytest",
+      "configurer le Postgres local",
+      "route de version et de santé",
+      "une ligne de log par requête",
     ],
     "server-translation-review": [
       "relire les traductions via l’API",

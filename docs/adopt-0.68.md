@@ -1,0 +1,235 @@
+# Adopting `@eifi1/ui-kit` 0.68
+
+ui-kit 0.68 is kit round B and the chosen round-C parts of the inventory of 2026-11-30 (Marcel, 2026-12-01:
+"Ja, ganze Runde B"; round C: billing layer 2, the i18n bootstrap, encryption at rest, OpenTelemetry metrics,
+the help assistant), released together with server-kit 0.34, which holds the backend half. It carries 0.67.1's
+fixes as well (`docs/adopt-0.67.md`, "0.67.1"). Rule (Marcel): a part comes into the kit once a second app is
+likely to need it.
+
+## Must change (breaking)
+
+Nothing is removed or renamed.
+
+## Behaviour changes (no edit needed)
+
+- **From 0.67.1** (if you skipped it): `describeApiFailure` keeps an app's own 5xx `detail`, lets the call
+  site's `fallback` name a refusal without words, counts only `fetch`'s own network TypeError as offline, and
+  asks `appCode` before billing's words; `mockApi` stubs `request(config)`.
+- **`AccountsProvider` drops more when the account changes**: besides the kit's `["accounts"]`, `["feedback"]`
+  and `["teams"]` roots, now `["billing"]` and `["notifications", "settings"]` — the three apps' own keys, so an
+  app's own billing and notification-settings queries go too. Wanted: one account's subscription and switches
+  are never the next one's. The legal changes (`["legal", "changes"]`) are public and stay.
+
+## New
+
+### Formulas, motion and drawings (Kurvenschmiede, Staunlabor)
+
+- In the barrel: **`useFrameLoop(running, (dt, now) => …)`** (dt in seconds, at most 0.05; the newest callback
+  without restarting the loop), **`RunPauseButton`** (`running`, `onRunningChange`, `iconOnly`) and
+  **`RestartButton`**, words in the new namespace `playControls`; **`svgPoint(svg, x, y)`** and
+  **`holdTouch(handle)`**.
+- **`@eifi1/ui-kit/math`**, a standalone entry with KaTeX as an optional peer (`katex >=0.19`): **`Tex`**,
+  **`Equation`** (`tex`, `reads`, `symbols`; namespace `equation`) and **`texNumber(value, { digits |
+  significant, locale })`**, which writes French and Hungarian thousands separators as `\,` and `~` — both
+  apps' copies made KaTeX warn on every render, the French one in a fallback font. A display formula wider than
+  its card scrolls in a ScrollArea.
+- Staunlabor: `useFrameLoop` leaves `play.ts` (which keeps `useRunning`, `startsRunning`); `RunPauseButton`
+  and `RestartButton` come from the kit — `onToggle={() => setRunning(!x)}` becomes
+  `onRunningChange={setRunning}` (~44 files), `label=` becomes `labels={{ restart }}` (8); delete
+  `shared/ui/svg-point.ts`, `shared/ui/grab.ts`, `shared/ui/tex.tsx`, `features/experiments/equation.tsx`;
+  `texNumber(v, d, loc)` becomes `texNumber(v, { digits: d, locale: loc })` (5 files); move
+  `import "katex/dist/katex.min.css"` into a module the formula pages load; drop the catalogue keys
+  `experiments.play.run/pause/restart` and `experiments.equation.symbols`.
+- Kurvenschmiede: delete `shared/ui/tex.tsx` and its test; the new `texNumber` options in
+  `features/dynamics/{solutions,overview-page,lesson-first-order,lesson-laplace,lesson-valve}`; the CSS
+  import moves out of `tex.tsx`; `dynamics/chain-animation.tsx` takes `useFrameLoop` and
+  `<RunPauseButton iconOnly>`, `corner/corner-motion.tsx` `<RunPauseButton iconOnly>`;
+  `dynamics/pole-plane.tsx` `svgPoint`, and `ref={holdTouch}` on the pole instead of `touch-none` on the SVG.
+
+### keksdose's general parts
+
+- **`downloadCsv(filename, rows, locale?)`**, **`toCsv`**, **`csvDialect`** — a CSV Excel opens as a table
+  (byte-order mark, the reader's separator and decimal mark, formulas neutralised). keksdose: delete
+  `download-csv.ts`.
+- **`createDateFormatStore(key)`** → `useDateFormat` (`preference`, `setPreference`) and
+  `useDateFormatter(language)`; joins the device reset as an appearance setting and reads the old field `pref`.
+  keksdose: `createDateFormatStore("keksdose-date-format")`, `s.pref` → `s.preference`, `setPref` →
+  `setPreference` at its ten readers; its own `device-settings.ts` entry goes.
+- **`createPresentationModeStore(key, { initial })`** → `usePresentationMode` (`on`, `setOn`, `toggle`) and
+  `applyPersistedPresentationMode()`; the `.demo-mode [data-private]` blur ships in `tokens.css`. Not part of
+  the device reset. keksdose: `main.tsx` calls `applyPersistedPresentationMode()`, five readers move from
+  `privacyMode` to `on`, the `privacyMode` fields leave ui-prefs and the blur rule leaves `app.css`.
+- **`useRememberedSearchParams(storageKey, { exclude, storage })`** and **`forgetRememberedSearchParams`** — a
+  page looks the way it was left. keksdose: same keys, so nothing a device remembered moves.
+- **`useLeaveGuard({ active, dirty, … })`**, **`useUnsavedGuard`**, **`useDirtyReport`**,
+  **`warnBeforeUnload`** (namespace `leaveGuard`) — Back, a mouse's side button, a reload or a closed tab asks
+  before unsaved edits go; under a non-data router too. It asks with the browser's `confirm`, because by the
+  time `popstate` fires the Back has happened and "keep editing" needs its answer in the same task. keksdose:
+  delete the three hook files; both pages call `useLeaveGuard({ …, param, openKey: expandedId, onLeave,
+  onStay })`.
+- **`createUndoJournal({ maxDepth, maxAgeMs, epoch, currentScope, toastId })`** and **`useUndoRedo`**
+  (namespace `undoJournal`). keksdose: `shared/undo` shrinks to one `createUndoJournal({ epoch: sessionEpoch,
+  currentScope: getActiveBudgetId })`. The kit's German "Redo" is "Wiederholen"; keksdose keeps
+  "Wiederherstellen" through the provider's `toast.redo`.
+- **`WhatsNewDialog`** (controlled, no storage; namespace `whatsNew`), **`whatsNewNeedsReleases`**,
+  **`compareVersions`**, **`releasesSince`**. One change from keksdose: ticking "don't show again" leaves the
+  open dialog open until it is dismissed.
+
+### The i18n bootstrap (all four apps)
+
+- In the barrel: **`createAppLanguages({ offered, storageKey, fallback?, legacyKeys? })`** — `resolve`,
+  `tagOf`, the menu's `options`, this device's pick (`stored`, `remember`, `forget`; safe when localStorage
+  throws), `start({ account, browser })` (device → account → browser → fallback) and `syncHtmlLang`; and
+  **`primeUiKitLabels(code, labels)`**.
+- **`@eifi1/ui-kit/i18next`**, a standalone entry with i18next (>=25) and react-i18next (>=15) as optional
+  peers: **`createI18nextBootstrap({ i18n, languages, bundled?, load?, parts?, namespace?, kitLabels?,
+  account?, init? })`** → `init`, `changeLanguage(code, { remember?, i18n? })`, `followAccount`,
+  `resetDevice`, `loadWords`, `withWords`, `loadBundle`, and the hooks `useLanguage`, `useLocale`,
+  `useKitLabels`, `usePickLanguage({ account, save, isDemo })`. A switch loads the app's catalogue, the page
+  parts asked for and the kit's catalogue together; `<html lang>` follows i18next's `languageChanged`; every
+  catalogue gets the plural fill; the language joins the device reset.
+- Staunlabor: `kit-labels.ts` and `use-locale.ts` go; `languages.ts` is one `createAppLanguages` call;
+  `index.ts` the bootstrap (`bundled: deCH`, `load` over its glob, `kitLabels: uiKitLabelsDeCh()`);
+  `changeLanguage(code, { remember })` keeps its signature. Its catalogues gain the plural fill they lacked.
+- Kurvenschmiede: `kit-labels.ts`, `use-locale.ts` and most of `index.ts` go (the loader maps and the parts
+  plugin stay, its page parts go in through `parts`); `changeLanguage(code, { remember, i18n })`,
+  `followAccount(locale, { i18n })` (in the shell `useFollowAccount`, "The account wired into the shell"),
+  `withWords` keeps its name, `use-choose-language.ts` becomes
+  `usePickLanguage`. If the translation review's namespace order matters, keep its 12-line loader.
+- keksdose: the LanguageDetector and `i18next-browser-languagedetector` go, as do `kitLabelsFor` and its
+  static de-CH/fr/it kit imports (~25 kB each in the entry chunk), the device-language store and pick context,
+  `languageCodeFor` and the language's device-setting registration; English gets the kit's English catalogue
+  ("12,345", was "12345"). Its flag script reads `country` from `languages.ts` by regex: keep that list, or
+  move to `flagSubset`.
+- kastlan (after the pause): `switch-language.ts`, most of `language-storage.ts` and `config.ts`; the
+  bootstrap on its HTTP backend (no `load`), `legacyKeys: ["i18nextLng"]`.
+
+### Client hooks for server-kit 0.34's routes (Kurvenschmiede, keksdose, kastlan)
+
+The client half of server-kit 0.34's layer-2 routes, in `@eifi1/ui-kit/accounts` beside the teams': TanStack
+Query hooks on the accounts client's `http` (the bearer, the refresh) and its session (signed in, demo), each
+part's routes in a module of its own — `createAccountsClient` keeps its size, and an app that draws no billing
+loads none. Their keys join `accountQueryKeys` under the apps' own spellings.
+
+- **The landing's session.** In the barrel: **`landingSessionOf({ token, user })`** → `"none" | "demo" |
+  "user"` — no token is `"none"`, a demo's (`isDemoSession`) `"demo"`, any other `"user"`, a token whose user is
+  not written yet an account (keksdose's order); for an app on its own store, `useAuth((s) =>
+  landingSessionOf(s))`. In `/accounts`: **`useLandingSession()`**, the same over the client's session; the new
+  hooks gate on it.
+- **Billing** (`billing_router`, `billing_admin_router`): **`accountBillingApi(http, paths?)`** — status,
+  overview, plans, checkout (exactly plan/interval/currency: the route forbids extras), previewSwitch,
+  switchPlan, portal(target), cancel, resume; `admin.plans` and `admin.changePlan`, where kastlan passes its
+  `/platform` prefix and `/companies/{id}/plan`. **`useBillingSwitch`** → `{ enabled, pending, standing }`;
+  **`useBillingOverview({ enabled, waiting })`**; **`useBillingPlans`**; **`useBillingActions`** (checkout and
+  switch note the departure under `storageKey`, the switch then sets `?checkout=done`; cancel and resume read the
+  overview again); **`useBillingPortal`** → `{ open(target), opening }` (a new tab inside the click, never
+  rejects, `onError`); **`useBillingCheckoutReturn`** (the kit's `useCheckoutProcessing` wired to the router and
+  the overview; on landing the status and the plans again, then the app's `onLanded`); **`useAdminPlans`** (read
+  once), **`useAdminPlanChange`** (the admin's and billing's queries read again). Keys: `billing`,
+  `billingStatus`, `billingOverview`, `billingPlans` (the apps' `["billing", …]`), `adminPlans`.
+- **Notifications** (`notification_settings_router`): **`accountNotificationsApi`** (settings, update,
+  unsubscribe, unsubscribeAll → `{ stopped }`); **`useNotificationSettings({ enabled })`** — never for a demo or
+  signed out; **`useUpdateNotificationSettings`**, whose answer, the whole resource, replaces the cache;
+  **`useUnsubscribe`** → `{ onStop, onStopAll }` for `UnsubscribePanel`. Key `notificationSettings`
+  (`["notifications", "settings"]`, all three apps').
+- **Legal changes** (`legal.router`): **`accountLegalApi`** (changes; `admin.standing`, `admin.send`);
+  **`useLegalChanges({ enabled })`** — public, an hour fresh, kept across accounts; **`useAdminLegalChanges`**
+  and **`useLegalChangeSend`**, keksdose's loop: batch after batch until `stopped` is not `"batch"`, each batch's
+  counts written into the row, the list read again at the end. Keys `legalChanges` (`["legal", "changes"]`,
+  keksdose's), `adminLegalChanges`.
+- **Demo** (`demo_session_router`): **`useDemoStart({ locale, home })`** → `DemoStart`'s `start` (`POST
+  /auth/demo-session {locale}`) and `onStarted` (`client.storeSession`, then `home` with replace).
+- **Tours** (`tour_progress_router`): **`accountTourProgress(http, { storageKey, accountKey?, migrate?, adopt?
+  })`** → `{ account, optionsFor(user), forget(user) }`, one stable options object per key;
+  **`useAccountTourProgress(tours)`** for the session's user. A demo's marks get a key of their own, dropped at
+  its end (Kurvenschmiede's; kastlan put them on the device's record, so the next visitor inherited them).
+
+Where the apps differed, the choice: billing's status is not asked for a demo (a demo pays nothing and is
+refused every other route); 5 minutes fresh (kastlan's, whose answer carries the standing; keksdose and
+Kurvenschmiede 10); a failed or offline first answer retries and counts as "maybe" while pending or paused
+(Kurvenschmiede's: a link into the Subscription group keeps its place, a transient failure does not hide a
+payment-failed banner); who reads the overview is the app's rule (`enabled` on every hook, gating the status
+too — kastlan's tenant is refused it); the overview 60 s fresh, the plans 10 minutes, `waiting` polls every 3 s
+(kastlan's in-app cancel).
+
+- Kurvenschmiede: delete `features/billing/use-billing.ts` (keep `isPayer` as the `enabled` rule:
+  `useBillingOverview({ enabled: isPayer(user) })`; `useBillingMaybe` is `useBillingSwitch().pending ||
+  enabled`), `checkout-return.ts` (→ `useBillingCheckoutReturn({ storageKey: STORAGE.billingCheckout, enabled
+  })`), `billingApi`, `notificationsApi`, `legalApi`, `toursApi`, `authApi.startDemo` and `adminApi.plans` /
+  `changePlan` in `endpoints.ts` with their `queryKeys.billing*`, `adminPlans` and `notificationSettings`;
+  `types/billing.ts`' `BillingStatusResponse`, `BillingPlanOut`, `CheckoutAnswer` (→ `AccountBillingStatus`,
+  `AccountBillingPlan`, `AccountProviderPage`). The mutations in `subscription-settings.tsx` become
+  `useBillingActions` and `useBillingPortal`; `NotificationsCard` reads `useNotificationSettings` /
+  `useUpdateNotificationSettings`; `unsubscribe-page.tsx` spreads `useUnsubscribe()`; `legal-changes.tsx` is
+  `useLegalChanges({ enabled: signedIn })` (its key moves from `["legal-changes"]` to `["legal", "changes"]`);
+  `demo-pages.tsx` spreads `useDemoStart({ locale: language, home: "/dashboard" })`; `app-tours.ts`' `ACCOUNT`,
+  `VISITOR`, `byKey` and `tourProgressOptions` become ``accountTourProgress(accounts.http, { storageKey:
+  `${STORAGE.tourProgress}visitor`, accountKey: tourProgressKey })``, and `session-end.ts` calls
+  `tours.forget(user)`; `landing/access.ts`' `useLandingSession` goes (import it from `/accounts`).
+- keksdose: on its own auth store, so no `AccountsProvider` yet. Now: `use-landing-session.ts`' body becomes
+  `useAuth((s) => landingSessionOf(s))`; the api factories (`accountBillingApi(api)`, `accountNotificationsApi`,
+  `accountLegalApi`: its axios fits `AccountsHttp`) and the keys. At its account-layer round the hooks
+  (`use-billing.ts`, `checkout-return.ts`, `useProviderPortal`; `usePlanName` stays, its words), and
+  `legal-changes-panel.tsx`'s send loop is `useLegalChangeSend`; then `use-landing-session.ts` goes.
+- kastlan (paused), at its unpause: `hooks/use-billing.ts` and `api.ts` with `{ admin: "/platform", planPath }`
+  and payer `current_company_id`; `use-notification-settings.ts`, the unsubscribe page, `tour-progress.ts` (`{
+  storageKey: DEVICE_KEY, migrate: fromIdList, adopt: { storageKey: DEVICE_KEY, discard: true } }`) and the demo
+  page; `useLandingSession` from `/accounts` (its `useRestoredSession` has nothing to restore there).
+
+### The account wired into the shell (Kurvenschmiede, keksdose, kastlan)
+
+What each app wrote between its session and the kit's account-dependent parts — `CompleteNameDialog`,
+`useDeviceZoneReport`, `useAccountAppearance`, the language's pick and follow — a few lines over its own store and
+`useUpdateProfile`, the same in all three. In `/accounts` on the client's session; the language's side only, since
+applying a language is `/i18next`'s and neither entry reaches the other's optional peer.
+
+- **`<AccountCompleteNamePrompt storageKey labels? />`**: the name question, once, in the layout of the
+  signed-in pages (outside the app's write lock): asked while `/auth/me` answers `name_incomplete`, never of a
+  demo. "Later" holds until the next sign-in, blocking nothing; it is kept in the tab's `sessionStorage` under
+  the app's `storageKey` (list it under the sign-in's line on the privacy page) with the account and
+  server-kit's `sid` claim — a sign-in starts a new server session, a refresh or a password change keeps it — so
+  no app forgets it in a session-end hook any more, and another account signed in here is asked. It reads
+  `/auth/me`, so a session stored before the flag existed is asked once the server answers. A failed save stays
+  open with the names, worded as the account cards word it.
+- **`useAccountZoneReport()`**: this device's zone to the account when it differs from the stored one, once per
+  start and account, never for a demo.
+- **`useAccountLocale()`** with the bootstrap's new **`useFollowAccount(account)`**: `useFollowAccount(
+  useAccountLocale())`, once, in the shell — the account's language as `/auth/me` answered it (never the stored
+  copy the bootstrap started from), applied where this device has no pick of its own. An app on its own store
+  passes its user's locale.
+- **`useAccountLanguageSave()`** → `{ account, save, isDemo }`: every switcher's `usePickLanguage(
+  useAccountLanguageSave())` — a pick becomes the device's and, signed in and not a demo, the account's.
+- **`useAccountAppearancePicks({ textSize: useTextSizeStore, contrast: useContrastStore }, { onSaveFailed? })`**:
+  the text size and contrast in force and the picks, on the session's account and the app's two kit stores; the
+  picks never reject, a failed save is the kit's `appearance.saveFailed` toast. `<TextSizeSetting
+  value={a.textSize} onChange={a.pickTextSize} />`, and the same for `AccountMenuTextSize`.
+
+The appearance and language cards stay the apps': the wiring above is shared by all three, the layouts are not
+(Kurvenschmiede: text size and contrast as two sections beside a theme and a language section; keksdose: one
+section with the feature set and the date format besides; kastlan: one section with the theme and the language).
+
+- Kurvenschmiede: delete `app/complete-name-gate.tsx`, `shared/state/name-deferred.ts` (and `forgetTheAccount`'s
+  forget line), `app/device-zone-report.tsx` and `app/use-session-user.ts`, with their tests; the layout mounts
+  `<AccountCompleteNamePrompt storageKey={STORAGE.nameDeferred} />` and calls `useAccountZoneReport()` and
+  `useFollowAccount(useAccountLocale())`. `use-choose-language.ts` becomes `usePickLanguage(
+  useAccountLanguageSave())` (its `.catch(() => {})` stays where a switcher must not reject);
+  `settings-page.tsx`'s `AppearanceCards` takes `useAccountAppearancePicks({ textSize: useTextSizeStore,
+  contrast: useContrastStore })` and its `notSaved` toast goes. The zustand record under `nameDeferred` reads as
+  none, so a tab that said "Later" before the update is asked once more.
+- keksdose: now, `AccountLanguageProvider`'s apply effect becomes `useFollowAccount(token && user ? user.locale :
+  undefined)` (with the bootstrap, which takes its pick context). At its account-layer round:
+  `complete-name-prompt.tsx` and the auth store's `nameDeferred` / `deferNameCompletion` (and
+  `use-login-success.ts`' reset) → `AccountCompleteNamePrompt`; the zone half of `account-language.tsx` →
+  `useAccountZoneReport`; `use-appearance-picks.ts` → `useAccountAppearancePicks` (the settings card and the
+  account menu drop their `catch`); `useLanguagePick` → `usePickLanguage(useAccountLanguageSave())`. "Later"
+  then holds per tab, not per device: a second tab asks once more.
+- kastlan (paused), at its unpause: `features/auth/components/complete-name-prompt.tsx` (its "Later" held per
+  page load), `app-layout.tsx`'s `useDeviceZoneReport`, the settings page's `AppearanceGroup` wiring and its
+  language switch.
+
+### `flagSubset({ inlineLimit })` (Kurvenschmiede)
+
+A flag larger than `inlineLimit` bytes is named by its file and Vite emits it as an asset of its own, fetched
+only when it is drawn; the rest stay inline. Kurvenschmiede's eight language flags were 112 kB (26.6 kB gzip)
+of render-blocking CSS inlined (`es.svg` 81 kB); on a Vite 8 build the sheet with `inlineLimit: 4096` is
+1.8 kB. Default unchanged.

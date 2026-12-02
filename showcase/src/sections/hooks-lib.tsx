@@ -9,10 +9,13 @@ import {
   breakpointQuery,
   buttonClasses,
   cn,
+  csvDialect,
+  downloadCsv,
   filenameFromDisposition,
   logger,
   saveBlob,
   setStoreLog,
+  toCsv,
   useAnchoredPanel,
   useAnchoredRect,
   useBodyScrollLock,
@@ -768,6 +771,24 @@ function SaveBlobSpecimen() {
   );
 }
 
+/** A header and one row with what makes a CSV hard: a quote, a separator, an umlaut, a
+ *  negative figure and a cell a spreadsheet would run as a formula. */
+const CSV_ROWS: (string | number)[][] = [
+  ["Payee", "Memo", "Total"],
+  ['Bau "Meier"; GmbH', '=HYPERLINK("https://x.example")', -29.5],
+  ["Jäger Immobilien", "Rent", 1250],
+];
+
+const CSV_CASES: Array<[string, string]> = ["de-DE", "de-CH", "fr-FR", "en-GB"].flatMap(
+  (locale): [string, string][] => {
+    const { separator, decimal } = csvDialect(locale);
+    return [
+      [`csvDialect("${locale}")`, `separator ${separator} · decimal ${decimal}`],
+      [`toCsv(rows, "${locale}")`, toCsv(CSV_ROWS, locale)],
+    ];
+  },
+);
+
 export function HooksLib() {
   return (
     <>
@@ -991,6 +1012,26 @@ export const useTx = create<TxState>()(
           never throws. The kit&rsquo;s own downloads — the corrections export, a feedback attachment, the account data
           export — use them. Across origins the header reaches the page only when the server lists it in{" "}
           <code className="font-mono">Access-Control-Expose-Headers</code>.
+        </Note>
+      </Example>
+
+      <Example
+        label="downloadCsv(filename, rows, locale) · toCsv · csvDialect"
+        hint="a CSV that opens in Excel as a table, in the reader's own separator and decimal mark."
+      >
+        <Button variant="secondary" onClick={() => downloadCsv("ui-kit-showcase.csv", CSV_ROWS)}>
+          Save the rows below as a CSV
+        </Button>
+        <OutTable rows={CSV_CASES} />
+        <Note>
+          Excel splits a double-clicked CSV on the system&rsquo;s list separator: &ldquo;;&rdquo; wherever the decimal
+          mark is a comma, and in Switzerland too, where it is a point. Without a byte-order mark it reads the file in
+          the system&rsquo;s ANSI code page, and every umlaut turns into two characters. So{" "}
+          <code className="font-mono">downloadCsv</code> writes the mark first and the reader&rsquo;s dialect after (the
+          browser&rsquo;s first language when no locale is given), quotes every cell, writes numbers bare with the
+          region&rsquo;s decimal mark so they arrive as figures, and puts a <code className="font-mono">&apos;</code>{" "}
+          before a text cell that starts with = + - @, which a spreadsheet would otherwise run as a formula. The file
+          goes through <code className="font-mono">saveBlob</code>, above.
         </Note>
       </Example>
 

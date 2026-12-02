@@ -113,6 +113,9 @@ import { DEFAULT_REORDER_LABELS } from "../components/reorder-labels";
 import { DEFAULT_ACCOUNT_FAILURE_LABELS } from "../accounts/account-failure-labels";
 import { DEFAULT_API_FAILURE_LABELS } from "../lib/api-failure-labels";
 import { DEFAULT_QUERY_STATE_LABELS } from "../components/query-state-labels";
+import { DEFAULT_WHATS_NEW_LABELS } from "../components/whats-new-labels";
+import { DEFAULT_UNDO_JOURNAL_LABELS } from "../hooks/undo-journal-labels";
+import { DEFAULT_LEAVE_GUARD_LABELS } from "../hooks/leave-guard-labels";
 import { DEFAULT_ACCOUNT_ROSTER_LABELS } from "../accounts/account-roster-labels";
 import { DEFAULT_ACCOUNT_TRANSLATIONS_LABELS } from "../accounts/account-translations-labels";
 import { DEFAULT_ACCOUNT_TEAMS_LABELS } from "../accounts/account-teams-labels";
@@ -140,6 +143,8 @@ import {
   DEFAULT_TOP_BAR_LABELS,
 } from "./shared-labels";
 import type { UiKitLabels } from "./kit-labels";
+import { DEFAULT_PLAY_CONTROLS_LABELS } from "../components/play-controls-labels";
+import { DEFAULT_EQUATION_LABELS } from "../math/equation-labels";
 
 /**
  * The whole English tree in one object: what a translation is written against, and
@@ -296,4 +301,9 @@ export const DEFAULT_UI_KIT_LABELS: UiKitLabels = {
   accountTeams: DEFAULT_ACCOUNT_TEAMS_LABELS,
   apiFailure: DEFAULT_API_FAILURE_LABELS,
   queryState: DEFAULT_QUERY_STATE_LABELS,
+  leaveGuard: DEFAULT_LEAVE_GUARD_LABELS,
+  undoJournal: DEFAULT_UNDO_JOURNAL_LABELS,
+  whatsNew: DEFAULT_WHATS_NEW_LABELS,
+  playControls: DEFAULT_PLAY_CONTROLS_LABELS,
+  equation: DEFAULT_EQUATION_LABELS,
 };

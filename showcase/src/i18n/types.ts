@@ -70,6 +70,7 @@ export type PageSlug =
   | "series-chart-marks"
   | "stats"
   | "calendar-heatmap"
+  | "explainers"
   | "overlays"
   | "dialogs"
   | "confirm-floating"
@@ -107,9 +108,9 @@ export type PageSlug =
   | "server-demo"
   | "server-billing"
   | "server-mail"
-  | "server-notifications"
   | "server-feedback"
   | "server-limits"
+  | "server-app"
   | "server-translation-review";
 
 export interface Dictionary {

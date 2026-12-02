@@ -2293,6 +2293,38 @@ export function uiKitLabelsZh(numberLocale = "zh-CN"): UiKitLabels {
       failed: "加载失败。",
       retry: "重试",
     },
+    // 0.68: `useLeaveGuard` (keksdose's unsaved-changes guard, kit round B) — the question
+    // before a Back throws edits away.
+    leaveGuard: {
+      confirm: "放弃未保存的更改？",
+    },
+    // 0.68: the undo journal (keksdose's, kit round B) — its failure toasts; the buttons are
+    // `toast.undo` and `toast.redo`.
+    undoJournal: {
+      undoFailed: "撤销失败，未恢复任何内容。",
+      redoFailed: "重做失败。",
+    },
+    // 0.68: `WhatsNewDialog` (keksdose's what's-new dialog, kit round B) — its heading, the line
+    // under it, the switch and the two buttons.
+    whatsNew: {
+      title: (version) => `v${version} 新功能`,
+      since: (version) => `自 v${version}（此设备上次运行的版本）以来的更改。`,
+      latest: "最新版本。",
+      dontShowAgain: "以后更新时不再显示",
+      allReleases: "所有版本",
+      close: "关闭",
+    },
+    // 0.68: `RunPauseButton` and `RestartButton` (kit round B) — Staunlabor's reviewed
+    // `experiments.play.*`.
+    playControls: {
+      run: "继续",
+      pause: "暂停",
+      restart: "重新开始",
+    },
+    // 0.68: `Equation` (`@eifi1/ui-kit/math`) — Staunlabor's `experiments.equation.symbols`.
+    equation: {
+      symbols: "符号的含义",
+    },
   };
 }
 

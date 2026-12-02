@@ -200,6 +200,11 @@ try {
     "./accounts": ["@tanstack/react-query"],
     // 0.50: `/testing/react` drives components through Testing Library; `/testing` stays pure.
     "./testing/react": ["@testing-library/react"],
+    // 0.68: `/math` typesets with KaTeX; the barrel's play controls and pointer need none.
+    "./math": ["katex"],
+    // 0.68: `/i18next` is the i18n bootstrap on i18next; the barrel's `createAppLanguages`
+    // needs neither. Its runtime import is react-i18next's (i18next is named for types only).
+    "./i18next": ["i18next", "react-i18next"],
   };
   for (const [entry, peers] of Object.entries(optionalEntries)) {
     if (!subpaths.includes(entry)) fail(`${entry} is not in the exports map`);

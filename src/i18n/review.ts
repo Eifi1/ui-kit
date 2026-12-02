@@ -586,4 +586,8 @@ export const KIT_LABEL_SAMPLES: Readonly<Record<string, readonly (readonly unkno
     [3, 7],
     [1240, 1240],
   ],
+  // 0.68 (keksdose's what's-new dialog, kit round B): the heading and the line under it,
+  // with a version as the changelog writes it.
+  "whatsNew.title": [["1.4.0"]],
+  "whatsNew.since": [["1.3.2"]],
 };

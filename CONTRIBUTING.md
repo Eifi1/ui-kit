@@ -36,7 +36,7 @@ src/
   currencies.ts  push-worker.ts
                       subpath barrels: a re-slicing of index.ts, never a second API
                       (currencies imports nothing; push-worker is safe in a worker)
-  rhf.ts  offline.ts  accounts.ts  sync.ts  table-text.ts
+  rhf.ts  offline.ts  accounts.ts  sync.ts  table-text.ts  math.ts
                       standalone entries: an API of their own that shares no name with
                       index.ts (public-surface.test.ts STANDALONE), mostly to keep an
                       optional peer out of everyone's install; so are lib/dates.ts,
@@ -54,7 +54,11 @@ src/
   offline/ sync/      local-first: the persisted query cache (@eifi1/ui-kit/offline) and
                       the sync engine (@eifi1/ui-kit/sync, dexie an optional peer)
   i18n/               UiKitProvider, the label tree, the language registry; locales/ holds
-                      the seven catalogues (one subpath each: @eifi1/ui-kit/i18n/<code>)
+                      the seven catalogues (one subpath each: @eifi1/ui-kit/i18n/<code>);
+                      app-languages.ts, an app's languages decided once (createAppLanguages)
+  i18next.ts  i18next/
+                      the i18n bootstrap on i18next (@eifi1/ui-kit/i18next, standalone;
+                      i18next and react-i18next optional peers of it alone)
   auth/ account/ admin/ settings/ billing/ landing/ demo/
                       the harmonised app areas, one per contract in docs/: sign-in,
                       the account's own settings, user admin, the settings page, plans,
@@ -63,6 +67,7 @@ src/
                       auth §12.9): the session client, the hooks, the pages, the settings
                       sections, describeAccountFailure (@tanstack/react-query an optional peer)
   rhf/                the react-hook-form adapter (@eifi1/ui-kit/rhf, optional peer)
+  math/               formulas typeset with KaTeX (@eifi1/ui-kit/math, optional peer)
   testing/            helpers for the apps' own tests (@eifi1/ui-kit/testing, /testing/react)
   eslint/             the role-utility lint plugin the apps run (@eifi1/ui-kit/eslint)
   test/               the vitest harness (setup only)
@@ -73,11 +78,11 @@ tokens.css            the design tokens and role utilities, shipped to npm as-is
 docs/                 the contracts, the adoption notes, audits and plans (index: docs/README.md)
 ```
 
-The `exports` map: the main barrel; nineteen subpaths — `/chart`, `/shell`, `/data-table`,
+The `exports` map: the main barrel; twenty-one subpaths — `/chart`, `/shell`, `/data-table`,
 `/wizard`, `/tour`, `/feedback`, `/search`, `/dates` (`lib/dates.ts`), `/table-text`,
-`/currencies`, `/eslint`, `/testing`, `/testing/react`, `/rhf`, `/offline`, `/accounts`,
-`/sync`, `/sync/testing`, `/push-worker`; `/i18n/<code>` for each of the seven catalogues; and
-`/tokens.css`.
+`/currencies`, `/eslint`, `/vite`, `/testing`, `/testing/react`, `/rhf`, `/offline`, `/accounts`,
+`/sync`, `/sync/testing`, `/push-worker`, `/math` (KaTeX, an optional peer); `/i18n/<code>` for
+each of the seven catalogues; and `/tokens.css`.
 
 **Where a new module goes** follows from what it needs, in this order:
 

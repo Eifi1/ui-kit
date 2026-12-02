@@ -73,6 +73,7 @@ import {
   Wand2,
   Wrench,
   LayoutTemplate,
+  Radical,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { AppShellNavItem } from "@eifi1/ui-kit";
@@ -136,6 +137,8 @@ const ClipboardTiming = lazySection(() => import("./sections/clipboard-timing"),
 const SeriesChartMarks = lazySection(() => import("./sections/series-chart-marks"), "SeriesChartMarks");
 const Localisation = lazySection(() => import("./sections/localisation"), "Localisation");
 const TranslationReviewDemo = lazySection(() => import("./sections/translation-review-demo"), "TranslationReviewDemo");
+// The i18n bootstrap: an app's languages decided once, and the start on i18next.
+const AppLanguagesDemo = lazySection(() => import("./sections/app-languages"), "AppLanguagesDemo");
 const KitReviewPage = lazySection(() => import("./kit-review/kit-review-page"), "KitReviewPage");
 const ListsMenus = lazySection(() => import("./sections/lists-menus"), "ListsMenus");
 const PageStructure = lazySection(() => import("./sections/page-structure"), "PageStructure");
@@ -412,6 +415,10 @@ const AdminForbidden042Demo = lazySection(() => import("./sections/admin-area"),
 // 0.31.0: the Server kit group — server-kit's modules, read out of its release's api.json.
 const ServerModules = lazySection(() => import("./server-kit/server-kit-page"), "ServerModules");
 const ServerKitOverview = lazySection(() => import("./server-kit/server-kit-page"), "ServerKitOverview");
+// 0.68 (kit round B): the explainers — @eifi1/ui-kit/math, the frame loop, the SVG pointer.
+const FormulasDemo = lazySection(() => import("./sections/explainers"), "FormulasDemo");
+const FrameLoopDemo = lazySection(() => import("./sections/explainers"), "FrameLoopDemo");
+const SvgPointerDemo = lazySection(() => import("./sections/explainers"), "SvgPointerDemo");
 
 /**
  * One page per component area, grouped for the sidebar — and every group with more
@@ -617,10 +624,14 @@ export const GROUPS: ShowcaseGroup[] = [
           "TranslationReviewPanel",
           "ReviewStatusChip",
           "TranslationExportButton",
+          "createAppLanguages",
+          "createI18nextBootstrap",
+          "primeUiKitLabels",
         ],
         Body: () => (
           <>
             <Localisation />
+            <AppLanguagesDemo />
             <TranslationReviewDemo />
             <TranslationReview025Demo />
           </>
@@ -1152,6 +1163,8 @@ export const GROUPS: ShowcaseGroup[] = [
           "isQueryUnready",
           "describeApiFailure",
           "useDescribeApiFailure",
+          "createUndoJournal",
+          "useUndoRedo",
         ],
         Body: () => (
           <>
@@ -1414,6 +1427,31 @@ export const GROUPS: ShowcaseGroup[] = [
           </>
         ),
       },
+      {
+        slug: "explainers",
+        title: "Formulas, motion & drawings",
+        short: "Explainers",
+        blurb:
+          "What a page that teaches with a drawing needs: formulas typeset and explained symbol by symbol, an animation's frame loop with its Run/Pause and Restart, and a handle the reader drags in a drawing.",
+        icon: Radical,
+        components: [
+          "Tex",
+          "Equation",
+          "texNumber",
+          "RunPauseButton",
+          "RestartButton",
+          "useFrameLoop",
+          "svgPoint",
+          "holdTouch",
+        ],
+        Body: () => (
+          <>
+            <FormulasDemo />
+            <FrameLoopDemo />
+            <SvgPointerDemo />
+          </>
+        ),
+      },
     ],
   },
   {
@@ -1668,6 +1706,7 @@ export const GROUPS: ShowcaseGroup[] = [
           "DateFormatSetting",
           "dateFormatterFor",
           "formatDateWithPreference",
+          "createDateFormatStore",
         ],
         Body: () => (
           <>
@@ -2049,6 +2088,9 @@ export const GROUPS: ShowcaseGroup[] = [
           "useHotkey",
           "saveBlob",
           "filenameFromDisposition",
+          "downloadCsv",
+          "toCsv",
+          "csvDialect",
         ],
         Body: () => (
           <>
@@ -2114,6 +2156,7 @@ export const GROUPS: ShowcaseGroup[] = [
           "Delta",
           "Tone",
           "toneTextClass",
+          "createPresentationModeStore",
         ],
         Body: () => (
           <>
@@ -2130,7 +2173,19 @@ export const GROUPS: ShowcaseGroup[] = [
         blurb:
           "A value, a tab and an open dialog kept in the address, so a reload keeps them and Back undoes them: the search-param hooks and the dialog that opens from a link.",
         icon: Bookmark,
-        components: ["useSearchParamState", "useTabParam", "useDialogParam", "Modal", "useSearchParamsState"],
+        components: [
+          "useSearchParamState",
+          "useTabParam",
+          "useDialogParam",
+          "Modal",
+          "useSearchParamsState",
+          "useRememberedSearchParams",
+          "forgetRememberedSearchParams",
+          "useLeaveGuard",
+          "useUnsavedGuard",
+          "useDirtyReport",
+          "warnBeforeUnload",
+        ],
         Body: () => (
           <>
             <UrlStateDemo />
@@ -2198,6 +2253,10 @@ export const GROUPS: ShowcaseGroup[] = [
           "parseChangelogItem",
           "changelogSectionKey",
           "groupByScope",
+          "WhatsNewDialog",
+          "whatsNewNeedsReleases",
+          "compareVersions",
+          "releasesSince",
         ],
         Body: () => <ReleaseNotesPage />,
       },
@@ -2276,7 +2335,7 @@ export const GROUPS: ShowcaseGroup[] = [
         blurb:
           "The throwaway demo account: its settings, the gate's checks in order, the refusals and their codes, the read-only rule and its one lifetime. And the local-only switch for role and plan.",
         icon: FlaskConical,
-        serverModules: ["demo", "dev_switch"],
+        serverModules: ["demo", "dev_switch", "dev_switch.router"],
       }),
       serverPage({
         slug: "server-billing",
@@ -2287,25 +2346,17 @@ export const GROUPS: ShowcaseGroup[] = [
         icon: CreditCard,
         serverModules: ["billing"],
       }),
+      // Mail and notifications on one page (0.68): the Server kit group stays at ten pages,
+      // the phone's row of page pills. `notifications` (server-kit 0.9, docs/
+      // notifications-harmonization.md §4.1) is the server half of the kit's Notifications page.
       serverPage({
         slug: "server-mail",
-        title: "Mail",
+        title: "Mail & notifications",
         short: "Mail",
         blurb:
-          "Account mail: the words per language, one escaped layout, two transports that never raise — and the sample mails of the release, rendered. And the legal-change announcement: the list the in-app notice reads, and its mail to every account.",
+          "Account mail: the words per language, one escaped layout, two transports that never raise — and the sample mails of the release, rendered. And the legal-change announcement: the list the in-app notice reads, and its mail to every account. The app's notification types and each account's switches, the settings PATCH, who gets an inbox row, a push or a mail, quiet hours and the digest, the push payload and a push service's answer, and the signed one-click unsubscribe token.",
         icon: Mail,
-        serverModules: ["mail", "legal"],
-      }),
-      // server-kit 0.9 (docs/notifications-harmonization.md §4.1): the server half of the
-      // kit's Notifications page.
-      serverPage({
-        slug: "server-notifications",
-        title: "Notifications",
-        short: "Notifications",
-        blurb:
-          "The app's notification types and each account's switches, the settings PATCH, who gets an inbox row, a push or a mail, quiet hours and the digest, the push payload and a push service's answer, and the signed one-click unsubscribe token.",
-        icon: Bell,
-        serverModules: ["notifications", "notifications.router"],
+        serverModules: ["mail", "legal", "notifications", "notifications.router"],
       }),
       serverPage({
         slug: "server-feedback",
@@ -2326,9 +2377,32 @@ export const GROUPS: ShowcaseGroup[] = [
         title: "Limits, errors, CORS & sync",
         short: "Limits",
         blurb:
-          "The sliding-window rate limiter and whose address it counts, every kit refusal answered with its contract status, CORS for a few extra origins, the scheduler's token on job routes, and local-first sync: the latest edit wins, refusals per change. And the dependency audit every backend's gate runs.",
+          "The sliding-window rate limiter and whose address it counts, every kit refusal answered with its contract status, CORS for a few extra origins, the scheduler's token on job routes, and local-first sync: the latest edit wins, refusals per change. And the dependency audit every backend's gate runs, and the local Dependabot its pre-push hook runs.",
         icon: ShieldAlert,
-        serverModules: ["limiter", "errors", "cors", "jobs", "sync", "dependency_audit"],
+        serverModules: ["limiter", "errors", "cors", "jobs", "sync", "dependency_audit", "dependency_check"],
+      }),
+      // Round A of the kit inventory (server-kit 0.33): what every backend wrote around its
+      // FastAPI app — the routes built once, the database and its unit of work, the drift
+      // check, the test plugin and the local setup, the version and health routes, the
+      // request log.
+      serverPage({
+        slug: "server-app",
+        title: "App, database & health",
+        short: "App",
+        blurb:
+          "The routes built once and quickly, the database with one unit of work per request and the work owed after its commit, the schema checked against the models at boot, a test database per worker and the local one set up once. And the running version with its changelog and health, and one log line per request.",
+        icon: Server,
+        serverModules: [
+          "app_routes",
+          "database",
+          "database.dependencies",
+          "database.schema",
+          "database.testing",
+          "database.local_setup",
+          "version",
+          "version.router",
+          "request_log",
+        ],
       }),
       serverPage({
         slug: "server-translation-review",

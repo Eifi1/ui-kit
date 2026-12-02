@@ -419,6 +419,40 @@ describe("@eifi1/ui-kit/accounts needs TanStack Query and the kit's required pee
 });
 
 /**
+ * 0.68 (kit round B): KaTeX is an optional peer of `@eifi1/ui-kit/math` alone — the same rule
+ * as react-hook-form's. An app with no formulas installs nothing for it; the words of its
+ * `Equation` live in a module with no KaTeX (`math/equation-labels.ts`), which the barrel's
+ * label tree reads.
+ */
+describe("katex stays behind @eifi1/ui-kit/math", () => {
+  it("is imported by the math entry's modules and nowhere else", () => {
+    const importers = importedPackages().get("katex") ?? [];
+    // Not vacuous: the typesetter itself must be seen importing it.
+    expect(importers).toContain("src/math/tex.tsx");
+    const outside = importers.filter((file) => !/^src\/math(\.ts|\/)/.test(file));
+    expect(outside, "katex imported outside src/math*").toEqual([]);
+  });
+
+  it("is an optional peer, and a devDependency for this repo's own tests", () => {
+    expect(pkg.peerDependencies.katex).toBeDefined();
+    expect(pkg.peerDependenciesMeta?.katex?.optional).toBe(true);
+    expect(pkg.devDependencies.katex).toBeDefined();
+    expect(pkg.dependencies.katex).toBeUndefined();
+  });
+
+  it("is not reached from the main barrel, however deep the re-export; /math reaches it", () => {
+    expect(packagesReachedFrom("src/index.ts")).not.toContain("katex");
+    expect(packagesReachedFrom("src/math.ts")).toContain("katex");
+    // The label module the barrel's catalogues read is words only.
+    expect([...packagesReachedFrom("src/math/equation-labels.ts")]).toEqual([]);
+  });
+
+  it("is an exports entry", () => {
+    expect(pkg.exports["./math"]).toEqual({ types: "./dist/math.d.ts", import: "./dist/math.js" });
+  });
+});
+
+/**
  * 0.67 (kit round A, A20): `@eifi1/ui-kit/vite` runs in an app's `vite.config.ts`, in Node, and
  * reads flag-icons' SVGs from disk — the one entry that imports Node's built-ins. Nothing a
  * page loads may: a `node:fs` in the barrel's graph breaks every browser build.
@@ -440,6 +474,45 @@ describe("@eifi1/ui-kit/vite reaches Node's built-ins only, and nothing else doe
 
   it("is an exports entry", () => {
     expect(pkg.exports["./vite"]).toEqual({ types: "./dist/vite.d.ts", import: "./dist/vite.js" });
+  });
+});
+
+/**
+ * 0.68 (kit round C, the i18n bootstrap): i18next and react-i18next are optional peers of
+ * `@eifi1/ui-kit/i18next` alone — the same rule as react-hook-form's. All four apps run both,
+ * but an app on another library installs neither; the bootstrap's framework-free half
+ * (`createAppLanguages`, in the barrel) reaches no i18next at all.
+ */
+describe("i18next and react-i18next stay behind @eifi1/ui-kit/i18next", () => {
+  const PEERS = ["i18next", "react-i18next"];
+
+  it.each(PEERS)("%s is imported by the i18next entry's modules and nowhere else", (peer) => {
+    const importers = importedPackages().get(peer) ?? [];
+    // Not vacuous: the bootstrap itself must be seen importing it.
+    expect(importers).toContain("src/i18next/bootstrap.ts");
+    const outside = importers.filter((file) => !/^src\/i18next(\.ts|\/)/.test(file));
+    expect(outside, `${peer} imported outside src/i18next*`).toEqual([]);
+  });
+
+  it.each(PEERS)("%s is an optional peer, and a devDependency for this repo's own tests", (peer) => {
+    expect(pkg.peerDependencies[peer]).toBeDefined();
+    expect(pkg.peerDependenciesMeta?.[peer]?.optional).toBe(true);
+    expect(pkg.devDependencies[peer]).toBeDefined();
+    expect(pkg.dependencies[peer]).toBeUndefined();
+  });
+
+  it("neither is reached from the main barrel, however deep the re-export; /i18next reaches both", () => {
+    const fromBarrel = packagesReachedFrom("src/index.ts");
+    for (const peer of PEERS) expect(fromBarrel).not.toContain(peer);
+    const fromEntry = packagesReachedFrom("src/i18next.ts");
+    for (const peer of PEERS) expect(fromEntry).toContain(peer);
+    // The half in the barrel is i18next-free, types included.
+    const core = packagesReachedFrom("src/i18n/app-languages.ts");
+    for (const peer of PEERS) expect(core).not.toContain(peer);
+  });
+
+  it("is an exports entry", () => {
+    expect(pkg.exports["./i18next"]).toEqual({ types: "./dist/i18next.d.ts", import: "./dist/i18next.js" });
   });
 });
 
