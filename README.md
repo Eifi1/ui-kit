@@ -1417,11 +1417,18 @@ adapter started as (`FormField`, `FormItem`, `FormLabel`, `FormControl`,
 `Equation` (the formula, a sentence saying what it means, and a legend of every symbol with
 its unit) and `texNumber` (a number written into a formula the reader's way, its sign in
 math mode). The only entry that needs `katex` (an **optional** peer, `>=0.19`); the main
-barrel does not import it. KaTeX's stylesheet is yours to load, beside the pages that draw
-formulas, so its fonts arrive with them only:
+barrel does not import it.
+
+**Step: import KaTeX's stylesheet yourself**, in a module the formula pages load (their
+layout, say), so its fonts arrive with them only. `/math` cannot import it for you: a
+stylesheet imported from `dist/math.js` breaks Node, which loads the kit as a package in an
+app's tests (vitest externalises it), in `verify-package` and in any script that imports
+`/math`. Without the sheet every formula is drawn twice — KaTeX's HTML and its MathML, which
+the sheet hides — in the page's font, and no test notices; a development build says so on
+the console once per page load (0.68.1).
 
 ```tsx
-import "katex/dist/katex.min.css";
+import "katex/dist/katex.min.css"; // the step above: once, beside the formula pages
 import { Equation, Tex, texNumber } from "@eifi1/ui-kit/math";
 
 <p>A mass on a spring swings at <Tex tex="\omega_0 = \sqrt{k/m}" />.</p>

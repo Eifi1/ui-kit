@@ -45,7 +45,8 @@ export function FormulasDemo() {
         />
         <Note>
           The stylesheet is the app&apos;s to load, beside the pages that draw formulas:{" "}
-          {code('import "katex/dist/katex.min.css"')}. A formula KaTeX cannot parse is drawn as its source in the error
+          {code('import "katex/dist/katex.min.css"')}. Without it every formula is drawn twice, unstyled, and a
+          development build says so on the console. A formula KaTeX cannot parse is drawn as its source in the error
           colour: <Tex tex="\frac{1}{" />.
         </Note>
       </Example>

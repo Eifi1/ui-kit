@@ -82,6 +82,63 @@ describe("Tex (0.68)", () => {
   });
 });
 
+describe("Tex without KaTeX's stylesheet (0.68.1)", () => {
+  /** A fresh page load: the check runs once per module instance. */
+  async function freshTex() {
+    vi.resetModules();
+    return (await import("../tex")).Tex;
+  }
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+    document.head.querySelectorAll("style[data-katex-test]").forEach((node) => node.remove());
+  });
+
+  it("says so on the console in development, once per page load", async () => {
+    vi.stubEnv("VITEST", "");
+    vi.stubEnv("DEV", true);
+    const FreshTex = await freshTex();
+    vi.useFakeTimers();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(
+      <>
+        <FreshTex tex="a^2" />
+        <FreshTex tex="b^2" block />
+      </>,
+    );
+    expect(warn).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(2000);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0][0])).toMatch(/import "katex\/dist\/katex\.min\.css"/);
+    render(<FreshTex tex="c^2" />);
+    vi.advanceTimersByTime(2000);
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  it("is quiet when the sheet is there, and under vitest whatever the sheet", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.useFakeTimers();
+    // An app's suite: vitest, no stylesheet — nothing on the console.
+    render(<Tex tex="x" />);
+    vi.advanceTimersByTime(2000);
+    expect(warn).not.toHaveBeenCalled();
+    // Development with KaTeX's sheet on the page (its `.katex` font, as katex.min.css sets it).
+    vi.useRealTimers();
+    vi.stubEnv("VITEST", "");
+    vi.stubEnv("DEV", true);
+    const style = document.createElement("style");
+    style.dataset.katexTest = "";
+    style.textContent = ".katex { font-family: KaTeX_Main, 'Times New Roman', serif; }";
+    document.head.append(style);
+    const FreshTex = await freshTex();
+    vi.useFakeTimers();
+    render(<FreshTex tex="y" />);
+    vi.advanceTimersByTime(2000);
+    expect(warn).not.toHaveBeenCalled();
+  });
+});
+
 describe("Equation (0.68)", () => {
   const symbols = [
     { tex: "\\omega", meaning: "angular frequency", unit: "1/s" },
