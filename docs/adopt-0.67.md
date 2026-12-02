@@ -186,7 +186,8 @@ focus follow (`document.activeElement` is the body or gone). Search your unpushe
     runs `pre-release-check`, whose default is `node scripts/check-version-sync.cjs`, so the next release fails
     before the cut. Pass `pre-release-check: npm run version:check` in the app's release workflow, with
     `"version:check": "eifi1-version-sync"` in package.json — a bare `run:` has no `node_modules/.bin` on its
-    `PATH`, an npm script has.
+    `PATH`, an npm script has. `pre-release-check: npx --no-install eifi1-version-sync` works as well
+    (keksdose's): npx finds `node_modules/.bin` itself.
   - `.husky/pre-push`: `… | eifi1-pushed-commits "$1"`; `.husky/commit-msg` (keksdose, kastlan):
     `eifi1-commit-msg "$1"`. `check-commit-msg.cjs` and `check-pushed-commits.cjs` go; the kit holds its
     copies to shared-workflows' pin, which Kurvenschmiede's and Staunlabor's hand-edited copies were not.
