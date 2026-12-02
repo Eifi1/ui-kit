@@ -239,6 +239,10 @@ of render-blocking CSS inlined (`es.svg` 81 kB); on a Vite 8 build the sheet wit
 The gaps the apps found adopting 0.68.0 (Kurvenschmiede's and Staunlabor's reports). Nothing is removed or renamed;
 two new exports, `splitPowerOfTen` (barrel) and `configureMockApi` (`/testing`). Legal wording: none.
 
+**Must change:** only an app that builds an `AppLanguages` or an `I18nextBootstrap` by hand — a test double in place
+of `createAppLanguages` or `createI18nextBootstrap` — adds the new `kitLabels(code)` or `getKitLabels(into?)` to it
+(each answers `undefined` before a catalogue has loaded). Objects the two factories make have them.
+
 Behaviour changes an app's tests may see:
 
 - **`loadBundle(code)` rejects a code that means no offered language.** In 0.68.0 `loadBundle("pt")` resolved to the
