@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef } from "react";
 import type { KeyboardEvent, ReactNode, Ref } from "react";
 import { CalculatorButton, type CalculatorButtonLabels } from "./calculator";
+import { NUMPAD_HOST, refusesReturnFocus, watchReturns } from "../hooks/use-numpad-room";
 import { NumberPadSheet, type NumberPadSheetLabels } from "./numpad-sheet";
 import { FIELD_BASE, FIELD_DISPLAY, FIELD_INVALID, FLOATING_INPUT_CLASS, FloatingField } from "./field-base";
 // The data alone (0.35): not the picker, which this field does not render.
@@ -330,6 +331,10 @@ export function NumberInput(props: NumberInputProps) {
   // NumberInput never rounds; it shows the value as it is.
   const numeric = useNumericField(props, { settle: asTyped, display: () => value });
   const { lock, locked, off, isMobile, asDisplay, showCalc, showNumpad, setFocused, mark, setDraft, derived } = numeric;
+  // The app's comings and goings, for the focus Android hands back on return (#544).
+  useEffect(() => {
+    if (isMobile) watchReturns();
+  }, [isMobile]);
   const invalid = numeric.isInvalid;
   // Passed at all — even as `undefined` — the field keeps its box; see `error`.
   const reserve = "error" in props || "hint" in props;
@@ -439,6 +444,7 @@ export function NumberInput(props: NumberInputProps) {
         // Mobile: suppress the OS keyboard so the numpad sheet owns entry (field
         // keeps focus/caret); desktop keeps the native decimal keypad.
         inputMode={isMobile ? "none" : "decimal"}
+        {...(isMobile ? { [NUMPAD_HOST]: "" } : {})}
         autoComplete="off"
         // eslint-disable-next-line jsx-a11y/no-autofocus -- a documented prop the caller opts into (off by default); the field never takes focus on its own.
         autoFocus={autoFocus}
@@ -454,7 +460,14 @@ export function NumberInput(props: NumberInputProps) {
         onChange={(e) => {
           if (!locked) typed(e.target.value);
         }}
-        onFocus={() => setFocused(true)}
+        onFocus={(e) => {
+          // A focus Android hands back when the app returns opens no pad (#544).
+          if (isMobile && refusesReturnFocus()) {
+            e.currentTarget.blur();
+            return;
+          }
+          setFocused(true);
+        }}
         onBlur={() => {
           // Nothing commits under the lock — not even a draft typed before it arrived,
           // which stays in the field for when it lifts.

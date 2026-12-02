@@ -217,6 +217,12 @@ focus follow (`document.activeElement` is the body or gone). Search your unpushe
   fetch" and each engine's wording) is `offline` — any other TypeError is a bug in the page and gets the call
   site's `fallback`; and the app's `appCode` is asked before billing's words, so it can keep its own sentence for
   one billing code (`billing_read_only`, `plan_limit` with its figure) and answer `undefined` for the rest.
+- **The number pad after an app switch, again** (keksdose live #544, Marcel on Android Chrome with 0.66.3: the
+  pad open on return, Gboard over it). Chrome hands the last focused field its focus back when the app returns;
+  the field opened its pad on that focus, and Chrome raised its own keyboard for it, `inputMode="none"`
+  notwithstanding. `AmountInput` and `NumberInput` now refuse a focus nobody tapped in the 1.5 s after the
+  return (and any while the app is hidden), let go of a field that kept its focus through the trip, and the pad
+  is put away on `pagehide` and `freeze` as well as on the visibility change. A tap opens the pad as ever.
 - **`mockApi` stubs `request(config)`** where the client has one — the kit's accounts client sends through it.
 - The showcase's Server kit pages document server-kit 0.33 (a new page, "App, database & health").
 - This note, corrected: the search for removed names saw pushed branches only; a test's first file input is
