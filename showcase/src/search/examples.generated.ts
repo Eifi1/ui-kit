@@ -469,6 +469,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "EmptyState — inline size sm",
     "Toasts — every tone, with and without a description",
     "Toasts — an action, undo and redo",
+    "createUndoJournal · useUndoRedo — one action, one step back",
     "Toasts — replace by id, and loading to success",
     "Toasts — redact, and where they appear on a phone",
     "Toaster — dismissOnMiddleClick",
@@ -967,6 +968,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "cn(...inputs)",
     "logger · setStoreLog(enabled)",
     "saveBlob(blob, filename) · filenameFromDisposition(header, fallback)",
+    "downloadCsv(filename, rows, locale) · toCsv · csvDialect",
     "useHotkey(combo, handler, options)",
   ],
   "clipboard-timing": [
@@ -994,6 +996,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
   "formatting": [
     "Formatters — one input, five locales",
     "useKitFormat() — bound to the provider's locale",
+    "createPresentationModeStore — every private figure blurred, on every page",
     "SignedAmount — sign, tone, arrow and spoken words",
     "Delta — a change, judged or not",
     "Tone and toneTextClass — the kit's text colours",
@@ -1009,6 +1012,8 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "useTabParam — the open tab in ?tab",
     "Modal urlParam — an edit dialog that survives reload",
     "useDialogParam — several dialogs on one param",
+    "useRememberedSearchParams — a page looks the way it was left",
+    "useLeaveGuard — Back asks before unsaved edits are thrown away",
     "useSearchParamsState — a filter object in the URL",
     "useSearchParamState — setters called in a row compose",
   ],
@@ -1026,6 +1031,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
   "release-notes": [
     "ReleaseNotes — one release, on the kit's parser",
     "parseChangelogItem · changelogSectionKey · groupByScope",
+    "WhatsNewDialog — the releases since this device last looked",
   ],
   "server-auth": [
     "auth · Functions",

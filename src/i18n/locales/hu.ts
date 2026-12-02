@@ -2415,6 +2415,27 @@ export function uiKitLabelsHu(numberLocale = "hu-HU"): UiKitLabels {
       failed: "Nem sikerült betölteni.",
       retry: "Újrapróbálás",
     },
+    // 0.68: `useLeaveGuard` (keksdose's unsaved-changes guard, kit round B) — the question
+    // before a Back throws edits away.
+    leaveGuard: {
+      confirm: "Elveti a nem mentett módosításokat?",
+    },
+    // 0.68: the undo journal (keksdose's, kit round B) — its failure toasts; the buttons are
+    // `toast.undo` and `toast.redo`.
+    undoJournal: {
+      undoFailed: "A visszavonás nem sikerült – semmi sem állt vissza.",
+      redoFailed: "Az újra végrehajtás nem sikerült.",
+    },
+    // 0.68: `WhatsNewDialog` (keksdose's what's-new dialog, kit round B) — its heading, the line
+    // under it, the switch and the two buttons.
+    whatsNew: {
+      title: (version) => `A v${version} újdonságai`,
+      since: (version) => `Változások a v${version} óta – ez volt az utolsó verzió ezen az eszközön.`,
+      latest: "A legújabb verziók.",
+      dontShowAgain: "Ne jelenjen meg a következő frissítések után",
+      allReleases: "Összes verzió",
+      close: "Bezárás",
+    },
   };
 }
 

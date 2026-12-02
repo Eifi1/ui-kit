@@ -1389,3 +1389,50 @@ export { DemoBanner } from "./demo/demo-banner";
 export type { DemoBannerProps } from "./demo/demo-banner";
 export { DemoEnded } from "./demo/demo-ended";
 export type { DemoEndedProps } from "./demo/demo-ended";
+
+// ── keksdose's general parts (0.68, kit round B) ─────────────────────────────
+// Each from keksdose alone, but general enough that a second app is likely to need it
+// (Marcel's kit-candidate rule, 2026-12-01).
+// A CSV that opens in Excel as a table: a byte-order mark, the reader's separator and
+// decimal mark, formulas neutralised (keksdose's download-csv, live #414).
+export { csvDialect, toCsv, downloadCsv } from "./lib/csv";
+export type { CsvCell } from "./lib/csv";
+// The date-format preference's device store, beside the theme's (keksdose's
+// date-format-store, feedback #180): the kit had the vocabulary since 0.46, not the value.
+export { createDateFormatStore } from "./theme/date-format-store";
+export type { DateFormatState, DateFormatStore } from "./theme/date-format-store";
+// Presentation mode: the switch, its pre-paint apply, and (in tokens.css) the rule that
+// blurs every `data-private` figure under it (keksdose's ui-prefs-store and app.css, #286).
+export { createPresentationModeStore } from "./theme/presentation-mode";
+export type { PresentationModeOptions, PresentationModeState, PresentationModeStore } from "./theme/presentation-mode";
+// A page that looks the way it was left: its search params kept and restored on a bare
+// visit (keksdose's use-persisted-search-params, feedback #4).
+export { useRememberedSearchParams, forgetRememberedSearchParams } from "./hooks/use-remembered-search-params";
+export type { RememberedSearchParamsOptions } from "./hooks/use-remembered-search-params";
+// The unsaved-changes guard: Back, a mouse's side button, a reload or a closed tab asks
+// before edits are thrown away (keksdose's use-soft-leave-guard and its three helpers, #48).
+export {
+  useLeaveGuard,
+  useUnsavedGuard,
+  useDirtyReport,
+  warnBeforeUnload,
+  DEFAULT_LEAVE_GUARD_LABELS,
+} from "./hooks/use-leave-guard";
+export type { LeaveGuardOptions, LeaveGuardLabels } from "./hooks/use-leave-guard";
+// The undo/redo journal: one entry per action, the handler per kind, the toast that
+// offers the opposite step, and Mod+Z / Mod+Shift+Z (keksdose's shared/undo, #184).
+export { createUndoJournal, useUndoRedo, DEFAULT_UNDO_JOURNAL_LABELS } from "./hooks/use-undo-journal";
+export type {
+  UndoCommand,
+  UndoEntry,
+  UndoHandler,
+  UndoJournal,
+  UndoJournalOptions,
+  UndoJournalLabels,
+  UseUndoRedoOptions,
+} from "./hooks/use-undo-journal";
+// "What's new" after an update: the releases since this device's last visit, once, or the
+// latest few by hand (keksdose's whats-new dialog, #171), and the version order under it.
+export { compareVersions, releasesSince } from "./lib/changelog";
+export { WhatsNewDialog, whatsNewNeedsReleases, DEFAULT_WHATS_NEW_LABELS } from "./components/whats-new-dialog";
+export type { WhatsNewDialogProps, WhatsNewLabels } from "./components/whats-new-dialog";

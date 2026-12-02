@@ -2435,6 +2435,27 @@ export function uiKitLabelsIt(numberLocale = "it-IT"): UiKitLabels {
       failed: "Impossibile caricare.",
       retry: "Riprova",
     },
+    // 0.68: `useLeaveGuard` (keksdose's unsaved-changes guard, kit round B) — the question
+    // before a Back throws edits away.
+    leaveGuard: {
+      confirm: "Scartare le modifiche non salvate?",
+    },
+    // 0.68: the undo journal (keksdose's, kit round B) — its failure toasts; the buttons are
+    // `toast.undo` and `toast.redo`.
+    undoJournal: {
+      undoFailed: "Impossibile annullare – non è stato ripristinato nulla.",
+      redoFailed: "Impossibile ripetere.",
+    },
+    // 0.68: `WhatsNewDialog` (keksdose's what's-new dialog, kit round B) — its heading, the line
+    // under it, the switch and the two buttons.
+    whatsNew: {
+      title: (version) => `Novità nella v${version}`,
+      since: (version) => `Modifiche dalla v${version}, l’ultima versione usata su questo dispositivo.`,
+      latest: "Le versioni più recenti.",
+      dontShowAgain: "Non mostrare più dopo i prossimi aggiornamenti",
+      allReleases: "Tutte le versioni",
+      close: "Chiudi",
+    },
   };
 }
 

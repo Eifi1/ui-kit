@@ -1307,3 +1307,29 @@ body {
 .dark ::-webkit-scrollbar-corner {
   background-color: var(--bg-page);
 }
+
+/* ── Presentation mode (0.68, keksdose #286/#336) ───────────────────────────────────
+ *
+ * Sharing a screen without showing real figures: under the `demo-mode` class on <html>
+ * (`createPresentationModeStore` puts it there, before the first paint too), everything
+ * tagged `data-private` blurs — an amount, a payee, an account name, a memo. The kit's own
+ * parts tag their figures (`sensitive` on a stat tile, `redact` on a tooltip or a toast,
+ * a signed amount, the account rows); an app tags its own.
+ *
+ * A blur, not dots in place of the digits (keksdose #336): the value is still rendered,
+ * so the class IS the whole effect and nothing re-renders when it flips; a row keeps its
+ * width, so the layout does not jump. `user-select: none`, so a copy does not lift the
+ * figure out from under the blur. The class keeps keksdose's old name ("demo mode" until
+ * the demo became a session of its own, docs/landing-demo-harmonization.md decision 10),
+ * the name every kit doc that mentions the rule already uses. */
+.demo-mode [data-private] {
+  filter: blur(0.35rem);
+  user-select: none;
+  transition: filter 0.15s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-mode [data-private] {
+    transition: none;
+  }
+}

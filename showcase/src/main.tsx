@@ -10,7 +10,14 @@ import {
 } from "@eifi1/ui-kit";
 import { Showcase } from "./showcase";
 import { LOCALE_STORAGE_KEY, LocaleProvider, dictionaryFor } from "./i18n";
-import { CONTRAST_KEY, TEXT_SIZE_KEY, THEME_KEY, URL_TEXT_SIZE, applyShowcasePalette } from "./stores";
+import {
+  CONTRAST_KEY,
+  TEXT_SIZE_KEY,
+  THEME_KEY,
+  URL_TEXT_SIZE,
+  applyPersistedPresentationMode,
+  applyShowcasePalette,
+} from "./stores";
 import "./app.css";
 // LanguageMenu's trigger and CurrencyFlag render `fi fi-xx` spans. Without this
 // stylesheet they are empty boxes — and `flag-icons` is a hard dependency of the
@@ -33,6 +40,8 @@ applyPersistedTextSize(TEXT_SIZE_KEY);
 // A preview frame's (or a screenshot's) own size, from `?text-size=` — never stored.
 if (URL_TEXT_SIZE) applyTextSize(URL_TEXT_SIZE);
 applyPersistedContrast(CONTRAST_KEY);
+// Presentation mode, the same way: a reload during a shared screen never flashes a figure.
+applyPersistedPresentationMode();
 
 // The same no-flash boot, for the language. `LocaleProvider` sets `lang`/`dir` in an
 // effect, which is one paint too late: between first paint and that effect the page is

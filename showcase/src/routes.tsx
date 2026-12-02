@@ -1152,6 +1152,8 @@ export const GROUPS: ShowcaseGroup[] = [
           "isQueryUnready",
           "describeApiFailure",
           "useDescribeApiFailure",
+          "createUndoJournal",
+          "useUndoRedo",
         ],
         Body: () => (
           <>
@@ -1668,6 +1670,7 @@ export const GROUPS: ShowcaseGroup[] = [
           "DateFormatSetting",
           "dateFormatterFor",
           "formatDateWithPreference",
+          "createDateFormatStore",
         ],
         Body: () => (
           <>
@@ -2049,6 +2052,9 @@ export const GROUPS: ShowcaseGroup[] = [
           "useHotkey",
           "saveBlob",
           "filenameFromDisposition",
+          "downloadCsv",
+          "toCsv",
+          "csvDialect",
         ],
         Body: () => (
           <>
@@ -2114,6 +2120,7 @@ export const GROUPS: ShowcaseGroup[] = [
           "Delta",
           "Tone",
           "toneTextClass",
+          "createPresentationModeStore",
         ],
         Body: () => (
           <>
@@ -2130,7 +2137,19 @@ export const GROUPS: ShowcaseGroup[] = [
         blurb:
           "A value, a tab and an open dialog kept in the address, so a reload keeps them and Back undoes them: the search-param hooks and the dialog that opens from a link.",
         icon: Bookmark,
-        components: ["useSearchParamState", "useTabParam", "useDialogParam", "Modal", "useSearchParamsState"],
+        components: [
+          "useSearchParamState",
+          "useTabParam",
+          "useDialogParam",
+          "Modal",
+          "useSearchParamsState",
+          "useRememberedSearchParams",
+          "forgetRememberedSearchParams",
+          "useLeaveGuard",
+          "useUnsavedGuard",
+          "useDirtyReport",
+          "warnBeforeUnload",
+        ],
         Body: () => (
           <>
             <UrlStateDemo />
@@ -2198,6 +2217,10 @@ export const GROUPS: ShowcaseGroup[] = [
           "parseChangelogItem",
           "changelogSectionKey",
           "groupByScope",
+          "WhatsNewDialog",
+          "whatsNewNeedsReleases",
+          "compareVersions",
+          "releasesSince",
         ],
         Body: () => <ReleaseNotesPage />,
       },
