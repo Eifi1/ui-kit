@@ -1573,6 +1573,57 @@ Italian and Spanish `many`) from each `key_other`, so a catalogue written with E
 `_one`/`_other` never falls back to another language for a million. `languageOptions` feeds `LanguageMenu` (which draws `fi fi-<country>` — the app loads
 the flag CSS) and `LanguageSetting` (a native select: names only).
 
+### The i18n bootstrap
+
+The start every app wrote around the registry, once (0.68). Its framework-free half is in the
+main barrel: `createAppLanguages({ offered, storageKey, fallback?, legacyKeys? })` decides an
+app's languages once and answers `resolve(...tags)`, `tagOf(code)`, `options` (the switchers'
+rows), `stored()` / `remember(code)` / `forget()` (this device's pick, through the guarded
+storage helpers; an old spelling such as `de` is written back as `de-CH`, a legacy key moved
+over once), `start({ account, browser })` (H5's order, with the source that decided it) and
+`syncHtmlLang(code)`.
+
+The i18next half is its own entry, `@eifi1/ui-kit/i18next`, with i18next and react-i18next
+optional peers of it alone:
+
+```tsx
+import i18n from "i18next";
+import { createAppLanguages } from "@eifi1/ui-kit";
+import { createI18nextBootstrap } from "@eifi1/ui-kit/i18next";
+import { uiKitLabelsDeCh } from "@eifi1/ui-kit/i18n/de-CH";
+import deCH from "./locales/de-CH.json";
+
+export const languages = createAppLanguages({ offered: ["de-CH", "en", "fr", "it"], storageKey: "myapp-lang" });
+const FETCHED = import.meta.glob<{ default: Record<string, unknown> }>(["./locales/*.json", "!./locales/de-CH.json"]);
+
+export const { init, changeLanguage, followAccount, useLanguage, useLocale, useKitLabels, usePickLanguage } =
+  createI18nextBootstrap({
+    i18n,
+    languages,
+    bundled: deCH, // the fallback, compiled in; leave out to fetch it like the others
+    load: (code) => FETCHED[`./locales/${code}.json`]?.().then((m) => m.default),
+    kitLabels: uiKitLabelsDeCh(), // the kit's fallback words, compiled in (primeUiKitLabels)
+    account: () => useAuth.getState().user?.locale,
+  });
+
+await init(); // before the first render
+<UiKitProvider labels={useKitLabels()} locale={useLocale()}>…</UiKitProvider>
+const pick = usePickLanguage({ account: user ? (user.locale ?? null) : undefined, save, isDemo });
+```
+
+A switch fetches the app's catalogue and the kit's together, then changes the language;
+`<html lang>` follows i18next's `languageChanged`; every catalogue is registered through
+`withAllPlurals`. `init` starts in the fallback when the reader's language cannot be fetched.
+Without `load`, an i18next backend plugin loads the catalogues (`i18n.loadLanguages` before
+the switch). `parts` and `withWords(part, import(page))` fetch words only some pages use with
+those pages; a part asked for during a switch holds it until the part is in. `followAccount`
+applies the account's language where the device has no pick; `changeLanguage(code)` shows a
+language without choosing it (`{ remember: true }` for a reader's pick without an account);
+`usePickLanguage` remembers it and saves it to a signed-in, non-demo account. Creating the
+bootstrap joins the device settings: a reset forgets the pick and shows what a new device
+starts in. The hooks read the instance the tree renders under (`useTranslation`), so a test's
+own `I18nextProvider` instance is the one they see.
+
 ### The worked example
 
 `showcase/src/i18n/` runs the whole showcase in seven locales — English, German, French,
