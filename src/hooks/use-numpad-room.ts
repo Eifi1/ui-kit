@@ -146,7 +146,88 @@ export function usePutAwayOnHide(active: boolean, onHide: () => void): void {
     const onVisibility = () => {
       if (document.visibilityState === "hidden") latest.current();
     };
+    // 0.67.1: `pagehide` and `freeze` too, which a backgrounded PWA may get where the
+    // visibility change is late or missing.
+    const onLeave = () => latest.current();
     document.addEventListener("visibilitychange", onVisibility);
-    return () => document.removeEventListener("visibilitychange", onVisibility);
+    document.addEventListener("freeze", onLeave);
+    window.addEventListener("pagehide", onLeave);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      document.removeEventListener("freeze", onLeave);
+      window.removeEventListener("pagehide", onLeave);
+    };
   }, [active]);
+}
+
+/* ── No focus handed back on return (0.67.1, keksdose live #544 rework) ──────────── */
+
+/** The mark a pad's host field carries on a touch device (`data-numpad-host`). */
+export const NUMPAD_HOST = "data-numpad-host";
+/** How long after the app comes back a focus nobody touched counts as handed back. */
+const RETURN_WINDOW_MS = 1500;
+
+let installed = false;
+let hiddenAt = Number.NEGATIVE_INFINITY;
+let returnedAt = Number.NEGATIVE_INFINITY;
+let touchedAt = Number.NEGATIVE_INFINITY;
+const now = () => (typeof performance === "undefined" ? Date.now() : performance.now());
+
+function cameBack(): void {
+  returnedAt = now();
+  // A field that never lost its focus (the put-away did not hold): let it go now, before
+  // Android raises its keyboard over a pad that reopens on it.
+  const active = document.activeElement;
+  if (active instanceof HTMLElement && active.hasAttribute(NUMPAD_HOST)) active.blur();
+}
+
+/** The listeners behind {@link refusesReturnFocus}, installed once, on first use. */
+export function watchReturns(): void {
+  if (installed || typeof document === "undefined" || typeof window === "undefined") return;
+  installed = true;
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      if (document.visibilityState === "hidden") hiddenAt = now();
+      else cameBack();
+    },
+    true,
+  );
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) cameBack();
+  });
+  // The window's focus comes back with the app too, before or after the visibility:
+  // counted only when the page was hidden since the last return.
+  window.addEventListener("focus", () => {
+    if (hiddenAt > returnedAt) cameBack();
+  });
+  const touched = () => {
+    touchedAt = now();
+  };
+  document.addEventListener("pointerdown", touched, true);
+  document.addEventListener("keydown", touched, true);
+}
+
+/**
+ * Whether a pad's host field should refuse the focus it is getting: the app is in the
+ * background, or it came back moments ago and nobody has touched the page since.
+ *
+ * keksdose live #544 (0.66.3 put the pad away when the app left — Done, which blurs the
+ * field): on Marcel's Android phone the pad was open again on return, with Gboard over it.
+ * Chrome hands the last focused field its focus back when the app returns; the field
+ * opens its pad on focus, and Chrome raises the system keyboard for a focus it restored,
+ * `inputMode="none"` notwithstanding. A focus no tap or key asked for, in the moment after
+ * the return, is that restoration: the field lets it go, and a tap opens the pad as ever.
+ */
+export function refusesReturnFocus(): boolean {
+  if (typeof document === "undefined") return false;
+  if (document.visibilityState === "hidden") return true;
+  return now() - returnedAt < RETURN_WINDOW_MS && touchedAt < returnedAt;
+}
+
+/** For tests: forget what the listeners saw (they stay installed). */
+export function resetReturnWatch(): void {
+  hiddenAt = Number.NEGATIVE_INFINITY;
+  returnedAt = Number.NEGATIVE_INFINITY;
+  touchedAt = Number.NEGATIVE_INFINITY;
 }

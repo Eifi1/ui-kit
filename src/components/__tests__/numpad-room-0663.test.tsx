@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { AmountInput } from "../amount-input";
 import { BottomSheet } from "../bottom-sheet";
@@ -7,6 +7,7 @@ import { DialogFrame } from "../dialog-frame";
 import { FullBleedDialog } from "../full-bleed-dialog";
 import { NumberInput } from "../number-input";
 import { NumberPadSheet } from "../numpad-sheet";
+import { resetReturnWatch } from "../../hooks/use-numpad-room";
 import { stubPhone } from "../../test/viewport";
 
 /**
@@ -56,6 +57,8 @@ beforeEach(() => {
   HTMLElement.prototype.scrollIntoView = vi.fn();
   visibility = "visible";
   vi.spyOn(document, "visibilityState", "get").mockImplementation(() => visibility);
+  // The return watch is module-wide: no test inherits another's comings and goings.
+  resetReturnWatch();
 });
 
 afterEach(async () => {
@@ -268,5 +271,103 @@ describe("the pad is put away when the app goes to the background (live #544)", 
     );
     setVisibility("hidden");
     expect(onClose).not.toHaveBeenCalled();
+  });
+});
+
+describe("no pad and no system keyboard on the focus Android hands back (live #544, 0.67.1)", () => {
+  // Marcel, keksdose 0.4.81 on Android Chrome: after 0.66.3's put-away the pad was open
+  // again on return, Gboard over it. Chrome gives the last focused field its focus back
+  // when the app returns, the field opens its pad on focus, and Chrome raises its own
+  // keyboard for a focus it restored. jsdom has no app switch: the focus is handed back
+  // by hand, with no tap before it.
+  beforeEach(() => {
+    stubPhone({ coarse: true, reducedMotion: true });
+    resetReturnWatch();
+  });
+
+  function Amount() {
+    const [value, setValue] = useState("");
+    return <AmountInput aria-label="Amount" value={value} onChange={setValue} />;
+  }
+
+  it("refuses a focus handed back moments after the return: the field lets it go, no pad opens", () => {
+    render(<Amount />);
+    const field = screen.getByLabelText("Amount");
+    act(() => field.focus());
+    expect(screen.getByRole("group")).toBeInTheDocument();
+    setVisibility("hidden");
+    setVisibility("visible");
+    act(() => field.focus());
+    expect(document.activeElement).not.toBe(field);
+    expect(screen.queryByRole("group")).toBeNull();
+  });
+
+  it("a tap after the return opens the pad as ever", () => {
+    render(<NumberInput aria-label="Target" value="12" onChange={noop} />);
+    const field = screen.getByLabelText("Target");
+    setVisibility("hidden");
+    setVisibility("visible");
+    fireEvent.pointerDown(field);
+    act(() => field.focus());
+    expect(document.activeElement).toBe(field);
+    expect(screen.getByRole("group")).toBeInTheDocument();
+  });
+
+  it("lets go of a field that kept its focus through the trip, before the pad reopens on it", () => {
+    render(<Amount />);
+    const field = screen.getByLabelText("Amount");
+    fireEvent.pointerDown(field);
+    act(() => field.focus());
+    expect(screen.getByRole("group")).toBeInTheDocument();
+    // The put-away did not hold (the case on Marcel's phone): the field still has the
+    // focus when the page says it is visible again.
+    act(() => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    expect(document.activeElement).not.toBe(field);
+    expect(screen.queryByRole("group")).toBeNull();
+
+    // The window's focus coming back after a hidden spell counts as the return too, where
+    // the visibility change comes late: here the page is visible again before it says so.
+    setVisibility("hidden");
+    visibility = "visible";
+    fireEvent.pointerDown(field);
+    act(() => field.focus());
+    expect(document.activeElement).toBe(field);
+    act(() => {
+      window.dispatchEvent(new Event("focus"));
+    });
+    expect(document.activeElement).not.toBe(field);
+  });
+
+  it("refuses a focus while the app is in the background", () => {
+    render(<Amount />);
+    const field = screen.getByLabelText("Amount");
+    setVisibility("hidden");
+    act(() => field.focus());
+    expect(document.activeElement).not.toBe(field);
+    expect(screen.queryByRole("group")).toBeNull();
+  });
+
+  it("puts the pad away on pagehide and freeze too", () => {
+    for (const leave of [
+      () => window.dispatchEvent(new Event("pagehide")),
+      () => document.dispatchEvent(new Event("freeze")),
+    ]) {
+      render(<Amount />);
+      const field = screen.getByLabelText("Amount");
+      fireEvent.pointerDown(field);
+      act(() => field.focus());
+      expect(screen.getByRole("group")).toBeInTheDocument();
+      act(leave);
+      expect(document.activeElement).not.toBe(field);
+      expect(screen.queryByRole("group")).toBeNull();
+      cleanup();
+    }
+  });
+
+  it("marks the field as a pad's host on a touch device only", () => {
+    render(<Amount />);
+    expect(screen.getByLabelText("Amount")).toHaveAttribute("data-numpad-host");
   });
 });
