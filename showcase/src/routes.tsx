@@ -2276,7 +2276,7 @@ export const GROUPS: ShowcaseGroup[] = [
         blurb:
           "The throwaway demo account: its settings, the gate's checks in order, the refusals and their codes, the read-only rule and its one lifetime. And the local-only switch for role and plan.",
         icon: FlaskConical,
-        serverModules: ["demo", "dev_switch"],
+        serverModules: ["demo", "dev_switch", "dev_switch.router"],
       }),
       serverPage({
         slug: "server-billing",
@@ -2326,9 +2326,32 @@ export const GROUPS: ShowcaseGroup[] = [
         title: "Limits, errors, CORS & sync",
         short: "Limits",
         blurb:
-          "The sliding-window rate limiter and whose address it counts, every kit refusal answered with its contract status, CORS for a few extra origins, the scheduler's token on job routes, and local-first sync: the latest edit wins, refusals per change. And the dependency audit every backend's gate runs.",
+          "The sliding-window rate limiter and whose address it counts, every kit refusal answered with its contract status, CORS for a few extra origins, the scheduler's token on job routes, and local-first sync: the latest edit wins, refusals per change. And the dependency audit every backend's gate runs, and the local Dependabot its pre-push hook runs.",
         icon: ShieldAlert,
-        serverModules: ["limiter", "errors", "cors", "jobs", "sync", "dependency_audit"],
+        serverModules: ["limiter", "errors", "cors", "jobs", "sync", "dependency_audit", "dependency_check"],
+      }),
+      // Round A of the kit inventory (server-kit 0.33): what every backend wrote around its
+      // FastAPI app — the routes built once, the database and its unit of work, the drift
+      // check, the test plugin and the local setup, the version and health routes, the
+      // request log.
+      serverPage({
+        slug: "server-app",
+        title: "App, database & health",
+        short: "App",
+        blurb:
+          "The routes built once and quickly, the database with one unit of work per request and the work owed after its commit, the schema checked against the models at boot, a test database per worker and the local one set up once. And the running version with its changelog and health, and one log line per request.",
+        icon: Server,
+        serverModules: [
+          "app_routes",
+          "database",
+          "database.dependencies",
+          "database.schema",
+          "database.testing",
+          "database.local_setup",
+          "version",
+          "version.router",
+          "request_log",
+        ],
       }),
       serverPage({
         slug: "server-translation-review",

@@ -578,7 +578,13 @@ export const fr: Dictionary = {
       title: "Limites, erreurs, CORS et synchronisation",
       short: "Limites",
       blurb:
-        "Le limiteur de débit à fenêtre glissante et à qui appartient l’adresse qu’il compte, chaque refus du kit renvoyé avec le statut de son contrat, CORS pour quelques origines supplémentaires, le jeton du planificateur sur les routes de tâches, et la synchronisation local-first : la modification la plus récente l’emporte, refus par modification. Et l’audit des dépendances que lance la vérification de chaque backend.",
+        "Le limiteur de débit à fenêtre glissante et à qui appartient l’adresse qu’il compte, chaque refus du kit renvoyé avec le statut de son contrat, CORS pour quelques origines supplémentaires, le jeton du planificateur sur les routes de tâches, et la synchronisation local-first : la modification la plus récente l’emporte, refus par modification. Et l’audit des dépendances que lance la vérification de chaque backend, et le Dependabot local que lance son hook pre-push.",
+    },
+    "server-app": {
+      title: "App, base de données et santé",
+      short: "App",
+      blurb:
+        "Les routes construites une fois et vite, la base de données avec une unité de travail par requête et le travail dû après son commit, le schéma vérifié contre les modèles au démarrage, une base de test par worker et la base locale configurée une fois. Et la version en cours avec son journal des modifications et son état de santé, et une ligne de log par requête.",
     },
     "server-translation-review": {
       title: "Relecture des traductions",
@@ -1337,6 +1343,18 @@ export const fr: Dictionary = {
       "associer les erreurs du kit aux statuts HTTP",
       "autoriser une origine CORS supplémentaire",
       "réponse d’erreur avec un code",
+    ],
+    "server-app": [
+      "construire les routes une fois au démarrage",
+      "démarrage à froid plus rapide",
+      "une session de base de données par requête",
+      "valider ou annuler le travail de la requête",
+      "envoyer un e-mail après le commit",
+      "vérifier le schéma contre les modèles au démarrage",
+      "une base de test par worker pytest",
+      "configurer le Postgres local",
+      "route de version et de santé",
+      "une ligne de log par requête",
     ],
     "server-translation-review": [
       "relire les traductions via l’API",

@@ -110,6 +110,7 @@ export type PageSlug =
   | "server-notifications"
   | "server-feedback"
   | "server-limits"
+  | "server-app"
   | "server-translation-review";
 
 export interface Dictionary {

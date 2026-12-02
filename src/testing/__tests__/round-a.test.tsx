@@ -85,6 +85,30 @@ describe("mockApi", () => {
     await expect(api.get("/things")).resolves.toBe("real");
   });
 
+  it("stubs request(config) where the client has one — the kit's accounts client sends through it (0.67.1)", async () => {
+    const api = { ...client(), request: async (..._args: unknown[]) => "real" };
+    const mock = mockApi(api, {
+      "GET /me": { id: 7 },
+      "POST /auth/login": ({ body }: { body?: unknown }) => ({ got: body }),
+    });
+    await expect(api.request({ url: "/me" })).resolves.toMatchObject({ data: { id: 7 } });
+    await expect(api.request({ method: "post", url: "/auth/login", data: { a: 1 } })).resolves.toMatchObject({
+      data: { got: { a: 1 } },
+    });
+    await expect(api.request({ method: "delete", url: "/me" })).rejects.toThrow("No mock for DELETE /me");
+    expect(mock.calls).toEqual([
+      { method: "GET", url: "/me" },
+      { method: "POST", url: "/auth/login", body: { a: 1 } },
+      { method: "DELETE", url: "/me" },
+    ]);
+    mock.restore();
+    await expect(api.request({ url: "/me" })).resolves.toBe("real");
+    // A client without request() gets none.
+    const plain = client();
+    mockApi(plain, {});
+    expect("request" in plain).toBe(false);
+  });
+
   it("rejects with an Error, answers headers through MockResponse, and a function from the request", async () => {
     const api = client();
     const failure = new Error("boom");

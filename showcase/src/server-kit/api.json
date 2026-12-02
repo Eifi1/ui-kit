@@ -1,7 +1,7 @@
 {
   "format": "eifi1-server-kit-api",
   "version": 1,
-  "kit_version": "0.32.0",
+  "kit_version": "0.33.0",
   "modules": [
     {
       "name": "eifi1_server_kit.auth",
@@ -4021,7 +4021,7 @@
     {
       "name": "eifi1_server_kit.auth.router",
       "summary": "The account routes as router factories: ``auth_router(AuthDeps(...))`` and ``invitations_admin_router(...)``.",
-      "doc": "The account routes as router factories: ``auth_router(AuthDeps(...))`` and\n``invitations_admin_router(...)``.\n\nLayer 2 (``docs/auth-harmonization.md`` §12.3 in ``Eifi1/ui-kit``; the pattern of\n:func:`eifi1_server_kit.feedback.router.feedback_router`), behind the ``fastapi`` extra, and\nthe passkey routes behind the ``passkeys`` extra too; with a ``two_factor`` store and a\n``secret_seal`` (0.32, keksdose's KG-1), the two-factor routes. The app passes its stores as\ndependencies on the request's session, its signer, hasher and mailer, its policy, its hooks\ndependency, and the schema subclasses it extends; and includes the routers as its own::\n\n    deps = AuthDeps(\n        users=user_store, sessions=session_store, tokens=token_store, invitations=invitation_store,\n        log=admin_log, after_commit=after_commit, hooks=account_hooks,\n        signer=jwt_signer, hasher=bcrypt_hasher, mailer=mailer, mail_backend=settings.mail_backend,\n        policy=AccountPolicy(app=\"staunlabor\", app_name=\"Staunlabor\", contact=\"support@staunlabor.app\",\n                             links=AccountLinks(base_url=settings.app_base_url)),\n        passkeys=passkey_store, relying_party=RelyingParty(rp_id=..., rp_name=\"Staunlabor\", origins=(...,)),\n        client_address=caller_address,\n    )\n    app.include_router(auth_router(deps), prefix=\"/api/v1\")\n    app.include_router(invitations_admin_router(deps), prefix=\"/api/v1\")\n    app.state.auth_limiters = AuthLimiters()\n    install_contract_error_handlers(app)\n\n**One** :func:`current_user` **for every router** (§12.3): the dependency the account routes\ncheck the bearer with — the token, its session row, the cut-off, the account active, the\napp's ``bind`` — so ``FeedbackDeps.actor`` and ``TranslationReviewDeps.reviewer`` map that\nuser instead of checking a bearer a second time. :func:`admin_guard` is built on it. Both are\nthe same callables for the same ``deps`` however often they are asked for, so FastAPI runs\neach once per request.\n\n**The router raises no** ``HTTPException``: every refusal is a coded kit refusal (§12.5 item\n3), answered by :func:`~eifi1_server_kit.errors.install_contract_error_handlers`; a signed-in\nroute answers ``401`` only about the session, never for a wrong input. The limits are the\napp's :class:`~eifi1_server_kit.auth.AuthLimiters` on ``app.state.auth_limiters``, each window\nkeyed by the app's ``client_address`` (its ``client_ip`` with ``vouched_hops``).\n\nNo ``from __future__ import annotations`` here, on purpose: the endpoints' parameter types\nare the app's models, closed over in the factory, and FastAPI cannot resolve a string\nannotation that names a local.",
+      "doc": "The account routes as router factories: ``auth_router(AuthDeps(...))`` and\n``invitations_admin_router(...)``.\n\nLayer 2 (``docs/auth-harmonization.md`` §12.3 in ``Eifi1/ui-kit``; the pattern of\n:func:`eifi1_server_kit.feedback.router.feedback_router`), behind the ``fastapi`` extra, and\nthe passkey routes behind the ``passkeys`` extra too; with a ``two_factor`` store and a\n``secret_seal`` (0.32, keksdose's KG-1), the two-factor routes. The app passes its stores as\ndependencies on the request's session, its signer, hasher and mailer, its policy, its hooks\ndependency, and the schema subclasses it extends; and includes the routers as its own::\n\n    deps = AuthDeps(\n        users=user_store, sessions=session_store, tokens=token_store, invitations=invitation_store,\n        log=admin_log, after_commit=after_commit, hooks=account_hooks,\n        signer=jwt_signer, hasher=bcrypt_hasher, mailer=mailer, mail_backend=settings.mail_backend,\n        policy=AccountPolicy(app=\"staunlabor\", app_name=\"Staunlabor\", contact=\"support@staunlabor.app\",\n                             links=AccountLinks(base_url=settings.app_base_url)),\n        passkeys=passkey_store, relying_party=RelyingParty(rp_id=..., rp_name=\"Staunlabor\", origins=(...,)),\n        client_address=caller_address,\n    )\n    app.include_router(auth_router(deps), prefix=\"/api/v1\")\n    app.include_router(invitations_admin_router(deps), prefix=\"/api/v1\")\n    app.state.auth_limiters = AuthLimiters()\n    install_contract_error_handlers(app)\n\n**One** :func:`current_user` **for every router** (§12.3): the dependency the account routes\ncheck the bearer with — the token, its session row, the cut-off, the account active, the\napp's ``bind`` — so ``FeedbackDeps.actor`` and ``TranslationReviewDeps.reviewer`` map that\nuser instead of checking a bearer a second time. :func:`admin_guard` is built on it. Both are\nthe same callables for the same ``deps`` however often they are asked for, so FastAPI runs\neach once per request.\n\n**The router raises no** ``HTTPException``: every refusal is a coded kit refusal (§12.5 item\n3), answered by :func:`~eifi1_server_kit.errors.install_contract_error_handlers`; a signed-in\nroute answers ``401`` only about the session, never for a wrong input. The limits are the\napp's :class:`~eifi1_server_kit.auth.AuthLimiters` on ``app.state.auth_limiters``, each window\nkeyed by the app's ``client_address`` (the kit's ``limiter.caller_address`` since 0.33).\n\nNo ``from __future__ import annotations`` here, on purpose: the endpoints' parameter types\nare the app's models, closed over in the factory, and FastAPI cannot resolve a string\nannotation that names a local.",
       "contract": {
         "doc": "docs/auth-harmonization.md",
         "section": "§12",
@@ -4377,7 +4377,7 @@
           "name": "peer_address",
           "kind": "function",
           "signature": "peer_address(request: Request) -> str",
-          "doc": "The TCP peer: ``AuthDeps.client_address``'s default, right only for a process no proxy\nfronts. Behind one, pass the app's own ``client_ip(…, trusted_hops=vouched_hops(…))``."
+          "doc": "The TCP peer: ``AuthDeps.client_address``'s default, right only for a process no proxy\nfronts. Behind one, pass the kit's\n:func:`~eifi1_server_kit.limiter.caller_address` (0.33): ``caller_address(get_settings,\nedge_header=\"x-<app>-edge\")``, the app's :class:`~eifi1_server_kit.limiter.EdgeSettings`\nread at every request."
         }
       ]
     },
@@ -5088,7 +5088,7 @@
           "name": "SqlAfterCommit",
           "kind": "class",
           "signature": "class SqlAfterCommit",
-          "doc": ":class:`~eifi1_server_kit.auth.ports.AfterCommit` on an ``AsyncSession``\n(Kurvenschmiede's ``send_after_commit``, keksdose's object purge).\n\nThe work waits on the session's ``info``, and an ``after_commit`` listener runs it from\ninside the commit's greenlet, so every writer that commits (the request's unit of work,\na kit router under it, :meth:`commit_now`) runs it with no step of its own to forget. A\nrollback, or a session closed uncommitted, drops it; a savepoint's release is no commit\nand runs nothing. Each item runs on its own: one that raises is logged and the rest run.\n\nThe work runs after the commit, when the session must not be used for SQL: a mail is\nrendered whole before it is queued, a purge knows its keys.",
+          "doc": ":class:`~eifi1_server_kit.auth.ports.AfterCommit` on an ``AsyncSession``\n(Kurvenschmiede's ``send_after_commit``, keksdose's object purge).\n\nThe work is owed on the session (:func:`eifi1_server_kit.database.owe`, 0.33), so every\nwriter that commits (the request's unit of work, a kit router under it, :meth:`commit_now`)\nruns it from inside the commit's greenlet, with no step of its own to forget. A rollback,\na failed commit or a session closed uncommitted drops it; so does the rollback of a\nsavepoint it was queued in (0.33: before, it ran at the outer commit all the same, for a\nwrite that did not happen), while work queued before that savepoint still runs. A\nsavepoint's release is no commit and runs nothing. Each item runs on its own: one that\nraises is logged and the rest run.\n\nThe work runs after the commit, when the session must not be used for SQL: a mail is\nrendered whole before it is queued, a purge knows its keys.",
           "methods": [
             {
               "name": "__init__",
@@ -9270,7 +9270,7 @@
     {
       "name": "eifi1_server_kit.settings",
       "summary": "Settings on the server: one rule for every settings body, the account's language, and the app's secrets at start.",
-      "doc": "Settings on the server: one rule for every settings body, the account's language, and the\napp's secrets at start.\n\n``docs/settings-harmonization.md`` §6 in ``Eifi1/ui-kit``. Two things every app's settings\nendpoints share; the endpoints themselves, their models and their columns stay in the app.\n\n**One PATCH rule** (§6.1). Every settings write body — ``PATCH /auth/me``, kastlan's\n``PATCH /company/settings``, keksdose's ``PUT /push/settings`` and ``/push/preferences`` —\nfollows the same five rules, whatever its verb: the rule is about the BODY, so keksdose's\npush writes stay PUT and still follow it.\n\n1. an omitted field keeps its value;\n2. an explicit ``null`` clears a nullable field — back to \"not set\", or to the field's\n   default;\n3. an explicit ``null`` on a field that can't be empty is a 422, never a silent skip;\n4. unknown fields are a 422 (``extra=\"forbid\"``), so a typo is not a silent no-op;\n5. the answer is the whole resource after the change, so the client replaces its copy\n   instead of merging.\n\n:func:`apply_patch` is rules 1–3 over a Pydantic model's ``model_fields_set`` — the one\nplace that tells \"left out\" from \"sent as null\" — and refuses a model that would break\nrule 4. Rule 5 is the endpoint's ``response_model``. The three apps each had their own\nreading of ``null`` before (keksdose's push preferences dropped it, its push settings\nkept the old cadence, kastlan skipped it on a required field, Kurvenschmiede refused it),\nwhich is why it is code now and not a convention.\n\n**The account's language** (§6.2). The account holds ONE ``locale``, canonical, from the\napp's offered languages: :func:`canonical_locale` replaces keksdose's\n``canonical_locale``, kastlan's ``normalize_lang`` and Kurvenschmiede's ``LanguageIn``.\n:func:`parse_accept_language` reads a browser's header for a mail to someone without an\naccount; for everyone with one, mails and pushes use the account's locale and the server\nnever guesses from the request. ``ProfileUpdate`` takes the app's offered languages through\nits ``offered_locales`` knob, or :func:`profile_update_model` builds that class in one call.\n\n**The app's secrets at start** (0.21, the kastlan reuse audit's proposal 11). Each app\nchecks its signing secret and its keys when it starts and refuses to start in production\non a weak one: :func:`secret_problems` is that check — not set, a placeholder (keksdose's\n``change[-_]?me`` rule, :data:`PLACEHOLDER_SECRET`), too short (:data:`MIN_SECRET_LENGTH`).\nWhat follows from a problem — fatal in production, a warning on a laptop — stays the app's.",
+      "doc": "Settings on the server: one rule for every settings body, the account's language, and the\napp's secrets at start.\n\n``docs/settings-harmonization.md`` §6 in ``Eifi1/ui-kit``. Two things every app's settings\nendpoints share; the endpoints themselves, their models and their columns stay in the app.\n\n**One PATCH rule** (§6.1). Every settings write body — ``PATCH /auth/me``, kastlan's\n``PATCH /company/settings``, keksdose's ``PUT /push/settings`` and ``/push/preferences`` —\nfollows the same five rules, whatever its verb: the rule is about the BODY, so keksdose's\npush writes stay PUT and still follow it.\n\n1. an omitted field keeps its value;\n2. an explicit ``null`` clears a nullable field — back to \"not set\", or to the field's\n   default;\n3. an explicit ``null`` on a field that can't be empty is a 422, never a silent skip;\n4. unknown fields are a 422 (``extra=\"forbid\"``), so a typo is not a silent no-op;\n5. the answer is the whole resource after the change, so the client replaces its copy\n   instead of merging.\n\n:func:`apply_patch` is rules 1–3 over a Pydantic model's ``model_fields_set`` — the one\nplace that tells \"left out\" from \"sent as null\" — and refuses a model that would break\nrule 4. Rule 5 is the endpoint's ``response_model``. The three apps each had their own\nreading of ``null`` before (keksdose's push preferences dropped it, its push settings\nkept the old cadence, kastlan skipped it on a required field, Kurvenschmiede refused it),\nwhich is why it is code now and not a convention.\n\n**The account's language** (§6.2). The account holds ONE ``locale``, canonical, from the\napp's offered languages: :func:`canonical_locale` replaces keksdose's\n``canonical_locale``, kastlan's ``normalize_lang`` and Kurvenschmiede's ``LanguageIn``.\n:func:`parse_accept_language` reads a browser's header for a mail to someone without an\naccount; for everyone with one, mails and pushes use the account's locale and the server\nnever guesses from the request. ``ProfileUpdate`` takes the app's offered languages through\nits ``offered_locales`` knob, or :func:`profile_update_model` builds that class in one call.\n\n**The app's secrets at start** (0.21, the kastlan reuse audit's proposal 11). Each app\nchecks its signing secret and its keys when it starts and refuses to start in production\non a weak one: :func:`secret_problems` is that check — not set, a placeholder (keksdose's\n``change[-_]?me`` rule, :data:`PLACEHOLDER_SECRET`), too short (:data:`MIN_SECRET_LENGTH`).\nWhat follows from a problem — fatal in production, a warning on a laptop — stays the app's.\n\n**The startup gate** (0.33, round A of the kit inventory A5). Every app then wrapped that list\nby hand in the same three steps — Kurvenschmiede ``main.verify_deployment``, Staunlabor\n``main.check_deployment``, kastlan ``config.validate_security``, keksdose ``main.lifespan``:\ncollect the problems, refuse to start a deployment on any of them, and only warn on a laptop.\n:func:`check_startup` is those steps, :func:`is_deployed` the \"is this a deployment\" every\none of them asked (Staunlabor's rule: served from an origin the internet can reach, or run by\nCloud Run — both signals fail towards \"deployed\"), and :func:`distinct_secrets_problems`\nkastlan's \"the seal key is not the JWT secret\". Which checks an app runs stays its own: the\nrules differ per app, and the kit's checks are pieces of the list (:func:`secret_problems`,\n``auth.passkeys.rp_id_fits``), not a rule set.",
       "contract": {
         "doc": "docs/settings-harmonization.md",
         "section": "§6",
@@ -9284,6 +9284,12 @@
         ]
       },
       "members": [
+        {
+          "name": "CLOUD_RUN_VARIABLES",
+          "kind": "constant",
+          "signature": "CLOUD_RUN_VARIABLES = (\"K_SERVICE\", \"CLOUD_RUN_JOB\")",
+          "doc": "What Cloud Run sets in every service's container (``K_SERVICE``) and every job's\n(``CLOUD_RUN_JOB``): either one present, the process is a deployment whatever its URL says."
+        },
         {
           "name": "MIN_SECRET_LENGTH",
           "kind": "constant",
@@ -9318,6 +9324,19 @@
           ]
         },
         {
+          "name": "StartupRefusedError",
+          "kind": "class",
+          "signature": "class StartupRefusedError(RuntimeError)",
+          "doc": "A deployment refused at start (:func:`check_startup`): ``problems`` are the sentences,\nthe message is \"Refusing to start a deployment: \" and them, joined. A ``RuntimeError``, as\nthe apps raised by hand, so a test that expects one passes unchanged.",
+          "methods": [
+            {
+              "name": "__init__",
+              "signature": "__init__(problems: Sequence[str]) -> None",
+              "doc": ""
+            }
+          ]
+        },
+        {
           "name": "apply_patch",
           "kind": "function",
           "signature": "apply_patch(obj: object | None, update: BaseModel, *, not_nullable: Iterable[str], defaults: Mapping[str, object] | None = None, skip: Iterable[str] = ()) -> dict[str, object]",
@@ -9328,6 +9347,24 @@
           "kind": "function",
           "signature": "canonical_locale(tag: str | None, offered: Sequence[str]) -> str | None",
           "doc": "The app's own spelling of ``tag`` from ``offered``, or ``None`` (§6.2).\n\n* **Case and ``_`` normalised**: ``de_ch`` and ``DE-ch`` are ``de-CH``, ``EN`` is\n  ``en``; the answer is the offered tag exactly as the app writes it, because every\n  client compares the stored string to its own language code.\n* **An offered tag matches exactly**; otherwise **the language's offered tag**: ``de``,\n  ``de-DE`` and Kurvenschmiede's retired ``de-informal`` are all the offered ``de-CH``\n  (there is one German), ``fr-CH`` is ``fr``. With two offered tags of one language,\n  the first in ``offered`` wins.\n* **Anything else is** ``None``: a language the app does not offer, an empty value, or\n  a string that is no language tag at all. ``PATCH /auth/me`` answers it with a 422\n  (``ProfileUpdate.offered_locales``); a reader of a stored value falls back to the\n  app's default.\n\n``offered`` is the app's languages in its menu's order — kastlan's ``UI_LANGUAGES``,\nKurvenschmiede's seven codes. Lifted from keksdose ``domain/server_text.py``\n(``canonical_locale``), kastlan ``domain/i18n.py`` (``normalize_lang``) and\nKurvenschmiede ``domain/languages.py`` (``LanguageIn``), which each did half of this."
+        },
+        {
+          "name": "check_startup",
+          "kind": "function",
+          "signature": "check_startup(problems: Sequence[str], *, deployed: bool, log: logging.Logger | None = None) -> None",
+          "doc": "Refuse to start a deployment anybody could take over; on a laptop, say so (0.33)::\n\n    def check_deployment(settings: Settings) -> None:\n        deployed = is_deployed(settings.app_base_url)\n        problems = secret_problems(settings.jwt_secret, name=\"STAUNLABOR_JWT_SECRET\")\n        if not rp_id_fits(settings.webauthn_rp_id, settings.app_base_url):\n            problems.append(\"STAUNLABOR_WEBAUTHN_RP_ID is neither the site's host nor a suffix of it\")\n        if deployed:  # what only a deployment needs\n            problems += secret_problems(settings.jobs_token, name=\"STAUNLABOR_JOBS_TOKEN\")\n        check_startup(problems, deployed=deployed)\n\n* **deployed**, any problem — :class:`StartupRefusedError`, every sentence in one message,\n  so the operator fixes them in one round;\n* **not deployed** — each problem one WARNING, ``\"<problem>. Development only.\"``, on\n  ``log`` (the kit's ``eifi1_server_kit.settings`` unless given): a fresh checkout must\n  boot with nothing configured, and say what a deployment would refuse.\n\nThe list is the app's: :func:`secret_problems`, :func:`distinct_secrets_problems`,\n``auth.passkeys.rp_id_fits``, and its own sentences. A sentence names the variable to fix\nand never a secret's value."
+        },
+        {
+          "name": "distinct_secrets_problems",
+          "kind": "function",
+          "signature": "distinct_secrets_problems(secrets: Mapping[str, str | SecretStr | None]) -> list[str]",
+          "doc": "Each pair of secrets that are the same, as sentences for the startup log; ``[]`` when\nevery one is its own (kastlan ``validate_security``'s \"the seal key is the JWT secret\")::\n\n    problems += distinct_secrets_problems({\n        \"KASTLAN_JWT_SECRET\": s.jwt_secret,\n        \"KASTLAN_TOTP_SEAL_KEY\": s.totp_seal_key,\n    })\n\nTwo jobs on one key tie them together: rotating the signing key would lock every sealed\nsecond factor, and whoever learns one holds both. Surrounding whitespace is not counted,\nand an unset secret is no pair (:func:`secret_problems` says it is unset). Named in the\nmapping's order; the values are never in a sentence."
+        },
+        {
+          "name": "is_deployed",
+          "kind": "function",
+          "signature": "is_deployed(app_base_url: str, *, environ: Mapping[str, str] | None = None) -> bool",
+          "doc": "Is this instance a deployment — served from an origin the internet can reach, or run by\nCloud Run? (Staunlabor's ``Settings.deployed``, 0.33)::\n\n    deployed = is_deployed(settings.app_base_url) or settings.deployment is Deployment.PRODUCTION\n\n* **Cloud Run** — :data:`CLOUD_RUN_VARIABLES` in ``environ`` (the process's own unless\n  given): a service or a job there is a deployment, whatever its URL;\n* **the origin** — not :func:`~eifi1_server_kit.dev_switch.origin_is_local`: a public host,\n  and anything unreadable. ``localhost``, a ``.local`` or ``.test`` name and a private\n  address (a phone on the desk opening the dev server over the LAN) are a laptop.\n\nBoth signals fail towards \"deployed\", so an instance that forgot a variable is still\ntreated as the one the internet reaches. An app with an explicit signal of its own\n(Kurvenschmiede's ``KURVENSCHMIEDE_DEPLOYMENT``, kastlan's ``environment``) ORs it in: a\ndeployment by either is one. Never the environment's name alone: those default to\n\"development\", and a deployment that forgot it would boot with a forgeable key."
         },
         {
           "name": "parse_accept_language",
@@ -9344,8 +9381,8 @@
         {
           "name": "secret_problems",
           "kind": "function",
-          "signature": "secret_problems(value: str | None, *, name: str = 'The secret', min_length: int = MIN_SECRET_LENGTH, placeholders: Collection[str] = ()) -> list[str]",
-          "doc": "What is wrong with a secret, as sentences for a startup log; ``[]`` when nothing is\n(keksdose ``is_placeholder_secret``, kastlan ``validate_security``)::\n\n    problems = [\n        *secret_problems(s.jwt_secret, name=\"KASTLAN_JWT_SECRET\"),\n        *secret_problems(s.totp_seal_key, name=\"KASTLAN_TOTP_SEAL_KEY\",\n                         placeholders={\"another-long-random-string-min-32-chars\"}),\n    ]\n    if problems and is_production(s):\n        raise RuntimeError(\"Refusing to start in production: \" + \"; \".join(problems))\n\n* **not set** — ``None``, empty or only whitespace (and nothing else is said);\n* **a placeholder** — :data:`PLACEHOLDER_SECRET` anywhere in it, or one of\n  ``placeholders``, the app's own public values that don't say \"change me\" (a code\n  default, a template line; copies of a template outlive its next edit). A placeholder\n  of any length is public: kastlan's ``change-me-to-a-long-random-string-min-32-chars``\n  passed its 32-character check (the reuse audit's proposal 11). Anyone who signs\n  tokens with it lets a forged ``{\"sub\": \"1\", \"role\": \"ADMIN\"}`` in;\n* **too short** — fewer than ``min_length`` characters, surrounding whitespace not\n  counted (a pasted Secret Manager payload's newline adds nothing).\n\n``name`` begins each sentence: the variable to fix (``KASTLAN_JWT_SECRET``). The value\nitself is never in one, so the list can go to any log. Whether a problem is fatal is\nthe app's: in production, refuse to start; on a laptop, a warning."
+          "signature": "secret_problems(value: str | SecretStr | None, *, name: str = 'The secret', min_length: int = MIN_SECRET_LENGTH, placeholders: Collection[str] = ()) -> list[str]",
+          "doc": "What is wrong with a secret, as sentences for a startup log; ``[]`` when nothing is\n(keksdose ``is_placeholder_secret``, kastlan ``validate_security``)::\n\n    problems = [\n        *secret_problems(s.jwt_secret, name=\"KASTLAN_JWT_SECRET\"),\n        *secret_problems(s.totp_seal_key, name=\"KASTLAN_TOTP_SEAL_KEY\",\n                         placeholders={\"another-long-random-string-min-32-chars\"}),\n    ]\n    if problems and is_production(s):\n        raise RuntimeError(\"Refusing to start in production: \" + \"; \".join(problems))\n\n* **not set** — ``None``, empty or only whitespace (and nothing else is said);\n* **a placeholder** — :data:`PLACEHOLDER_SECRET` anywhere in it, or one of\n  ``placeholders``, the app's own public values that don't say \"change me\" (a code\n  default, a template line; copies of a template outlive its next edit). A placeholder\n  of any length is public: kastlan's ``change-me-to-a-long-random-string-min-32-chars``\n  passed its 32-character check (the reuse audit's proposal 11). Anyone who signs\n  tokens with it lets a forged ``{\"sub\": \"1\", \"role\": \"ADMIN\"}`` in;\n* **too short** — fewer than ``min_length`` characters, surrounding whitespace not\n  counted (a pasted Secret Manager payload's newline adds nothing).\n\n``name`` begins each sentence: the variable to fix (``KASTLAN_JWT_SECRET``). The value\nitself is never in one, so the list can go to any log. Whether a problem is fatal is\nthe app's: in production, refuse to start; on a laptop, a warning — :func:`check_startup`\n(0.33). A ``SecretStr`` is read as its text (0.33: ``JobsSettings.jobs_token``,\n``EdgeSettings.edge_token``)."
         }
       ]
     },
@@ -9639,7 +9676,7 @@
     {
       "name": "eifi1_server_kit.dev_switch",
       "summary": "The dev switch: in local development only, a signed-in user sets their own role and plan.",
-      "doc": "The dev switch: in local development only, a signed-in user sets their own role and plan.\n\n``docs/top-bar-harmonization.md`` §2.7 and §6.1–§6.3 in ``Eifi1/ui-kit`` (§6 wins). The\nkit's ``DevSwitchers`` (role and plan, flask icon) call ``POST /dev/switch {role?, plan?}``,\nand the SERVER then enforces that role and plan, so the app behaves as it. **The route lets\na user make themselves ADMIN**, so its gate is the point of this module: it must be\nimpossible to switch on in a deployment by accident.\n\nLayer 1, like the rest of the kit: the gate, the startup check, the body, the refusals and\na validator — no route, no database. Each app writes the role and the plan its own way (the\nrecipe below and in the README).\n\n* :class:`DevSwitchSettings` — ``dev_switch_enabled: bool = False``, for the app's settings\n  to inherit (``<APP>_DEV_SWITCH_ENABLED``, set only in the local ``.env``);\n* :func:`dev_switch_enabled` — the gate: the flag AND the app's proof of a local run AND\n  not production; :func:`assert_dev_switch_safe` and :class:`DevSwitchUnsafeError` — the\n  app refuses to start with the flag set in production;\n* :func:`require_dev_switch` — a route dependency that answers 404 whenever the gate\n  doesn't hold, behind the mount;\n* :class:`DevSwitchRequest`, :class:`DevSwitchAnswer` — the wire shapes;\n* :func:`validate_dev_switch` — the app's roles and plans only (422);\n  :class:`DevSwitchError` and :class:`DevSwitchErrorCode` — the refusals.\n\n**The gate is never an environment name** (§6.1). Every app has one that says\n\"development\" where it must not be trusted:\n\n* keksdose runs a HOSTED dev deployment (``keksdose-dev`` on Cloud Run,\n  ``.github/workflows/deploy-dev.yml``), and its only environment-like setting,\n  ``metrics_environment``, defaults to ``\"dev\"`` (``infrastructure/settings.py:711``):\n  gated on it, anyone signed in on the hosted dev service could make themselves ADMIN\n  (review K-1);\n* kastlan's ``environment`` DEFAULTS to ``\"development\"``\n  (``kastlan/infrastructure/config.py:25-27``); a deployment that forgot\n  ``KASTLAN_ENVIRONMENT=production`` would mount the route (F3);\n* Kurvenschmiede's ``KURVENSCHMIEDE_DEPLOYMENT`` defaults to ``development``\n  (``backend/kurvenschmiede/infrastructure/settings.py:135``); only the image bakes in\n  ``production``, so a hand-run backend against a Cloud SQL proxy would mount it (KS 6a).\n\nSo the gate takes three things, and all three must agree: the explicit, off-by-default flag;\nthe app's own proof that this is a local run (kastlan: a loopback database host and no\n``K_SERVICE``, which Cloud Run sets; keksdose: a localhost or local-socket ``database_url``\nand no ``db_socket_dir``; KS ``is_development and is_local_database(settings)``,\n``feedback_loop.py:266``); and the app's production signal, which closes it whatever the\nother two say (kastlan ``environment == \"production\"``; keksdose\n``bool(db_socket_dir) or metrics_environment == \"prod\"``, since both its Cloud Run\nservices set ``KEKSDOSE_DB_SOCKET_DIR``; KS ``deployment is Deployment.PRODUCTION``).\n\n**The database half of that proof** is :func:`database_is_local` (0.21): a loopback host on a\nport the app's own Postgres listens on, or one of the local socket directories — never the\nhost alone, because a tunnel to a deployment's database listens on the loopback too.\n:func:`origin_is_local` (0.30) asks the other question an app's boot asks: is the site\nserved where the internet cannot reach it, so the boot checks may warn instead of refuse?\n\n**The recipe** (the kit ships no router for it, as for billing's routes; ``<APP>``,\n``is_local_run`` and ``is_production`` are the app's own, as above)::\n\n    class Settings(BaseSettings, DevSwitchSettings):  # <APP>_DEV_SWITCH_ENABLED=true in .env only\n        model_config = SettingsConfigDict(env_prefix=\"<APP>_\")\n\n    def dev_switch_on(settings: Settings) -> bool:\n        return dev_switch_enabled(\n            flag=settings.dev_switch_enabled,\n            local_run=lambda: is_local_run(settings),  # the app's proof\n            production=is_production(settings),\n        )\n\n    def create_app(settings: Settings) -> FastAPI:\n        assert_dev_switch_safe(flag=settings.dev_switch_enabled, production=is_production(settings))\n        ...\n        if dev_switch_on(settings):  # otherwise the route is absent: 404\n            app.include_router(dev_router)\n\n    dev_router = APIRouter(\n        include_in_schema=False,  # never in the OpenAPI schema\n        dependencies=[Depends(require_dev_switch(lambda: dev_switch_on(get_settings())))],\n    )\n\n    @dev_router.post(DEV_SWITCH_PATH)\n    async def dev_switch(body: DevSwitchRequest, user=Depends(get_current_user), session=Depends(db)) -> DevSwitchAnswer:\n        body = validate_dev_switch(body, roles=ROLES, plans=PLANS)  # a signed-in user, NOT require_admin\n        if body.role is not None:\n            user.role = body.role  # the app's own write, see below\n        if body.plan is not None:\n            await set_plan(session, user, body.plan, comped_until=None)  # the operator's grant, permanent\n        await session.commit()\n        return DevSwitchAnswer(role=user.role, plan=...)\n\n    @dev_router.get(DEV_SWITCH_PATH)\n    async def dev_switch_state(user=Depends(get_current_user)) -> DevSwitchAnswer:\n        return DevSwitchAnswer(role=user.role, plan=...)  # the plan in effect, billing on or off\n\n* **``GET /dev/switch`` is the client's probe** (kastlan B4): behind the same gate, it\n  answers :class:`DevSwitchAnswer` — the role and the plan in effect. A 404 means the gate\n  is shut, so the client hides ``DevSwitchers`` (``enabled={import.meta.env.DEV &&\n  answered}``) rather than drawing switchers with nothing behind them; an answer gives\n  ``currentRole`` and ``currentPlan``, which the overview can't while billing is off.\n\n* **A signed-in user only, never ADMIN** (§6.2): a switch to a lesser role must be able to\n  switch back. The kit's ``DevSwitchers`` keeps the original role in session storage and\n  offers \"Back to {role}\".\n* **The role is written in the local database** (§6.2), since every app reads it from the\n  row on each request: keksdose ``users.role``; kastlan the acting company's\n  ``user_role_assignments`` (replace the caller's roles there), then ``issue_session``;\n  Kurvenschmiede ``users.role`` on the caller's own row, directly, skipping\n  ``admin_service.set_role``'s self and last-admin refusals. What the app's own rules\n  refuse is ``DevSwitchError(DevSwitchErrorCode.DEV_SWITCH_REFUSED, …)``, a 409:\n  keksdose's demo account, Kurvenschmiede's plan for a role that has none of its own.\n* **The plan goes through the operator's grant, permanent** (§6.3): keksdose\n  ``admin_user_actions_service.set_plan(session, user, plan, comped_until=None)``, kastlan\n  ``BillingService.set_plan(company_id, plan, comped_until=None)``, Kurvenschmiede\n  ``billing_service.change_plan(…, comped_until=None, acknowledged=True)`` on the caller's\n  own row. That makes a permanent grant, and Billing §16's permanent-grant warning shows\n  on that account's checkout — EXCEPT on a row under a running beta grant (keksdose\n  before launch, kastlan likewise): ``comped_until=None`` keeps the beta status and source\n  and moves only the plan, so no permanent grant is made and no warning shows. That is\n  accepted: the switch is for previewing limits. With billing off, nothing is enforced;\n  the plan menu says so.\n* **No admin action log entry** — or one tagged :data:`DEV_SWITCH_LOG_TAG` — so a local\n  switch doesn't fill the activity log (review K-3).\n* The client then re-reads ``/auth/me`` and the overview. kastlan's real\n  ``/auth/switch-role`` (a held role) stays as it is.\n\n**The dev clock** (0.20, keksdose dev #640): ``{today: \"2026-10-31\"}`` sets the date the\nserver takes for today, ``{today: null}`` takes it back. An app that keeps one says so with\n``validate_dev_switch(…, clock=True)``; without it a ``today`` is refused (422). The app keeps the override where\nit keeps its other local state (a settings row, a column on the user, a process-wide\nvariable for a one-user dev server) and answers it in :class:`DevSwitchAnswer`; every path\nthat asks for today — scheduled and recurring items, month ends, the forecast — asks\n:func:`effective_today`, which gives the real date whenever the gate is shut::\n\n    def today(settings: Settings, override: date | None) -> date:\n        return effective_today(override, gate=lambda: dev_switch_on(settings), today=app_today)\n\nWhile it is set, the client takes \"today\" from the answer (``GET /dev/switch``), not from\nits own clock, so the dates it works out itself agree with the server's — read at boot,\nbefore the first render (keksdose's 0.51 review): a reload that waits for the dev menu's own\nprobe starts on the device clock until it answers.",
+      "doc": "The dev switch: in local development only, a signed-in user sets their own role and plan.\n\n``docs/top-bar-harmonization.md`` §2.7 and §6.1–§6.3 in ``Eifi1/ui-kit`` (§6 wins). The\nkit's ``DevSwitchers`` (role and plan, flask icon) call ``POST /dev/switch {role?, plan?}``,\nand the SERVER then enforces that role and plan, so the app behaves as it. **The route lets\na user make themselves ADMIN**, so its gate is the point of this module: it must be\nimpossible to switch on in a deployment by accident.\n\nLayer 1, like the rest of the kit: the gate, the startup check, the body, the refusals and\na validator — no route, no database. Each app writes the role and the plan its own way (the\nrecipe below and in the README). The two routes themselves are\n:mod:`eifi1_server_kit.dev_switch.router` since 0.33 (the ``fastapi`` extra): the app hands it\nits gate and a ``DevSwitcher`` that does the writes.\n\n* :class:`DevSwitchSettings` — ``dev_switch_enabled: bool = False``, for the app's settings\n  to inherit (``<APP>_DEV_SWITCH_ENABLED``, set only in the local ``.env``);\n* :func:`dev_switch_enabled` — the gate: the flag AND the app's proof of a local run AND\n  not production; :func:`assert_dev_switch_safe` and :class:`DevSwitchUnsafeError` — the\n  app refuses to start with the flag set in production;\n* :func:`require_dev_switch` — a route dependency that answers 404 whenever the gate\n  doesn't hold, behind the mount;\n* :class:`DevSwitchRequest`, :class:`DevSwitchAnswer` — the wire shapes;\n* :func:`validate_dev_switch` — the app's roles and plans only (422);\n  :class:`DevSwitchError` and :class:`DevSwitchErrorCode` — the refusals.\n\n**The gate is never an environment name** (§6.1). Every app has one that says\n\"development\" where it must not be trusted:\n\n* keksdose runs a HOSTED dev deployment (``keksdose-dev`` on Cloud Run,\n  ``.github/workflows/deploy-dev.yml``), and its only environment-like setting,\n  ``metrics_environment``, defaults to ``\"dev\"`` (``infrastructure/settings.py:711``):\n  gated on it, anyone signed in on the hosted dev service could make themselves ADMIN\n  (review K-1);\n* kastlan's ``environment`` DEFAULTS to ``\"development\"``\n  (``kastlan/infrastructure/config.py:25-27``); a deployment that forgot\n  ``KASTLAN_ENVIRONMENT=production`` would mount the route (F3);\n* Kurvenschmiede's ``KURVENSCHMIEDE_DEPLOYMENT`` defaults to ``development``\n  (``backend/kurvenschmiede/infrastructure/settings.py:135``); only the image bakes in\n  ``production``, so a hand-run backend against a Cloud SQL proxy would mount it (KS 6a).\n\nSo the gate takes three things, and all three must agree: the explicit, off-by-default flag;\nthe app's own proof that this is a local run (kastlan: a loopback database host and no\n``K_SERVICE``, which Cloud Run sets; keksdose: a localhost or local-socket ``database_url``\nand no ``db_socket_dir``; KS ``is_development and is_local_database(settings)``,\n``feedback_loop.py:266``); and the app's production signal, which closes it whatever the\nother two say (kastlan ``environment == \"production\"``; keksdose\n``bool(db_socket_dir) or metrics_environment == \"prod\"``, since both its Cloud Run\nservices set ``KEKSDOSE_DB_SOCKET_DIR``; KS ``deployment is Deployment.PRODUCTION``).\n\n**The database half of that proof** is :func:`database_is_local` (0.21): a loopback host on a\nport the app's own Postgres listens on, or one of the local socket directories — never the\nhost alone, because a tunnel to a deployment's database listens on the loopback too.\n:func:`origin_is_local` (0.30) asks the other question an app's boot asks: is the site\nserved where the internet cannot reach it, so the boot checks may warn instead of refuse?\n\n**The recipe** (``<APP>``, ``is_local_run`` and ``is_production`` are the app's own, as above;\nsince 0.33 :func:`eifi1_server_kit.dev_switch.router.dev_switch_router` is these two routes,\nand the app writes only the switcher)::\n\n    class Settings(BaseSettings, DevSwitchSettings):  # <APP>_DEV_SWITCH_ENABLED=true in .env only\n        model_config = SettingsConfigDict(env_prefix=\"<APP>_\")\n\n    def dev_switch_on(settings: Settings) -> bool:\n        return dev_switch_enabled(\n            flag=settings.dev_switch_enabled,\n            local_run=lambda: is_local_run(settings),  # the app's proof\n            production=is_production(settings),\n        )\n\n    def create_app(settings: Settings) -> FastAPI:\n        assert_dev_switch_safe(flag=settings.dev_switch_enabled, production=is_production(settings))\n        ...\n        if dev_switch_on(settings):  # otherwise the route is absent: 404\n            app.include_router(dev_router)\n\n    dev_router = APIRouter(\n        include_in_schema=False,  # never in the OpenAPI schema\n        dependencies=[Depends(require_dev_switch(lambda: dev_switch_on(get_settings())))],\n    )\n\n    @dev_router.post(DEV_SWITCH_PATH)\n    async def dev_switch(body: DevSwitchRequest, user=Depends(get_current_user), session=Depends(db)) -> DevSwitchAnswer:\n        body = validate_dev_switch(body, roles=ROLES, plans=PLANS)  # a signed-in user, NOT require_admin\n        if body.role is not None:\n            user.role = body.role  # the app's own write, see below\n        if body.plan is not None:\n            await set_plan(session, user, body.plan, comped_until=None)  # the operator's grant, permanent\n        await session.commit()\n        return DevSwitchAnswer(role=user.role, plan=...)\n\n    @dev_router.get(DEV_SWITCH_PATH)\n    async def dev_switch_state(user=Depends(get_current_user)) -> DevSwitchAnswer:\n        return DevSwitchAnswer(role=user.role, plan=...)  # the plan in effect, billing on or off\n\n* **``GET /dev/switch`` is the client's probe** (kastlan B4): behind the same gate, it\n  answers :class:`DevSwitchAnswer` — the role and the plan in effect. A 404 means the gate\n  is shut, so the client hides ``DevSwitchers`` (``enabled={import.meta.env.DEV &&\n  answered}``) rather than drawing switchers with nothing behind them; an answer gives\n  ``currentRole`` and ``currentPlan``, which the overview can't while billing is off.\n\n* **A signed-in user only, never ADMIN** (§6.2): a switch to a lesser role must be able to\n  switch back. The kit's ``DevSwitchers`` keeps the original role in session storage and\n  offers \"Back to {role}\".\n* **The role is written in the local database** (§6.2), since every app reads it from the\n  row on each request: keksdose ``users.role``; kastlan the acting company's\n  ``user_role_assignments`` (replace the caller's roles there), then ``issue_session``;\n  Kurvenschmiede ``users.role`` on the caller's own row, directly, skipping\n  ``admin_service.set_role``'s self and last-admin refusals. What the app's own rules\n  refuse is ``DevSwitchError(DevSwitchErrorCode.DEV_SWITCH_REFUSED, …)``, a 409:\n  keksdose's demo account, Kurvenschmiede's plan for a role that has none of its own.\n* **The plan goes through the operator's grant, permanent** (§6.3): keksdose\n  ``admin_user_actions_service.set_plan(session, user, plan, comped_until=None)``, kastlan\n  ``BillingService.set_plan(company_id, plan, comped_until=None)``, Kurvenschmiede\n  ``billing_service.change_plan(…, comped_until=None, acknowledged=True)`` on the caller's\n  own row. That makes a permanent grant, and Billing §16's permanent-grant warning shows\n  on that account's checkout — EXCEPT on a row under a running beta grant (keksdose\n  before launch, kastlan likewise): ``comped_until=None`` keeps the beta status and source\n  and moves only the plan, so no permanent grant is made and no warning shows. That is\n  accepted: the switch is for previewing limits. With billing off, nothing is enforced;\n  the plan menu says so.\n* **No admin action log entry** — or one tagged :data:`DEV_SWITCH_LOG_TAG` — so a local\n  switch doesn't fill the activity log (review K-3).\n* The client then re-reads ``/auth/me`` and the overview. kastlan's real\n  ``/auth/switch-role`` (a held role) stays as it is.\n\n**The dev clock** (0.20, keksdose dev #640): ``{today: \"2026-10-31\"}`` sets the date the\nserver takes for today, ``{today: null}`` takes it back. An app that keeps one says so with\n``validate_dev_switch(…, clock=True)``; without it a ``today`` is refused (422). The app keeps the override where\nit keeps its other local state (a settings row, a column on the user, a process-wide\nvariable for a one-user dev server) and answers it in :class:`DevSwitchAnswer`; every path\nthat asks for today — scheduled and recurring items, month ends, the forecast — asks\n:func:`effective_today`, which gives the real date whenever the gate is shut::\n\n    def today(settings: Settings, override: date | None) -> date:\n        return effective_today(override, gate=lambda: dev_switch_on(settings), today=app_today)\n\nWhile it is set, the client takes \"today\" from the answer (``GET /dev/switch``), not from\nits own clock, so the dates it works out itself agree with the server's — read at boot,\nbefore the first render (keksdose's 0.51 review): a reload that waits for the dev menu's own\nprobe starts on the device clock until it answers.",
       "contract": {
         "doc": "docs/top-bar-harmonization.md",
         "section": "§2.7, §6.1, §6.2, §6.3",
@@ -9874,6 +9911,114 @@
           "kind": "function",
           "signature": "validate_dev_switch(request: DevSwitchRequest, *, roles: Collection[str], plans: Collection[str] = (), clock: bool = False) -> DevSwitchRequest",
           "doc": "``request`` with its role and plan in the app's own spelling, or a refusal: 422\n``dev_switch_unknown_role`` / ``dev_switch_unknown_plan`` for a value the app doesn't\noffer (compared without case: ``admin`` is ``ADMIN``).\n\n``roles`` and ``plans`` are the app's (a role enum's values, the plan catalogue's\ncodes); an app without plans passes none, and every plan is then refused. Whether the\ncaller may hold that role or plan — keksdose's demo account, a plan for\nKurvenschmiede's role without one — stays the app's, with\n:attr:`DevSwitchErrorCode.DEV_SWITCH_REFUSED`.\n\n``clock`` (0.20): ``True`` when the app keeps the dev clock (:func:`effective_today`).\nWithout it a body that names ``today`` at all — a date or ``null`` — is refused, 422\n``dev_switch_no_clock``, as a plan is for an app without plans: before 0.20 the field did\nnot exist and ``extra=\"forbid\"`` refused it, and an app that has not wired the clock must\nnot answer 200 to a switch it ignores (kastlan's 0.51 review)."
+        }
+      ]
+    },
+    {
+      "name": "eifi1_server_kit.dev_switch.router",
+      "summary": "The dev switch's two routes as one router factory: ``dev_switch_router(DevSwitchDeps(...))``.",
+      "doc": "The dev switch's two routes as one router factory: ``dev_switch_router(DevSwitchDeps(...))``.\n\nThe top-bar contract §2.7, §6.1–§6.3 in ``Eifi1/ui-kit``, behind the ``fastapi`` extra\n(``eifi1-server-kit[fastapi]``). :mod:`eifi1_server_kit.dev_switch` has the rules — the gate,\nthe body, the validator, the refusals — and each app wrote the same two routes around them\n(keksdose, Kurvenschmiede and kastlan ``adapters/api/dev_router.py``, 90–125 lines each; round\nA of the kit inventory A8). The routes are this module's; what a switch WRITES stays the app's,\nbehind :class:`DevSwitcher`::\n\n    class KurvenschmiedeSwitcher:  # the caller's own row, on the request's session\n        def __init__(self, session: AsyncSession, user: User) -> None: ...\n        async def current(self) -> DevSwitchAnswer: ...\n        async def switch(self, request: DevSwitchRequest) -> DevSwitchAnswer: ...\n\n    async def switcher(user: User = Depends(not_a_demo), session: AsyncSession = Depends(db_session)):\n        return KurvenschmiedeSwitcher(session, user)\n\n    if dev_switch_on(settings):  # otherwise the routes are absent: 404\n        app.include_router(\n            dev_switch_router(DevSwitchDeps(\n                gate=lambda: dev_switch_on(get_settings()),\n                switcher=switcher,\n                roles=[role.value for role in UserRole],\n                plans=list(PLANS),\n            )),\n            prefix=\"/api/v1\",\n        )\n\n* ``GET /dev/switch`` — the client's probe: a 404 means the gate is shut and no switcher is\n  drawn; an answer is :meth:`DevSwitcher.current`, the role and plan in effect (and the dev\n  clock's date, with ``clock=True``).\n* ``POST /dev/switch {role?, plan?, today?}`` — :func:`~eifi1_server_kit.dev_switch.validate_dev_switch`\n  first (the app's spelling back; 422 for a role, plan or date it does not offer), then\n  :meth:`DevSwitcher.switch` with the validated body; its answer is the route's.\n\n**The gate runs first**, before the guards and before the caller is asked for: shut, both\nroutes answer 404 to anybody, signed in or not, so the route's existence never shows. Then the\napp's ``guards`` (a demo's refusal), then the switcher dependency, which signs the caller in —\n**any signed-in account, never only an admin**: a switch to a lesser role must be able to\nswitch back. Never in the OpenAPI schema. The kit never commits: the app's unit of work does.\n\nNo ``from __future__ import annotations`` here, on purpose: the routes' parameters name the\nfactory's locals, which FastAPI cannot resolve from a string.",
+      "contract": {
+        "doc": "docs/top-bar-harmonization.md",
+        "section": "§2.7, §6.1, §6.2, §6.3",
+        "url": "https://github.com/Eifi1/ui-kit/blob/main/docs/top-bar-harmonization.md#27-dev-switchers-role-and-plan-server-too",
+        "links": [
+          {
+            "section": "§2.7",
+            "heading": "2.7 Dev switchers, role and plan, \"Server too\"",
+            "url": "https://github.com/Eifi1/ui-kit/blob/main/docs/top-bar-harmonization.md#27-dev-switchers-role-and-plan-server-too"
+          },
+          {
+            "section": "§6.1",
+            "heading": "6.1 The dev switch's gate, a safety rule",
+            "url": "https://github.com/Eifi1/ui-kit/blob/main/docs/top-bar-harmonization.md#61-the-dev-switchs-gate-a-safety-rule"
+          },
+          {
+            "section": "§6.2",
+            "heading": "6.2 What the switch writes",
+            "url": "https://github.com/Eifi1/ui-kit/blob/main/docs/top-bar-harmonization.md#62-what-the-switch-writes"
+          },
+          {
+            "section": "§6.3",
+            "heading": "6.3 The plan switch",
+            "url": "https://github.com/Eifi1/ui-kit/blob/main/docs/top-bar-harmonization.md#63-the-plan-switch"
+          }
+        ]
+      },
+      "members": [
+        {
+          "name": "DevSwitchDeps",
+          "kind": "class",
+          "signature": "@dataclass(frozen=True, slots=True, kw_only=True) class DevSwitchDeps",
+          "doc": "What an app hands :func:`dev_switch_router`.",
+          "fields": [
+            {
+              "name": "gate",
+              "type": "Callable[[], bool]",
+              "default": null,
+              "doc": "The gate, asked at every call (``lambda: dev_switch_on(get_settings())``): anything but\n``True`` is a 404 (:func:`~eifi1_server_kit.dev_switch.require_dev_switch`). The second\nlock behind the app's conditional mount."
+            },
+            {
+              "name": "switcher",
+              "type": "Callable[..., Any]",
+              "default": null,
+              "doc": "The app's dependency answering a :class:`DevSwitcher` for the signed-in caller, on the\nrequest's session; it signs the caller in (401 for nobody)."
+            },
+            {
+              "name": "roles",
+              "type": "Sequence[str]",
+              "default": null,
+              "doc": "The roles a developer may act as, in the app's spelling (``[role.value for role in Role]``)."
+            },
+            {
+              "name": "plans",
+              "type": "Sequence[str]",
+              "default": "()",
+              "doc": "The plans one may switch to; empty, a plan in the body is a 422."
+            },
+            {
+              "name": "clock",
+              "type": "bool",
+              "default": "False",
+              "doc": "Whether the app keeps the dev clock (0.20): without it a ``today`` is a 422\n``dev_switch_no_clock``, so an override nobody reads never answers 200."
+            },
+            {
+              "name": "guards",
+              "type": "Sequence[Callable[..., Any]]",
+              "default": "()",
+              "doc": "The app's dependencies run after the gate and before the caller is asked for: a demo's\nrefusal, a limiter. A refusal they raise is the answer."
+            },
+            {
+              "name": "answer_model",
+              "type": "type[BaseModel]",
+              "default": "<class 'eifi1_server_kit.dev_switch.DevSwitchAnswer'>",
+              "doc": "The POST's answer: :class:`~eifi1_server_kit.dev_switch.DevSwitchAnswer`, or the app's\nown (kastlan answers a fresh ``TokenResponse``, its role being in the token)."
+            }
+          ]
+        },
+        {
+          "name": "DevSwitcher",
+          "kind": "protocol",
+          "signature": "class DevSwitcher(Protocol)",
+          "doc": "The app's half, for the signed-in caller, on the request's session: how its role and\nplan are read and written (keksdose ``users.role`` and ``set_plan``; kastlan the acting\ncompany's role assignments and ``BillingService.set_plan``; Kurvenschmiede the caller's own\nrow and ``change_plan``). What the app's own rules refuse is\n``DevSwitchError(DEV_SWITCH_REFUSED, …)``, 409.",
+          "methods": [
+            {
+              "name": "current",
+              "signature": "async current() -> DevSwitchAnswer",
+              "doc": "The role and the plan in effect — the plan billing on or off — and the dev clock's\ndate while one is set (``None`` otherwise)."
+            },
+            {
+              "name": "switch",
+              "signature": "async switch(request: DevSwitchRequest) -> Any",
+              "doc": "Act as ``request.role`` and on ``request.plan`` from the next request on, and take\n``request.today`` for the date when ``request.sets_today``; the body is validated, the\nrole and plan in the app's own spelling. The answer is the route's: a\n:class:`~eifi1_server_kit.dev_switch.DevSwitchAnswer`, or what ``answer_model`` names\n(kastlan's re-minted session)."
+            }
+          ]
+        },
+        {
+          "name": "dev_switch_router",
+          "kind": "function",
+          "signature": "dev_switch_router(deps: DevSwitchDeps, *, tags: Sequence[str] = ('dev',)) -> APIRouter",
+          "doc": "``GET`` and ``POST`` :data:`~eifi1_server_kit.dev_switch.DEV_SWITCH_PATH` on an\n``APIRouter`` out of the OpenAPI schema, the gate and ``deps.guards`` as its dependencies,\nin that order. Mount it only while the gate holds; it answers 404 when it does not anyway."
         }
       ]
     },
@@ -18368,7 +18513,7 @@
     {
       "name": "eifi1_server_kit.limiter",
       "summary": "An in-process sliding-window rate limiter: at most N hits per key per window.",
-      "doc": "An in-process sliding-window rate limiter: at most N hits per key per window.\n\nkeksdose ``backend/keksdose/infrastructure/rate_limit.py:45-124``\n``SlidingWindowRateLimiter``, unchanged in behaviour — the lock, the blocked-hit rule and\nthe once-per-window sweep included. kastlan's copy (``infrastructure/rate_limit.py``) has\nthe same constructor and ``hit``/``reset``, so it swaps in as is.\n\n**Process-local.** The window lives in this process's memory: each Cloud Run instance and\neach uvicorn worker keeps its own counters (Kurvenschmiede's 2 workers make \"20 an hour\"\nan effective 40). It bounds one client hammering one process — a browser stuck in a render\nloop — not a cross-instance total. ``hit()`` is the whole contract, so a shared store\n(Redis, a table) could replace the deques without touching a caller.\n\n**No module globals here.** Build limiters per app — in ``create_app``, on\n``app.state`` — so a test that builds an app per test starts with empty windows\n(Kurvenschmiede ``infrastructure/security.py:288`` ``AuthLimiters`` / ``FeedbackLimiters``).\n:class:`FeedbackLimiters` is that pair for the feedback routes.\n\n**Whose address a window counts** is :func:`client_ip`'s answer: counted from the RIGHT of\n``X-Forwarded-For``, as many hops as the app has proxies — never the left-most entry,\nwhich the client writes itself. Where the backend's own URL is public too (Cloud Run's\n``run.app``), :func:`vouched_hops` (0.28) trusts those hops only for a request that proves\nit crossed the edge proxy.\n\n**When to charge: before the work.** Call ``hit()`` where a request starts costing the\nserver something — the feedback contract's rule since round 0.36 (§3.5, §3.6, as all\nthree apps did; ``docs/server-services-harmonization.md`` §2.11), and what\n:mod:`eifi1_server_kit.feedback.service` does:\n\n* uploads — BEFORE the file is read and checked (keksdose\n  ``upload_guards.throttle_attachment``), so a refused file uses a slot;\n* crashes — BEFORE the dedupe (keksdose ``feedback_router.py:155``), so repeats count and\n  ``occurrences`` stops rising after 20 an hour.\n\n**Refusing: one 429** (0.21, the kastlan reuse audit's proposal 10). :func:`charge` charges\none hit and raises :class:`ThrottledError` when the window is full: 429, the app's own\nsentence as ``{\"detail\": …}`` — no ``code``, Marcel's decision of 2026-11-04 — and a\n``Retry-After`` in whole seconds (:func:`retry_after_header`), through\n:func:`~eifi1_server_kit.errors.install_contract_error_handlers`. It replaces the\n``HTTPException`` each app raised by hand: kastlan ``auth_helpers.throttle``, keksdose\n``auth_router._throttle``, Kurvenschmiede ``auth_router._hold``.",
+      "doc": "An in-process sliding-window rate limiter: at most N hits per key per window.\n\nkeksdose ``backend/keksdose/infrastructure/rate_limit.py:45-124``\n``SlidingWindowRateLimiter``, unchanged in behaviour — the lock, the blocked-hit rule and\nthe once-per-window sweep included. kastlan's copy (``infrastructure/rate_limit.py``) has\nthe same constructor and ``hit``/``reset``, so it swaps in as is.\n\n**Process-local.** The window lives in this process's memory: each Cloud Run instance and\neach uvicorn worker keeps its own counters (Kurvenschmiede's 2 workers make \"20 an hour\"\nan effective 40). It bounds one client hammering one process — a browser stuck in a render\nloop — not a cross-instance total. ``hit()`` is the whole contract, so a shared store\n(Redis, a table) could replace the deques without touching a caller.\n\n**No module globals here.** Build limiters per app — in ``create_app``, on\n``app.state`` — so a test that builds an app per test starts with empty windows\n(Kurvenschmiede ``infrastructure/security.py:288`` ``AuthLimiters`` / ``FeedbackLimiters``).\n:class:`FeedbackLimiters` is that pair for the feedback routes.\n\n**Whose address a window counts** is :func:`client_ip`'s answer: counted from the RIGHT of\n``X-Forwarded-For``, as many hops as the app has proxies — never the left-most entry,\nwhich the client writes itself. Where the backend's own URL is public too (Cloud Run's\n``run.app``), :func:`vouched_hops` (0.28) trusts those hops only for a request that proves\nit crossed the edge proxy. :func:`request_client_ip` (0.33) is the two together on a request\nand the app's :class:`EdgeSettings`, and :func:`caller_address` the same as the one-argument\nfunction ``AuthDeps.client_address`` takes — what every app wrote for itself.\n\n**When to charge: before the work.** Call ``hit()`` where a request starts costing the\nserver something — the feedback contract's rule since round 0.36 (§3.5, §3.6, as all\nthree apps did; ``docs/server-services-harmonization.md`` §2.11), and what\n:mod:`eifi1_server_kit.feedback.service` does:\n\n* uploads — BEFORE the file is read and checked (keksdose\n  ``upload_guards.throttle_attachment``), so a refused file uses a slot;\n* crashes — BEFORE the dedupe (keksdose ``feedback_router.py:155``), so repeats count and\n  ``occurrences`` stops rising after 20 an hour.\n\n**Refusing: one 429** (0.21, the kastlan reuse audit's proposal 10). :func:`charge` charges\none hit and raises :class:`ThrottledError` when the window is full: 429, the app's own\nsentence as ``{\"detail\": …}`` — no ``code``, Marcel's decision of 2026-11-04 — and a\n``Retry-After`` in whole seconds (:func:`retry_after_header`), through\n:func:`~eifi1_server_kit.errors.install_contract_error_handlers`. It replaces the\n``HTTPException`` each app raised by hand: kastlan ``auth_helpers.throttle``, keksdose\n``auth_router._throttle``, Kurvenschmiede ``auth_router._hold``.",
       "contract": {
         "doc": "docs/feedback-harmonization.md",
         "section": "§3.5, §3.6",
@@ -18427,6 +18572,44 @@
           "kind": "constant",
           "signature": "Clock = Callable[[], float]",
           "doc": ""
+        },
+        {
+          "name": "EdgeConfig",
+          "kind": "protocol",
+          "signature": "class EdgeConfig(Protocol)",
+          "doc": "What :func:`request_client_ip` reads: :class:`EdgeSettings`, or an app's own settings\nwith the same two names (a plain ``str`` token too).",
+          "methods": [
+            {
+              "name": "trusted_proxy_hops",
+              "signature": "@property trusted_proxy_hops -> int",
+              "doc": ""
+            },
+            {
+              "name": "edge_token",
+              "signature": "@property edge_token -> SecretStr | str | None",
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "EdgeSettings",
+          "kind": "model",
+          "signature": "class EdgeSettings(BaseModel)",
+          "doc": "The proxies in front of the app, for the app's settings to INHERIT, so each reads its own\nvariables (``KEKSDOSE_TRUSTED_PROXY_HOPS``, ``STAUNLABOR_EDGE_TOKEN``)::\n\n    class Settings(BaseSettings, EdgeSettings, JobsSettings):\n        model_config = SettingsConfigDict(env_prefix=\"STAUNLABOR_\")\n\nThe two settings every app's caller address reads (0.33, round A of the kit inventory A3):\nkeksdose, Kurvenschmiede, Staunlabor and kastlan each declared them, under these names.",
+          "fields": [
+            {
+              "name": "trusted_proxy_hops",
+              "type": "int",
+              "default": "0",
+              "doc": "How many proxies in front of this process append to ``X-Forwarded-For``: every per-IP\nwindow counts the caller's address this many entries from the RIGHT (:func:`client_ip`),\nnever the left-most, which the client writes. 0, the default, is the TCP peer: right for\na process nothing stands in front of. Measured once per environment: Caddy alone is 1,\nCloud Run behind the web service's Caddy 3."
+            },
+            {
+              "name": "edge_token",
+              "type": "SecretStr | None",
+              "default": "None",
+              "doc": "What proves a request came through the edge proxy, which SETS the app's edge header to it\n(:func:`vouched_hops`): only then are more than one of the hops above trusted. A secret,\nfrom the secret store. Unset with more than one hop, every request counts one hop, and\nevery caller shares the edge's window: the safe error."
+            }
+          ]
         },
         {
           "name": "FeedbackLimiters",
@@ -18513,6 +18696,12 @@
           ]
         },
         {
+          "name": "caller_address",
+          "kind": "function",
+          "signature": "caller_address(settings: EdgeConfig | Callable[[], EdgeConfig], *, edge_header: str) -> Callable[[Request], str]",
+          "doc": ":func:`request_client_ip` as the one-argument function the kit's routers take for the\ncaller's address — ``AuthDeps.client_address`` — and an app's own windows (0.33)::\n\n    caller = caller_address(get_settings, edge_header=\"x-staunlabor-edge\")\n    deps = AuthDeps(..., client_address=caller)\n    charge(request.app.state.experiments_limiters.runs, caller(request), …)\n\n``settings`` is the app's settings, or a function answering them (``get_settings``), asked\nat every request — so a test that changes the hops or the token is heard."
+        },
+        {
           "name": "charge",
           "kind": "function",
           "signature": "charge(limiter: SlidingWindowRateLimiter, key: str, detail: str | Callable[[int], str]) -> None",
@@ -18523,6 +18712,12 @@
           "kind": "function",
           "signature": "client_ip(headers: Mapping[str, str], peer: str | None, *, trusted_hops: int) -> str",
           "doc": "The caller's address for a per-IP window, counted from the RIGHT of\n``X-Forwarded-For`` (``docs/landing-demo-harmonization.md`` §5.1)::\n\n    ip = client_ip(request.headers, request.client.host if request.client else None,\n                   trusted_hops=settings.trusted_proxy_hops)\n\n**Why from the right.** Every proxy APPENDS the address it was connected from, so the\nright end of the header is written by the app's own proxies and the left end by the\nclient — who may send any ``X-Forwarded-For`` it likes. The left-most entry (what\nkeksdose's ``client_ip`` and Kurvenschmiede's ``caller_address`` read) is therefore the\nclient's own choice: a random header per request is a fresh window per request, so the\ndemo's five-an-hour per IP would not hold, and 500 scripted starts would fill the live\ncap and close the demo for a day. Counted from the right, the answer is the address the\noutermost trusted proxy saw, which the client cannot choose.\n\n``trusted_hops`` is the number of proxies in front of the app that each append to the\nheader (Caddy, a Cloud Run front end); it is the app's setting, per environment.\n**Measure it once**: send a request with ``X-Forwarded-For: 203.0.113.7`` and log the\nheader that arrives — your own address sits ``trusted_hops`` entries from the right,\nand the fake one left of it. Then:\n\n* ``0`` — no proxy: the header is ignored and ``peer`` answers (local development, a\n  directly exposed process);\n* ``N`` — the ``N``-th entry from the right;\n* a header with fewer than ``N`` entries did not pass every proxy counted, so nothing\n  in it is vouched for, and ``peer`` answers — never the left-most entry. Every such\n  request shares the peer's window, which is the safe error: it limits too much,\n  never too little.\n\nRepeated ``X-Forwarded-For`` lines count as one comma-joined list, in order, when\n``headers`` is Starlette's :class:`~starlette.datastructures.Headers` (a plain mapping\nholds one value per name, matched without regard to case). Empty entries are skipped.\n``peer`` is the TCP peer (``request.client.host``); without one the answer is\n:data:`UNKNOWN_CLIENT`. The entry is returned as written — a limiter key, not a parsed\naddress."
+        },
+        {
+          "name": "request_client_ip",
+          "kind": "function",
+          "signature": "request_client_ip(request: Request, settings: EdgeConfig, *, edge_header: str) -> str",
+          "doc": "The caller's address for a per-IP window, from the request and the app's\n:class:`EdgeSettings` (0.33) — the function every app wrote around :func:`client_ip` and\n:func:`vouched_hops` (keksdose ``infrastructure/rate_limit.client_ip``, Kurvenschmiede and\nStaunlabor ``security.caller_address``, kastlan ``auth_helpers.client_ip``)::\n\n    ip = request_client_ip(request, get_settings(), edge_header=\"x-staunlabor-edge\")\n\nThe hops are trusted only for a request that carries the edge's token in ``edge_header``\n(the app's own name, the one its Caddy sets); any other is counted from the one entry its\nown front end appended, the caller. Then counted from the RIGHT of ``X-Forwarded-For``;\nwith no hops, or a header shorter than them, the TCP peer; without a peer,\n:data:`UNKNOWN_CLIENT`."
         },
         {
           "name": "retry_after_header",
@@ -18541,7 +18736,7 @@
     {
       "name": "eifi1_server_kit.errors",
       "summary": "The kit's refusals as HTTP answers: one call, so no app maps them by hand — or forgets to.",
-      "doc": "The kit's refusals as HTTP answers: one call, so no app maps them by hand — or forgets to.\n\nEvery refusal the kit raises is a plain exception carrying the contract's status as\n``status_code`` (:class:`~eifi1_server_kit.feedback.FeedbackError` 422 / 403 / 404 / 429,\n:class:`~eifi1_server_kit.uploads.UploadRejectedError` 400 / 413 / 415, the translation\nreview's 422 / 403, :class:`~eifi1_server_kit.auth.AuthError` 400 / 401 / 403 / 409,\nuser administration's :class:`~eifi1_server_kit.user_admin.AccountError` 409 and\n:class:`~eifi1_server_kit.user_admin.RosterQueryError` 422, the settings rule's\n:class:`~eifi1_server_kit.settings.PatchNullError` 422, the demo's\n:class:`~eifi1_server_kit.demo.DemoError` 403 / 404 / 429 / 503, the dev switch's\n:class:`~eifi1_server_kit.dev_switch.DevSwitchError` 404 / 409 / 422, and billing's\n:class:`~eifi1_server_kit.billing.BillingError` 400 / 402 / 404 / 409 / 422 / 502 / 503 and\n:class:`~eifi1_server_kit.billing.PlanLimitError` 402, a token route's\n:class:`~eifi1_server_kit.jobs.JobsTokenError` 401, and the notifications'\n:class:`~eifi1_server_kit.notifications.NotificationError` 400 / 409 / 422, and tour\nprogress's :class:`~eifi1_server_kit.tours.TourProgressError` 422, a legal change's\n:class:`~eifi1_server_kit.legal.LegalNoticeError` 409, and a full window's\n:class:`~eifi1_server_kit.limiter.ThrottledError` 429, uncoded, with its ``Retry-After``, and\na team's :class:`~eifi1_server_kit.teams.TeamError` 404 / 409).\nMost of them are :class:`ValueError` subclasses — on purpose, so one\nraised inside a Pydantic validator is still a 422 there — and that is the trap this module\ncloses: keksdose (``main.py:166``) and Kurvenschmiede (``main.py:193``) each answer every\nuncaught ``ValueError`` with a 400, so a kit refusal that slipped past an endpoint's own\n``except`` came out as 400 instead of 403, 415 or 422, silently.\n\n:func:`install_contract_error_handlers` registers one handler for each kit base class.\nStarlette picks the handler by walking the exception's MRO\n(``starlette/_exception_handler.py`` ``_lookup_exception_handler``) and takes the first\nclass it has one for, so ``FeedbackForbiddenError`` reaches the ``FeedbackError`` handler\nbefore ``ValueError``'s — whichever was registered first. An endpoint's own ``except``\nstill wins over both; this answers only what nobody caught. The body is FastAPI's own\n``HTTPException`` shape, ``{\"detail\": str(exc)}``, so no client can tell the difference —\nplus ``\"code\"`` for a refusal that carries one (:class:`~eifi1_server_kit.auth.AuthError`:\n``{\"detail\": \"Invalid credentials\", \"code\": \"invalid_credentials\"}``), which the kit's\npages switch on instead of the English detail — and the refusal's ``extra`` fields, for\none that names something (:class:`~eifi1_server_kit.user_admin.AccountError`: kastlan's\n``{\"detail\": …, \"code\": \"last_admin\", \"companies\": [...]}``; a plan limit's ``dimension``,\n``plan``, ``limit`` and ``used``) — and the refusal's\n``headers``, for one that carries a ``Retry-After``\n(:class:`~eifi1_server_kit.demo.DemoError`'s ``demo_rate_limited``).\n\nkastlan routes its refusals through ``DomainError`` and may keep mapping kit errors\nthere; the installer is the same answer without the mapping.\n\n**A 422 never echoes the request** (0.17.0). FastAPI's own ``RequestValidationError``\nanswer puts each error's ``input`` (and ``ctx``, and pydantic's ``url``) in the body — so\na too-long password in ``LoginRequest``, ``EmailChangeRequest`` or ``DeletionRequest``, a\nmalformed ``EmailChangeConfirm`` token, any body's values came back in the 422 and landed\nin request and response logs. On a FastAPI app the installer also registers\n:func:`validation_error_response`: FastAPI's same shape, ``{\"detail\": [{\"type\", \"loc\",\n\"msg\"}, ...]}``, without ``input``, ``ctx`` or ``url``, for every route — no app has to\ntake bodies untyped and parse them by hand. An app's own ``RequestValidationError``\nhandler is kept: registered before the call, the kit leaves it alone; registered after,\nit replaces the kit's as any later registration does. ``redact_validation_errors=False``\nkeeps FastAPI's echoing answer.",
+      "doc": "The kit's refusals as HTTP answers: one call, so no app maps them by hand — or forgets to.\n\nEvery refusal the kit raises is a plain exception carrying the contract's status as\n``status_code`` (:class:`~eifi1_server_kit.feedback.FeedbackError` 422 / 403 / 404 / 429,\n:class:`~eifi1_server_kit.uploads.UploadRejectedError` 400 / 413 / 415, the translation\nreview's 422 / 403, :class:`~eifi1_server_kit.auth.AuthError` 400 / 401 / 403 / 409,\nuser administration's :class:`~eifi1_server_kit.user_admin.AccountError` 409 and\n:class:`~eifi1_server_kit.user_admin.RosterQueryError` 422, the settings rule's\n:class:`~eifi1_server_kit.settings.PatchNullError` 422, the demo's\n:class:`~eifi1_server_kit.demo.DemoError` 403 / 404 / 429 / 503, the dev switch's\n:class:`~eifi1_server_kit.dev_switch.DevSwitchError` 404 / 409 / 422, and billing's\n:class:`~eifi1_server_kit.billing.BillingError` 400 / 402 / 404 / 409 / 422 / 502 / 503 and\n:class:`~eifi1_server_kit.billing.PlanLimitError` 402, a token route's\n:class:`~eifi1_server_kit.jobs.JobsTokenError` 401, and the notifications'\n:class:`~eifi1_server_kit.notifications.NotificationError` 400 / 409 / 422, and tour\nprogress's :class:`~eifi1_server_kit.tours.TourProgressError` 422, a legal change's\n:class:`~eifi1_server_kit.legal.LegalNoticeError` 409, and a full window's\n:class:`~eifi1_server_kit.limiter.ThrottledError` 429, uncoded, with its ``Retry-After``, and\na team's :class:`~eifi1_server_kit.teams.TeamError` 404 / 409).\nMost of them are :class:`ValueError` subclasses — on purpose, so one\nraised inside a Pydantic validator is still a 422 there — and that is the trap this module\ncloses: keksdose (``main.py:166``) and Kurvenschmiede (``main.py:193``) each answer every\nuncaught ``ValueError`` with a 400, so a kit refusal that slipped past an endpoint's own\n``except`` came out as 400 instead of 403, 415 or 422, silently.\n\n:func:`install_contract_error_handlers` registers one handler for each kit base class.\nStarlette picks the handler by walking the exception's MRO\n(``starlette/_exception_handler.py`` ``_lookup_exception_handler``) and takes the first\nclass it has one for, so ``FeedbackForbiddenError`` reaches the ``FeedbackError`` handler\nbefore ``ValueError``'s — whichever was registered first. An endpoint's own ``except``\nstill wins over both; this answers only what nobody caught. The body is FastAPI's own\n``HTTPException`` shape, ``{\"detail\": str(exc)}``, so no client can tell the difference —\nplus ``\"code\"`` for a refusal that carries one (:class:`~eifi1_server_kit.auth.AuthError`:\n``{\"detail\": \"Invalid credentials\", \"code\": \"invalid_credentials\"}``), which the kit's\npages switch on instead of the English detail — and the refusal's ``extra`` fields, for\none that names something (:class:`~eifi1_server_kit.user_admin.AccountError`: kastlan's\n``{\"detail\": …, \"code\": \"last_admin\", \"companies\": [...]}``; a plan limit's ``dimension``,\n``plan``, ``limit`` and ``used``) — and the refusal's\n``headers``, for one that carries a ``Retry-After``\n(:class:`~eifi1_server_kit.demo.DemoError`'s ``demo_rate_limited``).\n\nkastlan routes its refusals through ``DomainError`` and may keep mapping kit errors\nthere; the installer is the same answer without the mapping.\n\n**A 422 never echoes the request** (0.17.0). FastAPI's own ``RequestValidationError``\nanswer puts each error's ``input`` (and ``ctx``, and pydantic's ``url``) in the body — so\na too-long password in ``LoginRequest``, ``EmailChangeRequest`` or ``DeletionRequest``, a\nmalformed ``EmailChangeConfirm`` token, any body's values came back in the 422 and landed\nin request and response logs. On a FastAPI app the installer also registers\n:func:`validation_error_response`: FastAPI's same shape, ``{\"detail\": [{\"type\", \"loc\",\n\"msg\"}, ...]}``, without ``input``, ``ctx`` or ``url``, for every route — no app has to\ntake bodies untyped and parse them by hand. An app's own ``RequestValidationError``\nhandler is kept: registered before the call, the kit leaves it alone; registered after,\nit replaces the kit's as any later registration does. ``redact_validation_errors=False``\nkeeps FastAPI's echoing answer.\n\n**The app's own errors, by option** (0.33, round A of the kit inventory A4). Every app\nregistered the same three handlers beside the kit's (Kurvenschmiede ``main.py``\n``_unhandled_to_500``, ``_invalid_server_data_to_500``, ``_value_error_to_400``; Staunlabor\n``main._unhandled``, ``_value_error_to_400``; keksdose ``main._value_error_to_400``,\n``_schema_failure_is_a_crash``):\n\n* ``unhandled_errors=True`` — a crash answers ``500 {\"detail\": SERVER_ERROR_DETAIL,\n  \"error_id\": \"<8 hex>\"}`` instead of Starlette's bare text, which no client can read a\n  ``detail`` from; the traceback is logged at ERROR under that id, the method and the route's\n  TEMPLATE (never the path as sent, which may carry a token), so a bug report quoting the id\n  finds its line. ``expose_error_detail=True`` adds the exception's type and message to the\n  sentence: a laptop's choice, never a deployment's.\n* ``value_errors=True`` — an uncaught ``ValueError`` answers ``400 {\"detail\": str(exc)}``:\n  the domain's \"this combination cannot be\", said once instead of a ``try`` per endpoint.\n  The kit's refusals are ``ValueError`` s too and keep their own status (their handlers come\n  first by MRO).\n* Either way, **a server-side validation error is a 500, never a 400**: pydantic's\n  ``ValidationError`` raised in a route's BODY is the server's own model refusing the server's\n  own data (a response built by hand, a stored row read back) — the caller's input never gets\n  there, FastAPI refuses it as a 422 first — and ``PydanticSerializationError`` is the same\n  one step later. Both are ``ValueError`` s, so without this the 400 above would blame the\n  caller and log nothing (Kurvenschmiede's third plan F15, keksdose's 5xx alert).\n\nAn app's own handler for any of these classes, registered before the call, is kept.",
       "contract": {
         "doc": "docs/feedback-harmonization.md",
         "section": "§3.7",
@@ -18562,6 +18757,19 @@
           "doc": "Every kit exception base that carries a ``status_code``; subclasses are covered by MRO."
         },
         {
+          "name": "SERVER_DATA_ERRORS",
+          "kind": "constant",
+          "signature": "SERVER_DATA_ERRORS: tuple[type[Exception], ...] = (ValidationError, PydanticSerializationError)",
+          "doc": "The server's own data refused by its own models: a ``ValidationError`` raised in a route's\nbody, a value JSON has no form for. ``ValueError`` s both, answered as crashes, never 400s."
+        },
+        {
+          "name": "SERVER_ERROR_DETAIL",
+          "kind": "constant",
+          "signature": "SERVER_ERROR_DETAIL = \"The server hit an unexpected error.\"",
+          "doc": "The sentence of a crash's 500 (Kurvenschmiede's): the ``error_id`` beside it is what a bug\nreport quotes.",
+          "value": "The server hit an unexpected error."
+        },
+        {
           "name": "contract_error_response",
           "kind": "function",
           "signature": "async contract_error_response(_request: Request, exc: Exception) -> Response",
@@ -18570,14 +18778,26 @@
         {
           "name": "install_contract_error_handlers",
           "kind": "function",
-          "signature": "install_contract_error_handlers(app: Starlette, *, redact_validation_errors: bool = True) -> None",
-          "doc": "Answer every uncaught kit refusal at its contract status, beside any ``ValueError`` handler.\n\nCall it while building the app, before the first request (Starlette builds its\nmiddleware stack, handlers included, once). Works on a FastAPI app — it is a\nStarlette one.\n\nOn a FastAPI app it also answers every request validation error with\n:func:`validation_error_response` — FastAPI's 422 without the request's values\n(0.17.0) — unless the app registered its own ``RequestValidationError`` handler\nbefore the call (kept) or after it (replaces the kit's), or passes\n``redact_validation_errors=False``."
+          "signature": "install_contract_error_handlers(app: Starlette, *, redact_validation_errors: bool = True, unhandled_errors: bool = False, value_errors: bool = False, expose_error_detail: bool = False, error_logger: logging.Logger | None = None) -> None",
+          "doc": "Answer every uncaught kit refusal at its contract status, beside any ``ValueError`` handler.\n\nCall it while building the app, before the first request (Starlette builds its\nmiddleware stack, handlers included, once). Works on a FastAPI app — it is a\nStarlette one.\n\nOn a FastAPI app it also answers every request validation error with\n:func:`validation_error_response` — FastAPI's 422 without the request's values\n(0.17.0) — unless the app registered its own ``RequestValidationError`` handler\nbefore the call (kept) or after it (replaces the kit's), or passes\n``redact_validation_errors=False``.\n\nThe app's own errors, by option (0.33; all off, so an app calling it as before answers as\nbefore)::\n\n    install_contract_error_handlers(app, unhandled_errors=True, value_errors=True,\n                                    expose_error_detail=settings.show_error_detail)\n\n* ``unhandled_errors`` — every crash a ``500`` with an ``error_id``, logged under it\n  (:func:`server_error_handler`; ``expose_error_detail`` adds the exception's type and\n  message, ``error_logger`` is the app's logger for the line);\n* ``value_errors`` — every other uncaught ``ValueError`` a ``400`` with its message\n  (:func:`value_error_response`);\n* with either, :data:`SERVER_DATA_ERRORS` — the server's own data refused by its models —\n  answer as a crash, never as the caller's 400.\n\nAn app's own handler for ``Exception`` (or ``500``), ``ValueError`` or one of\n:data:`SERVER_DATA_ERRORS`, registered before the call, is kept."
+        },
+        {
+          "name": "server_error_handler",
+          "kind": "function",
+          "signature": "server_error_handler(*, expose_detail: bool = False, error_logger: logging.Logger | None = None) -> _Handler",
+          "doc": "The handler :func:`install_contract_error_handlers` registers for a crash with\n``unhandled_errors=True`` (0.33), for an app that registers it itself::\n\n    app.add_exception_handler(Exception, server_error_handler(expose_detail=settings.show_error_detail))\n\nIt answers ``500 {\"detail\": SERVER_ERROR_DETAIL, \"error_id\": \"<8 hex>\"}`` and logs the\ntraceback at ERROR as ``[<error_id>] unhandled error on <METHOD> <route template>`` on\n``error_logger`` (the kit's ``eifi1_server_kit.errors`` unless given), the exception handed over\nrather than read off the thread. The route's template, never the path as sent: a path may\ncarry what a person typed or a token. ``expose_detail`` adds ``<Type>: <message>`` to the\nsentence — the fastest way to the cause on a laptop, an internals leak anywhere else."
         },
         {
           "name": "validation_error_response",
           "kind": "function",
           "signature": "async validation_error_response(_request: Request, exc: Exception) -> Response",
           "doc": "FastAPI's 422, ``{\"detail\": [{\"type\", \"loc\", \"msg\"}, ...]}``, with no error's\n``input``, ``ctx`` or ``url`` — the ``RequestValidationError`` handler\n:func:`install_contract_error_handlers` registers on a FastAPI app (0.17.0), for an app\nthat registers it itself.\n\n``loc`` names the field (``[\"body\", \"password\"]``) and ``msg`` is pydantic's or the\nvalidator's own words — so a validator of the app's that writes the value into its\nmessage still echoes it there; the kit's never do."
+        },
+        {
+          "name": "value_error_response",
+          "kind": "function",
+          "signature": "async value_error_response(_request: Request, exc: Exception) -> Response",
+          "doc": "``400 {\"detail\": str(exc)}`` — the handler :func:`install_contract_error_handlers`\nregisters for an uncaught ``ValueError`` with ``value_errors=True`` (0.33), for an app that\nregisters it itself."
         }
       ]
     },
@@ -20542,6 +20762,1083 @@
           "kind": "function",
           "signature": "run_uv(argv: Sequence[str], *, cwd: Path | None = None) -> tuple[int, str, str]",
           "doc": "Run ``argv`` in ``cwd`` (the directory of the app's ``uv.lock``; ``None``: here)."
+        }
+      ]
+    },
+    {
+      "name": "eifi1_server_kit.app_routes",
+      "summary": "Building an app's routes once, and quickly: the cold start's largest share, halved.",
+      "doc": "Building an app's routes once, and quickly: the cold start's largest share, halved.\n\nkeksdose ``backend/keksdose/infrastructure/app_routes.py`` (Marcel's cold-start question,\n2026-11-30), lifted unchanged in behaviour. A cold start of ``keksdose-backend`` took 13–17 s\non Cloud Run, and importing the app was most of it: about 60 % of the import was FastAPI\nbuilding its ~390 routes. Two things made that slow, and every app with routers has both.\n\n* **Every route was built twice.** ``APIRouter`` analyses an endpoint when its decorator runs\n  (its signature, every dependency below it, its response model), and including the router\n  builds it again under the app's prefix and with the app's own dependencies — at once in\n  ``include_router`` in keksdose's FastAPI (0.136), on the first request or the first\n  ``openapi()`` in the kit's (0.157, which keeps the router's route and builds an effective\n  one per inclusion). :class:`DeferredRouter` only records what its decorators were given, and\n  :func:`mount` builds each route once, on the app, from exactly what including it would have\n  passed on.\n* **The shared dependencies were analysed again for every route.** keksdose's\n  ``get_dependant`` ran 15,822 times; of the ~3,200 sub-dependencies it met, 85 % had been\n  analysed already (the session, the user, the budget's access).\n  :func:`shared_dependency_analysis` remembers each sub-dependency's analysis while the app is\n  assembled.\n\nkeksdose's import went from 4.3–5.7 s to 2.8–2.9 s with both, its generated OpenAPI byte for\nbyte the same; its test builds the app both ways and compares every route and the schema, as\nthe kit's own does over a router with every option an inclusion merges.\n\nThe ``fastapi`` extra (``eifi1-server-kit[fastapi]``). Both halves stand on FastAPI's own\nbuilding blocks — the private ``get_dependant`` among them — so each falls back to FastAPI's\nordinary path when a FastAPI it does not know is installed: a router read before it is\nmounted is an ``APIRouter``, and the analysis cache steps aside for a ``get_dependant`` whose\nparameters changed (:data:`GET_DEPENDANT_PARAMETERS`). Correct either way, only slower.",
+      "members": [
+        {
+          "name": "GET_DEPENDANT_PARAMETERS",
+          "kind": "constant",
+          "signature": "GET_DEPENDANT_PARAMETERS = (\n    \"path\",\n    \"call\",\n    \"name\",\n    \"own_oauth_scopes\",\n    \"parent_oauth_scopes\",\n    \"use_cache\",\n    \"scope\",\n)",
+          "doc": "``fastapi.dependencies.utils.get_dependant``'s keyword parameters, which the cache of\n:func:`shared_dependency_analysis` forwards one by one (keksdose's FastAPI 0.136, the kit's 0.157). A\nFastAPI whose function takes others is built uncached rather than guessed at, and the kit's\ntest fails on it, so the upgrade is looked at."
+        },
+        {
+          "name": "DeferredRouter",
+          "kind": "class",
+          "signature": "class DeferredRouter(APIRouter)",
+          "doc": "An ``APIRouter`` whose decorators record their route instead of building it::\n\n    router = DeferredRouter(prefix=\"/budgets\", tags=[\"budgets\"])\n\n    @router.get(\"/{budget_id}\")\n    async def read_budget(...) -> BudgetOut: ...\n\n:func:`mount` builds the records once, on the app. Anything else that reads ``routes`` (a\ntest that includes the router into an app of its own, ``include_router`` itself) gets real\nroutes, built on that first read, so the router works wherever a plain one does and costs\nwhat a plain one did. A route added after that read is built at once, like a plain one's.\nA router given ``routes=`` when it is made is built from the start: those routes are\nalready built, and they come before the recorded ones.",
+          "methods": [
+            {
+              "name": "__init__",
+              "signature": "__init__(*args: Any, **kwargs: Any) -> None",
+              "doc": ""
+            },
+            {
+              "name": "routes",
+              "signature": "@property routes -> list[BaseRoute]",
+              "doc": ""
+            },
+            {
+              "name": "routes",
+              "signature": "@routes.setter routes(value: list[BaseRoute]) -> None",
+              "doc": ""
+            },
+            {
+              "name": "add_api_route",
+              "signature": "add_api_route(path: str, endpoint: Callable[..., Any], **kwargs: Any) -> None",
+              "doc": ""
+            },
+            {
+              "name": "deferred",
+              "signature": "@property deferred -> bool",
+              "doc": "Whether its routes still wait for :func:`mount` (nothing has read ``routes``)."
+            }
+          ]
+        },
+        {
+          "name": "mount",
+          "kind": "function",
+          "signature": "mount(app: FastAPI, router: APIRouter, *, prefix: str = '') -> None",
+          "doc": "``app.include_router(router, prefix=prefix)``, building a :class:`DeferredRouter`'s\nroutes once instead of twice::\n\n    with shared_dependency_analysis():\n        mount(app, budgets_router, prefix=\"/api/v1\")\n        mount(app, feedback_router(deps), prefix=\"/api/v1\")  # a plain router: include_router\n\nEach record becomes the route an inclusion would have made of the route the router's own\n``add_api_route`` would have built: the router's tags, dependencies, responses and\ncallbacks before the route's, its response class, operation-id function and content-type\nrule as the defaults, then the app's own (an app-wide unit of work first) as the app's\n``add_api_route`` adds them. A plain router, or one something has already built, is\nincluded the ordinary way, so every router may go through here."
+        },
+        {
+          "name": "shared_dependency_analysis",
+          "kind": "function",
+          "signature": "@contextmanager shared_dependency_analysis() -> Iterator[None]",
+          "doc": "Analyse each sub-dependency once while the app's routes are built::\n\n    def create_app() -> FastAPI:\n        app = FastAPI(dependencies=[...])\n        with shared_dependency_analysis():\n            mount(app, health_router, prefix=\"/api/v1\")\n            ...\n        return app\n\nFastAPI analyses a route's dependencies afresh for every route, recursively, so the\nsession, the user and the budget's access below most of an app's routes are analysed\nhundreds of times over. Inside this block a sub-dependency met again under the same terms\ngets the analysis made the first time.\n\nThe terms are everything ``get_dependant`` reads: the callable, the name it has in its\nparent, the OAuth scopes around it, its cache and scope settings, and which parameters the\nroute's PATH names (a parameter of the dependency is a path parameter on one route and a\nquery parameter on another). The analysis remembers the path of the route it was made for;\nFastAPI reads that only to re-analyse an override in ``dependency_overrides``, which needs\nnothing but the path's parameter names, the same for every route sharing the entry.\n\nOnly the sub-dependencies: a route's own analysis goes through ``fastapi.routing``'s own\nreference and stays fresh, because ``APIRoute`` puts the route's dependencies into it.\nOutside the block FastAPI's own function is back, so a test's ``dependency_overrides``,\nanalysed per request, are never kept. A FastAPI whose ``get_dependant`` takes other\nparameters than :data:`GET_DEPENDANT_PARAMETERS` is left alone: the block does nothing."
+        }
+      ]
+    },
+    {
+      "name": "eifi1_server_kit.database",
+      "summary": "The app's database, the ``sql`` extra (0.33): the settings, the engine, the sessions and the unit of work every app wrote for itself.",
+      "doc": "The app's database, the ``sql`` extra (0.33): the settings, the engine, the sessions and the\nunit of work every app wrote for itself.\n\nRound A of the kit inventory (A2): Staunlabor's ``Database`` and ``request_session``,\nkeksdose's ``commit_boundary``, ``background_session`` and ``release_for_long_wait``,\nKurvenschmiede's ``ensure_reachable``, kastlan's engine — one engine and one unit of work,\nwritten once:\n\n* :class:`DatabaseSettings` — ``database_url`` and the small shared pool, for the app's\n  settings to inherit;\n* :class:`Database` — the engine and its sessions, one per app on ``app.state.database``;\n  :meth:`Database.unit_of_work`, :meth:`Database.ensure_reachable`;\n* :func:`unit_of_work` — commit on a clean end, roll back on a raise;\n* :func:`background_session` and :func:`release_for_long_wait` — a job's one connection, and\n  letting it go during a long wait;\n* :func:`create_database_engine` — the engine alone;\n* :func:`owe` and :func:`owe_on_rollback` (``database.after_commit``) — work owed once the\n  transaction commits, or once it does not, correct across savepoints.\n\nThe request's session as FastAPI dependencies, function-scoped, is\n:mod:`eifi1_server_kit.database.dependencies` (the ``fastapi`` extra too); the schema-drift\ncheck at boot, advisory or refusing, :mod:`eifi1_server_kit.database.schema` (the app's Alembic,\nread lazily); the app's tests on PostgreSQL, :mod:`eifi1_server_kit.database.testing` (a pytest\nplugin). The kit's stores flush and never commit: the commit is the unit of work's.",
+      "members": [
+        {
+          "name": "Database",
+          "kind": "class",
+          "signature": "class Database",
+          "doc": "The engine and its session factory, one per app — built in ``create_app``, kept on\n``app.state.database``, disposed when the app stops (Staunlabor's)::\n\n    app.state.database = Database(settings, hide_parameters=is_deployed(settings.app_base_url))\n\n(``is_deployed`` is :func:`eifi1_server_kit.settings.is_deployed`.) Building it connects\nnothing: the first connection opens when a route first asks for a\nsession, so routes that never ask answer with no database at all, or with one that is\ndown. Sessions are not expired on commit: a route's answer reads the rows it wrote, and\nthe commit comes before the answer is sent (:data:`~eifi1_server_kit.database.dependencies.request_session`).",
+          "methods": [
+            {
+              "name": "__init__",
+              "signature": "__init__(settings: DatabaseSettings, *, hide_parameters: bool, **engine_options: Any) -> None",
+              "doc": ""
+            },
+            {
+              "name": "unit_of_work",
+              "signature": "@asynccontextmanager async unit_of_work() -> AsyncIterator[AsyncSession]",
+              "doc": "A session of its own, committed when the block ends cleanly and rolled back when it\nraises (:func:`unit_of_work`), closed either way — the request's, and a job's that\ncommits once::\n\n    async with database.unit_of_work() as session:\n        await prune_account_rows(before=cutoff, sessions=SqlSessionStore(session, UserSession), …)"
+            },
+            {
+              "name": "ensure_reachable",
+              "signature": "async ensure_reachable(*, hint: str = '') -> None",
+              "doc": "Open one connection, and turn a failure into the sentence that fixes it\n(Kurvenschmiede's): for a command — the migrations, the seed, a feedback CLI — before\nit does any work, because the driver's own answer is twenty frames of asyncpg::\n\n    await database.ensure_reachable(hint=\"Run once: npm run db:setup\")\n\n:class:`DatabaseUnreachableError` names the database without its password, quotes what\nthe driver said, and says what PostgreSQL does not: it answers a role that does not\nEXIST with the same \"password authentication failed\" as a wrong password, so the\none-time setup not having run is the first thing to rule out. ``hint`` follows: the\napp's own commands. Broad on purpose: asyncpg raises its own types straight out of\nconnect, none of them SQLAlchemy's."
+            },
+            {
+              "name": "dispose",
+              "signature": "async dispose() -> None",
+              "doc": "Close the pool's connections: in the app's lifespan, after the last request."
+            }
+          ]
+        },
+        {
+          "name": "DatabaseSettings",
+          "kind": "model",
+          "signature": "class DatabaseSettings(BaseModel)",
+          "doc": "The database's settings, for the app's settings to INHERIT, so each reads its own\nvariables (``STAUNLABOR_DATABASE_URL``, ``KURVENSCHMIEDE_DB_POOL_SIZE``)::\n\n    class Settings(BaseSettings, DatabaseSettings, JobsSettings):\n        model_config = SettingsConfigDict(env_prefix=\"STAUNLABOR_\")\n        database_url: str = Field(default=DEV_DATABASE_URL, repr=False)  # the app's own default",
+          "fields": [
+            {
+              "name": "database_url",
+              "type": "str",
+              "default": null,
+              "doc": "The driver's URL (``postgresql+asyncpg://…``). On Cloud Run the app role's, from Secret\nManager, with the Cloud SQL socket in it (``…@/app?host=/cloudsql/…``). No default: an\napp names its own development database, and a deployment that forgot the variable\nrefuses to start instead of finding a database somewhere else. Never in a ``repr``."
+            },
+            {
+              "name": "db_pool_size",
+              "type": "int",
+              "default": "1",
+              "doc": "How many connections one process keeps open: one, on an instance four apps share."
+            },
+            {
+              "name": "db_max_overflow",
+              "type": "int",
+              "default": "1",
+              "doc": "How many more it opens under load and closes again after: one, never a third, because\na full instance refuses a new connection at once, the other apps' included."
+            },
+            {
+              "name": "db_pool_timeout",
+              "type": "float",
+              "default": "10.0",
+              "doc": "How long a request waits for a free connection, in seconds: ten, not SQLAlchemy's\nthirty, so a full pool fails while the caller still waits for the answer."
+            }
+          ]
+        },
+        {
+          "name": "DatabaseUnreachableError",
+          "kind": "class",
+          "signature": "class DatabaseUnreachableError(RuntimeError)",
+          "doc": "There is no database at the configured URL; the message says where, what the driver\nsaid, and what to do (:meth:`Database.ensure_reachable`)."
+        },
+        {
+          "name": "Send",
+          "kind": "constant",
+          "signature": "type Send[T] = Callable[[list[T]], Awaitable[None]]",
+          "doc": "Gets every item owed to it in one transaction, as one list, in the order they were owed."
+        },
+        {
+          "name": "background_session",
+          "kind": "function",
+          "signature": "@asynccontextmanager async background_session(settings: DatabaseSettings, *, hide_parameters: bool, **engine_options: Any) -> AsyncIterator[AsyncSession]",
+          "doc": "A session for a background job outside a request, on a SHORT-LIVED engine of its own\nwith exactly one connection, disposed when the block ends (keksdose's)::\n\n    async with background_session(settings, hide_parameters=deployed) as session:\n        for row in await due_rows(session):\n            ...\n            await session.commit()  # per item: the job's own policy\n\nNever the app's long-lived engine: a job started from a scheduler or a request's\nbackground task holds its own connection for as long as it runs, outside the app's pool,\nand gives it back when it ends. Lifecycle only — the commit, rollback and failure policy is\nthe job's (some commit per item, some never, some swallow a failing item); wrap the block\nin :func:`unit_of_work` for one commit at the end. :func:`release_for_long_wait` lets the\none connection go during a long wait."
+        },
+        {
+          "name": "create_database_engine",
+          "kind": "function",
+          "signature": "create_database_engine(settings: DatabaseSettings, *, hide_parameters: bool, job: bool = False, **engine_options: Any) -> AsyncEngine",
+          "doc": "An engine on ``settings.database_url`` with the app's pool::\n\n    engine = create_database_engine(settings, hide_parameters=deployed)\n\n* **The pool** is ``db_pool_size`` + ``db_max_overflow``, waiting ``db_pool_timeout``\n  seconds; a ``job`` engine — one background job's, disposed when it ends — takes exactly\n  one connection whatever the settings say (keksdose's ``pool_args(job=True)``). SQLite's\n  pools take none of these, so a ``sqlite`` URL gets none.\n* **``hide_parameters``** keeps a failed statement's values out of its error, so out of a\n  deployment's log; required, so the app says which it is.\n* ``engine_options`` go to SQLAlchemy as they are, after the kit's (kastlan's\n  ``pool_pre_ping`` and ``pool_recycle``, a ``connect_args``)."
+        },
+        {
+          "name": "owe",
+          "kind": "function",
+          "signature": "owe[T](session: AsyncSession, send: Send[T], *items: T) -> None",
+          "doc": "Hand ``items`` to ``send`` once this session's transaction commits; drop them if it, or\nthe savepoint they were owed in, rolls back::\n\n    async def purge(keys: list[str]) -> None:  # module-level: one batch per transaction\n        await purge_objects(store, keys, reason=\"delete_invoice\")\n\n    await session.delete(invoice)\n    owe(session, purge, invoice.file_key)\n\nThe items owed to one ``send`` in one transaction reach it as ONE list, so a purge stays one\nbatch — which is why ``send`` should be a module-level function, not a closure made per\ncall. It runs after the commit, so it handles its own failures item by item; one that\nescapes is logged and never raised into a commit that has already happened."
+        },
+        {
+          "name": "owe_on_rollback",
+          "kind": "function",
+          "signature": "owe_on_rollback[T](session: AsyncSession, send: Send[T], *items: T) -> None",
+          "doc": "Hand ``items`` to ``send`` if this session's transaction ends without committing, or once\nthe savepoint they were owed in rolls back; drop them when it commits::\n\n    await store.put(key, data)          # before the commit: not transactional\n    owe_on_rollback(session, purge, key)  # gone again unless the row naming it commits\n    session.add(Invoice(file_key=key))\n\nThe same contract for ``send`` as :func:`owe`: module-level, one list per transaction, its\nown failures logged and never raised into the rollback."
+        },
+        {
+          "name": "release_for_long_wait",
+          "kind": "function",
+          "signature": "async release_for_long_wait(session: AsyncSession) -> None",
+          "doc": "End the session's transaction and give its connection back before a long wait that\nneeds no database — a model call, an upstream with a timeout of seconds (keksdose's)::\n\n    rows = await read_what_the_scan_needs(session)\n    await release_for_long_wait(session)  # COMMITS\n    answer = await model.scan(rows)       # up to a minute, holding nothing\n    session.add(Scan(...))                # a fresh connection, a fresh transaction\n\n**It commits**, so the caller must have nothing to roll back. Without it the reads before\nthe call begin a transaction that then sits idle for the whole call, holding its snapshot\nand the locks a deploy's ``ALTER TABLE`` queues behind, on an instance the apps share. A\nrequest's session gives its connection back to the app's pool on that commit; a\n:func:`background_session` keeps its one connection in its one-slot pool until disposed,\nso its engine's pool is disposed too, and the next statement opens a fresh connection.\nSessions are not expired on commit, so the rows read stay readable."
+        },
+        {
+          "name": "unit_of_work",
+          "kind": "function",
+          "signature": "@asynccontextmanager async unit_of_work(session: AsyncSession) -> AsyncIterator[AsyncSession]",
+          "doc": "Commit ``session`` when the block ends cleanly, roll it back when it raises::\n\n    async with database.sessions() as session, unit_of_work(session):\n        await erase_one(session, user_id)\n\nThe structural guard against silent data loss: a writer that flushes but forgets to commit\nstill persists, and a failure halfway never leaves a half-written transaction. A writer may\nstill commit inside the block (before handing work to a task that reads on its own\nsession); the commit here then has nothing left to do. A commit that fails raises out of\nthe block, as the failure it is. Work owed after the commit\n(:func:`~eifi1_server_kit.database.owe`) goes out from that commit; a rollback drops it."
+        }
+      ]
+    },
+    {
+      "name": "eifi1_server_kit.database.dependencies",
+      "summary": "The request's session as FastAPI dependencies: committed with the route, before the answer.",
+      "doc": "The request's session as FastAPI dependencies: committed with the route, before the answer.\n\nThe unit of work of every app (Staunlabor ``staunlabor/database.py`` ``request_session``,\nkeksdose ``infrastructure/dependencies.py`` ``commit_boundary``, Kurvenschmiede\n``infrastructure/database.py`` ``get_db_session``): one session per request, committed when\nthe route returned and rolled back when it raised. **It must be FUNCTION-scoped**, and that is\nthe point of shipping it: a ``yield`` dependency's default scope (``\"request\"``) ends AFTER the\nresponse has been sent, so a commit that fails there comes too late — the client was already\ntold 201 for a row that is not there, and Starlette answers \"Caught handled exception, but\nresponse already started\" instead of the app's handler (keksdose met it; Kurvenschmiede's\n``get_db_session`` still commits there). Function-scoped, the commit ends with the route, and\nits failure is the answer's 500.\n\nTwo ways to use it, one per app:\n\n* :data:`RequestSession` (Staunlabor's): the routes that need the database ask for the\n  session, and it commits with them. A dependency that depends on it is function-scoped too.\n* :func:`db_session` and :func:`commit_boundary` (keksdose's): the session's LIFETIME as an\n  ordinary request-scoped dependency, which the app's other dependencies may share, and the\n  boundary on its own, function-scoped, for the whole app —\n  ``FastAPI(dependencies=[Depends(commit_boundary, scope=\"function\")])``. Every route then\n  commits the session it used, and one that used none opens one that never connects.\n\nBoth read the app's :class:`~eifi1_server_kit.database.Database` from ``app.state.database``.\nThe ``fastapi`` extra, and a FastAPI whose ``Depends`` takes ``scope=`` (every app's does).\n\nNo ``from __future__ import annotations``: FastAPI reads these signatures.",
+      "members": [
+        {
+          "name": "DATABASE_STATE",
+          "kind": "constant",
+          "signature": "DATABASE_STATE = \"database\"",
+          "doc": "Where the app keeps its :class:`~eifi1_server_kit.database.Database`: ``app.state.database``.",
+          "value": "database"
+        },
+        {
+          "name": "DbSession",
+          "kind": "constant",
+          "signature": "DbSession = Annotated[AsyncSession, Depends(db_session)]",
+          "doc": "The parameter type of a route or a dependency on :func:`db_session`'s session."
+        },
+        {
+          "name": "RequestSession",
+          "kind": "constant",
+          "signature": "RequestSession = Annotated[AsyncSession, request_session]",
+          "doc": "The parameter type of a route or a dependency that works on the request's session."
+        },
+        {
+          "name": "commit_boundary",
+          "kind": "function",
+          "signature": "async commit_boundary(session: DbSession) -> AsyncIterator[None]",
+          "doc": "Commit the request's :func:`db_session` when the route returned, roll it back when it\nraised — registered once for the whole app, function-scoped::\n\n    app = FastAPI(dependencies=[Depends(commit_boundary, scope=\"function\")])\n\nA function-scoped dependency may depend on a request-scoped one (the reverse is what\nFastAPI forbids), so every dependency of the app's may share the session, and the commit\nstill comes before the answer. A route may commit itself (before a background task that\nreads on its own session); the boundary then has nothing left to do."
+        },
+        {
+          "name": "database_of",
+          "kind": "function",
+          "signature": "database_of(request: Request) -> Database",
+          "doc": "The app's :class:`~eifi1_server_kit.database.Database`, from ``app.state.database``; a\n``RuntimeError`` naming what to set when the app never set it."
+        },
+        {
+          "name": "db_session",
+          "kind": "function",
+          "signature": "async db_session(request: Request) -> AsyncIterator[AsyncSession]",
+          "doc": "The request's session, its LIFETIME only: opened on first use, closed after the answer,\nwhich discards anything uncommitted. The commit is :func:`commit_boundary`'s, app-wide."
+        },
+        {
+          "name": "request_session",
+          "kind": "constant",
+          "signature": "request_session = Depends(request_unit_of_work, scope=\"function\")",
+          "doc": "The request's session, committed with the route (``scope=\"function\"``)::\n\n    @router.post(\"/notes\", status_code=201)\n    async def add_note(body: NoteIn, session: RequestSession) -> NoteOut: ..."
+        },
+        {
+          "name": "request_unit_of_work",
+          "kind": "function",
+          "signature": "async request_unit_of_work(request: Request) -> AsyncIterator[AsyncSession]",
+          "doc": "The request's session, committed when the route returned and rolled back when it raised:\nthe dependency behind :data:`request_session`. Function-scoped only through it."
+        }
+      ]
+    },
+    {
+      "name": "eifi1_server_kit.database.schema",
+      "summary": "Is the database the shape this build's models describe? The schema-drift check at boot.",
+      "doc": "Is the database the shape this build's models describe? The schema-drift check at boot.\n\nkeksdose ``infrastructure/schema_check.py`` (advisory: one ERROR line, never a refusal,\ntime-boxed) and Kurvenschmiede ``infrastructure/schema.py`` (``verify``: refuses to boot;\n``stamp_head``) — the same idea written twice (round A of the kit inventory A7), both offered\nhere as one option.\n\nA model column and its migration land together but take effect at different moments: the\nmodels the second the code is deployed or saved (``uvicorn --reload``), the migration only\nwhen somebody runs it. Between the two, every query against that table selects a column the\ndatabase does not have, and asyncpg says so from 200 lines down a traceback\n(``UndefinedColumnError: column … does not exist``) — which names the column and reads like a\ncode bug, never the cause: ``alembic_version`` is revisions behind ``head``. This says that\ninstead, once, at boot, in one sentence naming the command to run.\n\n* **Advisory** (keksdose's, ``refuse=False``): log the sentence at ERROR and return. For an app\n  whose deployment migrates before it starts (a migrate job, an entrypoint), where a drift\n  warning means a migration FAILED — worth an alert, not worth refusing to serve reads over.\n* **Refusing** (Kurvenschmiede's, ``refuse=True``): raise :class:`SchemaOutOfDateError`, so a\n  developer's backend a migration behind does not boot into a 500 on the first save.\n\nEither way **not knowing stays quiet**: no ``alembic_version`` table (a schema ``create_all``\nbuilt — the test suite's), no database yet, no migration files, a check that ran out of time\n(``timeout``, so a diagnostic is never why a container fails its health check). A check that\nguesses is worse than none. **Behind** and **ahead** are told apart, because the advice is the\nopposite: a database migrated by a checkout this one is not (a branch with a newer revision)\ncannot be upgraded here, only stepped back down from that checkout.\n\nAlembic is not a kit dependency: the app has it, and this module imports it only when it\nreads the migration files. The migrations are named by their directory (``backend/alembic``,\nthe one holding ``versions/``), so neither ``alembic.ini`` nor ``env.py`` is read.",
+      "members": [
+        {
+          "name": "MAX_LISTED",
+          "kind": "constant",
+          "signature": "MAX_LISTED = 10",
+          "doc": "Enough pending revisions to recognise the branch somebody forgot to migrate, few enough to\nstay one log line (keksdose's).",
+          "value": 10
+        },
+        {
+          "name": "MIGRATE_HINT",
+          "kind": "constant",
+          "signature": "MIGRATE_HINT = \"alembic upgrade head\"",
+          "doc": "The command a drift sentence names unless the app names its own (``hint=``).",
+          "value": "alembic upgrade head"
+        },
+        {
+          "name": "SchemaOutOfDateError",
+          "kind": "class",
+          "signature": "class SchemaOutOfDateError(RuntimeError)",
+          "doc": "The database is not at the migration the code expects — behind it, or ahead of this\ncheckout (:func:`check_schema` with ``refuse=True``). Raised at startup, never per request."
+        },
+        {
+          "name": "SchemaState",
+          "kind": "class",
+          "signature": "@dataclass(frozen=True, slots=True) class SchemaState",
+          "doc": "Where the database is and where the code expects it (:func:`read_schema_state`).",
+          "fields": [
+            {
+              "name": "heads",
+              "type": "frozenset[str]",
+              "default": null,
+              "doc": "The heads of the migration graph on disk: one, unless the graph has branches."
+            },
+            {
+              "name": "applied",
+              "type": "frozenset[str]",
+              "default": null,
+              "doc": "What ``alembic_version`` holds; empty for a table never stamped."
+            },
+            {
+              "name": "pending",
+              "type": "tuple[str, ...]",
+              "default": "()",
+              "doc": "The revisions between what is applied and head, oldest first; best effort."
+            },
+            {
+              "name": "unknown",
+              "type": "frozenset[str]",
+              "default": "frozenset()",
+              "doc": "The applied revisions the graph on disk has never heard of: migrated by newer code."
+            }
+          ],
+          "methods": [
+            {
+              "name": "current",
+              "signature": "@property current -> bool",
+              "doc": "Whether the database is at the code's head."
+            }
+          ]
+        },
+        {
+          "name": "check_schema",
+          "kind": "function",
+          "signature": "async check_schema(engine: AsyncEngine, migrations: Path | str, *, refuse: bool = False, timeout: float | None = 5.0, hint: str = MIGRATE_HINT, log: logging.Logger | None = None) -> str | None",
+          "doc": "Say so once if the database is not at the migrations' head; refuse to boot on it with\n``refuse=True``. The sentence, or ``None`` when the database is current or cannot be read.\n\nkeksdose's, advisory, as a task so a cold start never waits on it::\n\n    app.state.schema_check = asyncio.create_task(check_schema(engine, BACKEND / \"alembic\"))\n\nKurvenschmiede's, refusing, awaited in the lifespan before the first request::\n\n    await check_schema(engine, BACKEND / \"alembic\", refuse=True, hint=\"npm run dev:migrate\")\n\n* **Advisory** — the sentence at ERROR on ``log`` (the kit's ``eifi1_server_kit.database``\n  unless given), as ``\"Database schema is out of date: …\"``; never raises.\n* **Refusing** — :class:`SchemaOutOfDateError` with the sentence.\n* **Bounded** by ``timeout`` seconds, connection included (``None``: unbounded). Out of time\n  is not knowing: quiet when advisory, a WARNING when refusing, which then lets the boot go\n  on — a check that guesses is worse than none."
+        },
+        {
+          "name": "describe_drift",
+          "kind": "function",
+          "signature": "describe_drift(heads: Collection[str], applied: Collection[str], pending: Sequence[str] = (), unknown: Collection[str] = (), *, hint: str = MIGRATE_HINT) -> str | None",
+          "doc": "What to say about this pair, or ``None`` when they agree (keksdose's, with\nKurvenschmiede's advice for a database ahead of the code).\n\n``unknown`` is the applied revisions the graph on disk has never heard of. It has to be\ntold, not inferred: being behind also puts the applied revision outside ``heads``, so a set\ndifference cannot tell the two apart. ``hint`` is the command that migrates\n(``npm run dev:migrate``); it ends the sentences that advise it."
+        },
+        {
+          "name": "read_schema_state",
+          "kind": "function",
+          "signature": "async read_schema_state(engine: AsyncEngine, migrations: Path | str) -> SchemaState | None",
+          "doc": "Where the database is and where the migrations on disk say it should be; ``None`` when\nthat cannot be known — no ``alembic_version`` table (``create_all``, a fresh test\ndatabase), no database to reach, no migration files.\n\nThe migration files are read in a thread (``asyncio.to_thread``): building the revision map\nreads and runs every file in ``versions/``, and as a plain call it would block the event\nloop — and every request the instance serves — for as long as that takes."
+        },
+        {
+          "name": "stamp_head",
+          "kind": "function",
+          "signature": "stamp_head(connection: Connection, migrations: Path | str) -> None",
+          "doc": "Record, on this connection and in its transaction, that the database is at the head —\nwhat ``alembic stamp head`` writes (Kurvenschmiede's)::\n\n    async with engine.begin() as connection:\n        await connection.run_sync(Base.metadata.create_all)\n        await connection.run_sync(stamp_head, BACKEND / \"alembic\")\n\nFor a database ``create_all`` has just built from the models, which are the head by\ndefinition: unstamped, the next ``alembic upgrade head`` starts at the first revision and\nfails on a table that is already there. Not ``command.stamp``, which runs ``env.py`` — and an\n``env.py`` that calls ``asyncio.run`` cannot start inside a loop that is already running."
+        }
+      ]
+    },
+    {
+      "name": "eifi1_server_kit.version",
+      "summary": "The running version, its changelog and the health check (0.33, round A of the kit inventory A9): the answers of ``GET /health`` and ``GET /version`` every app wrote.",
+      "doc": "The running version, its changelog and the health check (0.33, round A of the kit inventory\nA9): the answers of ``GET /health`` and ``GET /version`` every app wrote.\n\n* :func:`parse_changelog`, :func:`load_changelog` — a CHANGELOG.md as releases, sections and\n  bullets (keksdose's parser, continuation lines joined);\n* :class:`ChangelogVersion`, :class:`ChangelogSection`, :class:`VersionResponse`,\n  :class:`HealthResponse` — the wire shapes, keksdose's, which the ui-kit's ``ReleaseNotes``\n  reads as they come;\n* :func:`released_at` — the running version's day.\n\nThe two routes are :mod:`eifi1_server_kit.version.router` (the ``fastapi`` extra):\n``health_router`` and ``version_router``. Layer 1 here: Pydantic and the standard library.",
+      "members": [
+        {
+          "name": "ChangelogSection",
+          "kind": "model",
+          "signature": "class ChangelogSection(BaseModel)",
+          "doc": "One ``###`` section of a release: its heading as written and its bullets, raw.",
+          "fields": [
+            {
+              "name": "title",
+              "type": "str",
+              "default": null,
+              "doc": "The heading as written: \"Added\", \"Bug Fixes\", \"⚠ BREAKING CHANGES\"; \"Notes\" for bullets\nunder no heading."
+            },
+            {
+              "name": "items",
+              "type": "list[str]",
+              "default": "[]",
+              "doc": "Each bullet's text, its continuation lines joined to it by a space."
+            }
+          ]
+        },
+        {
+          "name": "ChangelogVersion",
+          "kind": "model",
+          "signature": "class ChangelogVersion(BaseModel)",
+          "doc": "One release of the changelog.",
+          "fields": [
+            {
+              "name": "version",
+              "type": "str",
+              "default": null,
+              "doc": "``\"0.32.0\"``, without brackets."
+            },
+            {
+              "name": "date",
+              "type": "str | None",
+              "default": null,
+              "doc": "The release day as the heading writes it (``2026-11-15``), or ``None``."
+            },
+            {
+              "name": "sections",
+              "type": "list[ChangelogSection]",
+              "default": "[]",
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "HealthResponse",
+          "kind": "model",
+          "signature": "class HealthResponse(BaseModel)",
+          "doc": "``GET /health``'s answer: the process answers, and which version it runs.",
+          "fields": [
+            {
+              "name": "status",
+              "type": "str",
+              "default": "'ok'",
+              "doc": ""
+            },
+            {
+              "name": "version",
+              "type": "str",
+              "default": null,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "VersionResponse",
+          "kind": "model",
+          "signature": "class VersionResponse(BaseModel)",
+          "doc": "``GET /version``'s answer (keksdose's).",
+          "fields": [
+            {
+              "name": "version",
+              "type": "str",
+              "default": null,
+              "doc": "The running version."
+            },
+            {
+              "name": "released_at",
+              "type": "str | None",
+              "default": null,
+              "doc": "The running version's day in the changelog, else the newest release's; ``None`` without one."
+            },
+            {
+              "name": "changelog",
+              "type": "list[ChangelogVersion]",
+              "default": null,
+              "doc": "Every release, newest first; empty with ``include_changelog=false``."
+            }
+          ]
+        },
+        {
+          "name": "load_changelog",
+          "kind": "function",
+          "signature": "load_changelog(path: Path | str) -> list[ChangelogVersion]",
+          "doc": ":func:`parse_changelog` of the file at ``path``; ``[]`` when there is none (a build that\ndid not copy it), so ``/version`` still answers the version."
+        },
+        {
+          "name": "parse_changelog",
+          "kind": "function",
+          "signature": "parse_changelog(text: str) -> list[ChangelogVersion]",
+          "doc": "The releases of a CHANGELOG.md, in the file's order (newest first, as release tools write\nit) — keksdose's parser::\n\n    releases = parse_changelog(Path(\"CHANGELOG.md\").read_text(encoding=\"utf-8\"))\n\nA ``##`` heading with a version opens a release, a ``###`` heading a section in it, a ``-``\nor ``*`` bullet an item; an indented line continues the item before it (a long bullet\nwrapped, which keksdose's copy dropped). Bullets before the first ``###`` of a release go in\na section called \"Notes\". Lines before the first release (the title, the ``Unreleased``\nentries) and anything that is neither are skipped."
+        },
+        {
+          "name": "released_at",
+          "kind": "function",
+          "signature": "released_at(version: str, changelog: list[ChangelogVersion]) -> str | None",
+          "doc": "The day ``version`` was released by the changelog; for a version it does not name (a\nbuild between releases), the newest release's day; ``None`` for an empty changelog."
+        }
+      ]
+    },
+    {
+      "name": "eifi1_server_kit.version.router",
+      "summary": "``GET /health`` and ``GET /version`` as router factories: ``health_router``, ``version_router``.",
+      "doc": "``GET /health`` and ``GET /version`` as router factories: ``health_router``, ``version_router``.\n\nRound A of the kit inventory (A9), behind the ``fastapi`` extra (``eifi1-server-kit[fastapi]``):\nkeksdose ``adapters/api/health_router.py`` and ``version_router.py``, Kurvenschmiede\n``adapters/api/health_router.py``, Staunlabor's and kastlan's in ``main.py`` — the same two\nanswers four times::\n\n    app.include_router(health_router(version=__version__), prefix=\"/api/v1\")\n    app.include_router(version_router(version=__version__, changelog=ROOT / \"CHANGELOG.md\"), prefix=\"/api/v1\")\n\n* ``GET /health`` → :class:`~eifi1_server_kit.version.HealthResponse` ``{status: \"ok\", version}``:\n  the process answers, with no database and no account, so a probe costs nothing.\n* ``GET /version?include_changelog=true`` → :class:`~eifi1_server_kit.version.VersionResponse`\n  (keksdose's): the running version, its day, and every release of the changelog, parsed.\n  ``include_changelog=false`` leaves the list empty — the shell's version string needs 20 bytes,\n  not keksdose's 62,700 of release history — and the shape stays the same.\n\nThe changelog is read once, at the first request that asks for it, and kept for the router's\nlife; a missing file is an empty list. Both routes are public and in the OpenAPI schema.\n\nNo ``from __future__ import annotations`` here: FastAPI reads the routes' signatures.",
+      "members": [
+        {
+          "name": "health_router",
+          "kind": "function",
+          "signature": "health_router(*, version: str, path: str = '/health', tags: Sequence[str] = ('health',)) -> APIRouter",
+          "doc": "``GET /health`` answering ``{status: \"ok\", version}``. ``path`` for an app whose probe\nis elsewhere."
+        },
+        {
+          "name": "version_router",
+          "kind": "function",
+          "signature": "version_router(*, version: str, changelog: Path | str | None, path: str = '/version', tags: Sequence[str] = ('version',)) -> APIRouter",
+          "doc": "``GET /version`` answering the running version, its day and the parsed changelog at\n``changelog`` (``None``: none, the list always empty)."
+        }
+      ]
+    },
+    {
+      "name": "eifi1_server_kit.request_log",
+      "summary": "One line per API request, with nothing of the visitor in it: the request log.",
+      "doc": "One line per API request, with nothing of the visitor in it: the request log.\n\nRound A of the kit inventory (A10): Staunlabor ``staunlabor/request_log.py`` (pure ASGI, one\nJSON line per ``/api`` call for Cloud Logging's log-based metrics: the route's template, the\nstatus, the time, the CPU share, a cold start, a budget refusal), keksdose\n``infrastructure/request_logger.py`` (the query and a write's body, opt-in, with every secret\nand every typed text redacted; bodies some routes never print) and kastlan ``main.py``\n(``RequestLoggingMiddleware``, plain text) — three loggers of the same requests.\n\n**Nothing of the visitor**: the line holds the matched route's TEMPLATE\n(``/api/v1/feedback/{feedback_id}``), never the path as sent — a path can carry an id, a\nplace or a token (keksdose's map tiles and unsubscribe link) — and an unmatched request is\n``unmatched``, its path being the sender's own text. No address, no header, no identifier;\nthe per-address budget's key is the limiter's, never read here. The query and a write's body\nare off by default; switched on, they are keksdose's redacted forms.\n\nPure ASGI, not Starlette's ``BaseHTTPMiddleware``: that one runs the app in a task of its own,\nwhere a fresh asyncpg connection loses SQLAlchemy's greenlet context (kastlan's\nMissingGreenlet), and it must read a body the route reads again. Here a write's body is read\nas the route reads it — a tee on ``receive`` — so nothing is held for the log that the route\ndid not ask for, and the route gets every byte unchanged. Layer 1: Starlette's types only.",
+      "members": [
+        {
+          "name": "EVENT",
+          "kind": "constant",
+          "signature": "EVENT = \"api_request\"",
+          "doc": "What the log-based metrics select the lines by (Staunlabor's ``create-log-metrics.sh``).",
+          "value": "api_request"
+        },
+        {
+          "name": "FREE_TEXT_QUERY_KEYS",
+          "kind": "constant",
+          "signature": "FREE_TEXT_QUERY_KEYS = frozenset({\"q\", \"search\"})",
+          "doc": "Query parameters that carry what a person TYPED, and so are content rather than structure:\nthe free-text search (``?q=``, keksdose's register and the admin's user search). Body fields\nare not listed: a write's body is what its log line exists to debug. An app adds its own\n(keksdose's ``payee`` and ``memo`` filters): ``FREE_TEXT_QUERY_KEYS | {\"payee\", \"memo\"}``."
+        },
+        {
+          "name": "SECRET_KEYS",
+          "kind": "constant",
+          "signature": "SECRET_KEYS = frozenset(\n    {\n        \"password\",\n        \"current_password\",\n        \"new_password\",\n        \"totp_code\",\n        \"totp_secret\",\n        \"code\",\n        \"otp\",\n        \"secret\",\n        \"token\",\n        \"query\",\n        \"auth\",\n        \"old_auth\",\n    }\n)",
+          "doc": "Keys whose values are a credential or what a person typed, replaced by ``***`` wherever\nthey appear in a query or a body (keksdose's list): passwords, the second factor's code or\nsecret, every token, a Web Push subscription's ``auth`` (and the ``old_auth`` its\nreplacement proves itself with), and ``query`` — a typed search or address is a person's\nhome more often than not. :func:`redact_query` and :func:`redact_body` also treat every key\nending in ``token``, starting with ``wrapped`` (a key wrapped under one derived from the\npassword) or holding ``password`` or ``secret`` as one: a list is always one schema behind."
+        },
+        {
+          "name": "UNMATCHED",
+          "kind": "constant",
+          "signature": "UNMATCHED = \"unmatched\"",
+          "doc": "The route of a request no route matched: its path is the sender's own text, never written.",
+          "value": "unmatched"
+        },
+        {
+          "name": "CpuShares",
+          "kind": "class",
+          "signature": "class CpuShares",
+          "doc": "The process's CPU time, shared out among the requests in flight (Staunlabor's).\n\nNeither clock measures one request on its own: ``time.thread_time`` in the middleware sees\nonly the event loop's thread, while FastAPI runs every ``def`` route in a worker thread;\n``time.process_time`` sees every thread, so a request that overlaps others would be charged\ntheir CPU too. So every stretch of process CPU between two starts or ends is divided equally\namong the requests in flight during it: a request that ran alone gets exactly its own CPU,\noverlapping ones a fair share, and the shares add up to the process's CPU while it answered.\nCPU spent with nothing in flight is nobody's. Called only from the event loop's thread.",
+          "methods": [
+            {
+              "name": "__init__",
+              "signature": "__init__(clock: Callable[[], float] = time.process_time) -> None",
+              "doc": ""
+            },
+            {
+              "name": "enter",
+              "signature": "enter() -> float",
+              "doc": "A request starts; the mark to hand back to :meth:`leave`."
+            },
+            {
+              "name": "leave",
+              "signature": "leave(mark: float) -> float",
+              "doc": "A request ends: its share of the CPU since ``mark``, in seconds."
+            }
+          ]
+        },
+        {
+          "name": "RequestLogLine",
+          "kind": "constant",
+          "signature": "type RequestLogLine = dict[str, object]",
+          "doc": "One request's line, as the writer gets it."
+        },
+        {
+          "name": "RequestLogMiddleware",
+          "kind": "class",
+          "signature": "class RequestLogMiddleware",
+          "doc": "Writes one line for every HTTP request under ``root`` (the module's docstring)::\n\n    app.add_middleware(RequestLogMiddleware, root=\"/api\")  # Staunlabor's JSON lines\n    app.add_middleware(RequestLogMiddleware, write=log_lines(logging.getLogger(\"keksdose.request\")),\n                       query=True, body=settings.request_log_body, unlogged_bodies={\"/api/v1/articles/search\"})\n\nThe line: ``severity`` (ERROR for a 5xx, WARNING for a 429, else INFO), ``message``\n(``\"GET /api/v1/x/{id} 200 12 ms\"``), ``event`` (:data:`EVENT`), ``route`` (the template, or\n:data:`UNMATCHED`), ``method`` (``OTHER`` for one no route can have), ``status`` (500 when the\napp raised before it answered), ``duration_ms``, ``cpu_ms`` (:class:`CpuShares`), ``cold``\n(the first request this middleware saw: one app per process, so the request that met a fresh\ninstance), ``budget_refused`` (a 429 the app answered itself — a per-address budget), each of\n``flags`` (``{\"cached\": (\"x-app-cache\", \"hit\")}``: true when the answer carries that header\nwith that value), and, switched on:\n\n* ``query=True`` — the query string through :func:`redact_query` (``secret_keys``,\n  ``free_text_keys``), when there is one;\n* ``body=True`` — a POST's, PUT's or PATCH's body: a JSON body of a declared length up to\n  1 MB, as the route read it, through :func:`redact_body` and cut at 1,000 characters;\n  otherwise a note — ``<N bytes, not JSON>``, ``<N bytes, not read>`` (too long, of no\n  declared length, or the route never read it) — and ``<not logged>`` for a path under one\n  of ``unlogged_bodies`` (matched as a prefix, slashes squeezed and in any case, so a\n  spelling that reaches no route prints nothing either). A body-less write has no ``body``.\n\n``root`` is the prefix the log covers (``None``: every HTTP request); ``write`` takes each\nline (:func:`json_lines` by default, :func:`log_lines` for ``logging``).",
+          "methods": [
+            {
+              "name": "__init__",
+              "signature": "__init__(app: ASGIApp, *, root: str | None = '/api', write: Callable[[RequestLogLine], None] | None = None, query: bool = False, body: bool = False, unlogged_bodies: Collection[str] = (), secret_keys: Collection[str] = SECRET_KEYS, free_text_keys: Collection[str] = FREE_TEXT_QUERY_KEYS, flags: Mapping[str, tuple[str, str]] | None = None, clock: Callable[[], float] = time.perf_counter, cpu: CpuShares | None = None) -> None",
+              "doc": ""
+            },
+            {
+              "name": "__call__",
+              "signature": "async __call__(scope: Scope, receive: Receive, send: Send) -> None",
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "json_lines",
+          "kind": "function",
+          "signature": "json_lines(stream: TextIO | None = None) -> Callable[[RequestLogLine], None]",
+          "doc": "The default writer: each line as one JSON object on standard output (or ``stream``), which\nCloud Run's logging agent parses into the entry's ``jsonPayload``, its ``severity`` the\nentry's. A closed or broken stream is ignored: the line is a measure, never a failure of an\nanswer that has already gone out."
+        },
+        {
+          "name": "log_lines",
+          "kind": "function",
+          "signature": "log_lines(logger: logging.Logger) -> Callable[[RequestLogLine], None]",
+          "doc": "A writer for an app that logs through ``logging`` (keksdose's ``keksdose.request``,\nkastlan's ``kastlan.access``): the line's ``message`` — then its ``query`` and ``body``, when\non — at the line's severity, the whole line as the record's ``request_log``."
+        },
+        {
+          "name": "redact_body",
+          "kind": "function",
+          "signature": "redact_body(raw: bytes, *, secret_keys: Collection[str] = SECRET_KEYS) -> str | None",
+          "doc": "A JSON body, safe to print, or ``None`` when there is no safe way to print it\n(keksdose's).\n\nRedacted on PARSED JSON — a regex over the bytes stops at the first escaped quote of a typed\nvalue, and humans type quotes — every secret key's whole value replaced, whatever its shape.\nA body that does not parse, or a JSON scalar (no key to decide with), is ``None``: never the\nraw text. Non-ASCII is escaped, so a lone surrogate a browser sent cannot make the log line\nunprintable, and a body nested too deep to parse is ``None``, never a failed request."
+        },
+        {
+          "name": "redact_query",
+          "kind": "function",
+          "signature": "redact_query(query: str, *, secret_keys: Collection[str] = SECRET_KEYS, free_text_keys: Collection[str] = FREE_TEXT_QUERY_KEYS) -> str",
+          "doc": "A query string, safe to print (keksdose's): a secret's or a typed text's value is\n``***``, everything else as it came — which route, which page, which filters were used is\nwhat the log is for. Segment by segment, so a value left alone is never re-encoded, and a\nsegment without ``=`` carries no key to decide on and stays as it is."
+        },
+        {
+          "name": "route_template",
+          "kind": "function",
+          "signature": "route_template(scope: Scope) -> str | None",
+          "doc": "The matched route's path template, as the app serves it; ``None`` before or without a\nmatch.\n\nA FastAPI 0.15x serves an included router's route as the router's own — its\n``scope[\"route\"]`` is ``/items/{item_id}``, without the ``/api/v1`` it was included at — and\nkeeps the inclusion's effective route beside it, whose template has the prefix (Staunlabor\nadded its prefix by hand for it). A route on the app (``app_routes.mount``'s, or any FastAPI\nthat copies included routes) has the prefix already."
+        }
+      ]
+    },
+    {
+      "name": "eifi1_server_kit.database.testing",
+      "summary": "A pytest plugin for an app's tests on PostgreSQL: a database per worker, dropped safely, and never the developer's own.",
+      "doc": "A pytest plugin for an app's tests on PostgreSQL: a database per worker, dropped safely, and\nnever the developer's own.\n\nRound A of the kit inventory (A11): Staunlabor ``tests/conftest.py`` (the reference: the\nper-worker database, the orphan sweep, the drop without ``WITH (FORCE)``) and\n``tests/api/test_migrations.py``, Kurvenschmiede ``tests/conftest.py`` and\n``tests/api/test_migrations.py`` (the run token, the sweep's pattern, the models-equal-migrations\ntest, no revision importing the app), keksdose ``tests/conftest.py`` (no test may open the\ndeveloper's database) and kastlan's (a skipped database test as a failure in the gate) — four\ncopies, which had drifted. Load it from the app's root ``conftest.py``::\n\n    pytest_plugins = [\"eifi1_server_kit.database.testing\"]\n\n\n    @pytest.fixture(scope=\"session\")\n    def postgres_maintenance_url() -> str:  # the role needs CREATEDB; never the development database\n        return postgres_url_or_skip(os.environ.get(\"STAUNLABOR_TEST_DATABASE_URL\", DEFAULT_TEST_URL))\n\n\n    @pytest.fixture(scope=\"session\")\n    def postgres_metadata() -> MetaData:\n        return Base.metadata\n\n**A database per worker and run** (:func:`worker_database_name`): ``<stem>_<worker>_p<pid>``,\nbuilt beside the maintenance database, the models' schema in it (``create_all``), dropped at\nthe end. The worker (pytest-xdist's ``gw0``, else ``master``) keeps parallel workers apart; the\npid keeps two runs on one machine apart — a narrow ``-k`` run beside a full gate used to drop\nthe gate's database under it — and tells a crashed run's database (its pid gone, swept by the\nnext run) from a live one's. ``postgres_database`` empties every table and restarts every\nsequence before a test: DELETE, not TRUNCATE, a fraction of the cost on tables of a few rows.\n\n**Dropping without ``WITH (FORCE)``** (:func:`drop_database`, Staunlabor's fix): FORCE ends\nevery session on the database, an autovacuum worker's too — which runs as the bootstrap\nsuperuser, so the test role may not signal it, and the drop failed intermittently under a full\ngate's load. A plain ``DROP`` asks an autovacuum worker to stop by itself and waits for it; only\nthe role's own leftovers (a crashed run's connections) are ended first, which the role may do,\nand a drop refused as \"being accessed by other users\" is tried again. The refusal is recognised\nby its SQLSTATE (55006), not by asyncpg's class: through SQLAlchemy's asyncpg dialect the\nexception is the dialect's own, asyncpg's only behind it (Kurvenschmiede's finding).\n\n**No test opens the developer's database** (keksdose's dev #543: a job's own session, built\nfrom the developer's settings, stamped fossils into the real ``app_settings`` for days): while\nthe plugin is loaded, every connection to a PostgreSQL database other than the maintenance\ndatabase, a database of this suite's shape or one the app allows\n(``postgres_allowed_databases``) is refused before it opens, with :class:`ForeignDatabaseError`.\nOther engines (an app's SQLite unit tests) pass.\n\n**Models equal migrations** (Staunlabor's and Kurvenschmiede's, which the README's account\nlayer asks of every app): :func:`schema_differences` (Alembic's comparison, server defaults\nand types included), :func:`migration_chain_problems` (one head, one line) and\n:func:`revisions_importing` (no revision imports the app it has to outlive), on the\n``postgres_empty_database`` fixture. Alembic is the app's, imported only by these three.\n\n**Without a database**: the default ``postgres_maintenance_url`` reads\n``EIFI1_TEST_POSTGRES_URL`` and skips the tests that need it when unset — unless\n``EIFI1_REQUIRE_POSTGRES=1`` (kastlan's ``KASTLAN_REQUIRE_INTEGRATION``: the gate and CI), which\nfails them instead, so a suite that skipped its database tests never reports green.\n:func:`postgres_url_or_skip` is that rule for an app's own variable.",
+      "members": [
+        {
+          "name": "DDL_LOCK",
+          "kind": "constant",
+          "signature": "DDL_LOCK = 7402119",
+          "doc": "Serialises CREATE and DROP DATABASE across the workers: PostgreSQL refuses to copy\n``template1`` while another session copies it, which eight workers starting at once meet.",
+          "value": 7402119
+        },
+        {
+          "name": "OBJECT_IN_USE",
+          "kind": "constant",
+          "signature": "OBJECT_IN_USE = \"55006\"",
+          "doc": "PostgreSQL's SQLSTATE for \"database … is being accessed by other users\".",
+          "value": "55006"
+        },
+        {
+          "name": "REQUIRE_VARIABLE",
+          "kind": "constant",
+          "signature": "REQUIRE_VARIABLE = \"EIFI1_REQUIRE_POSTGRES\"",
+          "doc": "``1`` turns \"no database, skipped\" into a failure: the gate's and CI's setting.",
+          "value": "EIFI1_REQUIRE_POSTGRES"
+        },
+        {
+          "name": "RUN_TOKEN",
+          "kind": "constant",
+          "signature": "RUN_TOKEN = f\"p{os.getpid()}\"",
+          "doc": "This process's token in every database name it builds: unique across concurrent runs, and\nanswerable afterwards — a crashed run's database names a pid that is gone.",
+          "value": "p3450"
+        },
+        {
+          "name": "URL_VARIABLE",
+          "kind": "constant",
+          "signature": "URL_VARIABLE = \"EIFI1_TEST_POSTGRES_URL\"",
+          "doc": "The maintenance database's URL when the app does not override ``postgres_maintenance_url``.",
+          "value": "EIFI1_TEST_POSTGRES_URL"
+        },
+        {
+          "name": "WORKER_DATABASE",
+          "kind": "constant",
+          "signature": "WORKER_DATABASE = re.compile(r\"^(?P<stem>.+)_(?:gw\\d+|master)(?:_[a-z]+\\d*)?_p(?P<pid>\\d+)$\")",
+          "doc": "The names :func:`worker_database_name` builds, read back by the sweep: the stem, the worker,\nan optional role (a word, then digits: ``migrations0034``), the run token."
+        },
+        {
+          "name": "ForeignDatabaseError",
+          "kind": "class",
+          "signature": "class ForeignDatabaseError(RuntimeError)",
+          "doc": "A test tried to open a database that is not a test database: refused before it opened."
+        },
+        {
+          "name": "build_schema",
+          "kind": "function",
+          "signature": "async build_schema(url: str, metadata: MetaData) -> None",
+          "doc": "The models' schema in the database at ``url`` (``create_all``)."
+        },
+        {
+          "name": "create_database",
+          "kind": "function",
+          "signature": "async create_database(url: str, name: str) -> None",
+          "doc": "``CREATE DATABASE \"<name>\"`` beside the maintenance database ``url``."
+        },
+        {
+          "name": "drop_database",
+          "kind": "function",
+          "signature": "async drop_database(url: str, name: str, *, attempts: int = 5, pause: float = 1.0) -> None",
+          "doc": "The role's own sessions on ``name`` ended, then a plain ``DROP DATABASE IF EXISTS`` —\nnever ``WITH (FORCE)`` (the module's docstring). A drop refused because the database is\nstill in use (SQLSTATE 55006: a session just ended can linger a moment, an autovacuum worker\nis asked to stop and waited for) is tried again, ``attempts`` times ``pause`` seconds apart;\nthe last refusal, and any other error, is raised."
+        },
+        {
+          "name": "empty_tables",
+          "kind": "function",
+          "signature": "async empty_tables(url: str, metadata: MetaData) -> None",
+          "doc": "Every table of ``metadata`` emptied, children first, and on PostgreSQL every sequence\nrestarted, so the next test's ids start at 1 again. DELETE, not TRUNCATE: on tables of a few\nrows it is a fraction of the cost (Kurvenschmiede measured 39 ms against 2.5 s a test)."
+        },
+        {
+          "name": "maintenance",
+          "kind": "function",
+          "signature": "async maintenance(url: str, *statements: str) -> None",
+          "doc": "CREATE or DROP DATABASE on the maintenance database ``url``: outside a transaction, under\nan advisory lock (:data:`DDL_LOCK`), one worker at a time. A lock rather than a retry: a\nhandful of statements per run, and a retry would have to recognise the message."
+        },
+        {
+          "name": "migration_chain_problems",
+          "kind": "function",
+          "signature": "migration_chain_problems(migrations: Path | str) -> list[str]",
+          "doc": "What keeps the migrations from being one line of revisions, as sentences: more than one\nhead (two schemas, and a deploy would have to pick one), and a merge or a branch point.\n``[]`` for one line. ``migrations`` is the directory holding ``versions/``."
+        },
+        {
+          "name": "only_test_databases",
+          "kind": "function",
+          "signature": "only_test_databases(*, maintenance_database: str | None, stem: str | None, allowed: Collection[str] = ()) -> Callable[[str, str | None], bool]",
+          "doc": "The guard's rule: any engine that is not PostgreSQL (an app's SQLite unit tests); on\nPostgreSQL the maintenance database, a database of ``stem``'s worker shape, and ``allowed``.\nNothing else — the development database least of all."
+        },
+        {
+          "name": "owner_is_gone",
+          "kind": "function",
+          "signature": "owner_is_gone(pid: int) -> bool",
+          "doc": "Is the process that built a database no longer running? Signal 0 asks without sending.\nThe error is one-directional on purpose: a recycled pid leaves an orphan for a while, but a\nlive worker's database is never dropped, because its own pid always answers."
+        },
+        {
+          "name": "postgres_allowed_databases",
+          "kind": "function",
+          "signature": "@pytest.fixture(scope='session') postgres_allowed_databases() -> Collection[str]",
+          "doc": "PostgreSQL databases besides the plugin's that tests may open (keksdose's integration\ndatabase): none by default."
+        },
+        {
+          "name": "postgres_database",
+          "kind": "function",
+          "signature": "@pytest.fixture postgres_database(postgres_worker_url: str, postgres_metadata: MetaData) -> str",
+          "doc": "This worker's database, every table emptied and every sequence restarted for this test."
+        },
+        {
+          "name": "postgres_empty_database",
+          "kind": "function",
+          "signature": "@pytest.fixture postgres_empty_database(postgres_maintenance_url: str, postgres_stem: str, postgres_worker_id: str) -> Iterator[str]",
+          "doc": "A database of this test's own with nothing in it — for ``alembic upgrade head`` and the\ncomparison with the models — dropped after the test."
+        },
+        {
+          "name": "postgres_maintenance_url",
+          "kind": "function",
+          "signature": "@pytest.fixture(scope='session') postgres_maintenance_url() -> str",
+          "doc": "The maintenance database's URL — a throwaway database whose role has CREATEDB, never the\ndevelopment one. Override it for the app's own variable; by default\n:data:`URL_VARIABLE`, through :func:`postgres_url_or_skip`."
+        },
+        {
+          "name": "postgres_metadata",
+          "kind": "function",
+          "signature": "@pytest.fixture(scope='session') postgres_metadata() -> MetaData",
+          "doc": "The app's models' ``MetaData`` (``Base.metadata``): override it in the app's conftest."
+        },
+        {
+          "name": "postgres_stem",
+          "kind": "function",
+          "signature": "@pytest.fixture(scope='session') postgres_stem(postgres_maintenance_url: str) -> str",
+          "doc": "The stem of every database name: the maintenance database's own name."
+        },
+        {
+          "name": "postgres_url_or_skip",
+          "kind": "function",
+          "signature": "postgres_url_or_skip(url: str | None, *, required: bool | None = None) -> str",
+          "doc": "``url``, or skip the test that needs it when it is unset — or fail it when ``required``\n(by default: ``EIFI1_REQUIRE_POSTGRES=1``), so the gate never reports a skipped database\nsuite as green."
+        },
+        {
+          "name": "postgres_worker_id",
+          "kind": "function",
+          "signature": "@pytest.fixture(scope='session') postgres_worker_id(request: pytest.FixtureRequest) -> str",
+          "doc": "pytest-xdist's worker (``gw0``), or ``master`` without it."
+        },
+        {
+          "name": "postgres_worker_url",
+          "kind": "function",
+          "signature": "@pytest.fixture(scope='session') postgres_worker_url(postgres_maintenance_url: str, postgres_metadata: MetaData, postgres_stem: str, postgres_worker_id: str) -> Iterator[str]",
+          "doc": "This worker's own database, the models' schema in it, dropped at the end — after the\norphans of crashed runs are swept. Synchronous, its async work through :func:`asyncio.run`:\nan engine made in a session-scoped event loop could not be used from the tests' own."
+        },
+        {
+          "name": "refuse_foreign_databases",
+          "kind": "function",
+          "signature": "refuse_foreign_databases(allow: Callable[[str, str | None], bool]) -> Callable[[], None]",
+          "doc": "Refuse, before it opens, every connection of every engine to a database ``allow(dialect,\ndatabase)`` refuses: :class:`ForeignDatabaseError`. The function answered removes the guard.\n\nOn SQLAlchemy's ``do_connect``, for the ``Engine`` class, so an engine built anywhere — a\njob's own session, a test's, the app's from settings a test forgot to pin — is held to it,\nand nothing reaches the database first."
+        },
+        {
+          "name": "revisions_importing",
+          "kind": "function",
+          "signature": "revisions_importing(migrations: Path | str, package: str) -> list[str]",
+          "doc": "The revision files that import ``package`` — the app they have to outlive\n(Kurvenschmiede's): a revision applied to a database must never need editing again, and one\nthat reads the app needs editing every time the app moves. ``env.py`` is no revision."
+        },
+        {
+          "name": "schema_differences",
+          "kind": "function",
+          "signature": "schema_differences(connection: Connection, metadata: MetaData) -> list[Any]",
+          "doc": "Everything Alembic's autogenerate would write to turn the database on ``connection`` into\n``metadata`` — ``[]`` when the migrations built exactly the models. Types and server\ndefaults are compared too: off by default in Alembic, and off they hid 25 columns'\n``DEFAULT`` clauses in Kurvenschmiede. Synchronous, for ``run_sync``::\n\n    async with engine.connect() as connection:\n        assert await connection.run_sync(schema_differences, Base.metadata) == []"
+        },
+        {
+          "name": "sqlstate",
+          "kind": "function",
+          "signature": "sqlstate(exc: BaseException) -> str | None",
+          "doc": "The SQLSTATE of a database error, through SQLAlchemy's wrapper and the driver's: the\ndialect's exception carries ``sqlstate`` (or psycopg's ``pgcode``), asyncpg's own is its\n``__cause__``."
+        },
+        {
+          "name": "sweep_orphans",
+          "kind": "function",
+          "signature": "async sweep_orphans(url: str, stem: str) -> list[str]",
+          "doc": "Drop the worker databases of runs whose process is gone — names of this suite's shape\n(:data:`WORKER_DATABASE`, ``stem``) only, never a live worker's; the names dropped."
+        },
+        {
+          "name": "with_database",
+          "kind": "function",
+          "signature": "with_database(url: str, name: str) -> str",
+          "doc": "``url`` naming the database ``name`` instead, its query (a socket's ``?host=``) kept."
+        },
+        {
+          "name": "worker_database_name",
+          "kind": "function",
+          "signature": "worker_database_name(stem: str, worker_id: str, role: str = '', *, run_token: str = RUN_TOKEN) -> str",
+          "doc": "One throwaway database's name, the one place that knows the rule :data:`WORKER_DATABASE`\nreads back: ``<stem>_<worker>[_<role>]_<run token>`` (``staunlabor_test_gw0_p4711``,\n``…_gw0_migrations_p4711``). A database named any other way is one the sweep never drops."
+        }
+      ]
+    },
+    {
+      "name": "eifi1_server_kit.dependency_check",
+      "summary": "Dependabot, locally — the check before a push: GitHub's open Dependabot ALERTS block it, newer minor and patch versions of the direct dependencies are a REPORT. Standard library only.",
+      "doc": "Dependabot, locally — the check before a push: GitHub's open Dependabot ALERTS block it, newer\nminor and patch versions of the direct dependencies are a REPORT. Standard library only.\n\nkeksdose's ``scripts/check-dependencies.py`` (Marcel, 2026-10-16: Dependabot's version-update PRs\nswitched off, their CI cost keksdose 43 % of its Actions minutes), copied by Kurvenschmiede,\nStaunlabor, kastlan and this repository and drifted; one module since 0.33, each app's\ndifferences its configuration. The app's pre-push hook runs it from the app's uv project — the\ndirectory of its ``pyproject.toml`` — with the app's own Python (``tomllib``, and the kit\ninstalled)::\n\n    uv run --directory backend --frozen python -I -m eifi1_server_kit.dependency_check </dev/null || exit 1\n\n**Exit 0**: nothing blocks (the update report never does). **Exit 1**: an open alert this branch\ndoes not fix. **Exit 2**: the configuration cannot be read, or a bad flag — never a pass.\n``SKIP_DEPENDENCY_CHECK=1`` skips the whole check.\n\n1. **The alerts** are one ``gh api`` call (:func:`alerts_command`). Offline, without ``gh`` or its\n   login, the check warns and passes: the gate's own audits (:mod:`eifi1_server_kit.dependency_audit`,\n   ``npm audit``) need no GitHub. GitHub files an alert against the default branch's lockfiles,\n   so it stays open until the fix is merged, and it blocked the very push carrying the fix\n   (keksdose, 2026-10-23: 52 alerts, every one fixed on the branch). An alert passes when the\n   lockfile nearest its manifest in this checkout (:data:`LOCKFILES`) holds every copy of the\n   package at or past the first patched version, or no longer holds it (:func:`fixed_here`,\n   kastlan's and keksdose's rule); a lockfile that cannot be read never counts as fixed.\n2. **The updates**: ``npm outdated`` in each npm project — with ``--workspaces\n   --include-workspace-root`` where its ``package.json`` names workspaces — and ``uv pip list\n   --outdated`` in the uv project, for its DIRECT dependencies: ``[project] dependencies``, the\n   extras and every dependency group. A major is left out, read as Dependabot's semver-major\n   ignore reads it (the first number: a 0.x minor is an update), but npm's newest within the\n   current major (``wanted``) is still a line. A held package (:func:`held`) is left out. A tool\n   that gives no answer prints a warning; the report never blocks.\n3. **The configuration** is the uv project's ``pyproject.toml``, :data:`TABLE`\n   (:func:`load_config`) — a table rather than flags, so the hook's line is the same in every app\n   and each hold keeps its reason beside it::\n\n       [tool.eifi1-server-kit.dependency-check]\n       repo = \"Eifi1/kastlan\"   # default: the checkout's GitHub repository, as gh resolves it\n       npm = [\".\", \"frontend\"]  # from the repository's top; default \".\" when it has a package.json\n\n       [tool.eifi1-server-kit.dependency-check.holds]\n       \"@eifi1/ui-kit\" = \"*\"    # never proposed: adopted in kit rounds, not as a bump\n       fastapi = \"0.137\"        # the first version NOT to propose: 0.137 breaks a metric label\n\nThis replaces Dependabot's npm and uv version-update PRs; the GitHub Actions pins and the Docker\nbase images keep their monthly Dependabot PR, which no local tool lists.",
+      "members": [
+        {
+          "name": "CHECKOUT_REPOSITORY",
+          "kind": "constant",
+          "signature": "CHECKOUT_REPOSITORY = \"{owner}/{repo}\"",
+          "doc": "The default ``repo``: gh's own placeholders, filled from the checkout's GitHub remote.",
+          "value": "{owner}/{repo}"
+        },
+        {
+          "name": "LOCKFILES",
+          "kind": "constant",
+          "signature": "LOCKFILES: Mapping[str, str] = {\"npm\": \"package-lock.json\", \"pip\": \"uv.lock\"}",
+          "doc": "The lockfile an alert's ecosystem resolves in, looked for from its manifest's directory up."
+        },
+        {
+          "name": "NEVER",
+          "kind": "constant",
+          "signature": "NEVER = \"*\"",
+          "doc": "A hold that never proposes a version: a package adopted in rounds, never as a bump.",
+          "value": "*"
+        },
+        {
+          "name": "SKIP_VARIABLE",
+          "kind": "constant",
+          "signature": "SKIP_VARIABLE = \"SKIP_DEPENDENCY_CHECK\"",
+          "doc": "Set (to anything but ``0``), the whole check is skipped.",
+          "value": "SKIP_DEPENDENCY_CHECK"
+        },
+        {
+          "name": "TABLE",
+          "kind": "constant",
+          "signature": "TABLE = \"eifi1-server-kit.dependency-check\"",
+          "doc": "The configuration's table in the uv project's ``pyproject.toml``: ``[tool.<TABLE>]``.",
+          "value": "eifi1-server-kit.dependency-check"
+        },
+        {
+          "name": "ConfigError",
+          "kind": "class",
+          "signature": "class ConfigError(Exception)",
+          "doc": "The configuration cannot be read: exit 2, never a pass."
+        },
+        {
+          "name": "DependencyCheckConfig",
+          "kind": "class",
+          "signature": "@dataclass(frozen=True) class DependencyCheckConfig",
+          "doc": "One app's differences: its GitHub repository, its npm projects and its holds.",
+          "fields": [
+            {
+              "name": "repo",
+              "type": "str",
+              "default": "'{owner}/{repo}'",
+              "doc": "``owner/name``; by default the checkout's, as gh resolves it."
+            },
+            {
+              "name": "npm",
+              "type": "tuple[str, ...] | None",
+              "default": "None",
+              "doc": "The npm projects, from the repository's top; ``None``: ``\".\"`` when it has a package.json."
+            },
+            {
+              "name": "holds",
+              "type": "Mapping[str, str]",
+              "default": "dict()",
+              "doc": "name → the first version NOT to propose (:data:`NEVER`: none at all)."
+            }
+          ]
+        },
+        {
+          "name": "Runner",
+          "kind": "constant",
+          "signature": "type Runner = Callable[[Sequence[str], Path], tuple[int, str, str]]",
+          "doc": "A tool run: argv and its working directory in, (exit code, stdout, stderr) out — a seam for\nthe tests."
+        },
+        {
+          "name": "alerts_command",
+          "kind": "function",
+          "signature": "alerts_command(repo: str = CHECKOUT_REPOSITORY) -> list[str]",
+          "doc": "The repository's open Dependabot alerts, as gh fetches them."
+        },
+        {
+          "name": "check",
+          "kind": "function",
+          "signature": "check(project: Path, *, run: Runner = run_command, out: Callable[[str], None] = print) -> int",
+          "doc": "The whole check from the uv project ``project``: 0 nothing blocks, 1 an open alert,\n2 the configuration cannot be read."
+        },
+        {
+          "name": "check_alerts",
+          "kind": "function",
+          "signature": "check_alerts(repo: str, top: Path, *, run: Runner = run_command, out: Callable[[str], None] = print) -> int",
+          "doc": "The blocking half: 1 for an open alert this checkout does not fix, else 0 — also when the\nalerts cannot be had, said in a warning."
+        },
+        {
+          "name": "direct_python_dependencies",
+          "kind": "function",
+          "signature": "direct_python_dependencies(pyproject: Mapping[str, Any]) -> set[str]",
+          "doc": "The direct dependencies' names, normalised: ``[project] dependencies``, every extra and\nevery dependency group (an ``include-group`` is no name)."
+        },
+        {
+          "name": "fixed_here",
+          "kind": "function",
+          "signature": "fixed_here(alert: Mapping[str, Any], top: Path) -> bool",
+          "doc": "Does this checkout already fix the alert? Every copy of the package in the lockfile nearest\nthe alert's manifest is at or past the first patched version, or the package is gone from it.\nWithout a patched version, a lockfile or a readable one: no."
+        },
+        {
+          "name": "held",
+          "kind": "function",
+          "signature": "held(holds: Mapping[str, str], name: str, current: str, latest: str) -> bool",
+          "doc": "Is ``latest`` held back? :data:`NEVER` holds every version; a version holds from itself\non while the app is still below it (an app already past its hold has moved on)."
+        },
+        {
+          "name": "load_config",
+          "kind": "function",
+          "signature": "load_config(pyproject: Mapping[str, Any]) -> DependencyCheckConfig",
+          "doc": "The :data:`TABLE` of a parsed ``pyproject.toml``; none is the defaults. A key it does not\nknow, or a value of the wrong shape, is :class:`ConfigError` — a misspelt hold must not\nsilently propose what it was meant to hold."
+        },
+        {
+          "name": "lock_versions",
+          "kind": "function",
+          "signature": "lock_versions(top: Path, manifest: str, ecosystem: str, name: str) -> list[str] | None",
+          "doc": "Every version of ``name`` the lockfile nearest ``manifest`` resolves (from the manifest's\ndirectory up to ``top``), nested copies included; ``None`` when there is no lockfile for the\necosystem or it cannot be read — not \"gone\", so the alert blocks."
+        },
+        {
+          "name": "main",
+          "kind": "function",
+          "signature": "main(argv: Sequence[str] | None = None) -> int",
+          "doc": "``python -m eifi1_server_kit.dependency_check [--project DIR]``. A bad flag exits 2."
+        },
+        {
+          "name": "normalize",
+          "kind": "function",
+          "signature": "normalize(name: str) -> str",
+          "doc": "A Python package's name as PEP 503 compares it: lowercase, ``-_.`` runs as one ``-``."
+        },
+        {
+          "name": "npm_command",
+          "kind": "function",
+          "signature": "npm_command(*, workspaces: bool) -> list[str]",
+          "doc": "``npm outdated`` as JSON; over every workspace and the root where the project has them."
+        },
+        {
+          "name": "npm_updates",
+          "kind": "function",
+          "signature": "npm_updates(report: Mapping[str, Any], holds: Mapping[str, str], where: str = '.') -> list[str]",
+          "doc": "``npm outdated --json``'s report → a line per package with a newer minor or patch: the\nlatest within the current major, else npm's ``wanted`` when it is newer and in that major.\nA package listed once per workspace (a list) gets one line."
+        },
+        {
+          "name": "python_updates",
+          "kind": "function",
+          "signature": "python_updates(report: Sequence[Mapping[str, Any]], direct: set[str], holds: Mapping[str, str]) -> list[str]",
+          "doc": "``uv pip list --outdated --format json``'s report → a line per DIRECT dependency with a\nnewer minor or patch (uv lists only the latest, so a major hides the minors below it)."
+        },
+        {
+          "name": "read_pyproject",
+          "kind": "function",
+          "signature": "read_pyproject(project: Path) -> dict[str, Any]",
+          "doc": "The uv project's ``pyproject.toml``, or :class:`ConfigError`."
+        },
+        {
+          "name": "report_updates",
+          "kind": "function",
+          "signature": "report_updates(config: DependencyCheckConfig, project: Path, top: Path, pyproject: Mapping[str, Any], *, run: Runner = run_command, out: Callable[[str], None] = print) -> list[str]",
+          "doc": "The report half: the lines, printed under one heading — never blocking."
+        },
+        {
+          "name": "run_command",
+          "kind": "function",
+          "signature": "run_command(argv: Sequence[str], cwd: Path) -> tuple[int, str, str]",
+          "doc": "Run ``argv`` in ``cwd``, no input, two minutes at most; a missing tool is exit 127, one\nthat hangs 124, as a shell says."
+        },
+        {
+          "name": "version_key",
+          "kind": "function",
+          "signature": "version_key(text: str) -> tuple[int, ...]",
+          "doc": "A version's release numbers, for comparing: ``\"1.2.0\"`` and ``\"1.2\"`` are equal\n(trailing zeros dropped), a suffix (``-beta.1``, ``rc1``) is ignored, ``()`` for none."
+        }
+      ]
+    },
+    {
+      "name": "eifi1_server_kit.database.local_setup",
+      "summary": "The local PostgreSQL an app develops and tests on, set up once: the app's role, its development database and its tests' maintenance database. Standard library and the superuser's ``psql`` (its package imports SQLAlchemy, which every app on PostgreSQL has).",
+      "doc": "The local PostgreSQL an app develops and tests on, set up once: the app's role, its development\ndatabase and its tests' maintenance database. Standard library and the superuser's ``psql`` (its\npackage imports SQLAlchemy, which every app on PostgreSQL has).\n\nKurvenschmiede's, Staunlabor's and kastlan's ``scripts/setup-postgres.sh`` and keksdose's\n``scripts/setup-test-pg.sh``: four copies, drifted (kastlan's re-run left ``CREATEDB`` out, only\nkeksdose's made an existing database the role's); one module since 0.33. Run once from the app's\nuv project, with a superuser at hand::\n\n    uv run python -m eifi1_server_kit.database.local_setup --app kurvenschmiede\n\n**The role** (``--role``, default the app's name) gets what :mod:`eifi1_server_kit.database.testing`\nneeds and nothing a test could hide behind (:data:`ROLE_ATTRIBUTES`): ``LOGIN``; ``CREATEDB``, for\nthe plugin builds a database per worker and run beside the maintenance database and drops it,\nending only the role's own sessions first — which a role may do without any further right, so no\n``WITH (FORCE)`` and no ``pg_signal_backend``; ``NOSUPERUSER NOBYPASSRLS``, so row-level security\nholds for it as in production (a superuser bypasses it, and an RLS suite passes vacuously: kastlan's\nand keksdose's rule).\n\n**The databases** (``--database``, repeatable; default ``<app>`` for development and ``<app>_test``,\nthe maintenance database the plugin's ``postgres_maintenance_url`` names, which stays empty) are\ncreated owned by the role, or made the role's when they exist under another owner (keksdose's\nrepair) — the role owns what it migrates.\n\n**The password** is ``<APP>_DB_PASSWORD``'s (``KURVENSCHMIEDE_DB_PASSWORD``), else ``<app>_dev`` — a\nlaptop's, never a deployment's. A role that exists keeps its own unless the variable is set, so a\nre-run never resets a password the developer chose. The URLs are printed at the end.\n\n**The superuser** is ``sudo -u postgres psql`` (a native install, peer authentication — which is why\n``psql`` does the talking: no Python driver can log in as the ``postgres`` user), or\n``PG_SUPERUSER_DSN`` (``postgresql://postgres:…@127.0.0.1:5432/postgres``: Docker, a password).\nWithout a terminal for sudo's prompt (an agent, a CI shell) it stops before the first statement and\nsays what to do instead, the statements to paste included. Everything runs as one psql script on\nits standard input (:func:`psql_script`; the password in no process list), and every step is\nidempotent.\n\n**Exit 0** done, **1** psql failed or there is no way to a superuser, **2** a bad flag or password.",
+      "members": [
+        {
+          "name": "DEFAULT_HOST",
+          "kind": "constant",
+          "signature": "DEFAULT_HOST = \"127.0.0.1\"",
+          "doc": "Where the printed URLs point unless ``PG_SUPERUSER_DSN`` names another server.",
+          "value": "127.0.0.1"
+        },
+        {
+          "name": "DEFAULT_PORT",
+          "kind": "constant",
+          "signature": "DEFAULT_PORT = 5432",
+          "doc": "",
+          "value": 5432
+        },
+        {
+          "name": "DSN_VARIABLE",
+          "kind": "constant",
+          "signature": "DSN_VARIABLE = \"PG_SUPERUSER_DSN\"",
+          "doc": "A password-based superuser's URL, in place of ``sudo -u postgres``.",
+          "value": "PG_SUPERUSER_DSN"
+        },
+        {
+          "name": "ROLE_ATTRIBUTES",
+          "kind": "constant",
+          "signature": "ROLE_ATTRIBUTES = \"LOGIN NOSUPERUSER NOBYPASSRLS CREATEDB\"",
+          "doc": "What the role is: exactly what ``database.testing`` needs, and never above row-level security.",
+          "value": "LOGIN NOSUPERUSER NOBYPASSRLS CREATEDB"
+        },
+        {
+          "name": "LocalSetup",
+          "kind": "class",
+          "signature": "@dataclass(frozen=True) class LocalSetup",
+          "doc": "What to set up: the role, its databases and its password.",
+          "fields": [
+            {
+              "name": "app",
+              "type": "str",
+              "default": null,
+              "doc": ""
+            },
+            {
+              "name": "role",
+              "type": "str",
+              "default": null,
+              "doc": ""
+            },
+            {
+              "name": "databases",
+              "type": "tuple[str, ...]",
+              "default": null,
+              "doc": ""
+            },
+            {
+              "name": "password",
+              "type": "str",
+              "default": null,
+              "doc": ""
+            },
+            {
+              "name": "password_variable",
+              "type": "str",
+              "default": null,
+              "doc": "The variable the password is read from (``KURVENSCHMIEDE_DB_PASSWORD``)."
+            },
+            {
+              "name": "password_given",
+              "type": "bool",
+              "default": null,
+              "doc": "Was it set? Then an existing role's password is set too; else only a new role's."
+            }
+          ]
+        },
+        {
+          "name": "Runner",
+          "kind": "constant",
+          "signature": "type Runner = Callable[[Sequence[str], str | None], int]",
+          "doc": "A command run from ``/``, its output the terminal's: argv and the psql script for its standard\ninput in, the exit code out; no script runs it silent (a probe) — a seam for the tests."
+        },
+        {
+          "name": "main",
+          "kind": "function",
+          "signature": "main(argv: Sequence[str] | None = None) -> int",
+          "doc": "``python -m eifi1_server_kit.database.local_setup --app NAME [--role NAME] [--database NAME]…``."
+        },
+        {
+          "name": "paste_statements",
+          "kind": "function",
+          "signature": "paste_statements(local: LocalSetup) -> list[str]",
+          "doc": "The setup as plain SQL for a fresh server, to paste into a superuser's psql."
+        },
+        {
+          "name": "plan",
+          "kind": "function",
+          "signature": "plan(app: str, *, role: str | None = None, databases: Sequence[str] = (), environ: Mapping[str, str] | None = None) -> LocalSetup",
+          "doc": "The setup for ``app``: ``role`` (default the app), ``databases`` (default ``<app>`` and\n``<app>_test``) and the password from ``<APP>_DB_PASSWORD`` in ``environ`` (default the\nprocess's), else ``<app>_dev``. A name or password the setup could not quote safely is\n:class:`ValueError`."
+        },
+        {
+          "name": "psql_command",
+          "kind": "function",
+          "signature": "psql_command(dsn: str | None) -> list[str]",
+          "doc": "The superuser's psql: ``PG_SUPERUSER_DSN``'s, else the ``postgres`` user's through sudo.\nNo ``.psqlrc``, no command tags, the first error ends the script."
+        },
+        {
+          "name": "psql_script",
+          "kind": "function",
+          "signature": "psql_script(local: LocalSetup) -> str",
+          "doc": "The whole setup as one psql script, every step idempotent: the role created, or brought to\n:data:`ROLE_ATTRIBUTES` (its password only when the variable is set); each database created\nowned by the role, or made the role's."
+        },
+        {
+          "name": "run_command",
+          "kind": "function",
+          "signature": "run_command(argv: Sequence[str], script: str | None) -> int",
+          "doc": "Run ``argv`` from ``/`` (the ``postgres`` user may not enter the caller's directory, and psql\nwould warn so on every call: keksdose's finding), ``script`` its standard input and its output\nthe terminal's; with no script, silent. A missing program is exit 127, as a shell says."
+        },
+        {
+          "name": "setup",
+          "kind": "function",
+          "signature": "setup(local: LocalSetup, *, dsn: str | None = None, interactive: bool = True, run: Runner = run_command, out: Callable[[str], None] = print) -> int",
+          "doc": "Set it up: 0 done, 1 psql failed or there is no way to a superuser — sudo with neither\ncached credentials nor a terminal to ask on, said before anything ran."
+        },
+        {
+          "name": "urls",
+          "kind": "function",
+          "signature": "urls(local: LocalSetup, dsn: str | None = None) -> list[str]",
+          "doc": "Each database's URL for the app's settings (``postgresql+asyncpg``), on the DSN's server\nwhen it names one, else :data:`DEFAULT_HOST`:5432."
         }
       ]
     }

@@ -584,7 +584,13 @@ export const de: Dictionary = {
       title: "Limits, Fehler, CORS & Sync",
       short: "Limits",
       blurb:
-        "Der Rate-Limiter mit gleitendem Fenster und wessen Adresse er zählt, jede Ablehnung des Kits mit ihrem Status aus dem Vertrag beantwortet, CORS für einige zusätzliche Origins das Token des Schedulers auf Job-Routen und die Local-first-Synchronisation: Die jüngste Änderung gilt, Ablehnungen je Änderung. Und die Abhängigkeitsprüfung, die das Gate jedes Backends ausführt.",
+        "Der Rate-Limiter mit gleitendem Fenster und wessen Adresse er zählt, jede Ablehnung des Kits mit ihrem Status aus dem Vertrag beantwortet, CORS für einige zusätzliche Origins das Token des Schedulers auf Job-Routen und die Local-first-Synchronisation: Die jüngste Änderung gilt, Ablehnungen je Änderung. Und die Abhängigkeitsprüfung, die das Gate jedes Backends ausführt, und der lokale Dependabot, den sein Pre-Push-Hook ausführt.",
+    },
+    "server-app": {
+      title: "App, Datenbank & Health",
+      short: "App",
+      blurb:
+        "Die Routen einmal und schnell gebaut, die Datenbank mit einer Unit of Work je Anfrage und der Arbeit, die nach ihrem Commit fällig ist, das Schema beim Start gegen die Modelle geprüft, eine Testdatenbank je Worker und die lokale einmal eingerichtet. Dazu die laufende Version mit ihrem Changelog und Health, und eine Logzeile je Anfrage.",
     },
     "server-translation-review": {
       title: "Übersetzungsprüfung",
@@ -1337,6 +1343,18 @@ export const de: Dictionary = {
       "Kit-Fehler auf HTTP-Status abbilden",
       "zusätzlichen CORS-Origin erlauben",
       "Fehlerantwort mit Code",
+    ],
+    "server-app": [
+      "Routen beim Start einmal bauen",
+      "schnellerer Kaltstart",
+      "eine Datenbank-Session je Anfrage",
+      "Arbeit der Anfrage committen oder zurückrollen",
+      "Mail nach dem Commit senden",
+      "Schema beim Start gegen die Modelle prüfen",
+      "Testdatenbank je pytest-Worker",
+      "lokales Postgres einrichten",
+      "Version- und Health-Route",
+      "eine Logzeile je Anfrage",
     ],
     "server-translation-review": [
       "Übersetzungen über die API prüfen",
