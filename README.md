@@ -673,7 +673,7 @@ columns, strings and permissions (see the note at the top of `src/feedback/feedb
 
 <!-- BEGIN GENERATED: exports — node scripts/gen-export-inventory.mjs -->
 
-**2396 names from 411 modules** in the main barrel — 1080 values and 1316 types — and 461 more in 20 standalone entries. _Italic_ is a type-only export.
+**2397 names from 411 modules** in the main barrel — 1081 values and 1316 types — and 462 more in 20 standalone entries. _Italic_ is a type-only export.
 
 Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 `node scripts/gen-export-inventory.mjs`; the counts are pinned by
@@ -681,7 +681,7 @@ Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 
 | Entry point | Names |
 |---|---|
-| `@eifi1/ui-kit` | 2396 |
+| `@eifi1/ui-kit` | 2397 |
 | `@eifi1/ui-kit/chart` | 109 |
 | `@eifi1/ui-kit/shell` | 117 |
 | `@eifi1/ui-kit/data-table` | 57 |
@@ -694,7 +694,7 @@ Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 | `@eifi1/ui-kit/currencies` | 3 |
 | `@eifi1/ui-kit/eslint` | 1 |
 | `@eifi1/ui-kit/vite` | 9 |
-| `@eifi1/ui-kit/testing` | 36 |
+| `@eifi1/ui-kit/testing` | 37 |
 | `@eifi1/ui-kit/testing/react` | 3 |
 | `@eifi1/ui-kit/rhf` | 52 |
 | `@eifi1/ui-kit/offline` | 42 |
@@ -1255,7 +1255,7 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `testing/navigation` | `stubDocumentNavigation`, _`DocumentNavigationCall`_, _`DocumentNavigationStub`_ |
 | `testing/act-warnings` | `watchActWarnings`, _`ActWarningWatch`_ |
 | `testing/jsdom` | `stubJsdomGaps` |
-| `testing/api-mock` | `mockApi`, `MockResponse`, _`MockableClient`_, _`MockApi`_, _`MockApiOptions`_, _`MockApiRoutes`_, _`MockRoute`_, _`SpyOn`_ |
+| `testing/api-mock` | `configureMockApi`, `mockApi`, `MockResponse`, _`MockableClient`_, _`MockApi`_, _`MockApiOptions`_, _`MockApiRoutes`_, _`MockRoute`_, _`SpyOn`_ |
 | `testing/catalogue` | `catalogueKeyGaps`, `cataloguePlaceholderMismatches`, `catalogueTextEntries`, `dottedCatalogueKeys`, `INFORMAL_ADDRESS`, `informalAddress`, _`Catalogue`_ |
 
 ### @eifi1/ui-kit/testing/react (standalone)

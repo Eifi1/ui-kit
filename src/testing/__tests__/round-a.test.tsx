@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { useEffect, useState } from "react";
 
 import {
+  configureMockApi,
   catalogueKeyGaps,
   cataloguePlaceholderMismatches,
   catalogueTextEntries,
@@ -128,6 +129,31 @@ describe("mockApi", () => {
     await expect(api.get("/a")).resolves.toMatchObject({ data: "mocked" });
     vi.restoreAllMocks();
     await expect(api.get("/a")).resolves.toBe("real");
+  });
+
+  it("takes the setup's spyOn as every call's default, once (0.68.1, Staunlabor)", async () => {
+    try {
+      configureMockApi({ spyOn: vi.spyOn });
+      const api = client();
+      mockApi(api, { "GET /a": "mocked" });
+      await expect(api.get("/a")).resolves.toMatchObject({ data: "mocked" });
+      vi.restoreAllMocks();
+      await expect(api.get("/a")).resolves.toBe("real");
+      // A call's own options still win: here, stubbed directly and put back by restore().
+      const own = mockApi(api, { "GET /a": "direct" }, { spyOn: undefined });
+      vi.restoreAllMocks();
+      await expect(api.get("/a")).resolves.toMatchObject({ data: "direct" });
+      own.restore();
+      await expect(api.get("/a")).resolves.toBe("real");
+    } finally {
+      configureMockApi({});
+    }
+    // Back to the module's default: stubbed directly.
+    const api = client();
+    const mock = mockApi(api, { "GET /a": "mocked" });
+    vi.restoreAllMocks();
+    await expect(api.get("/a")).resolves.toMatchObject({ data: "mocked" });
+    mock.restore();
   });
 });
 

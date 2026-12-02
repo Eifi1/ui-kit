@@ -647,7 +647,8 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.67 (+10, kit round A, A16): `watchActWarnings`, `stubJsdomGaps`, `mockApi`, `MockResponse`,
   // and the catalogue checks `catalogueKeyGaps`, `cataloguePlaceholderMismatches`,
   // `catalogueTextEntries`, `dottedCatalogueKeys`, `informalAddress`, `INFORMAL_ADDRESS`.
-  ["@eifi1/ui-kit/testing", testing, 19],
+  // 0.68.1 (+1, Staunlabor): `configureMockApi`, the setup's one `{ spyOn: vi.spyOn }`.
+  ["@eifi1/ui-kit/testing", testing, 20],
   // 0.50: `rowMenuAction`, the row "⋯" opener (keksdose's test/row-menu.ts). Its own entry:
   // it needs Testing Library, and `/testing` reaches no package.
   // 0.67 (+1, kit round A, A16): `settled`, wait until the page has stopped changing.

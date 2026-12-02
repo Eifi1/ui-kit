@@ -19,7 +19,9 @@
  *
  * Framework-free: pass the runner's `spyOn` (`{ spyOn: vi.spyOn }`) and the runner restores
  * the methods with its other mocks; without it the methods are replaced and `restore()` puts
- * them back.
+ * them back — vitest's `restoreMocks` does not, so a test that forgets `restore()` leaves the
+ * client stubbed for the next. Say it once in the app's test setup instead of at every call
+ * (0.68.1, Staunlabor's seven): `configureMockApi({ spyOn: vi.spyOn })`.
  */
 
 /** An answer with headers as well as a body. A marked class rather than a `{data, headers}`
@@ -63,8 +65,28 @@ export interface MockApi {
   restore(): void;
 }
 
+/** What every {@link mockApi} call takes unless it says otherwise ({@link configureMockApi}). */
+let defaults: MockApiOptions = {};
+
+/**
+ * The options every later {@link mockApi} call takes unless it passes its own — once, in the
+ * app's test setup file (0.68.1, Staunlabor):
+ *
+ *     import { vi } from "vitest";
+ *     import { configureMockApi } from "@eifi1/ui-kit/testing";
+ *     configureMockApi({ spyOn: vi.spyOn });
+ *
+ * so every `mockApi(api, routes)` stubs through the runner's `spyOn`, and the runner's
+ * `restoreMocks` puts the client back after each test. Replaces what an earlier call set;
+ * `configureMockApi({})` goes back to stubbing directly.
+ */
+export function configureMockApi(options: MockApiOptions): void {
+  defaults = { ...options };
+}
+
 /** `mockApi(api, routes)` — see the module. */
-export function mockApi(client: MockableClient, routes: MockApiRoutes, options: MockApiOptions = {}): MockApi {
+export function mockApi(client: MockableClient, routes: MockApiRoutes, own: MockApiOptions = {}): MockApi {
+  const options: MockApiOptions = { ...defaults, ...own };
   const calls: MockApi["calls"] = [];
   const lookup = (method: string, url: string): unknown => {
     const key = `${method} ${url}`;
