@@ -449,7 +449,8 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // decided once (all four apps), and `primeUiKitLabels`, the fallback's bundled kit
   // catalogue handed to the loader (Kurvenschmiede, Staunlabor).
   // 0.68 (+1, kit round B): `landingSessionOf`, the three apps' `useLandingSession` rule.
-  ["@eifi1/ui-kit", barrel, 1080],
+  // 0.68.1 (+1, Staunlabor's checks): `splitPowerOfTen`, formatPowerOfTen's two halves.
+  ["@eifi1/ui-kit", barrel, 1081],
   // 0.8.0 series-chart marks (+5 here and in the barrel): `anchoredBand`,
   // `visibleSeries`, `seriesLegendEntries`, `axisExtent`, `defaultZoomAxes`.
   // 0.15.4: `resolveTooltipPlacement` (+1 here and in the barrel).
@@ -646,7 +647,8 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.67 (+10, kit round A, A16): `watchActWarnings`, `stubJsdomGaps`, `mockApi`, `MockResponse`,
   // and the catalogue checks `catalogueKeyGaps`, `cataloguePlaceholderMismatches`,
   // `catalogueTextEntries`, `dottedCatalogueKeys`, `informalAddress`, `INFORMAL_ADDRESS`.
-  ["@eifi1/ui-kit/testing", testing, 19],
+  // 0.68.1 (+1, Staunlabor): `configureMockApi`, the setup's one `{ spyOn: vi.spyOn }`.
+  ["@eifi1/ui-kit/testing", testing, 20],
   // 0.50: `rowMenuAction`, the row "⋯" opener (keksdose's test/row-menu.ts). Its own entry:
   // it needs Testing Library, and `/testing` reaches no package.
   // 0.67 (+1, kit round A, A16): `settled`, wait until the page has stopped changing.

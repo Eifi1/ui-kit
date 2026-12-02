@@ -105,9 +105,22 @@ describe("a module page", () => {
       const heading = screen.getByRole("heading", { name: router.name, level: 2 });
       expect(heading).toHaveAttribute("id", "feedback.router");
       // The package's heading comes first, the router's next, uploads and the object store
-      // they are kept in (server-kit 0.26) after; the ready tables (0.31) beside the router.
+      // they are kept in (server-kit 0.26) after; the ready tables (0.31) beside the router,
+      // the loop's command (0.34) after them; the help assistant (0.34) last.
       const order = [...document.querySelectorAll("main section > header > h2")].map((h) => h.id);
-      expect(order).toEqual(["feedback", "feedback.router", "feedback.sql", "uploads", "objects", "clock"]);
+      expect(order).toEqual([
+        "feedback",
+        "feedback.router",
+        "feedback.sql",
+        "feedback.loop",
+        "uploads",
+        "objects",
+        "clock",
+        "assistant",
+        "assistant.router",
+        "assistant.corpus_build",
+        "assistant.gemini",
+      ]);
       const section = heading.closest("section")!;
       expect(within(section).getByRole("link", { name: /server-services-harmonization\.md §2\.9/ })).toHaveAttribute(
         "href",
@@ -129,14 +142,17 @@ describe("a module page", () => {
     () => {
       renderShowcase("/server-mail");
       const mod = findModule(api, "notifications")!;
-      expect(screen.getByRole("heading", { name: mod.name, level: 2 })).toHaveAttribute("id", "notifications");
+      const heading = screen.getByRole("heading", { name: mod.name, level: 2 });
+      expect(heading).toHaveAttribute("id", "notifications");
       const [shapes, kitPart] = mod.contract!.links;
       expect([shapes.section, kitPart.section]).toEqual(["§3", "§4.1"]);
-      expect(screen.getByRole("link", { name: /notifications-harmonization\.md §3\b/ })).toHaveAttribute(
+      // In the module's own section: its routes and table (0.34) cite §3 as well.
+      const section = within(heading.closest("section")!);
+      expect(section.getByRole("link", { name: /notifications-harmonization\.md §3\b/ })).toHaveAttribute(
         "href",
         shapes.url,
       );
-      expect(screen.getByRole("link", { name: /notifications-harmonization\.md §4\.1/ })).toHaveAttribute(
+      expect(section.getByRole("link", { name: /notifications-harmonization\.md §4\.1/ })).toHaveAttribute(
         "href",
         kitPart.url,
       );

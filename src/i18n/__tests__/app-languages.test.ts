@@ -146,6 +146,22 @@ describe("createAppLanguages — <html lang>", () => {
   });
 });
 
+describe("createAppLanguages — the kit's words outside React (0.68.1)", () => {
+  it("reads the language's catalogue once loaded, else the fallback's, else nothing yet", async () => {
+    // Languages no other test here loads: the kit's cache is the module's.
+    const app = createAppLanguages({ offered: ["hu", "zh"], storageKey: "kit-words" });
+    expect(app.fallback).toBe("hu");
+    expect(app.kitLabels("zh")).toBeUndefined();
+    const hu = await loadUiKitLabels("hu");
+    expect(app.kitLabels("zh")).toBe(hu);
+    expect(app.kitLabels(undefined)).toBe(hu);
+    const zh = await loadUiKitLabels("zh");
+    expect(app.kitLabels("zh-Hans-CN")).toBe(zh);
+    // A code nothing offered matches reads the fallback's, as i18next would.
+    expect(app.kitLabels("pt")).toBe(hu);
+  });
+});
+
 describe("primeUiKitLabels", () => {
   it("answers the loader, the peek and the hook with the app's own object, without a fetch", async () => {
     const bundled = uiKitLabelsDeCh();

@@ -20,7 +20,8 @@ describe("SliderField (0.67, A19)", () => {
       />,
     );
     const slider = screen.getByRole("slider", { name: "Gain" });
-    expect(slider).toHaveAttribute("aria-valuetext", "12 dB");
+    // `digits` fraction digits, as the page's figures write it (0.68.1, Staunlabor).
+    expect(slider).toHaveAttribute("aria-valuetext", "12.0 dB");
     fireEvent.change(slider, { target: { value: "20" } });
     expect(onChange).toHaveBeenLastCalledWith(20);
     const typed = screen.getByRole("textbox", { name: "Gain" });
@@ -28,6 +29,20 @@ describe("SliderField (0.67, A19)", () => {
     expect(onChange).toHaveBeenCalledTimes(1);
     fireEvent.blur(typed);
     expect(onChange).toHaveBeenLastCalledWith(12.5);
+  });
+
+  it("speaks exactly `digits` fraction digits; without them, up to two (0.68.1)", () => {
+    const { rerender } = render(
+      <SliderField label="Gap" unit="mm" value={2} min={0} max={5} digits={1} onChange={() => {}} locale="en" />,
+    );
+    const spoken = () => screen.getByRole("slider", { name: "Gap" }).getAttribute("aria-valuetext");
+    expect(spoken()).toBe("2.0\u202fmm");
+    // The typed box keeps NumberField's rule: at most `digits`, trailing zeros trimmed.
+    expect(screen.getByRole("textbox", { name: "Gap" })).toHaveValue("2");
+    rerender(<SliderField label="Gap" unit="mm" value={2.345} min={0} max={5} onChange={() => {}} locale="fr" />);
+    expect(spoken()).toBe("2,35\u202fmm");
+    rerender(<SliderField label="Gap" unit="mm" value={2} min={0} max={5} onChange={() => {}} locale="fr" />);
+    expect(spoken()).toBe("2\u202fmm");
   });
 
   it("keeps a typed value outside the track: the range is a suggestion", () => {

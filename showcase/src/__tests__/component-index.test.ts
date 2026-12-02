@@ -199,6 +199,7 @@ const NOT_SHOWN: Record<string, string> = {
   watchActWarnings: TEST_HELPER,
   stubJsdomGaps: TEST_HELPER,
   mockApi: TEST_HELPER,
+  configureMockApi: TEST_HELPER,
   catalogueKeyGaps: TEST_HELPER,
   cataloguePlaceholderMismatches: TEST_HELPER,
   catalogueTextEntries: TEST_HELPER,

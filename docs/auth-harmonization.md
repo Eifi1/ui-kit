@@ -1127,7 +1127,8 @@ already uses or names as peers.
   `SettingsLayout`, beside its own. (As built: the language and the appearance are no sections —
   their wiring is, see "The account in the shell" below.)
 - **Refusals**: `describeAccountFailure`: every coded refusal (§12.5 item 3) in the kit's seven
-  languages, offline and timeouts, and the app's own codes through its catalogue.
+  languages, offline and timeouts, and the app's own codes through its catalogue; billing's codes
+  (a team add the `billing_gate` refused) in the kit's billing words since 0.68.1, after the app's.
 - **Usable outside `AppShell`**: the account menu's rows, the sign-out and the role chip work in
   an app's own header (Staunlabor has no `AppShell`).
 

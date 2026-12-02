@@ -140,7 +140,10 @@ build: { rollupOptions: { output: { manualChunks: kitManualChunks() } } },
 
 A few flags are large (`es.svg` 81 kB, `mx.svg` 38 kB). `flagSubset({ inlineLimit: 4096, sheets })`
 (0.68) names a flag above the limit by its file, and Vite emits it as an asset of its own that the
-browser fetches only when that flag is drawn; the rest stay inline.
+browser fetches only when that flag is drawn; the rest stay inline. `inlineLimit: 0` names every
+flag by its file: Vite's `build.assetsInlineLimit` decides, as for any `url()` of a stylesheet. An
+inlined flag is written as Vite writes an SVG (0.68.1): the markup URL-encoded, not base64, which
+compresses worse.
 
 ## Wiring
 
@@ -670,7 +673,7 @@ columns, strings and permissions (see the note at the top of `src/feedback/feedb
 
 <!-- BEGIN GENERATED: exports — node scripts/gen-export-inventory.mjs -->
 
-**2396 names from 411 modules** in the main barrel — 1080 values and 1316 types — and 461 more in 20 standalone entries. _Italic_ is a type-only export.
+**2397 names from 411 modules** in the main barrel — 1081 values and 1316 types — and 462 more in 20 standalone entries. _Italic_ is a type-only export.
 
 Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 `node scripts/gen-export-inventory.mjs`; the counts are pinned by
@@ -678,7 +681,7 @@ Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 
 | Entry point | Names |
 |---|---|
-| `@eifi1/ui-kit` | 2396 |
+| `@eifi1/ui-kit` | 2397 |
 | `@eifi1/ui-kit/chart` | 109 |
 | `@eifi1/ui-kit/shell` | 117 |
 | `@eifi1/ui-kit/data-table` | 57 |
@@ -691,7 +694,7 @@ Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 | `@eifi1/ui-kit/currencies` | 3 |
 | `@eifi1/ui-kit/eslint` | 1 |
 | `@eifi1/ui-kit/vite` | 9 |
-| `@eifi1/ui-kit/testing` | 36 |
+| `@eifi1/ui-kit/testing` | 37 |
 | `@eifi1/ui-kit/testing/react` | 3 |
 | `@eifi1/ui-kit/rhf` | 52 |
 | `@eifi1/ui-kit/offline` | 42 |
@@ -719,7 +722,7 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `lib/calc` | `commitExpression`, `evaluateExpression`, `formatResult`, `isBareAmount`, `looksLikeExpression`, `sanitizeLive`, `splitLeadingSign` |
 | `lib/cn` | `cn` |
 | `lib/logger` | `logger`, `setStoreLog` |
-| `lib/format` | `currencyMinorDigits`, `EMPTY_FORMATTED_VALUE`, `formatDate`, `formatDuration`, `formatMoney`, `formatNumber`, `formatPercent`, `formatPowerOfTen`, `formatRelativeTime`, `roundToCurrency`, `superscriptNumber`, `toDate`, `useKitFormat`, _`DateInput`_, _`FormatDateOptions`_, _`FormatDateStyle`_, _`FormatDigits`_, _`FormatDurationOptions`_, _`FormatMoneyOptions`_, _`FormatNumberBaseOptions`_, _`FormatNumberOptions`_, _`FormatPercentOptions`_, _`FormatPowerOfTenOptions`_, _`FormatRelativeTimeOptions`_, _`FormattableNumber`_, _`KitFormat`_, _`RoundToCurrencyOptions`_ |
+| `lib/format` | `currencyMinorDigits`, `EMPTY_FORMATTED_VALUE`, `formatDate`, `formatDuration`, `formatMoney`, `formatNumber`, `formatPercent`, `formatPowerOfTen`, `formatRelativeTime`, `roundToCurrency`, `splitPowerOfTen`, `superscriptNumber`, `toDate`, `useKitFormat`, _`DateInput`_, _`FormatDateOptions`_, _`FormatDateStyle`_, _`FormatDigits`_, _`FormatDurationOptions`_, _`FormatMoneyOptions`_, _`FormatNumberBaseOptions`_, _`FormatNumberOptions`_, _`FormatPercentOptions`_, _`FormatPowerOfTenOptions`_, _`FormatRelativeTimeOptions`_, _`FormattableNumber`_, _`KitFormat`_, _`RoundToCurrencyOptions`_ |
 | `lib/safe-storage` | `createMemoryStorage`, `readSessionStored`, `readStored`, `readStoredJson`, `removeStored`, `writeSessionStored`, `writeStored`, `writeStoredJson` |
 | `lib/reduced-motion` | `prefersReducedMotion` |
 | `lib/quiet-focus` | `focusQuietly` |
@@ -1252,7 +1255,7 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `testing/navigation` | `stubDocumentNavigation`, _`DocumentNavigationCall`_, _`DocumentNavigationStub`_ |
 | `testing/act-warnings` | `watchActWarnings`, _`ActWarningWatch`_ |
 | `testing/jsdom` | `stubJsdomGaps` |
-| `testing/api-mock` | `mockApi`, `MockResponse`, _`MockableClient`_, _`MockApi`_, _`MockApiOptions`_, _`MockApiRoutes`_, _`MockRoute`_, _`SpyOn`_ |
+| `testing/api-mock` | `configureMockApi`, `mockApi`, `MockResponse`, _`MockableClient`_, _`MockApi`_, _`MockApiOptions`_, _`MockApiRoutes`_, _`MockRoute`_, _`SpyOn`_ |
 | `testing/catalogue` | `catalogueKeyGaps`, `cataloguePlaceholderMismatches`, `catalogueTextEntries`, `dottedCatalogueKeys`, `INFORMAL_ADDRESS`, `informalAddress`, _`Catalogue`_ |
 
 ### @eifi1/ui-kit/testing/react (standalone)
@@ -1414,11 +1417,18 @@ adapter started as (`FormField`, `FormItem`, `FormLabel`, `FormControl`,
 `Equation` (the formula, a sentence saying what it means, and a legend of every symbol with
 its unit) and `texNumber` (a number written into a formula the reader's way, its sign in
 math mode). The only entry that needs `katex` (an **optional** peer, `>=0.19`); the main
-barrel does not import it. KaTeX's stylesheet is yours to load, beside the pages that draw
-formulas, so its fonts arrive with them only:
+barrel does not import it.
+
+**Step: import KaTeX's stylesheet yourself**, in a module the formula pages load (their
+layout, say), so its fonts arrive with them only. `/math` cannot import it for you: a
+stylesheet imported from `dist/math.js` breaks Node, which loads the kit as a package in an
+app's tests (vitest externalises it), in `verify-package` and in any script that imports
+`/math`. Without the sheet every formula is drawn twice — KaTeX's HTML and its MathML, which
+the sheet hides — in the page's font, and no test notices; a development build says so on
+the console once per page load (0.68.1).
 
 ```tsx
-import "katex/dist/katex.min.css";
+import "katex/dist/katex.min.css"; // the step above: once, beside the formula pages
 import { Equation, Tex, texNumber } from "@eifi1/ui-kit/math";
 
 <p>A mass on a spring swings at <Tex tex="\omega_0 = \sqrt{k/m}" />.</p>
@@ -1432,7 +1442,9 @@ import { Equation, Tex, texNumber } from "@eifi1/ui-kit/math";
 
 The animation and the drawing beside such a formula need no peer and come from the main
 barrel: `useFrameLoop(running, (dt, now) => …)` with `RunPauseButton` and `RestartButton`,
-and `svgPoint` / `holdTouch` for a handle the reader drags.
+and `svgPoint` / `holdTouch` for a handle the reader drags. An animation that starts paused
+(under reduced motion) passes `started={t > 0}`, and the button offers Start before its first
+run rather than Run (0.68.1).
 
 ### Pasted and imported tables — `@eifi1/ui-kit/table-text`
 
@@ -1504,7 +1516,8 @@ are the contract's:
   `SettingsLayout`.
 - **Refusals:** `describeAccountFailure` says every coded refusal of the account routes,
   offline and timeouts in the kit's seven languages, and the app's own codes through
-  `appCode`.
+  `appCode`; billing's codes (a team add `billing_gate` refused) in the `billing` words, which
+  the hooks and the kit's account parts pass, after `appCode`.
 
 - **Feedback:** `AccountFeedbackPage` and `AccountPublicFeedbackPage` on server-kit's feedback
   routes. Their "Capture screenshot" needs the optional peer `modern-screenshot`; an app that
@@ -1650,8 +1663,9 @@ main barrel: `createAppLanguages({ offered, storageKey, fallback?, legacyKeys? }
 app's languages once and answers `resolve(...tags)`, `tagOf(code)`, `options` (the switchers'
 rows), `stored()` / `remember(code)` / `forget()` (this device's pick, through the guarded
 storage helpers; an old spelling such as `de` is written back as `de-CH`, a legacy key moved
-over once), `start({ account, browser })` (H5's order, with the source that decided it) and
-`syncHtmlLang(code)`.
+over once), `start({ account, browser })` (H5's order, with the source that decided it),
+`syncHtmlLang(code)`, and `kitLabels(code)` — the kit's catalogue for a language, synchronously,
+for code outside React (the fallback's until that one has arrived; `undefined` before any).
 
 The i18next half is its own entry, `@eifi1/ui-kit/i18next`, with i18next and react-i18next
 optional peers of it alone:
@@ -1692,7 +1706,14 @@ language without choosing it (`{ remember: true }` for a reader's pick without a
 `usePickLanguage` remembers it and saves it to a signed-in, non-demo account. Creating the
 bootstrap joins the device settings: a reset forgets the pick and shows what a new device
 starts in. The hooks read the instance the tree renders under (`useTranslation`), so a test's
-own `I18nextProvider` instance is the one they see.
+own `I18nextProvider` instance is the one they see. `getKitLabels()` is `useKitLabels()` for
+code outside React — an API client's failure sentence: the language on screen's catalogue,
+else the fallback's, `undefined` only before init, as the hook (`?? DEFAULT_UI_KIT_LABELS`
+where a test may call it first; `languages.kitLabels(i18n.language)` where a module cannot
+import the bootstrap). `loadBundle(code)` is one language's whole
+catalogue for a translation review, its namespaces in the file's order when `order` gives it
+(a catalogue cut into parts at build time lost it); a code no offered language matches is
+refused.
 
 ### The worked example
 

@@ -562,7 +562,7 @@ export const hu: Dictionary = {
       title: "Számlázás",
       short: "Számlázás",
       blurb:
-        "A csomagok és korlátaik, az előfizetés helyzete a próbaidő és a béta dátumaival, a csak olvasható zár lejáratkor, valamint a Paddle webhookjai: ellenőrzött aláírások, egységesített események, egyetlen dispatch.",
+        "A csomagok és korlátaik, az előfizetés helyzete a próbaidő és a béta dátumaival, a csak olvasható zár lejáratkor, valamint a Paddle webhookjai: ellenőrzött aláírások, egységesített események, egyetlen dispatch. És maguk az útvonalak — a fizetőé, a szolgáltató webhookja, a csomag operátori módosítása — egyetlen szolgáltatáson, annak portjain, az értesítési feladaton és kész táblákon.",
     },
     "server-mail": {
       title: "E-mail és Értesítések",
@@ -571,10 +571,10 @@ export const hu: Dictionary = {
         "A fiók e-mailjei: a szövegek nyelvenként, egyetlen elrendezés, amely minden értéket escape-el, két küldési mód, amely soha nem dob kivételt — és a kiadás minta-e-mailjei, renderelve. És egy jogi változás bejelentése: a lista, amelyet az alkalmazáson belüli értesítés olvas, és a levele minden fióknak. Az alkalmazás értesítéstípusai és minden fiók kapcsolói, a beállítások PATCH-e, hogy ki kap bejegyzést a postafiókba, pusht vagy e-mailt, a csendes órák és az összefoglaló, a push tartalma és egy push-szolgáltatás válasza, valamint az aláírt, egykattintásos leiratkozási token.",
     },
     "server-feedback": {
-      title: "Visszajelzés és feltöltés",
+      title: "Visszajelzés, asszisztens és feltöltés",
       short: "Visszajelzés",
       blurb:
-        "A visszajelzési szerződés tiszta függvényekként — sémák, állapotok, a PATCH-szabályok, átdolgozás, összeomlások rögzítése, törlés —, az útvonalai egyetlen routergyárként, és a mellékletek, amelyeket a bájtjaik alapján ítél meg. És az objektumtár, amelyben egy alkalmazás a fájljait tartja: egyetlen felület a helyi lemezhez, a Cloud Storage-hoz vagy az S3-hoz.",
+        "A visszajelzési szerződés tiszta függvényekként — sémák, állapotok, a PATCH-szabályok, átdolgozás, összeomlások rögzítése, törlés —, az útvonalai egyetlen routergyárként, a parancs, amely beolvassa a bejelentéseket és visszaírja, mi történt, és a mellékletek, amelyeket a bájtjaik alapján ítél meg. És az objektumtár, amelyben egy alkalmazás a fájljait tartja: egyetlen felület a helyi lemezhez, a Cloud Storage-hoz vagy az S3-hoz. A súgóasszisztens is: válaszok egy korpuszból, amelyet az alkalmazás a saját képernyőiből épít, egy port mögötti modellen át, napi korlátokon belül, és az útvonalai.",
     },
     "server-limits": {
       title: "Korlátok, hibák, CORS és szinkronizálás",
@@ -586,7 +586,7 @@ export const hu: Dictionary = {
       title: "Alkalmazás, adatbázis és állapot",
       short: "App",
       blurb:
-        "Az egyszer és gyorsan felépített útvonalak, az adatbázis kérésenként egy munkaegységgel és a commit után esedékes munkával, a séma induláskor a modellekhez mérve, workerenként egy tesztadatbázis és a helyi adatbázis egyszeri beállítása. És a futó verzió a változásnaplójával és állapotával, valamint kérésenként egy naplósor.",
+        "Az egyszer és gyorsan felépített útvonalak, az adatbázis kérésenként egy munkaegységgel és a commit után esedékes munkával, a séma induláskor a modellekhez mérve, workerenként egy tesztadatbázis és a helyi adatbázis egyszeri beállítása. És a futó verzió a változásnaplójával és állapotával, kérésenként egy naplósor és az OpenTelemetryn át küldött metrikák. És amit egy ember írt, nyugalmi állapotban titkosítva egy cserélhető kulcsokból álló kulcskarikával.",
     },
     "server-translation-review": {
       title: "Fordítások ellenőrzése",
@@ -1321,6 +1321,8 @@ export const hu: Dictionary = {
       "a próbaidő és a béta záró dátuma",
       "írások elutasítása lejárt előfizetésnél",
       "csomagkatalógus árakkal",
+      "a számlázási útvonalak beillesztése",
+      "egy fiók csomagjának módosítása adminként",
     ],
     "server-mail": [
       "jelszó-visszaállító e-mail küldése",
@@ -1348,6 +1350,8 @@ export const hu: Dictionary = {
       "törölt felhasználó visszajelzéseinek törlése",
       "a visszajelzési útvonalak beillesztése",
       "fájlok tárolása felhőbeli tárolóban",
+      "visszajelzések feldolgozása a terminálból",
+      "kérdések megválaszolása az alkalmazásról MI-vel",
     ],
     "server-limits": [
       "útvonal sebességkorlátozása",
@@ -1368,6 +1372,9 @@ export const hu: Dictionary = {
       "a helyi Postgres beállítása",
       "verzió- és állapotútvonal",
       "kérésenként egy naplósor",
+      "oszlop titkosítása nyugalmi állapotban",
+      "a titkosítási kulcs cseréje",
+      "metrikák küldése OTLP-n",
     ],
     "server-translation-review": [
       "fordítások ellenőrzése API-n keresztül",

@@ -21,6 +21,28 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 (commit-and-tag-version); write the entry in the commit, not here.
 
 
+## [0.68.1](https://github.com/Eifi1/ui-kit/compare/v0.68.0...v0.68.1) (2026-12-02)
+
+### Added
+
+* **format:** formatPowerOfTen takes `significant`; splitPowerOfTen gives the two halves ([2dfba17](https://github.com/Eifi1/ui-kit/commit/2dfba17bf1dee89d5688fa1abbd11cc9eaf9e8a1))
+* **play-controls:** RunPauseButton started={false} offers Start before the first run ([c37425b](https://github.com/Eifi1/ui-kit/commit/c37425ba5917f890551bfafc75d646d340a1b71b))
+* **testing:** configureMockApi({ spyOn: vi.spyOn }), mockApi's default said once in the setup ([1484cd9](https://github.com/Eifi1/ui-kit/commit/1484cd9b17a84b11094c90834d5e0804c57cbe41))
+
+### Fixed
+
+* **accounts:** describeAccountFailure words billing's codes, after the app's own words ([42efa56](https://github.com/Eifi1/ui-kit/commit/42efa56ea3a5f95c2eea43e530b8fb0e9c194e07))
+* **deps-check:** an alert this branch's lock already fixes no longer refuses the push ([d9758eb](https://github.com/Eifi1/ui-kit/commit/d9758eb46cf98a1c63eb48a4e1ea81523b1bb476))
+* **i18next:** loadBundle keeps the file's namespace order, refuses an unknown code; getKitLabels ([b5b461b](https://github.com/Eifi1/ui-kit/commit/b5b461b642ff061fc0ea0e5fb7342e4457f7b23f))
+* **i18n:** kitLabels and getKitLabels answer undefined before any catalogue, as the hook does ([0922f07](https://github.com/Eifi1/ui-kit/commit/0922f07a8c6fa26038db1abce6df71a68f8b2198))
+* **i18n:** languages.kitLabels(code), the kit's words outside React without the bootstrap ([4ad8a8a](https://github.com/Eifi1/ui-kit/commit/4ad8a8ab3f48347772f598f171df0435af306965))
+* **math:** Tex says in development when KaTeX's stylesheet is missing; the import a README step ([193fcc7](https://github.com/Eifi1/ui-kit/commit/193fcc709e286066ecf45b4d76da28544c3cfe80))
+* **slider-field:** a screen reader hears exactly `digits` fraction digits, as the figures write ([e1763cd](https://github.com/Eifi1/ui-kit/commit/e1763cd0c684c0546851ab254f6d9aec4057c63e))
+
+### Changed
+
+* **vite:** flagSubset inlines a flag as URL-encoded SVG, as Vite does, not base64 ([edc10d7](https://github.com/Eifi1/ui-kit/commit/edc10d776dd2637e0da21c4ac0dd1cd1794ff0e6))
+
 ## [0.68.0](https://github.com/Eifi1/ui-kit/compare/v0.67.0...v0.68.0) (2026-12-02)
 
 ### Added

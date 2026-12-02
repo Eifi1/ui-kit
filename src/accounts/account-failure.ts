@@ -1,5 +1,12 @@
 import type { AccountErrorCode, AuthErrorCode, KitErrorCode } from "../auth/auth-errors";
-import { authErrorCode, errorBodyWithCode, isRateLimited, retryAfterSeconds } from "../auth/auth-errors";
+import {
+  authErrorCode,
+  billingRefusalText,
+  errorBodyWithCode,
+  isRateLimited,
+  retryAfterSeconds,
+} from "../auth/auth-errors";
+import { DEFAULT_BILLING_LABELS, type BillingLabels } from "../billing/billing-labels";
 import { useKitLabels, type LabelOverride } from "../i18n/kit-labels";
 import { httpStatusOf } from "../lib/http-status";
 import { isTransientRefreshFailure } from "../lib/session-refresh";
@@ -12,9 +19,13 @@ import { DEFAULT_ACCOUNT_FAILURE_LABELS } from "./account-failure-labels";
  * (§12.5 item 3), so the kit words each code itself: the server's `detail` is English on
  * every locale, and the pages recognise the code, never the sentence (§5.2).
  *
- * What it deliberately does not word: billing's codes (`billingRefusalText` has them, with
- * the guest's rule), the demo's other refusals, and the app's own codes, which come from the
- * app's catalogue through `appCode`.
+ * Billing's codes it words with the `billing` option (0.68.1, Kurvenschmiede), as
+ * `describeApiFailure` does — the hooks pass the provider's — so a manager's add to a team that
+ * server-kit's `billing_gate` refused on the kit's team page reads the sentence every other
+ * page says; before, each app's `appCode` called `billingRefusalText` itself. A guest's
+ * read-only lock (`billingRefusalText`'s `guest`) is the app's to word, in `appCode`. What it
+ * does not word: the demo's other refusals, and the app's own codes, which come from the app's
+ * catalogue through `appCode`.
  */
 
 /** The coded refusals {@link describeAccountFailure} words: the sign-in's and the account
@@ -58,6 +69,10 @@ export interface DescribeAccountFailureOptions {
    * sentence, or `undefined` to go on. Never asked for one of the kit's codes.
    */
   appCode?: (code: string, body: Record<string, unknown>) => string | undefined;
+  /** Billing's words: its codes are worded as `billingRefusalText` words them (the payer's
+   *  sentences), after `appCode` — which may keep its own sentence for one of them and answer
+   *  `undefined` for the rest (`describeApiFailure`'s order). The hooks pass the provider's. */
+  billing?: BillingLabels;
 }
 
 const isBag = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
@@ -71,7 +86,8 @@ const TIMEOUT_CODES = new Set(["ECONNABORTED", "ETIMEDOUT"]);
  *  1. a request the session refresh could not get through (`isTransientRefreshFailure`)
  *     → `offline`: its own 401 would otherwise read as the session's end;
  *  2. a code the kit words → its sentence;
- *  3. another code → the app's `appCode`, when it has words;
+ *  3. another code → the app's `appCode`, when it has words; then billing's words, with
+ *     `billing`;
  *  4. a 429 → `rateLimited`, with the wait `Retry-After` asks for;
  *  5. no answer → `timeout` for a cut-off request, else `offline` (axios's error without a
  *     `response`, `fetch`'s TypeError);
@@ -93,6 +109,8 @@ export function describeAccountFailure(
     const own = body ? options.appCode(body.code as string, body) : undefined;
     if (own !== undefined) return own;
   }
+  const billing = options.billing ? billingRefusalText(error, options.billing) : null;
+  if (billing !== null) return billing;
   if (isRateLimited(error)) return labels.rateLimited(retryAfterSeconds(error));
   const status = httpStatusOf(error);
   if (status === undefined) {
@@ -106,16 +124,18 @@ export function describeAccountFailure(
 }
 
 /**
- * {@link describeAccountFailure} with the provider's words: `const describe =
- * useDescribeAccountFailure(); toast.error(describe(error))`, or a card's `describeError`.
- * `labels` overrides the provider's, as every kit namespace does.
+ * {@link describeAccountFailure} with the provider's words — its `accountFailure` namespace,
+ * and `billing` for billing's codes: `const describe = useDescribeAccountFailure();
+ * toast.error(describe(error))`, or a card's `describeError`. `labels` overrides the
+ * provider's, as every kit namespace does.
  */
 export function useDescribeAccountFailure(
-  options: DescribeAccountFailureOptions & { labels?: LabelOverride<AccountFailureLabels> } = {},
+  options: Omit<DescribeAccountFailureOptions, "billing"> & { labels?: LabelOverride<AccountFailureLabels> } = {},
 ): (error: unknown) => string {
   const labels = useKitLabels("accountFailure", DEFAULT_ACCOUNT_FAILURE_LABELS, options.labels);
+  const billing = useKitLabels("billing", DEFAULT_BILLING_LABELS);
   const { appCode } = options;
-  return (error) => describeAccountFailure(error, labels, { appCode });
+  return (error) => describeAccountFailure(error, labels, { appCode, billing });
 }
 
 /**
@@ -134,12 +154,13 @@ export function useFailureBeside(
   appCode?: DescribeAccountFailureOptions["appCode"],
 ): (error: unknown) => string | undefined {
   const labels = useKitLabels("accountFailure", DEFAULT_ACCOUNT_FAILURE_LABELS);
+  const billing = useKitLabels("billing", DEFAULT_BILLING_LABELS);
   return (error) => {
     if (error instanceof Error && error.name === "AbortError") return undefined;
     const code = authErrorCode(error);
     if (code !== undefined && handled.includes(code)) return undefined;
     const status = httpStatusOf(error);
-    const words = describeAccountFailure(error, labels, { appCode });
+    const words = describeAccountFailure(error, labels, { appCode, billing });
     if (code !== undefined || status === undefined || status >= 500 || words !== labels.failed) return words;
     return undefined;
   };

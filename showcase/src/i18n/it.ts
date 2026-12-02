@@ -554,7 +554,7 @@ export const it: Dictionary = {
       title: "Fatturazione",
       short: "Fatturazione",
       blurb:
-        "I piani e i loro limiti, la posizione dell’abbonamento con le date della prova e della beta, il blocco di sola lettura alla scadenza, e i webhook di Paddle: firme verificate, eventi normalizzati, un solo dispatch.",
+        "I piani e i loro limiti, la posizione dell’abbonamento con le date della prova e della beta, il blocco di sola lettura alla scadenza, e i webhook di Paddle: firme verificate, eventi normalizzati, un solo dispatch. E le route stesse — quelle di chi paga, il webhook del fornitore, il cambio di piano da parte di un operatore — su un unico servizio, le sue porte, il job degli avvisi e tabelle pronte.",
     },
     "server-mail": {
       title: "Email e Notifiche",
@@ -563,10 +563,10 @@ export const it: Dictionary = {
         "Le email dell’account: i testi per lingua, un unico layout che fa l’escape di ogni valore, due trasporti che non sollevano mai eccezioni — e le email di esempio della release, renderizzate. E l’annuncio di una modifica legale: l’elenco che legge l’avviso nell’app e la sua email a ogni account. I tipi di notifica dell’app e gli interruttori di ogni account, il PATCH delle impostazioni, chi riceve una voce nella posta in arrivo, un push o un’e-mail, le ore di silenzio e il riepilogo, il payload del push e la risposta di un servizio push, e il token firmato per la disiscrizione con un clic.",
     },
     "server-feedback": {
-      title: "Feedback e upload",
+      title: "Feedback, assistente e upload",
       short: "Feedback",
       blurb:
-        "Il contratto del feedback come funzioni pure — schemi, stati, le regole del PATCH, rielaborazione, segnalazione degli arresti anomali, cancellazione — le sue route come un’unica factory di router, e allegati giudicati dai loro byte. E l’object store in cui un’app conserva i suoi file: un’unica interfaccia per il disco locale, Cloud Storage o S3.",
+        "Il contratto del feedback come funzioni pure — schemi, stati, le regole del PATCH, rielaborazione, segnalazione degli arresti anomali, cancellazione — le sue route come un’unica factory di router, il comando che legge le segnalazioni e vi scrive ciò che è stato fatto, e allegati giudicati dai loro byte. E l’object store in cui un’app conserva i suoi file: un’unica interfaccia per il disco locale, Cloud Storage o S3. Anche l’assistente di aiuto: risposte da un corpus che l’app costruisce dalle proprie schermate, tramite un modello dietro una porta, entro limiti giornalieri, e le sue route.",
     },
     "server-limits": {
       title: "Limiti, errori, CORS e sincronizzazione",
@@ -578,7 +578,7 @@ export const it: Dictionary = {
       title: "App, database e stato",
       short: "App",
       blurb:
-        "Le rotte costruite una volta e in fretta, il database con un’unità di lavoro per richiesta e il lavoro dovuto dopo il suo commit, lo schema verificato con i modelli all’avvio, un database di test per worker e quello locale configurato una volta. E la versione in esecuzione con il suo changelog e il suo stato, e una riga di log per richiesta.",
+        "Le rotte costruite una volta e in fretta, il database con un’unità di lavoro per richiesta e il lavoro dovuto dopo il suo commit, lo schema verificato con i modelli all’avvio, un database di test per worker e quello locale configurato una volta. E la versione in esecuzione con il suo changelog e il suo stato, una riga di log per richiesta e metriche inviate via OpenTelemetry. E ciò che una persona ha scritto, cifrato a riposo sotto un portachiavi che ruota.",
     },
     "server-translation-review": {
       title: "Revisione delle traduzioni",
@@ -1313,6 +1313,8 @@ export const it: Dictionary = {
       "date di fine della prova e della beta",
       "rifiutare le scritture quando l’abbonamento scade",
       "catalogo dei piani con i prezzi",
+      "montare le route della fatturazione",
+      "cambiare il piano di un account come admin",
     ],
     "server-mail": [
       "inviare l’email di reimpostazione della password",
@@ -1340,6 +1342,8 @@ export const it: Dictionary = {
       "cancellare il feedback di un utente eliminato",
       "montare le route del feedback",
       "salvare file in un bucket cloud",
+      "gestire il feedback dal terminale",
+      "rispondere alle domande sull’app con l’IA",
     ],
     "server-limits": [
       "limitare la frequenza di una route",
@@ -1360,6 +1364,9 @@ export const it: Dictionary = {
       "configurare il Postgres locale",
       "rotta di versione e di stato",
       "una riga di log per richiesta",
+      "cifrare una colonna a riposo",
+      "ruotare la chiave di cifratura",
+      "inviare metriche via OTLP",
     ],
     "server-translation-review": [
       "rivedere le traduzioni tramite API",

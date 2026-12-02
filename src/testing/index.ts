@@ -37,6 +37,7 @@ export { stubDocumentNavigation, type DocumentNavigationCall, type DocumentNavig
 export { watchActWarnings, type ActWarningWatch } from "./act-warnings";
 export { stubJsdomGaps } from "./jsdom";
 export {
+  configureMockApi,
   mockApi,
   MockResponse,
   type MockApi,

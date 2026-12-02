@@ -17,7 +17,10 @@ import { DEFAULT_PLAY_CONTROLS_LABELS } from "./play-controls-labels";
 
 /** The words of `RunPauseButton` and `RestartButton` — the `playControls` namespace. */
 export interface PlayControlsLabels {
-  /** Run/Pause while paused: a press starts the animation. */
+  /** Run/Pause before the animation has run (`started={false}`): a press starts it — "Start",
+   *  where {@link run} would read as going on with something already under way (0.68.1). */
+  start: string;
+  /** Run/Pause while paused: a press runs the animation on. */
   run: string;
   /** Run/Pause while running: a press holds it still. */
   pause: string;
@@ -33,6 +36,14 @@ export interface RunPauseButtonProps {
   running: boolean;
   /** The state a press asks for, `!running` — pass the setter (`onRunningChange={setRunning}`). */
   onRunningChange: (running: boolean) => void;
+  /**
+   * Whether the animation has left its start. `false` while it waits for its first press — an
+   * animation that starts paused, as every one does under reduced motion — and the button then
+   * offers `start` ("Start") rather than `run`, which reads as going on ("Weiter"). Pass what
+   * the animation knows: `started={t > 0}`, so a restart while paused offers Start again.
+   * Default `true`: Run, as before 0.68.1.
+   */
+  started?: boolean;
   disabled?: boolean;
   /** The glyph alone in a square button, its words the name and the tooltip — for a play
    *  button beside a drawing rather than in a card's header (Kurvenschmiede's). */
@@ -42,19 +53,21 @@ export interface RunPauseButtonProps {
 }
 
 /**
- * One button whose glyph and words say what a press does next: Run while paused, Pause while
- * running. One button, not a pair, so the control stays where the reader's pointer is.
+ * One button whose glyph and words say what a press does next: Start before the first run (with
+ * `started={false}`), Run while paused, Pause while running. One button, not a pair, so the
+ * control stays where the reader's pointer is.
  */
 export function RunPauseButton({
   running,
   onRunningChange,
+  started = true,
   disabled = false,
   iconOnly = false,
   className,
   labels: overrides,
 }: RunPauseButtonProps) {
   const labels = useKitLabels("playControls", DEFAULT_PLAY_CONTROLS_LABELS, overrides);
-  const name = running ? labels.pause : labels.run;
+  const name = running ? labels.pause : started ? labels.run : labels.start;
   const Glyph = running ? Pause : Play;
   const toggle = () => onRunningChange(!running);
   if (iconOnly) {

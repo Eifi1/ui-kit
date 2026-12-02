@@ -267,35 +267,70 @@ export function superscriptNumber(exponent: number): string {
 
 /** What {@link formatPowerOfTen} takes. */
 export interface FormatPowerOfTenOptions extends BaseOptions {
-  /** The mantissa's fraction digits. Default 1: "3.2·10⁻⁹". */
+  /** The mantissa's fraction digits, fixed. Default 1: "3.2·10⁻⁹". */
   digits?: number;
+  /**
+   * At most this many significant digits in the mantissa, trailing zeros dropped, as
+   * {@link FormatNumberBaseOptions.significant} (0.68.1, Staunlabor's checks): `2` writes
+   * 6.2e-17 as "6.2·10⁻¹⁷" and 6e-17 as "6·10⁻¹⁷". Takes over from `digits`. 1–21.
+   */
+  significant?: number;
   /** The minus of a negative mantissa — {@link FormatNumberBaseOptions.minus}. */
   minus?: MinusStyle;
+}
+
+/** The mantissa rounded as `digits` or `significant` ask: `toFixed` or `toPrecision`. */
+function roundMantissa(m: number, options: Pick<FormatPowerOfTenOptions, "digits" | "significant">): number {
+  if (options.significant !== undefined) {
+    return Number(m.toPrecision(Math.min(Math.max(Math.round(options.significant), 1), 21)));
+  }
+  return Number(m.toFixed(Math.min(Math.max(Math.trunc(options.digits ?? 1), 0), 20)));
+}
+
+/**
+ * A number as its two halves in powers of ten — `mantissa · 10^exponent`, the mantissa in
+ * [1, 10) rounded as `digits` (default 1) or `significant` ask, a carry taken into the
+ * exponent: 9.96e5 at one digit is `{ mantissa: 1, exponent: 6 }` (0.68.1). For a figure
+ * written in a layout of the app's own — Staunlabor's checks write "6.2 · 10⁻¹⁷", spaced, with
+ * `formatNumber` and `superscriptNumber` — where {@link formatPowerOfTen} is the kit's one.
+ * Zero is `{ mantissa: 0, exponent: 0 }`; a value that is not finite comes back as the
+ * mantissa with exponent 0.
+ */
+export function splitPowerOfTen(
+  value: number,
+  options: Pick<FormatPowerOfTenOptions, "digits" | "significant"> = {},
+): { mantissa: number; exponent: number } {
+  if (value === 0 || !Number.isFinite(value)) return { mantissa: value + 0, exponent: 0 };
+  let exponent = Math.floor(Math.log10(Math.abs(value)));
+  let mantissa = roundMantissa(value / 10 ** exponent, options);
+  // 9.96 at one digit rounds to 10.0: one more power, and the mantissa from 1.
+  if (Math.abs(mantissa) >= 10) {
+    exponent += 1;
+    mantissa = roundMantissa(value / 10 ** exponent, options);
+  }
+  return { mantissa, exponent };
 }
 
 /**
  * A number as a power of ten, as a reader writes it (0.67, A18; Staunlabor's
  * `formatPowerOfTen`): "3.2·10⁻⁹", the mantissa in `locale`; a plain power as one, "10⁻⁴"
  * (never "1.0·10⁻⁴"); zero as "0". For figures that span a dozen orders of magnitude, which
- * fixed digits cannot show.
+ * fixed digits cannot show. The halves alone: {@link splitPowerOfTen}.
  */
 export function formatPowerOfTen(value: FormattableNumber, options: FormatPowerOfTenOptions = {}): string {
   const n = toFormattable("formatPowerOfTen", value);
   if (n === undefined) return options.empty ?? EMPTY_FORMATTED_VALUE;
   if (n === 0) return formatNumber(0, { locale: options.locale, digits: 0 });
-  const digits = Math.min(Math.max(Math.trunc(options.digits ?? 1), 0), 20);
-  let exponent = Math.floor(Math.log10(Math.abs(n)));
-  let mantissa = Number((n / 10 ** exponent).toFixed(digits));
-  // 9.96 at one digit rounds to 10.0: one more power, and the mantissa from 1.
-  if (Math.abs(mantissa) >= 10) {
-    exponent += 1;
-    mantissa = Number((n / 10 ** exponent).toFixed(digits));
-  }
+  const { mantissa, exponent } = splitPowerOfTen(n, options);
   const power = `10${superscriptNumber(exponent)}`;
   if (Math.abs(mantissa) === 1) {
     return mantissa < 0 ? `${options.minus === "ascii" ? "-" : "\u2212"}${power}` : power;
   }
-  return `${formatNumber(mantissa, { locale: options.locale, digits, minus: options.minus })}·${power}`;
+  const rounding =
+    options.significant !== undefined
+      ? { significant: options.significant }
+      : { digits: Math.min(Math.max(Math.trunc(options.digits ?? 1), 0), 20) };
+  return `${formatNumber(mantissa, { locale: options.locale, ...rounding, minus: options.minus })}·${power}`;
 }
 
 /** An amount of `currency` (ISO 4217) in `locale`: "CHF 1’234.50", "1.234,50 €". */

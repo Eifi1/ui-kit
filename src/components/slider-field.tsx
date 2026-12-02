@@ -20,10 +20,13 @@ export interface SliderFieldProps extends Omit<SliderProps, "readout" | "label" 
   label: ReactNode;
   /** The unit, after the typed number and in what a screen reader hears — "mm", "Hz". */
   unit?: string;
-  /** Decimals the number is rounded to and shown with (trailing zeros trimmed). */
+  /** Decimals the number is rounded to: the typed box shows at most this many (trailing zeros
+   *  trimmed, as `NumberField`), and a screen reader hears exactly this many — "2.0 mm" at
+   *  `1`, as the page's own figures write it (0.68.1; it heard "2 mm"). Left out: up to two,
+   *  trimmed. */
   digits?: number;
   /** What a screen reader hears for the value. Default: the number with its unit, in the
-   *  kit's locale. */
+   *  kit's locale, at `digits` fraction digits. */
   formatValue?: SliderProps["formatValue"];
   /** The typed number's width. Default `"w-32"`. */
   readoutClassName?: string;
@@ -53,7 +56,7 @@ export function SliderField({
       value={value}
       onChange={onChange}
       disabled={disabled}
-      formatValue={formatValue ?? ((v) => formatNumber(v, { locale, unit, digits: { max: digits ?? 2 } }))}
+      formatValue={formatValue ?? ((v) => formatNumber(v, { locale, unit, digits: digits ?? { max: 2 } }))}
       readout={
         <NumberField
           aria-label={name}

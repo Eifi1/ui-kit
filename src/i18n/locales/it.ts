@@ -2457,8 +2457,9 @@ export function uiKitLabelsIt(numberLocale = "it-IT"): UiKitLabels {
       close: "Chiudi",
     },
     // 0.68: `RunPauseButton` and `RestartButton` (kit round B) — Staunlabor's reviewed
-    // `experiments.play.*`.
+    // `experiments.play.*`; 0.68.1 `start`, the first press of an animation that starts paused.
     playControls: {
+      start: "Avvia",
       run: "Continua",
       pause: "Pausa",
       restart: "Ricomincia",

@@ -16,9 +16,14 @@
  * .github/dependabot.yml (keksdose measured their CI at 43 % of its Actions minutes).
  * The GitHub Actions pins keep their monthly Dependabot PR: no local tool lists those.
  *
- * Exit 1 only for an open alert. `SKIP_DEPENDENCY_CHECK=1` skips the whole check.
+ * Exit 1 only for an open alert this checkout does not fix: one whose package has no copy
+ * left in package-lock.json inside the alert's vulnerable range is fixed on this branch and
+ * passes (0.68.1, lib/dependabot-fixed.mjs — the alert closes once the branch is merged).
+ * `SKIP_DEPENDENCY_CHECK=1` skips the whole check.
  */
 import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { fixedHere } from "./lib/dependabot-fixed.mjs";
 
 const REPO = "Eifi1/ui-kit";
 
@@ -40,8 +45,16 @@ function alerts() {
     console.log("✓ No open Dependabot alerts.");
     return 0;
   }
-  console.log(`✗ ${found.length} open Dependabot alert(s) — fix before pushing:`);
-  for (const alert of found) {
+  const lock = existsSync("package-lock.json") ? readFileSync("package-lock.json", "utf8") : null;
+  const fixed = found.filter((alert) => fixedHere(alert, lock));
+  if (fixed.length > 0) {
+    const names = [...new Set(fixed.map((alert) => alert.dependency?.package?.name))].sort().join(", ");
+    console.log(`✓ ${fixed.length} open alert(s) already fixed on this branch; they close once it is merged: ${names}`);
+  }
+  const blocking = found.filter((alert) => !fixed.includes(alert));
+  if (blocking.length === 0) return 0;
+  console.log(`✗ ${blocking.length} open Dependabot alert(s) — fix before pushing:`);
+  for (const alert of blocking) {
     const dep = alert.dependency?.package ?? {};
     const adv = alert.security_advisory ?? {};
     const fix = alert.security_vulnerability?.first_patched_version?.identifier ?? "?";

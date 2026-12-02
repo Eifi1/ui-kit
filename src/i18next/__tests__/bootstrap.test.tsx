@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createAppLanguages } from "../../i18n/app-languages";
-import { peekUiKitLabels } from "../../i18n/languages";
+import { loadUiKitLabels, peekUiKitLabels } from "../../i18n/languages";
 import { uiKitLabelsDeCh } from "../../i18n/locales/de-CH";
 import { deviceSettings, resetDeviceSettings } from "../../lib/device-settings";
 import { drainTasks } from "../../test/tasks";
@@ -301,6 +301,54 @@ describe("loadBundle", () => {
     const { boot } = setup();
     await expect(boot.loadBundle("fr")).resolves.toEqual({ ...CORE.fr, ...SIZING.fr });
     await expect(boot.loadBundle("de")).resolves.toEqual({ ...DE, ...SIZING["de-CH"] });
+  });
+
+  it("puts the namespaces back in the file's order where `order` gives it (0.68.1, Kurvenschmiede)", async () => {
+    // The file: sizing, greeting, rows…; the build cut `sizing` out into a part.
+    const order = vi.fn((code: Code) =>
+      Promise.resolve(code === "fr" ? ["sizing", "greeting", "rows_one", "rows_other", "gone"] : undefined),
+    );
+    const { boot } = setup({ order });
+    expect(Object.keys(await boot.loadBundle("fr"))).toEqual(["sizing", "greeting", "rows_one", "rows_other"]);
+    expect(order).toHaveBeenCalledWith("fr");
+    // Without an order for the language: the core first, then the parts.
+    expect(Object.keys(await boot.loadBundle("it"))).toEqual(["greeting", "rows_one", "rows_other", "sizing"]);
+    // A namespace the order leaves out is kept, after the ones it names.
+    const partial = setup({ order: () => ["sizing"] });
+    expect(Object.keys(await partial.boot.loadBundle("en"))).toEqual(["sizing", "greeting", "rows_one", "rows_other"]);
+  });
+
+  it("refuses a code that means no offered language, rather than reviewing the fallback's words", async () => {
+    const { boot, fetched } = setup();
+    await expect(boot.loadBundle("pt")).rejects.toThrow(/"pt"/);
+    await expect(boot.loadBundle("")).rejects.toThrow(/no catalogue/);
+    expect(fetched).toEqual([]);
+  });
+});
+
+describe("getKitLabels", () => {
+  it("is the kit's catalogue on screen, synchronously, for code outside React (0.68.1)", async () => {
+    browserSays("de-CH");
+    const bundledKit = uiKitLabelsDeCh();
+    const { boot } = setup({ kitLabels: bundledKit });
+    // Before the start: the fallback's, compiled in.
+    expect(boot.getKitLabels()).toBe(bundledKit);
+    await boot.init();
+    expect(boot.getKitLabels()).toBe(bundledKit);
+    await boot.changeLanguage("fr");
+    expect(boot.getKitLabels()).toBe(peekUiKitLabels("fr"));
+    expect(boot.getKitLabels()?.apiFailure.offline).not.toBe(bundledKit.apiFailure.offline);
+  });
+
+  it("reads the instance it is handed, and nothing before any catalogue", async () => {
+    // Two languages no other test here loads: the kit's cache is the module's.
+    const languages = createAppLanguages<"zh" | "hu">({ offered: ["zh", "hu"], storageKey: `boot-lang-${++keys}` });
+    const boot = createI18nextBootstrap<"zh" | "hu">({ i18n: createInstance(), languages });
+    expect(boot.getKitLabels()).toBeUndefined();
+    const other = createInstance();
+    await other.init({ lng: "hu", resources: {} });
+    await loadUiKitLabels("hu");
+    expect(boot.getKitLabels(other)).toBe(peekUiKitLabels("hu"));
   });
 });
 

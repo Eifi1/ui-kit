@@ -566,7 +566,7 @@ export const de: Dictionary = {
       title: "Abrechnung",
       short: "Abrechnung",
       blurb:
-        "Tarife und ihre Limits, der Stand des Abonnements mit den Daten der Testphase und der Beta, die Nur-Lesen-Sperre bei Ablauf und die Webhooks von Paddle: Signaturen geprüft, Ereignisse vereinheitlicht, ein Dispatch.",
+        "Tarife und ihre Limits, der Stand des Abonnements mit den Daten der Testphase und der Beta, die Nur-Lesen-Sperre bei Ablauf und die Webhooks von Paddle: Signaturen geprüft, Ereignisse vereinheitlicht, ein Dispatch. Dazu die Routen selbst — die des Zahlers, der Webhook des Anbieters, der Tarifwechsel durch einen Operator — über einen Service, seine Ports, den Hinweis-Job und fertige Tabellen.",
     },
     "server-mail": {
       title: "E-Mail & Benachrichtigungen",
@@ -575,10 +575,10 @@ export const de: Dictionary = {
         "E-Mails zum Konto: die Texte pro Sprache, ein einziges Layout, das jeden Wert escapt, zwei Transporte, die nie eine Ausnahme werfen — und die Beispiel-E-Mails des Releases, gerendert. Dazu die Ankündigung einer Rechtsänderung: die Liste, die der Hinweis in der App liest, und ihre E-Mail an jedes Konto. Die Benachrichtigungsarten der App und die Schalter jedes Kontos, der PATCH der Einstellungen, wer einen Eintrag im Posteingang, einen Push oder eine E-Mail bekommt, Ruhezeiten und die Zusammenfassung, die Push-Nutzlast und die Antwort eines Push-Dienstes, und das signierte Token zum Abmelden mit einem Klick.",
     },
     "server-feedback": {
-      title: "Feedback & Uploads",
+      title: "Feedback, Assistent & Uploads",
       short: "Feedback",
       blurb:
-        "Der Feedback-Vertrag als reine Funktionen — Schemas, Status, die PATCH-Regeln, Nacharbeit, Absturzmeldungen, Löschung — seine Routen als eine Router-Factory, und Anhänge, beurteilt nach ihren Bytes. Dazu der Objektspeicher, in dem eine App ihre Dateien ablegt: eine Schnittstelle für die lokale Festplatte, Cloud Storage oder S3.",
+        "Der Feedback-Vertrag als reine Funktionen — Schemas, Status, die PATCH-Regeln, Nacharbeit, Absturzmeldungen, Löschung — seine Routen als eine Router-Factory, der Befehl, der die Meldungen liest und zurückschreibt, was getan wurde, und Anhänge, beurteilt nach ihren Bytes. Dazu der Objektspeicher, in dem eine App ihre Dateien ablegt: eine Schnittstelle für die lokale Festplatte, Cloud Storage oder S3. Auch der Hilfe-Assistent: Antworten aus einem Korpus, den die App aus ihren eigenen Seiten baut, über ein Modell hinter einem Port, innerhalb täglicher Obergrenzen, und seine Routen.",
     },
     "server-limits": {
       title: "Limits, Fehler, CORS & Sync",
@@ -590,7 +590,7 @@ export const de: Dictionary = {
       title: "App, Datenbank & Health",
       short: "App",
       blurb:
-        "Die Routen einmal und schnell gebaut, die Datenbank mit einer Unit of Work je Anfrage und der Arbeit, die nach ihrem Commit fällig ist, das Schema beim Start gegen die Modelle geprüft, eine Testdatenbank je Worker und die lokale einmal eingerichtet. Dazu die laufende Version mit ihrem Changelog und Health, und eine Logzeile je Anfrage.",
+        "Die Routen einmal und schnell gebaut, die Datenbank mit einer Unit of Work je Anfrage und der Arbeit, die nach ihrem Commit fällig ist, das Schema beim Start gegen die Modelle geprüft, eine Testdatenbank je Worker und die lokale einmal eingerichtet. Dazu die laufende Version mit ihrem Changelog und Health, eine Logzeile je Anfrage und Metriken, per OpenTelemetry gesendet. Und was eine Person schrieb, ruhend verschlüsselt unter einem Schlüsselbund, der rotiert.",
     },
     "server-translation-review": {
       title: "Übersetzungsprüfung",
@@ -1319,6 +1319,8 @@ export const de: Dictionary = {
       "Enddaten von Testphase und Beta",
       "Schreibzugriffe nach Ablauf des Abonnements ablehnen",
       "Tarifkatalog mit Preisen",
+      "Abrechnungsrouten einbinden",
+      "Tarif eines Kontos als Admin ändern",
     ],
     "server-mail": [
       "E-Mail zum Zurücksetzen des Passworts senden",
@@ -1346,6 +1348,8 @@ export const de: Dictionary = {
       "Feedback eines gelöschten Benutzers löschen",
       "Feedback-Routen einbinden",
       "Dateien in einem Cloud-Bucket speichern",
+      "Feedback im Terminal abarbeiten",
+      "Fragen zur App mit KI beantworten",
     ],
     "server-limits": [
       "Rate-Limit für eine Route",
@@ -1366,6 +1370,9 @@ export const de: Dictionary = {
       "lokales Postgres einrichten",
       "Version- und Health-Route",
       "eine Logzeile je Anfrage",
+      "Spalte ruhend verschlüsseln",
+      "Verschlüsselungsschlüssel rotieren",
+      "Metriken per OTLP senden",
     ],
     "server-translation-review": [
       "Übersetzungen über die API prüfen",

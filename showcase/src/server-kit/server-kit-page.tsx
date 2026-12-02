@@ -166,8 +166,14 @@ function ModuleSection({ short }: { short: string }) {
  *  it, outside the `<h3>`, so the rail does not read "auth · Functions19". */
 function KindHeading({ text, count }: { text: string; count: number }) {
   return (
-    <div className="flex items-baseline gap-2 border-b border-subtle pb-1.5">
-      <h3 id={slugify(text)} className="scroll-mt-16 md:scroll-mt-6 text-base font-semibold text-primary">
+    // Wraps, and a long dotted module name breaks inside itself: at 360 px with extra-large
+    // text "notifications.settings_router" pushed the count 10 px past the edge (0.68.1's
+    // release sweep, on the CI runner's fonts).
+    <div className="flex flex-wrap items-baseline gap-x-2 border-b border-subtle pb-1.5">
+      <h3
+        id={slugify(text)}
+        className="min-w-0 scroll-mt-16 md:scroll-mt-6 text-base font-semibold text-primary [overflow-wrap:anywhere]"
+      >
         {text}
       </h3>
       <span className="text-xs tabular-nums text-muted">{count}</span>

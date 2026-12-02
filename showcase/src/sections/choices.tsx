@@ -378,7 +378,8 @@ export function SliderFieldDemo() {
       </div>
       <Note>
         Type 500 into the gain: the value is 500 and the thumb stands at the end. A screen reader hears{" "}
-        {code("12\u202fdB")}— the number with its unit, in the provider&apos;s locale.
+        {code("12.0\u202fdB")} — the number at its {code("digits")}, with its unit, in the provider&apos;s locale; the
+        typed box trims the zeros.
       </Note>
     </Example>
   );
