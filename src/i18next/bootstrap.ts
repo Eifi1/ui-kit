@@ -2,15 +2,8 @@ import { useCallback, useEffect } from "react";
 import type { i18n as I18n, InitOptions } from "i18next";
 import { initReactI18next, useTranslation } from "react-i18next";
 import type { AppLanguages } from "../i18n/app-languages";
-import { DEFAULT_UI_KIT_LABELS } from "../i18n/defaults";
 import type { UiKitLabels } from "../i18n/kit-labels";
-import {
-  loadUiKitLabels,
-  peekUiKitLabels,
-  primeUiKitLabels,
-  useUiKitLabels,
-  type KitLanguageCode,
-} from "../i18n/languages";
+import { loadUiKitLabels, primeUiKitLabels, useUiKitLabels, type KitLanguageCode } from "../i18n/languages";
 import { withAllPlurals } from "../i18n/plurals";
 import { registerDeviceSetting } from "../lib/device-settings";
 import { matchOfferedLanguage } from "../settings/use-account-language";
@@ -190,7 +183,8 @@ export interface I18nextBootstrap<Code extends KitLanguageCode, Part extends str
    * (`describeApiFailure(error, getKitLabels().apiFailure, …)`), a toast from a store. The
    * language on screen's, else the fallback's (compiled in with `kitLabels`), else the kit's
    * English — only before the first catalogue arrived, a test that never started i18next.
-   * `into` as for {@link changeLanguage}.
+   * `into` as for {@link changeLanguage}. The languages' `kitLabels(code)` is the same read
+   * for a module that cannot import the bootstrap.
    */
   getKitLabels(into?: I18n): UiKitLabels;
   /** What every language switcher calls with the reader's pick: the language applies,
@@ -432,7 +426,7 @@ export function createI18nextBootstrap<Code extends KitLanguageCode, Part extend
     useLanguage,
     useLocale: () => languages.tagOf(useLanguage()),
     useKitLabels: () => useUiKitLabels(useLanguage()),
-    getKitLabels: (into = app) => peekUiKitLabels(onScreen(into)) ?? peekUiKitLabels(fallback) ?? DEFAULT_UI_KIT_LABELS,
+    getKitLabels: (into = app) => languages.kitLabels(onScreen(into)),
     usePickLanguage: ({ account, save, isDemo = false } = {}) => {
       const { i18n: into } = useTranslation();
       return useCallback(

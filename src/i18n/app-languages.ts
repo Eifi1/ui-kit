@@ -6,7 +6,9 @@ import {
   type AccountLanguageSource,
 } from "../settings/use-account-language";
 import type { LanguageOption } from "../shell/topbar-controls";
-import { formatLocaleOf, languageOptions, resolveLanguage, type KitLanguageCode } from "./languages";
+import { DEFAULT_UI_KIT_LABELS } from "./defaults";
+import type { UiKitLabels } from "./kit-labels";
+import { formatLocaleOf, languageOptions, peekUiKitLabels, resolveLanguage, type KitLanguageCode } from "./languages";
 
 /**
  * An app's languages, decided once: which of the kit's seven it offers, which one a reader
@@ -81,6 +83,17 @@ export interface AppLanguages<Code extends KitLanguageCode = KitLanguageCode> {
   /** `<html lang>` = the code's tag: a screen reader pronounces by it, and `en` alone does
    *  not say which English. Nothing outside a browser. */
   syncHtmlLang(code: string | null | undefined): void;
+  /**
+   * The kit's catalogue for `code` (resolved), read synchronously — for code outside React
+   * that words something, an API client's failure sentence: `describeApiFailure(error,
+   * languages.kitLabels(i18n.language).apiFailure, …)` (0.68.1, Kurvenschmiede's
+   * `kitLabels()`). The language's catalogue once the kit's loader has it (the i18n
+   * bootstrap loads it before every switch), else the fallback's (`primeUiKitLabels`), else
+   * the kit's English — only before any arrived. Here, in the app's languages module, and
+   * not only on the bootstrap (`getKitLabels`), because an API client cannot import the
+   * i18n start that imports the client's session.
+   */
+  kitLabels(code: string | null | undefined): UiKitLabels;
 }
 
 /**
@@ -151,5 +164,6 @@ export function createAppLanguages<Code extends KitLanguageCode>(
     syncHtmlLang: (code) => {
       if (typeof document !== "undefined") document.documentElement.lang = tagOf(code);
     },
+    kitLabels: (code) => peekUiKitLabels(resolve(code)) ?? peekUiKitLabels(fallback) ?? DEFAULT_UI_KIT_LABELS,
   };
 }
