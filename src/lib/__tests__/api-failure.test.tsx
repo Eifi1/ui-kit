@@ -32,6 +32,15 @@ describe("describeApiFailure (0.67, A14)", () => {
       L.timeout,
     );
     expect(describeIt(new TypeError("Failed to fetch"))).toBe(L.offline);
+    for (const engine of ["NetworkError when attempting to fetch resource.", "Load failed", "fetch failed"]) {
+      expect(describeIt(new TypeError(engine))).toBe(L.offline);
+    }
+  });
+
+  it("any other TypeError is a bug in the page, not a lost connection (0.67.1)", () => {
+    const bug = new TypeError("Cannot read properties of undefined (reading 'id')");
+    expect(describeIt(bug)).toBe(L.failed);
+    expect(describeIt(bug, { fallback: "Could not save the rule." })).toBe("Could not save the rule.");
   });
 
   it("a request the refresh could not get through is offline, never the session's end", () => {
@@ -123,7 +132,7 @@ describe("describeApiFailure (0.67, A14)", () => {
     expect(describeIt(new TypeError("Failed to fetch"), { fallback })).toBe(L.offline);
   });
 
-  it("a coded refusal: billing's words, then the app's, before the status or the detail", () => {
+  it("a coded refusal: the app's words, then billing's, before the status or the detail", () => {
     const appCode = (code: string, body: Record<string, unknown>) =>
       code === "share_invite_self" ? `You can't invite ${String(body.email)}.` : undefined;
     expect(describeIt(answer(409, { detail: "English", code: "share_invite_self", email: "a@b.c" }), { appCode })).toBe(
@@ -138,6 +147,13 @@ describe("describeApiFailure (0.67, A14)", () => {
         appCode,
       }),
     ).toBe(DEFAULT_BILLING_LABELS.planUnchanged);
+    // The app first (0.67.1): it may keep its own sentence for one billing code.
+    const readOnly = (code: string) => (code === "billing_read_only" ? "Guests can only look." : undefined);
+    const billing = { billing: DEFAULT_BILLING_LABELS, appCode: readOnly };
+    expect(describeIt(answer(402, { detail: "x", code: "billing_read_only" }), billing)).toBe("Guests can only look.");
+    expect(describeIt(answer(402, { detail: "x", code: "billing_plan_unchanged" }), billing)).toBe(
+      DEFAULT_BILLING_LABELS.planUnchanged,
+    );
     // FastAPI's nested `detail: {code}` too.
     expect(describeIt(answer(409, { detail: { code: "share_invite_self", email: "d@e.f" } }), { appCode })).toBe(
       "You can't invite d@e.f.",

@@ -2,7 +2,9 @@
  * A route table for the app's HTTP client (kit round A, A16) — Kurvenschmiede's and
  * Staunlabor's `test/api-mock.ts`, nine lines apart.
  *
- * It stubs the client's `get/post/put/patch/delete` rather than the app's endpoint module, so
+ * It stubs the client's `get/post/put/patch/delete` — and `request(config)` where the client
+ * has it (0.67.1, Kurvenschmiede: the kit's own accounts client sends everything through it) —
+ * rather than the app's endpoint module, so
  * a test still runs the real endpoint functions — the paths they build and the shapes they
  * unwrap. A page test that mocked the endpoint module passes with a typo in a URL.
  *
@@ -40,8 +42,11 @@ export type MockApiRoutes = Record<string, MockRoute>;
 const METHODS = ["get", "post", "put", "patch", "delete"] as const;
 type Method = (typeof METHODS)[number];
 
-/** The client, structurally: axios's instance fits as is. */
-export type MockableClient = { [M in Method]: (...args: never[]) => unknown };
+/** The client, structurally: axios's instance fits as is. `request(config)` is stubbed when
+ *  the client has one. */
+export type MockableClient = { [M in Method]: (...args: never[]) => unknown } & {
+  request?: (...args: never[]) => unknown;
+};
 
 /** A runner's `spyOn`, structurally — vitest's and jest's fit. */
 export type SpyOn = (object: never, method: never) => { mockImplementation(implementation: never): unknown };
@@ -69,32 +74,39 @@ export function mockApi(client: MockableClient, routes: MockApiRoutes, options: 
       .sort((a, b) => b.length - a.length)[0];
     return prefix === undefined ? undefined : routes[prefix];
   };
+  const respond = async (method: string, url: string, body: unknown, config: unknown) => {
+    calls.push(body === undefined ? { method, url } : { method, url, body });
+    let answer = lookup(method, url);
+    if (typeof answer === "function") answer = (answer as (r: object) => unknown)({ method, url, body, config });
+    if (answer === undefined) throw new Error(`No mock for ${method} ${url}`);
+    if (answer instanceof Error) throw answer;
+    // Headers always, even empty: axios callers read them, and an undefined
+    // `response.headers` throws somewhere far from the cause.
+    if (answer instanceof MockResponse) return { data: answer.data, headers: answer.headers, status: 200 };
+    return { data: answer, headers: {}, status: 200 };
+  };
   const handler = (method: string) => {
     const withBody = method === "POST" || method === "PUT" || method === "PATCH";
-    return async (url: string, ...rest: unknown[]) => {
-      const body = withBody ? rest[0] : undefined;
-      const config = withBody ? rest[1] : rest[0];
-      calls.push(withBody ? { method, url, body } : { method, url });
-      let answer = lookup(method, url);
-      if (typeof answer === "function") answer = (answer as (r: object) => unknown)({ method, url, body, config });
-      if (answer === undefined) throw new Error(`No mock for ${method} ${url}`);
-      if (answer instanceof Error) throw answer;
-      // Headers always, even empty: axios callers read them, and an undefined
-      // `response.headers` throws somewhere far from the cause.
-      if (answer instanceof MockResponse) return { data: answer.data, headers: answer.headers, status: 200 };
-      return { data: answer, headers: {}, status: 200 };
-    };
+    return async (url: string, ...rest: unknown[]) =>
+      respond(method, url, withBody ? rest[0] : undefined, withBody ? rest[1] : rest[0]);
   };
+  // axios's `request(config)`: the method (GET by default), the URL and the body from the config.
+  const request = async (config: { method?: string; url?: string; data?: unknown } = {}) =>
+    respond((config.method ?? "get").toUpperCase(), config.url ?? "", config.data, config);
+  const stubbed: Array<[name: Method | "request", implementation: unknown]> = METHODS.map((name) => [
+    name,
+    handler(name.toUpperCase()),
+  ]);
+  if (typeof client.request === "function") stubbed.push(["request", request]);
   const undo: Array<() => void> = [];
-  for (const name of METHODS) {
-    const implementation = handler(name.toUpperCase());
+  for (const [name, implementation] of stubbed) {
     if (options.spyOn) {
       options.spyOn(client as never, name as never).mockImplementation(implementation as never);
     } else {
-      const previous = client[name];
-      (client as Record<Method, unknown>)[name] = implementation;
+      const previous = (client as Record<string, unknown>)[name];
+      (client as Record<string, unknown>)[name] = implementation;
       undo.push(() => {
-        (client as Record<Method, unknown>)[name] = previous;
+        (client as Record<string, unknown>)[name] = previous;
       });
     }
   }

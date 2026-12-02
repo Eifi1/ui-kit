@@ -59,9 +59,9 @@ export interface DescribeApiFailureOptions {
   /**
    * The app's own coded refusals (`{detail, code}`, the shape the kit's refusals have):
    * called with the code and the body that carries it — its extra fields name what the
-   * sentence names — answering the app's sentence, or `undefined` to go on. Asked before
-   * anything is read from the status; billing's codes are worded first, when `billing` is
-   * given.
+   * sentence names — answering the app's sentence, or `undefined` to go on. Asked first,
+   * before billing's words and anything read from the status (0.67.1; billing's came first
+   * in 0.67.0).
    */
   appCode?: (code: string, body: Record<string, unknown>) => string | undefined;
   /** Billing's words: its ten codes are worded as `billingRefusalText` words them. The hook
@@ -83,6 +83,13 @@ type Bag = Record<string, unknown>;
 
 /** server-kit's `errors.SERVER_ERROR_DETAIL` (0.33): the `detail` of a crash its handler
  *  answered — with `expose_error_detail` the exception follows it. Not an app's words. */
+/** fetch's own network failure, as each engine words its TypeError (Chromium, Firefox,
+ *  Safari, Node's undici, React Native). Any other TypeError is a bug in the page — in an
+ *  axios app every one is — and "you're offline" would send the reader to a connection that
+ *  works (0.67.1, Kurvenschmiede). */
+const FETCH_NETWORK_ERROR =
+  /failed to fetch|networkerror when attempting to fetch|^load failed$|^fetch failed$|network request failed/i;
+
 /** @internal */
 export const SERVER_ERROR_DETAIL = "The server hit an unexpected error.";
 const isBag = (value: unknown): value is Bag => typeof value === "object" && value !== null;
@@ -150,9 +157,10 @@ function statusWords(status: number, labels: ApiFailureLabels, fallback: string 
  *  1. a request the session refresh could not get through (`isTransientRefreshFailure`) →
  *     `offline`: its own 401 would read as the session's end, the opposite of what happened;
  *  2. no answer → `timeout` for a cut-off request, `offline` for axios's error without a
- *     `response` or `fetch`'s TypeError; anything else that is no HTTP failure →
- *     `fallback`, else `failed`;
- *  3. a coded refusal → billing's words (with `billing`), then the app's `appCode`;
+ *     `response` or `fetch`'s own network TypeError ("Failed to fetch"; any other TypeError
+ *     is a bug, 0.67.1); anything else that is no HTTP failure → `fallback`, else `failed`;
+ *  3. a coded refusal → the app's `appCode`, then billing's words (with `billing`) — the app
+ *     first since 0.67.1, so it can keep its own sentence for one billing code;
  *  4. a signed-in request's 401 → `sessionEnded`;
  *  5. a 429 → `rateLimited`, with the wait `Retry-After` asks for;
  *  6. a 5xx → `server`, with the answer's `error_id` after it (`withId`) — unless the app
@@ -178,17 +186,22 @@ export function describeApiFailure(
   const status = httpStatusOf(error);
   if (status === undefined || !isBag(error)) {
     if (isBag(error) && typeof error.code === "string" && TIMEOUT_CODES.has(error.code)) return labels.timeout;
-    const unanswered = error instanceof TypeError || (isBag(error) && error.isAxiosError === true);
+    const unanswered =
+      (error instanceof TypeError && FETCH_NETWORK_ERROR.test(error.message)) ||
+      (isBag(error) && error.isAxiosError === true);
     return unanswered ? labels.offline : (options.fallback ?? labels.failed);
   }
   const body = bodyOf(error);
   // `{code}` on the body, or FastAPI's `{detail: {code}}`, as `authErrorCode` reads it.
   const coded = errorBodyWithCode(error, (code) => typeof code === "string" && REFUSAL_CODE.test(code));
   if (coded) {
-    const billing = options.billing ? billingRefusalText(error, options.billing) : null;
-    if (billing !== null) return billing;
+    // The app's words first (0.67.1, Kurvenschmiede): it may keep its own sentence for one
+    // billing code — `billing_read_only`, `plan_limit` with its figure — and leave the rest to
+    // billing's, by answering `undefined`.
     const own = options.appCode?.(coded.code as string, coded);
     if (own !== undefined) return own;
+    const billing = options.billing ? billingRefusalText(error, options.billing) : null;
+    if (billing !== null) return billing;
   }
   if (status === 401) {
     const config = isBag(error.config) ? error.config : undefined;
