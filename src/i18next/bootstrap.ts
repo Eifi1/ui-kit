@@ -94,9 +94,19 @@ export interface I18nextBootstrapOptions<Code extends KitLanguageCode, Part exte
   order?: (code: Code) => readonly string[] | Promise<readonly string[] | undefined> | undefined;
   /** The i18next namespace `bundled`, `load` and `parts` go into. Default `translation`. */
   namespace?: string;
-  /** The kit's catalogue for the fallback, compiled in beside `bundled`
-   *  (`uiKitLabelsDeCh()` from `@eifi1/ui-kit/i18n/de-CH`): primed into the kit's loader,
-   *  so the fallback's kit words are never fetched either. */
+  /**
+   * The kit's catalogue for the fallback, compiled in beside `bundled`
+   * (`uiKitLabelsDeCh()` from `@eifi1/ui-kit/i18n/de-CH` — it formats as `de-CH` already, no
+   * `tagOf` needed): primed into the kit's loader, so the fallback's kit words are never
+   * fetched either. Left out, the kit's catalogue for the language a reader starts in is
+   * fetched with the app's, the fallback's among them.
+   *
+   * No default (0.68.1, asked by Staunlabor): only the app's own static import puts one
+   * catalogue into its entry chunk. The bootstrap cannot name "the fallback's" statically —
+   * it would bundle all seven, or `de-CH` for every app, keksdose's too, which compiles no
+   * language in on purpose — and a default fetched at start would only add a request for
+   * every reader of another language, for words a complete catalogue never falls back to.
+   */
   kitLabels?: UiKitLabels;
   /** The signed-in account's language as this device knows it at start — the persisted
    *  session's `user?.locale` — for {@link I18nextBootstrap.init} and
