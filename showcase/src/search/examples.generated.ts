@@ -664,6 +664,9 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "CalendarHeatmap — anchor, where a long window ends",
   ],
   "explainers": [
+    "Tex — a formula inline or on a line of its own",
+    "texNumber — a number written into a formula",
+    "Equation — the formula, what it says, and every symbol",
     "useFrameLoop with Run/Pause and Restart",
     "The play buttons, icon only",
     "svgPoint and holdTouch — a handle in a drawing",
@@ -1449,6 +1452,7 @@ export const PAGE_SECTIONS: Readonly<Record<string, readonly string[]>> = {
     "HeatmapRampDemo",
   ],
   "explainers": [
+    "FormulasDemo",
     "FrameLoopDemo",
     "SvgPointerDemo",
   ],

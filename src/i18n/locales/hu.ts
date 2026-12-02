@@ -2422,6 +2422,10 @@ export function uiKitLabelsHu(numberLocale = "hu-HU"): UiKitLabels {
       pause: "Szünet",
       restart: "Újrakezdés",
     },
+    // 0.68: `Equation` (`@eifi1/ui-kit/math`) — Staunlabor's `experiments.equation.symbols`.
+    equation: {
+      symbols: "Mit jelentenek a jelölések",
+    },
   };
 }
 

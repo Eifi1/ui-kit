@@ -413,7 +413,8 @@ const AdminForbidden042Demo = lazySection(() => import("./sections/admin-area"),
 // 0.31.0: the Server kit group — server-kit's modules, read out of its release's api.json.
 const ServerModules = lazySection(() => import("./server-kit/server-kit-page"), "ServerModules");
 const ServerKitOverview = lazySection(() => import("./server-kit/server-kit-page"), "ServerKitOverview");
-// 0.68 (kit round B): the explainers — the frame loop and its buttons, the SVG pointer.
+// 0.68 (kit round B): the explainers — @eifi1/ui-kit/math, the frame loop, the SVG pointer.
+const FormulasDemo = lazySection(() => import("./sections/explainers"), "FormulasDemo");
 const FrameLoopDemo = lazySection(() => import("./sections/explainers"), "FrameLoopDemo");
 const SvgPointerDemo = lazySection(() => import("./sections/explainers"), "SvgPointerDemo");
 
@@ -1425,9 +1426,19 @@ export const GROUPS: ShowcaseGroup[] = [
         blurb:
           "What a page that teaches with a drawing needs: formulas typeset and explained symbol by symbol, an animation's frame loop with its Run/Pause and Restart, and a handle the reader drags in a drawing.",
         icon: Radical,
-        components: ["RunPauseButton", "RestartButton", "useFrameLoop", "svgPoint", "holdTouch"],
+        components: [
+          "Tex",
+          "Equation",
+          "texNumber",
+          "RunPauseButton",
+          "RestartButton",
+          "useFrameLoop",
+          "svgPoint",
+          "holdTouch",
+        ],
         Body: () => (
           <>
+            <FormulasDemo />
             <FrameLoopDemo />
             <SvgPointerDemo />
           </>

@@ -141,6 +141,7 @@ import {
 } from "./shared-labels";
 import type { UiKitLabels } from "./kit-labels";
 import { DEFAULT_PLAY_CONTROLS_LABELS } from "../components/play-controls-labels";
+import { DEFAULT_EQUATION_LABELS } from "../math/equation-labels";
 
 /**
  * The whole English tree in one object: what a translation is written against, and
@@ -298,4 +299,5 @@ export const DEFAULT_UI_KIT_LABELS: UiKitLabels = {
   apiFailure: DEFAULT_API_FAILURE_LABELS,
   queryState: DEFAULT_QUERY_STATE_LABELS,
   playControls: DEFAULT_PLAY_CONTROLS_LABELS,
+  equation: DEFAULT_EQUATION_LABELS,
 };

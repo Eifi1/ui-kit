@@ -2502,5 +2502,9 @@ export function germanLabels(numberLocale: string): UiKitLabels {
       pause: "Anhalten",
       restart: "Neu starten",
     },
+    // 0.68: `Equation` (`@eifi1/ui-kit/math`) — Staunlabor's `experiments.equation.symbols`.
+    equation: {
+      symbols: "Was die Zeichen bedeuten",
+    },
   };
 }

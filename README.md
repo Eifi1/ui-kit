@@ -76,6 +76,7 @@ when it chooses. To work on the design system and an app together, use
 | `idb-keyval` | peer, `^6`, **optional** | The persisted cache's default IndexedDB store, in `@eifi1/ui-kit/offline` only, reached only through `await import()` (0.63): an app that passes its own `storage`, or persists nothing, need not install it. |
 | `dexie` | peer, `^4`, **optional** | The sync engine's device copy, in `@eifi1/ui-kit/sync` only (0.46); `/offline` loads without it. |
 | `@testing-library/react` | peer, `>=16`, **optional** | `rowMenuAction` in `@eifi1/ui-kit/testing/react` only (0.50), for an app's own tests; `@eifi1/ui-kit/testing` stays pure. |
+| `katex` | peer, `>=0.19`, **optional** | `Tex` and `Equation` in `@eifi1/ui-kit/math` only (0.68); the main barrel does not import it. Its stylesheet is yours to load beside the pages that draw formulas: `import "katex/dist/katex.min.css"`. |
 | `clsx`, `tailwind-merge`, `zustand` | dependency | Small, imported directly, and the kit owns the version. Add `zustand` to Vite's `dedupe` (below) — the appearance stores are singletons. |
 | `flag-icons` | **nothing — you supply the stylesheet** | See below. |
 
@@ -1361,6 +1362,32 @@ and `field.ref` reaches the focusable element, so a failed submit focuses the fi
 in error. The message is the form's own; the kit adds no text. The shadcn scaffold the
 adapter started as (`FormField`, `FormItem`, `FormLabel`, `FormControl`,
 `FormDescription`, `FormMessage`, `useFormField`) left the public surface in 0.35.
+
+### Formulas — `@eifi1/ui-kit/math` (optional)
+
+`Tex` (a formula inline, or `block` on a line of its own that scrolls inside itself),
+`Equation` (the formula, a sentence saying what it means, and a legend of every symbol with
+its unit) and `texNumber` (a number written into a formula the reader's way, its sign in
+math mode). The only entry that needs `katex` (an **optional** peer, `>=0.19`); the main
+barrel does not import it. KaTeX's stylesheet is yours to load, beside the pages that draw
+formulas, so its fonts arrive with them only:
+
+```tsx
+import "katex/dist/katex.min.css";
+import { Equation, Tex, texNumber } from "@eifi1/ui-kit/math";
+
+<p>A mass on a spring swings at <Tex tex="\omega_0 = \sqrt{k/m}" />.</p>
+<Tex block tex={`\\omega_0 = ${texNumber(omega, { digits: 2, locale })}\\,\\text{s}^{-1}`} />
+<Equation
+  tex="\omega_0 = \sqrt{k/m}"
+  reads="The stiffer the spring and the lighter the mass, the faster it swings."
+  symbols={[{ tex: "k", meaning: "spring stiffness", unit: "N/m" }, { tex: "m", meaning: "mass", unit: "kg" }]}
+/>
+```
+
+The animation and the drawing beside such a formula need no peer and come from the main
+barrel: `useFrameLoop(running, (dt, now) => …)` with `RunPauseButton` and `RestartButton`,
+and `svgPoint` / `holdTouch` for a handle the reader drags.
 
 ### Pasted and imported tables — `@eifi1/ui-kit/table-text`
 

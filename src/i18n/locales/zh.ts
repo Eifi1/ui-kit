@@ -2300,6 +2300,10 @@ export function uiKitLabelsZh(numberLocale = "zh-CN"): UiKitLabels {
       pause: "暂停",
       restart: "重新开始",
     },
+    // 0.68: `Equation` (`@eifi1/ui-kit/math`) — Staunlabor's `experiments.equation.symbols`.
+    equation: {
+      symbols: "符号的含义",
+    },
   };
 }
 

@@ -1,14 +1,105 @@
 import { useRef, useState, type PointerEvent } from "react";
-import { RestartButton, RunPauseButton, SliderField, holdTouch, svgPoint, useFrameLoop } from "@eifi1/ui-kit";
-import { Example, Note, Row, StateLine, code } from "../lib/section";
+import "katex/dist/katex.min.css";
+import {
+  RestartButton,
+  RunPauseButton,
+  SliderField,
+  holdTouch,
+  svgPoint,
+  useFrameLoop,
+  useKitFormat,
+} from "@eifi1/ui-kit";
+import { Equation, Tex, texNumber } from "@eifi1/ui-kit/math";
+import { Example, Note, OutTable, Row, StateLine, code } from "../lib/section";
 
 /**
- * EXPLAINERS — what a page that teaches with a drawing needs: an animation with its play
- * buttons, and a drawing the reader drags in.
+ * EXPLAINERS — what a page that teaches with a drawing needs: formulas set properly, an
+ * animation with its play buttons, and a drawing the reader drags in.
  *
- * The animation specimen starts paused, so the page's render tests see no frame loop
- * running; an app's starts by itself unless the reader asked for reduced motion.
+ * The formulas come from `@eifi1/ui-kit/math`, the one entry that needs KaTeX, and this file
+ * loads KaTeX's stylesheet as an app's formula pages do. The animation specimen starts
+ * paused, so the page's render tests see no frame loop running; an app's starts by itself
+ * unless the reader asked for reduced motion.
  */
+
+/* ── Formulas ─────────────────────────────────────────────────────────────── */
+
+export function FormulasDemo() {
+  const { locale } = useKitFormat();
+  const [stiffness, setStiffness] = useState(1250);
+  const mass = 2.5;
+  const omega = Math.sqrt(stiffness / mass);
+  return (
+    <>
+      <Example
+        label="Tex — a formula inline or on a line of its own"
+        hint="KaTeX, HTML and MathML, so a screen reader reads the formula; a display formula wider than its column scrolls inside itself"
+      >
+        <p className="text-sm text-primary">
+          A mass on a spring swings at <Tex tex="\omega_0 = \sqrt{k/m}" />, whatever its amplitude.
+        </p>
+        <Tex block tex="x(t) = \hat{x}\,e^{-\zeta\omega_0 t}\cos\!\left(\omega_0\sqrt{1-\zeta^2}\,t + \varphi\right)" />
+        <Tex
+          block
+          tex="G(s) = \frac{b_m s^m + b_{m-1} s^{m-1} + \dots + b_1 s + b_0}{a_n s^n + a_{n-1} s^{n-1} + \dots + a_1 s + a_0}\,e^{-sT_t},\qquad m \le n"
+        />
+        <Note>
+          The stylesheet is the app&apos;s to load, beside the pages that draw formulas:{" "}
+          {code('import "katex/dist/katex.min.css"')}. A formula KaTeX cannot parse is drawn as its source in the error
+          colour: <Tex tex="\frac{1}{" />.
+        </Note>
+      </Example>
+
+      <Example
+        label="texNumber — a number written into a formula"
+        hint="the reader's separators inside \text{}, the sign outside it in math mode, where TeX draws its own minus"
+      >
+        <SliderField
+          label="Stiffness k"
+          unit="N/m"
+          digits={0}
+          value={stiffness}
+          min={100}
+          max={5000}
+          step={50}
+          onChange={setStiffness}
+        />
+        <Tex
+          block
+          tex={`\\omega_0 = \\sqrt{\\frac{${texNumber(stiffness, { digits: 0, locale })}\\,\\text{N/m}}{${texNumber(mass, { digits: 1, locale })}\\,\\text{kg}}} = ${texNumber(omega, { digits: 2, locale })}\\,\\text{s}^{-1}`}
+        />
+        <OutTable
+          rows={[
+            ['texNumber(-3.25, { digits: 2, locale: "en" })', texNumber(-3.25, { digits: 2, locale: "en" })],
+            ['texNumber(-0.004, { digits: 2, locale: "en" })', texNumber(-0.004, { digits: 2, locale: "en" })],
+            ['texNumber(12345.6, { digits: 1, locale: "de-CH" })', texNumber(12345.6, { digits: 1, locale: "de-CH" })],
+            ['texNumber(12345.6, { digits: 1, locale: "fr" })', texNumber(12345.6, { digits: 1, locale: "fr" })],
+            ["texNumber(0.000123456, { significant: 3 })", texNumber(0.000123456, { significant: 3, locale: "en" })],
+          ]}
+        />
+        <Note>
+          A value that rounds to zero carries no sign. French and Hungarian group digits with a no-break space, which
+          KaTeX does not know in text mode: they become TeX&apos;s thin space and its tie.
+        </Note>
+      </Example>
+
+      <Example
+        label="Equation — the formula, what it says, and every symbol"
+        hint="the legend is a description list under one name, so a screen reader can skip it whole"
+      >
+        <Equation
+          tex="\omega_0 = \sqrt{\frac{k}{m}}"
+          reads="The stiffer the spring and the lighter the mass, the faster it swings."
+          symbols={[
+            { tex: "\\omega_0", meaning: "natural angular frequency", unit: "1/s" },
+            { tex: "k", meaning: "spring stiffness", unit: "N/m" },
+            { tex: "m", meaning: "mass", unit: "kg" },
+          ]}
+        />
+      </Example>
+    </>
+  );
+}
 
 /* ── The frame loop and its buttons ───────────────────────────────────────── */
 

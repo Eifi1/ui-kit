@@ -200,6 +200,8 @@ try {
     "./accounts": ["@tanstack/react-query"],
     // 0.50: `/testing/react` drives components through Testing Library; `/testing` stays pure.
     "./testing/react": ["@testing-library/react"],
+    // 0.68: `/math` typesets with KaTeX; the barrel's play controls and pointer need none.
+    "./math": ["katex"],
   };
   for (const [entry, peers] of Object.entries(optionalEntries)) {
     if (!subpaths.includes(entry)) fail(`${entry} is not in the exports map`);

@@ -22,6 +22,7 @@ import * as testing from "../testing";
 import * as testingReact from "../testing/react";
 import * as eslintPlugin from "../eslint";
 import * as vitePlugins from "../vite";
+import * as math from "../math";
 import * as i18nDeCh from "../i18n/locales/de-CH";
 import * as i18nEn from "../i18n/locales/en";
 import * as i18nEs from "../i18n/locales/es";
@@ -633,6 +634,9 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // `CURRENCY_FLAG_COUNTRIES`, `kitManualChunks`, `KIT_VENDOR_CHUNKS`, `firstWaveGuard`,
   // `firstWaveProblems`.
   ["@eifi1/ui-kit/vite", vitePlugins, 6],
+  // 0.68 (kit round B, the explainers): `Tex`, `texNumber`, `Equation` and
+  // `DEFAULT_EQUATION_LABELS` — formulas, with KaTeX an optional peer of this entry alone.
+  ["@eifi1/ui-kit/math", math, 4],
   // 0.18.0: the only German left (see the history above); `uiKitLabelsDeCh` (+1).
   ["@eifi1/ui-kit/i18n/de-CH", i18nDeCh, 2],
   // 0.17.0: `uiKitLabelsEn(numberLocale)`, the English defaults with grouped counts
@@ -667,6 +671,8 @@ const STANDALONE = new Set([
   "@eifi1/ui-kit/eslint",
   // Build tooling (0.67), the same.
   "@eifi1/ui-kit/vite",
+  // KaTeX's entry (0.68): the barrel may not import an optional peer.
+  "@eifi1/ui-kit/math",
   ...ENTRIES.map(([name]) => name).filter((name) => name.startsWith("@eifi1/ui-kit/i18n/")),
 ]);
 

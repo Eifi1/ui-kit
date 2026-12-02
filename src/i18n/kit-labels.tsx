@@ -138,6 +138,7 @@ import type { ReleaseNotesLabels } from "../components/release-notes-labels";
 import type { QuantityLabels } from "../components/quantity-input";
 import type { ReorderLabels } from "../components/reorder";
 import type { PlayControlsLabels } from "../components/play-controls";
+import type { EquationLabels } from "../math/equation-labels";
 
 /**
  * EVERY string the kit renders, as one typed tree — and an optional provider that
@@ -572,6 +573,8 @@ export interface UiKitLabels {
   /** 0.68: `RunPauseButton` and `RestartButton` — an animation's Run, Pause and Start again
    *  (kit round B, Staunlabor's play cards). */
   playControls: PlayControlsLabels;
+  /** 0.68: `Equation` (`@eifi1/ui-kit/math`) — the name of a formula's symbol legend. */
+  equation: EquationLabels;
 }
 
 /**

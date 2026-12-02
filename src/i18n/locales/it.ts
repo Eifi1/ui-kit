@@ -2442,6 +2442,10 @@ export function uiKitLabelsIt(numberLocale = "it-IT"): UiKitLabels {
       pause: "Pausa",
       restart: "Ricomincia",
     },
+    // 0.68: `Equation` (`@eifi1/ui-kit/math`) — Staunlabor's `experiments.equation.symbols`.
+    equation: {
+      symbols: "Che cosa significano i simboli",
+    },
   };
 }
 

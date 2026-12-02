@@ -15,7 +15,8 @@
  *     shell set from dist/, the way an app's build does, and fails above the ceiling; since
  *     0.63 also the accounts client, from its own entry, and since 0.66 a public site's first
  *     load of it (the client, the gate and the route table).
- * Which modules may import recharts at all is packaging-contract.test.ts's rule.
+ * Which modules may import recharts at all is packaging-contract.test.ts's rule; since 0.68
+ * also that `dist/math/tex.js` keeps its own katex import, as the chart keeps recharts'.
  *
  * Run after `npm run build`. Part of `npm run check`, which CI calls as it is.
  */
@@ -44,6 +45,13 @@ if (!readFileSync(chart, "utf8").includes('from "recharts"')) {
 const treemap = "dist/components/treemap.js";
 if (readFileSync(treemap, "utf8").includes('from "recharts"')) {
   fail(`${treemap} imports recharts again — the map draws itself since 0.55`);
+}
+// KaTeX the same way (0.68): `@eifi1/ui-kit/math`'s typesetter imports it itself, so an app's
+// bundler files it into a chunk of its own (`kitManualChunks`' `katex`) and a page that draws
+// no formula never loads it. Which modules may import it is packaging-contract.test.ts's rule.
+const tex = "dist/math/tex.js";
+if (!existsSync(tex) || !readFileSync(tex, "utf8").includes('from "katex"')) {
+  fail(`${tex} no longer imports katex itself — the build bundled it`);
 }
 
 // One file per source module, not a bundle: a bundling build collapses these. The floor
@@ -403,6 +411,8 @@ for (const { label, names, max, entry } of BUDGETS) {
   const { min, gzip, packages } = await importCost(names, entry);
   if (packages.includes("recharts"))
     fail(`${label} reaches recharts — only the chart kit may (packaging-contract.test.ts)`);
+  if (packages.includes("katex"))
+    fail(`${label} reaches katex — only @eifi1/ui-kit/math may (packaging-contract.test.ts)`);
   if (min > max) {
     fail(
       `${label} costs ${min} B minified (${gzip} B gzip), over its ceiling of ${max} B. Something it ` +
@@ -413,6 +423,6 @@ for (const { label, names, max, entry } of BUDGETS) {
 }
 
 console.log(
-  `✓ module graph preserved: ${files} modules, no import cycle, chart keeps its own recharts import (the map none), ` +
+  `✓ module graph preserved: ${files} modules, no import cycle, chart keeps its own recharts import (the map none), math its katex, ` +
     `${catalogues.length} catalogues reach nothing outside i18n/\n  import cost, minified: ${costs.join(" · ")}`,
 );
