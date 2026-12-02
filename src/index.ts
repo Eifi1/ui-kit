@@ -1359,6 +1359,9 @@ export { accessAction, useAccessAction } from "./landing/access";
 export type { AccessChoice, AccessLink, AccessLabels } from "./landing/access";
 export { LandingActions } from "./landing/landing-actions";
 export type { LandingActionsProps, LandingSession } from "./landing/landing-actions";
+// 0.68 (kit round B): the three apps' `useLandingSession` rule over a session store's state.
+export { landingSessionOf } from "./landing/landing-session";
+export type { LandingSessionSource } from "./landing/landing-session";
 export { Hero, FeatureRows, FeatureRow, TrustStrip, CtaBand, PublicFooter } from "./landing/landing-sections";
 export type {
   HeroProps,

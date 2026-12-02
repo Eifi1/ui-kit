@@ -255,6 +255,7 @@ const NOT_SHOWN: Record<string, string> = {
   useFailureBeside: ACCOUNTS,
   stubDocumentNavigation: TEST_HELPER,
   accountRoutes: ACCOUNTS,
+  landingSessionOf: "the landing's `session` from a session store's state; shown through the landing specimen",
   releaseSyncEngine: ENGINE,
   syncEngineFor: ENGINE,
   rowByPk: ENGINE,
