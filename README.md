@@ -135,6 +135,10 @@ plugins: [
 build: { rollupOptions: { output: { manualChunks: kitManualChunks() } } },
 ```
 
+A few flags are large (`es.svg` 81 kB, `mx.svg` 38 kB). `flagSubset({ inlineLimit: 4096, sheets })`
+(0.68) names a flag above the limit by its file, and Vite emits it as an asset of its own that the
+browser fetches only when that flag is drawn; the rest stay inline.
+
 ## Wiring
 
 ### 1. Vite — dedupe shared singletons
