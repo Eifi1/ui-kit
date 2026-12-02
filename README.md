@@ -76,6 +76,8 @@ when it chooses. To work on the design system and an app together, use
 | `idb-keyval` | peer, `^6`, **optional** | The persisted cache's default IndexedDB store, in `@eifi1/ui-kit/offline` only, reached only through `await import()` (0.63): an app that passes its own `storage`, or persists nothing, need not install it. |
 | `dexie` | peer, `^4`, **optional** | The sync engine's device copy, in `@eifi1/ui-kit/sync` only (0.46); `/offline` loads without it. |
 | `@testing-library/react` | peer, `>=16`, **optional** | `rowMenuAction` in `@eifi1/ui-kit/testing/react` only (0.50), for an app's own tests; `@eifi1/ui-kit/testing` stays pure. |
+| `i18next` | peer, `>=25`, **optional** | Only `@eifi1/ui-kit/i18next` (0.68, the i18n bootstrap) names it, for its types: the instance is the app's. `createAppLanguages` in the main barrel needs no i18n library. |
+| `react-i18next` | peer, `>=15`, **optional** | `@eifi1/ui-kit/i18next` only: its hooks read the instance a tree renders under through `useTranslation`, so a test's own `I18nextProvider` instance is the one they see. |
 | `clsx`, `tailwind-merge`, `zustand` | dependency | Small, imported directly, and the kit owns the version. Add `zustand` to Vite's `dedupe` (below) — the appearance stores are singletons. |
 | `flag-icons` | **nothing — you supply the stylesheet** | See below. |
 

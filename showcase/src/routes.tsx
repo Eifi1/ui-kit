@@ -136,6 +136,8 @@ const ClipboardTiming = lazySection(() => import("./sections/clipboard-timing"),
 const SeriesChartMarks = lazySection(() => import("./sections/series-chart-marks"), "SeriesChartMarks");
 const Localisation = lazySection(() => import("./sections/localisation"), "Localisation");
 const TranslationReviewDemo = lazySection(() => import("./sections/translation-review-demo"), "TranslationReviewDemo");
+// The i18n bootstrap: an app's languages decided once, and the start on i18next.
+const AppLanguagesDemo = lazySection(() => import("./sections/app-languages"), "AppLanguagesDemo");
 const KitReviewPage = lazySection(() => import("./kit-review/kit-review-page"), "KitReviewPage");
 const ListsMenus = lazySection(() => import("./sections/lists-menus"), "ListsMenus");
 const PageStructure = lazySection(() => import("./sections/page-structure"), "PageStructure");
@@ -617,10 +619,14 @@ export const GROUPS: ShowcaseGroup[] = [
           "TranslationReviewPanel",
           "ReviewStatusChip",
           "TranslationExportButton",
+          "createAppLanguages",
+          "createI18nextBootstrap",
+          "primeUiKitLabels",
         ],
         Body: () => (
           <>
             <Localisation />
+            <AppLanguagesDemo />
             <TranslationReviewDemo />
             <TranslationReview025Demo />
           </>

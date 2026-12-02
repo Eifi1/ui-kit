@@ -92,6 +92,10 @@
       "types": "./dist/push-worker.d.ts",
       "import": "./dist/push-worker.js"
     },
+    "./i18next": {
+      "types": "./dist/i18next.d.ts",
+      "import": "./dist/i18next.js"
+    },
     "./i18n/*": {
       "types": "./dist/i18n/locales/*.d.ts",
       "import": "./dist/i18n/locales/*.js"
@@ -147,11 +151,13 @@
     "@testing-library/react": ">=16",
     "dexie": "^4",
     "idb-keyval": "^6",
+    "i18next": ">=25",
     "lucide-react": ">=0.577.0 <2",
     "modern-screenshot": "^4.7.0",
     "react": ">=19.2",
     "react-dom": ">=19.2",
     "react-hook-form": "^7.55.0",
+    "react-i18next": ">=15",
     "react-router": ">=7",
     "recharts": ">=3.8",
     "sonner": ">=2"
@@ -175,10 +181,16 @@
     "idb-keyval": {
       "optional": true
     },
+    "i18next": {
+      "optional": true
+    },
     "modern-screenshot": {
       "optional": true
     },
     "react-hook-form": {
+      "optional": true
+    },
+    "react-i18next": {
       "optional": true
     },
     "sonner": {
@@ -222,6 +234,7 @@
     "flag-icons": "^7.5.0",
     "globals": "^17.12.0",
     "husky": "^9.1.7",
+    "i18next": "^26.7.2",
     "idb-keyval": "^6.2.6",
     "jsdom": "^31.0.0",
     "lucide-react": "^1.47.0",
@@ -229,6 +242,7 @@
     "playwright-core": "~1.65.0",
     "prettier": "3.9.10",
     "react-hook-form": "^7.88.0",
+    "react-i18next": "^16.6.6",
     "react-router": "^8.3.0",
     "recharts": "^3.8.1",
     "rollup": "^4.63.5",
