@@ -6,6 +6,7 @@ import { ADMIN_ACTION_CONFIRM_CODES, AdminActionConfirm } from "../admin/admin-a
 import type { AdminConfirmLevel } from "../admin/admin-action-confirm";
 import { DEFAULT_INVITATIONS_LABELS } from "../admin/invitations-panel-labels";
 import { InviteAddressField } from "../admin/invite-address-field";
+import { DEFAULT_BILLING_LABELS } from "../billing/billing-labels";
 import { AccountStateChip } from "../components/account-chips";
 import { AlertBanner } from "../components/alert-banner";
 import { Button } from "../components/button";
@@ -87,17 +88,20 @@ function teamRefusal(
 }
 
 /** The words for a failed team request: the app's `describeError` first, then a team's coded
- *  refusal (naming `name` when the answer names none), the app's `appCode`, the account's. */
+ *  refusal (naming `name` when the answer names none), the app's `appCode`, billing's, the
+ *  account's. */
 function useSayTeamFailure(
   codes: AccountTeamRefusalLabels,
   describeError?: (error: unknown) => ReactNode | undefined,
   appCode?: DescribeAccountFailureOptions["appCode"],
 ): (error: unknown, name?: string) => ReactNode {
   const failures = useKitLabels("accountFailure", DEFAULT_ACCOUNT_FAILURE_LABELS);
+  const billing = useKitLabels("billing", DEFAULT_BILLING_LABELS);
   return (error, name) =>
     describeError?.(error) ??
     describeAccountFailure(error, failures, {
       appCode: (code, body) => teamRefusal(codes, code, body, name) ?? appCode?.(code, body),
+      billing,
     });
 }
 
@@ -410,8 +414,9 @@ export interface AccountTeamsSectionProps {
   defaultLocale?: string;
   /** The app's words for a refusal; asked before the team's and the account's. */
   describeError?: (error: unknown) => ReactNode | undefined;
-  /** The app's own coded refusals (its `billing_gate`'s, its `refuse_address`'), as
-   *  `useDescribeAccountFailure` takes them. */
+  /** The app's own coded refusals (its `refuse_address`'), as `useDescribeAccountFailure`
+   *  takes them. Billing's codes — its `billing_gate`'s — the kit words itself after this
+   *  (0.68.1): answer one here only to keep the app's own sentence for it. */
   appCode?: DescribeAccountFailureOptions["appCode"];
   labels?: LabelOverride<AccountTeamsLabels>;
   className?: string;
@@ -721,7 +726,9 @@ export interface AccountTeamsPageProps {
   defaultLocale?: string;
   /** The app's words for a refusal; asked before the team's and the account's. */
   describeError?: (error: unknown) => ReactNode | undefined;
-  /** The app's own coded refusals (its `billing_gate`'s, its `refuse_address`'). */
+  /** The app's own coded refusals (its `refuse_address`'). Billing's codes — its
+   *  `billing_gate`'s — the kit words itself after this (0.68.1): answer one here only to keep
+   *  the app's own sentence for it. */
   appCode?: DescribeAccountFailureOptions["appCode"];
   labels?: LabelOverride<AccountTeamsLabels>;
   className?: string;

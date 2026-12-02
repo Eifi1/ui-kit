@@ -10,7 +10,13 @@ import { uiKitLabelsFr } from "../../i18n/locales/fr";
 import { uiKitLabelsHu } from "../../i18n/locales/hu";
 import { uiKitLabelsIt } from "../../i18n/locales/it";
 import { uiKitLabelsZh } from "../../i18n/locales/zh";
-import { ACCOUNT_FAILURE_CODES, describeAccountFailure, useDescribeAccountFailure } from "../account-failure";
+import { DEFAULT_BILLING_LABELS as BILLING } from "../../billing/billing-labels";
+import {
+  ACCOUNT_FAILURE_CODES,
+  describeAccountFailure,
+  useDescribeAccountFailure,
+  useFailureBeside,
+} from "../account-failure";
 import { DEFAULT_ACCOUNT_FAILURE_LABELS as EN } from "../account-failure-labels";
 
 /**
@@ -77,6 +83,23 @@ describe("describeAccountFailure", () => {
       EN.codes.email_taken,
     );
   });
+
+  it("words billing's codes with `billing`, after the app's own words (0.68.1, Kurvenschmiede)", () => {
+    // A manager's add to a team, refused by server-kit's billing_gate on a lapsed plan.
+    const lapsed = axiosError(403, { detail: "Read-only", code: "billing_read_only" });
+    expect(describeAccountFailure(lapsed, EN, { billing: BILLING })).toBe(BILLING.lockReason);
+    expect(describeAccountFailure(axiosError(402, { code: "plan_limit", limit: 3 }), EN, { billing: BILLING })).toBe(
+      BILLING.limitReached,
+    );
+    // The app keeps its own sentence for one billing code and leaves the rest to the kit's.
+    const appCode = (code: string, body: Record<string, unknown>) =>
+      code === "plan_limit" ? `At most ${String(body.limit)}.` : undefined;
+    const limit = axiosError(402, { code: "plan_limit", limit: 3 });
+    expect(describeAccountFailure(limit, EN, { appCode, billing: BILLING })).toBe("At most 3.");
+    expect(describeAccountFailure(lapsed, EN, { appCode, billing: BILLING })).toBe(BILLING.lockReason);
+    // Without billing's words, as before: the status.
+    expect(describeAccountFailure(lapsed, EN)).toBe(EN.failed);
+  });
 });
 
 describe("the accountFailure words", () => {
@@ -110,5 +133,17 @@ describe("the accountFailure words", () => {
     expect(result.current(axiosError(400, { code: "password_unchanged" }))).toBe(
       CATALOGUES["de-CH"].accountFailure!.codes!.password_unchanged,
     );
+  });
+
+  it("and billing's words with them, in the hook and in what a kit part asks (0.68.1)", () => {
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <UiKitProvider labels={CATALOGUES["de-CH"]}>{children}</UiKitProvider>
+    );
+    const lapsed = axiosError(403, { code: "billing_read_only" });
+    const german = CATALOGUES["de-CH"].billing!.lockReason;
+    expect(german).not.toBe(BILLING.lockReason);
+    const { result } = renderHook(() => [useDescribeAccountFailure(), useFailureBeside([])] as const, { wrapper });
+    expect(result.current[0](lapsed)).toBe(german);
+    expect(result.current[1](lapsed)).toBe(german);
   });
 });

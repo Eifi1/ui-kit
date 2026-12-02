@@ -1504,7 +1504,8 @@ are the contract's:
   `SettingsLayout`.
 - **Refusals:** `describeAccountFailure` says every coded refusal of the account routes,
   offline and timeouts in the kit's seven languages, and the app's own codes through
-  `appCode`.
+  `appCode`; billing's codes (a team add `billing_gate` refused) in the `billing` words, which
+  the hooks and the kit's account parts pass, after `appCode`.
 
 - **Feedback:** `AccountFeedbackPage` and `AccountPublicFeedbackPage` on server-kit's feedback
   routes. Their "Capture screenshot" needs the optional peer `modern-screenshot`; an app that
