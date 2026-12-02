@@ -236,8 +236,18 @@ of render-blocking CSS inlined (`es.svg` 81 kB); on a Vite 8 build the sheet wit
 
 ## 0.68.1
 
-The gaps the apps found adopting 0.68.0 (Kurvenschmiede's report unless named otherwise). Nothing is removed or
-renamed; no new export. Legal wording: none.
+The gaps the apps found adopting 0.68.0 (Kurvenschmiede's and Staunlabor's reports). Nothing is removed or renamed;
+two new exports, `splitPowerOfTen` (barrel) and `configureMockApi` (`/testing`). Legal wording: none.
+
+Behaviour changes an app's tests may see:
+
+- **`loadBundle(code)` rejects a code that means no offered language.** In 0.68.0 `loadBundle("pt")` resolved to the
+  fallback and answered the German catalogue (an app's own loader before 0.68 answered `{}`); a test that expected
+  either now sees a rejection naming the code (`/"pt"/`). A tag of an offered language still answers (`de` →
+  `de-CH`).
+- **`SliderField` speaks exactly `digits` fraction digits:** `aria-valuetext` "2.0 mm" at `digits={1}`, was "2 mm".
+- A kit account part words a billing refusal in billing's sentence, where it said "did not work"; an inlined flag's
+  bytes in `flagSubset`'s sheet change (both below).
 
 - **`loadBundle` keeps the file's namespace order and refuses an unknown code** (`@eifi1/ui-kit/i18next`). The new
   bootstrap option `order: (code) => namespaces` (a list, or a promise of one) puts a catalogue cut into a core and
@@ -268,6 +278,20 @@ renamed; no new export. Legal wording: none.
   the kit in an app's tests (externalised by vitest: "Unknown file extension .css"), in `verify-package` and in any
   script. A development build of `Tex` now says on the console, once per page load, when `.katex` lacks KaTeX's font
   (never under vitest, dead code in production).
+- **`SliderField`'s spoken value at `digits`** (Staunlabor): "2.0 mm", as the page's figures write it; without
+  `digits`, up to two, trimmed, as before. The typed box keeps `NumberField`'s rule (at most `digits`, zeros
+  trimmed).
+- **`formatPowerOfTen(v, { significant })`** (Staunlabor): the mantissa at most that many significant digits,
+  trailing zeros dropped, as `formatNumber`'s; it takes over from `digits`. And **`splitPowerOfTen(v, { digits |
+  significant })`** → `{ mantissa, exponent }`, rounded the same way with the carry in the exponent, for a layout of
+  the app's own: `` `${formatNumber(mantissa, { significant: 2, locale })} · 10${superscriptNumber(exponent)}` ``.
+- **`configureMockApi({ spyOn: vi.spyOn })`** (`@eifi1/ui-kit/testing`, Staunlabor): once in the test setup, the
+  options every later `mockApi` call takes unless it passes its own — so the runner's `restoreMocks` puts the
+  client back, which it does not for a client `mockApi` patched directly.
+- No default for the bootstrap's `kitLabels` (Staunlabor asked): compiling the fallback's kit catalogue in needs the
+  app's own static import — the bootstrap would have to bundle all seven, or `de-CH` into every app's entry
+  (keksdose's too) — and a default fetched at start would only add a request for every other reader. The line is
+  `kitLabels: uiKitLabelsDeCh()`, which formats as `de-CH` already.
 - `fast-xml-parser` 5.12.1 in the kit's lock (GHSA-7cfw-w2rf-f3jc, dev only, under commit-and-tag-version).
 - The showcase's Server kit pages document server-kit 0.34: its 22 new modules on the existing ten pages (Feedback's
   is now "Feedback, assistant & uploads"), each linked to the kit pages its routes feed.
@@ -290,10 +314,19 @@ What each app changes — each item removes a local workaround; none is required
     longer holds — the kit inlines a flag in Vite's own encoding, so 0 and 4096 now come out alike.
   - The chain animation and the corner's sweep keep their own `labels`; nothing to change. The formula pages
     already import KaTeX's sheet (`lesson-frame.tsx`).
-- Staunlabor: an exhibit that starts paused (`startsRunning` false under reduced motion) passes `started={t > 0}`
-  — or its own "has run" — to `RunPauseButton`; its reviewed "Weiter" stays for going on. `kit-labels.ts`'
-  `kitLabels(code)`, if still there after the bootstrap, is `languages.kitLabels(code)`. `formula-styles.ts`
-  already imports KaTeX's sheet.
+- Staunlabor:
+  - `shared/ui/slider-field.tsx` drops its `formatValue` (formatQuantity / formatNumber at `digits`): the kit's
+    spoken value is that now, and the comment's "where the kit trims to 2 mm" goes.
+  - `features/experiments/check-section.tsx`' `scientific()` is `splitPowerOfTen(value, { significant: 2 })` with
+    `formatNumber(mantissa, { significant: 2, locale })` and `superscriptNumber(exponent)` — no `Math.log10`.
+  - The test setup calls `configureMockApi({ spyOn: vi.spyOn })` once; the seven `{ spyOn: vi.spyOn }` in
+    `exhibits-1.test.tsx` and the rest go.
+  - `shared/i18n/index.ts`: `kitLabels: uiKitLabelsDeCh()` — the `tagOf(FALLBACK_LOCALE)` argument is the default.
+  - An exhibit that starts paused (`startsRunning` false under reduced motion) passes `started={t > 0}` — or its own
+    "has run" — to `RunPauseButton`; its reviewed "Weiter" stays for going on. `formula-styles.ts` already imports
+    KaTeX's sheet.
+  - `shared/i18n/i18n.test.ts`' `expect(await loadBundle("pt")).toEqual(de)` becomes `await
+    expect(loadBundle("pt")).rejects.toThrow(/"pt"/)`.
 - keksdose: `shared/api/error.ts`' `peekUiKitLabels(i18n.resolvedLanguage ?? …)` can be `languages.kitLabels(…)`
   once its languages are `createAppLanguages`'. The kit's account parts word billing's codes for it. Its lock still
   has `fast-xml-parser` 5.12.0 (the same advisory, under its commit-and-tag-version): `npm update fast-xml-parser
