@@ -180,13 +180,13 @@ export interface I18nextBootstrap<Code extends KitLanguageCode, Part extends str
   /**
    * The kit's catalogue for the language on screen, read synchronously — for code outside
    * React that words something (0.68.1, Kurvenschmiede): an API client's failure sentence
-   * (`describeApiFailure(error, getKitLabels().apiFailure, …)`), a toast from a store. The
-   * language on screen's, else the fallback's (compiled in with `kitLabels`), else the kit's
-   * English — only before the first catalogue arrived, a test that never started i18next.
-   * `into` as for {@link changeLanguage}. The languages' `kitLabels(code)` is the same read
-   * for a module that cannot import the bootstrap.
+   * (`(getKitLabels() ?? DEFAULT_UI_KIT_LABELS).apiFailure`), a toast from a store. The
+   * language on screen's, else the fallback's (compiled in with `kitLabels`); `undefined`, as
+   * {@link useKitLabels}, only before the first catalogue arrived — never after
+   * {@link init}. `into` as for {@link changeLanguage}. The languages' `kitLabels(code)` is
+   * the same read for a module that cannot import the bootstrap.
    */
-  getKitLabels(into?: I18n): UiKitLabels;
+  getKitLabels(into?: I18n): UiKitLabels | undefined;
   /** What every language switcher calls with the reader's pick: the language applies,
    *  becomes this device's pick, and — signed in, not a demo — the account's. Rejects when
    *  the switch or the save fails; the device keeps a pick whose save failed. */

@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { createAppLanguages } from "../app-languages";
-import { DEFAULT_UI_KIT_LABELS } from "../defaults";
 import { loadUiKitLabels, peekUiKitLabels, primeUiKitLabels } from "../languages";
 import { uiKitLabelsDeCh } from "../locales/de-CH";
 
@@ -148,11 +147,11 @@ describe("createAppLanguages — <html lang>", () => {
 });
 
 describe("createAppLanguages — the kit's words outside React (0.68.1)", () => {
-  it("reads the language's catalogue once loaded, else the fallback's, else the kit's English", async () => {
+  it("reads the language's catalogue once loaded, else the fallback's, else nothing yet", async () => {
     // Languages no other test here loads: the kit's cache is the module's.
     const app = createAppLanguages({ offered: ["hu", "zh"], storageKey: "kit-words" });
     expect(app.fallback).toBe("hu");
-    expect(app.kitLabels("zh")).toBe(DEFAULT_UI_KIT_LABELS);
+    expect(app.kitLabels("zh")).toBeUndefined();
     const hu = await loadUiKitLabels("hu");
     expect(app.kitLabels("zh")).toBe(hu);
     expect(app.kitLabels(undefined)).toBe(hu);

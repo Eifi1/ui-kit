@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createAppLanguages } from "../../i18n/app-languages";
-import { DEFAULT_UI_KIT_LABELS } from "../../i18n/defaults";
 import { loadUiKitLabels, peekUiKitLabels } from "../../i18n/languages";
 import { uiKitLabelsDeCh } from "../../i18n/locales/de-CH";
 import { deviceSettings, resetDeviceSettings } from "../../lib/device-settings";
@@ -338,14 +337,14 @@ describe("getKitLabels", () => {
     expect(boot.getKitLabels()).toBe(bundledKit);
     await boot.changeLanguage("fr");
     expect(boot.getKitLabels()).toBe(peekUiKitLabels("fr"));
-    expect(boot.getKitLabels().apiFailure.offline).not.toBe(bundledKit.apiFailure.offline);
+    expect(boot.getKitLabels()?.apiFailure.offline).not.toBe(bundledKit.apiFailure.offline);
   });
 
-  it("reads the instance it is handed, and the kit's English before any catalogue", async () => {
+  it("reads the instance it is handed, and nothing before any catalogue", async () => {
     // Two languages no other test here loads: the kit's cache is the module's.
     const languages = createAppLanguages<"zh" | "hu">({ offered: ["zh", "hu"], storageKey: `boot-lang-${++keys}` });
     const boot = createI18nextBootstrap<"zh" | "hu">({ i18n: createInstance(), languages });
-    expect(boot.getKitLabels()).toBe(DEFAULT_UI_KIT_LABELS);
+    expect(boot.getKitLabels()).toBeUndefined();
     const other = createInstance();
     await other.init({ lng: "hu", resources: {} });
     await loadUiKitLabels("hu");

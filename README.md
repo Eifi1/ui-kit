@@ -1665,7 +1665,7 @@ rows), `stored()` / `remember(code)` / `forget()` (this device's pick, through t
 storage helpers; an old spelling such as `de` is written back as `de-CH`, a legacy key moved
 over once), `start({ account, browser })` (H5's order, with the source that decided it),
 `syncHtmlLang(code)`, and `kitLabels(code)` — the kit's catalogue for a language, synchronously,
-for code outside React (the fallback's until that one has arrived).
+for code outside React (the fallback's until that one has arrived; `undefined` before any).
 
 The i18next half is its own entry, `@eifi1/ui-kit/i18next`, with i18next and react-i18next
 optional peers of it alone:
@@ -1708,8 +1708,9 @@ bootstrap joins the device settings: a reset forgets the pick and shows what a n
 starts in. The hooks read the instance the tree renders under (`useTranslation`), so a test's
 own `I18nextProvider` instance is the one they see. `getKitLabels()` is `useKitLabels()` for
 code outside React — an API client's failure sentence: the language on screen's catalogue,
-else the fallback's, else the kit's English (`languages.kitLabels(i18n.language)` where a
-module cannot import the bootstrap). `loadBundle(code)` is one language's whole
+else the fallback's, `undefined` only before init, as the hook (`?? DEFAULT_UI_KIT_LABELS`
+where a test may call it first; `languages.kitLabels(i18n.language)` where a module cannot
+import the bootstrap). `loadBundle(code)` is one language's whole
 catalogue for a translation review, its namespaces in the file's order when `order` gives it
 (a catalogue cut into parts at build time lost it); a code no offered language matches is
 refused.

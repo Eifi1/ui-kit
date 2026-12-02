@@ -245,9 +245,11 @@ renamed; no new export. Legal wording: none.
   name is kept, after the rest. Without it: the core, then each part, as before. A code no offered language matches
   (`"pt"`) rejects instead of reviewing the fallback's words under its name; `de` still means `de-CH`.
 - **The kit's words outside React, synchronously:** `getKitLabels(into?)` on the bootstrap (the language on
-  screen's catalogue, else the fallback's, else the kit's English), and the same read as **`languages.kitLabels(code)`**
-  on what `createAppLanguages` returns — for an API client that cannot import the bootstrap, which imports the
-  client's session.
+  screen's catalogue, else the fallback's; `undefined`, as `useKitLabels`, only before the first arrived), and the
+  same read as **`languages.kitLabels(code)`** on what `createAppLanguages` returns — for an API client that cannot
+  import the bootstrap, which imports the client's session. Neither falls back to the kit's English itself, which
+  would put the whole English catalogue into every app's entry chunk: `?? DEFAULT_UI_KIT_LABELS` where a test may
+  word a failure before i18n starts.
 - **`describeAccountFailure` words billing's codes** with the new `billing` option (`BillingLabels`), after the
   app's `appCode` — `describeApiFailure`'s order since 0.67.1, so an app keeps its own sentence for one billing code
   by answering it and `undefined` for the rest. `useDescribeAccountFailure`, `useFailureBeside` and the team pages
@@ -277,8 +279,9 @@ What each app changes — each item removes a local workaround; none is required
     deCHOrder : FETCHED[code]?.().then((core) => core.order))` to `createI18nextBootstrap` and export `loadBundle`
     from `i18nStart` under the same name (the translations page imports it as before; `catalogue-loading.test.ts`'s
     `loadBundle("pt")` still rejects naming "pt").
-  - `shared/api/client.ts`: `kitLabels()` becomes `languages.kitLabels(i18n.language)` (`languages` from
-    `shared/i18n/languages.ts`, no import cycle); `peekUiKitLabels` and `DEFAULT_UI_KIT_LABELS` go from its imports.
+  - `shared/api/client.ts`: `kitLabels()` becomes `languages.kitLabels(i18n.language) ?? DEFAULT_UI_KIT_LABELS`
+    (`languages` from `shared/i18n/languages.ts`, no import cycle); `peekUiKitLabels` and `FALLBACK_LOCALE` go
+    from its imports.
   - `appRefusal` (a kit part's `appCode`) drops `billingRefusalText(coded, billingWords())`: the kit's parts word
     billing's codes after it. It keeps `ownBillingRefusal` first (`billing_read_only`, `plan_limit` with its
     figure). `describeAccountRefusal` passes `billing: billingWords()` beside its `appCode`, or billing's codes stay
