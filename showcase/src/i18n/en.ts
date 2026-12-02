@@ -563,7 +563,7 @@ export const en: Dictionary = {
       title: "Billing",
       short: "Billing",
       blurb:
-        "Plans and their limits, the subscription's standing with the trial's and the beta's dates, the read-only gate on lapse, and Paddle's webhooks: signatures checked, events normalised, one dispatch.",
+        "Plans and their limits, the subscription's standing with the trial's and the beta's dates, the read-only gate on lapse, and Paddle's webhooks: signatures checked, events normalised, one dispatch. And the routes themselves — the payer's, the provider's webhook, an operator's plan change — over one service, its ports, the notice job and ready tables.",
     },
     "server-mail": {
       title: "Mail & notifications",
@@ -572,10 +572,10 @@ export const en: Dictionary = {
         "Account mail: the words per language, one escaped layout, two transports that never raise — and the sample mails of the release, rendered. And the legal-change announcement: the list the in-app notice reads, and its mail to every account. The app's notification types and each account's switches, the settings PATCH, who gets an inbox row, a push or a mail, quiet hours and the digest, the push payload and a push service's answer, and the signed one-click unsubscribe token.",
     },
     "server-feedback": {
-      title: "Feedback & uploads",
+      title: "Feedback, assistant & uploads",
       short: "Feedback",
       blurb:
-        "The feedback contract as pure functions — schemas, statuses, the PATCH rules, rework, crash filing, erasure — its routes as one router factory, and attachments judged by their bytes. And the object store an app keeps its files in: one interface over the local disk, Cloud Storage or S3.",
+        "The feedback contract as pure functions — schemas, statuses, the PATCH rules, rework, crash filing, erasure — its routes as one router factory, the command that reads the reports and writes back what was done, and attachments judged by their bytes. And the object store an app keeps its files in: one interface over the local disk, Cloud Storage or S3. The help assistant, too: answers from a corpus the app builds from its own screens, through a model behind a port, within daily ceilings, and its routes.",
     },
     "server-limits": {
       title: "Limits, errors, CORS & sync",
@@ -587,7 +587,7 @@ export const en: Dictionary = {
       title: "App, database & health",
       short: "App",
       blurb:
-        "The routes built once and quickly, the database with one unit of work per request and the work owed after its commit, the schema checked against the models at boot, a test database per worker and the local one set up once. And the running version with its changelog and health, and one log line per request.",
+        "The routes built once and quickly, the database with one unit of work per request and the work owed after its commit, the schema checked against the models at boot, a test database per worker and the local one set up once. And the running version with its changelog and health, one log line per request and metrics pushed over OpenTelemetry. And what a person wrote, encrypted at rest under a key ring that rotates.",
     },
     "server-translation-review": {
       title: "Translation review",
@@ -1297,6 +1297,8 @@ export const en: Dictionary = {
       "trial and beta end dates",
       "refuse writes when billing lapses",
       "plan catalogue with prices",
+      "mount the billing routes",
+      "change an account's plan as an admin",
     ],
     "server-mail": [
       "send a password reset mail",
@@ -1324,6 +1326,8 @@ export const en: Dictionary = {
       "erase feedback of a deleted user",
       "mount the feedback routes",
       "store files in a cloud bucket",
+      "work through feedback from the terminal",
+      "answer questions about the app with AI",
     ],
     "server-limits": [
       "rate limit a route",
@@ -1344,6 +1348,9 @@ export const en: Dictionary = {
       "set up the local Postgres",
       "version and health route",
       "log one line per request",
+      "encrypt a column at rest",
+      "rotate the encryption key",
+      "push metrics over OTLP",
     ],
     "server-translation-review": [
       "review translations through the API",

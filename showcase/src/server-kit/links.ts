@@ -113,6 +113,37 @@ export const KIT_COUNTERPARTS: Readonly<Record<string, readonly string[]>> = {
   request_log: [],
   "dev_switch.router": ["shell"],
   dependency_check: [],
+  // server-kit 0.34 (rounds B and C of the kit inventory): layer 2 of billing, the legal
+  // change, the notification settings, the demo and the tours — the routes the kit's
+  // `/accounts` hooks of ui-kit 0.68 call. No page shows those hooks (they draw nothing), so
+  // each module points at the pages whose parts they feed: the Subscription group's, the
+  // admin's plan change, the Account page's legal notice, the Notifications page, the
+  // landing's demo, the Tour page.
+  "billing.router": ["subscription", "user-admin"],
+  "billing.service": ["subscription"],
+  "billing.ports": ["subscription"],
+  "billing.sql": ["subscription"],
+  "legal.router": ["auth-account"],
+  "legal.service": ["auth-account"],
+  "legal.sql": ["auth-account"],
+  "notifications.settings_router": ["notifications"],
+  "notifications.sql": ["notifications"],
+  "demo.router": ["landing-demo"],
+  "demo.sql": ["landing-demo"],
+  "tours.sql": ["tour"],
+  // The jobs' one route, and the feedback loop's command: tools, no screen of the kit.
+  "jobs.router": [],
+  "feedback.loop": [],
+  // The help assistant: the kit draws no assistant — the help menu links to the app's page.
+  assistant: [],
+  "assistant.router": [],
+  "assistant.corpus_build": [],
+  "assistant.gemini": [],
+  // Encryption at rest and the metrics serve the database and the operator, not a screen.
+  at_rest: [],
+  "at_rest.sql": [],
+  "at_rest.rotation": [],
+  metrics: [],
 };
 
 /** The Server kit page a module is documented on (routes.tsx `serverModules`). */

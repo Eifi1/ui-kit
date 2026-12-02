@@ -2326,7 +2326,8 @@ export const GROUPS: ShowcaseGroup[] = [
         blurb:
           "One rule for every settings body — left out keeps, null clears, unknown is refused — the account's one canonical language, and its tour progress, where the later completion wins.",
         icon: SettingsIcon,
-        serverModules: ["settings", "tours", "tours.router"],
+        // server-kit 0.34: tour progress's table and store, the `sql` extra.
+        serverModules: ["settings", "tours", "tours.router", "tours.sql"],
       }),
       serverPage({
         slug: "server-demo",
@@ -2335,16 +2336,19 @@ export const GROUPS: ShowcaseGroup[] = [
         blurb:
           "The throwaway demo account: its settings, the gate's checks in order, the refusals and their codes, the read-only rule and its one lifetime. And the local-only switch for role and plan.",
         icon: FlaskConical,
-        serverModules: ["demo", "dev_switch", "dev_switch.router"],
+        // server-kit 0.34: the demo's start route and its accounts over the app's table.
+        serverModules: ["demo", "demo.router", "demo.sql", "dev_switch", "dev_switch.router"],
       }),
       serverPage({
         slug: "server-billing",
         title: "Billing",
         short: "Billing",
         blurb:
-          "Plans and their limits, the subscription's standing with the trial's and the beta's dates, the read-only gate on lapse, and Paddle's webhooks: signatures checked, events normalised, one dispatch.",
+          "Plans and their limits, the subscription's standing with the trial's and the beta's dates, the read-only gate on lapse, and Paddle's webhooks: signatures checked, events normalised, one dispatch. And the routes themselves — the payer's, the provider's webhook, an operator's plan change — over one service, its ports, the notice job and ready tables.",
         icon: CreditCard,
-        serverModules: ["billing"],
+        // server-kit 0.34 (round C, billing layer 2): the routes, their service and ports, the
+        // `sql` extra's tables — the server half of the kit's `/accounts` billing hooks.
+        serverModules: ["billing", "billing.router", "billing.service", "billing.ports", "billing.sql"],
       }),
       // Mail and notifications on one page (0.68): the Server kit group stays at ten pages,
       // the phone's row of page pills. `notifications` (server-kit 0.9, docs/
@@ -2356,21 +2360,47 @@ export const GROUPS: ShowcaseGroup[] = [
         blurb:
           "Account mail: the words per language, one escaped layout, two transports that never raise — and the sample mails of the release, rendered. And the legal-change announcement: the list the in-app notice reads, and its mail to every account. The app's notification types and each account's switches, the settings PATCH, who gets an inbox row, a push or a mail, quiet hours and the digest, the push payload and a push service's answer, and the signed one-click unsubscribe token.",
         icon: Mail,
-        serverModules: ["mail", "legal", "notifications", "notifications.router"],
+        // server-kit 0.34: the legal change's routes, record and daily send; the notification
+        // settings and unsubscribe routes and the switches' table.
+        serverModules: [
+          "mail",
+          "legal",
+          "legal.router",
+          "legal.service",
+          "legal.sql",
+          "notifications",
+          "notifications.router",
+          "notifications.settings_router",
+          "notifications.sql",
+        ],
       }),
       serverPage({
         slug: "server-feedback",
-        title: "Feedback & uploads",
+        title: "Feedback, assistant & uploads",
         short: "Feedback",
         blurb:
-          "The feedback contract as pure functions — schemas, statuses, the PATCH rules, rework, crash filing, erasure — its routes as one router factory, and attachments judged by their bytes. And the object store an app keeps its files in: one interface over the local disk, Cloud Storage or S3.",
+          "The feedback contract as pure functions — schemas, statuses, the PATCH rules, rework, crash filing, erasure — its routes as one router factory, the command that reads the reports and writes back what was done, and attachments judged by their bytes. And the object store an app keeps its files in: one interface over the local disk, Cloud Storage or S3. The help assistant, too: answers from a corpus the app builds from its own screens, through a model behind a port, within daily ceilings, and its routes.",
         icon: Paperclip,
         // `feedback.router` (server-kit 0.9) is a module of its own because it needs the
         // `fastapi` extra, which the feedback package does not import. `objects` (0.26) is
         // the store behind an app's feedback `AttachmentStorage`, so it follows `uploads`.
         // `clock` (0.10) is the layer-2 services' shared clock port; feedback was its first
-        // user.
-        serverModules: ["feedback", "feedback.router", "feedback.sql", "uploads", "objects", "clock"],
+        // user. server-kit 0.34: `feedback.loop`, the command that works through the reports,
+        // and the help assistant — the kit's help menu links to it — here rather than on an
+        // eleventh page (the Server kit holds ten).
+        serverModules: [
+          "feedback",
+          "feedback.router",
+          "feedback.sql",
+          "feedback.loop",
+          "uploads",
+          "objects",
+          "clock",
+          "assistant",
+          "assistant.router",
+          "assistant.corpus_build",
+          "assistant.gemini",
+        ],
       }),
       serverPage({
         slug: "server-limits",
@@ -2379,7 +2409,17 @@ export const GROUPS: ShowcaseGroup[] = [
         blurb:
           "The sliding-window rate limiter and whose address it counts, every kit refusal answered with its contract status, CORS for a few extra origins, the scheduler's token on job routes, and local-first sync: the latest edit wins, refusals per change. And the dependency audit every backend's gate runs, and the local Dependabot its pre-push hook runs.",
         icon: ShieldAlert,
-        serverModules: ["limiter", "errors", "cors", "jobs", "sync", "dependency_audit", "dependency_check"],
+        serverModules: [
+          "limiter",
+          "errors",
+          "cors",
+          "jobs",
+          // server-kit 0.34: the registry's one route, `POST /ops/jobs/{name}`.
+          "jobs.router",
+          "sync",
+          "dependency_audit",
+          "dependency_check",
+        ],
       }),
       // Round A of the kit inventory (server-kit 0.33): what every backend wrote around its
       // FastAPI app — the routes built once, the database and its unit of work, the drift
@@ -2390,7 +2430,7 @@ export const GROUPS: ShowcaseGroup[] = [
         title: "App, database & health",
         short: "App",
         blurb:
-          "The routes built once and quickly, the database with one unit of work per request and the work owed after its commit, the schema checked against the models at boot, a test database per worker and the local one set up once. And the running version with its changelog and health, and one log line per request.",
+          "The routes built once and quickly, the database with one unit of work per request and the work owed after its commit, the schema checked against the models at boot, a test database per worker and the local one set up once. And the running version with its changelog and health, one log line per request and metrics pushed over OpenTelemetry. And what a person wrote, encrypted at rest under a key ring that rotates.",
         icon: Server,
         serverModules: [
           "app_routes",
@@ -2402,6 +2442,12 @@ export const GROUPS: ShowcaseGroup[] = [
           "version",
           "version.router",
           "request_log",
+          // server-kit 0.34 (round C of the kit inventory): OpenTelemetry metrics, and the
+          // database's content encrypted at rest — the key ring, the column types, the rotation.
+          "metrics",
+          "at_rest",
+          "at_rest.sql",
+          "at_rest.rotation",
         ],
       }),
       serverPage({

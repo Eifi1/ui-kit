@@ -55,8 +55,10 @@ describe("cross-links", () => {
   it("reads the map both ways", () => {
     expect(KIT_COUNTERPARTS.auth).toContain("auth-account");
     expect(KIT_COUNTERPARTS.user_admin).toContain("user-admin");
-    // server-kit 0.30: the admin half beside layer 1; 0.32 its opt-in teams.
+    // server-kit 0.30: the admin half beside layer 1; 0.32 its opt-in teams; 0.34 the
+    // operator's plan change (`billing_admin_router`).
     expect([...serverModulesFor("user-admin")].sort()).toEqual([
+      "billing.router",
       "teams",
       "teams.router",
       "teams.sql",
@@ -69,8 +71,14 @@ describe("cross-links", () => {
     expect(serverModulesFor("auth-account")).toEqual(expect.arrayContaining(["auth", "user_admin", "mail"]));
     expect(serverModulesFor("tokens")).toEqual([]);
     // server-kit 0.9: the Notifications page's server half, and the feedback router;
-    // 0.16 adds the notifications router (inbox routes, the tick job).
-    expect(serverModulesFor("notifications")).toEqual(["notifications", "notifications.router"]);
+    // 0.16 adds the notifications router (inbox routes, the tick job); 0.34 the settings and
+    // unsubscribe routes and the switches' table.
+    expect(serverModulesFor("notifications")).toEqual([
+      "notifications",
+      "notifications.router",
+      "notifications.settings_router",
+      "notifications.sql",
+    ]);
     expect(serverModulesFor("feedback-compose")).toEqual(expect.arrayContaining(["feedback", "feedback.router"]));
     expect(serverPageOf("feedback.router")).toBe("server-feedback");
     expect(serverPageOf("notifications")).toBe("server-mail");
@@ -79,6 +87,24 @@ describe("cross-links", () => {
     // server-kit 0.32: the opt-in teams on the User admin page.
     expect(serverPageOf("teams.router")).toBe("server-user-admin");
     expect(serverModulesFor("feedback-compose")).toContain("objects");
+    // server-kit 0.34: layer 2 of billing, the legal change, the demo and the tours, beside
+    // the pages the kit's `/accounts` hooks for them feed; the round-C parts on existing pages.
+    expect(serverModulesFor("subscription")).toEqual([
+      "billing",
+      "billing.router",
+      "billing.service",
+      "billing.ports",
+      "billing.sql",
+    ]);
+    expect(serverModulesFor("auth-account")).toEqual(expect.arrayContaining(["legal.router", "legal.sql"]));
+    expect(serverModulesFor("landing-demo")).toEqual(["demo", "demo.router", "demo.sql"]);
+    expect(serverModulesFor("tour")).toEqual(["tours", "tours.router", "tours.sql"]);
+    expect(serverPageOf("billing.router")).toBe("server-billing");
+    expect(serverPageOf("legal.router")).toBe("server-mail");
+    expect(serverPageOf("assistant.router")).toBe("server-feedback");
+    expect(serverPageOf("at_rest.rotation")).toBe("server-app");
+    expect(serverPageOf("metrics")).toBe("server-app");
+    expect(serverPageOf("jobs.router")).toBe("server-limits");
   });
 });
 
@@ -90,9 +116,14 @@ describe("a nested module (server-kit 0.9's feedback.router)", () => {
       "feedback",
       "feedback.router",
       "feedback.sql",
+      "feedback.loop",
       "uploads",
       "objects",
       "clock",
+      "assistant",
+      "assistant.router",
+      "assistant.corpus_build",
+      "assistant.gemini",
     ]);
   });
 

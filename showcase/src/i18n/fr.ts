@@ -560,7 +560,7 @@ export const fr: Dictionary = {
       title: "Facturation",
       short: "Facturation",
       blurb:
-        "Les formules et leurs limites, la situation de l’abonnement avec les dates de l’essai et de la bêta, le verrou de lecture seule à l’expiration, et les webhooks de Paddle\u00a0: signatures vérifiées, événements normalisés, un seul dispatch.",
+        "Les formules et leurs limites, la situation de l’abonnement avec les dates de l’essai et de la bêta, le verrou de lecture seule à l’expiration, et les webhooks de Paddle\u00a0: signatures vérifiées, événements normalisés, un seul dispatch. Et les routes elles-mêmes — celles du payeur, le webhook du prestataire, le changement de formule par un opérateur — sur un seul service, ses ports, la tâche des avis et des tables prêtes à l’emploi.",
     },
     "server-mail": {
       title: "E-mails et Notifications",
@@ -569,10 +569,10 @@ export const fr: Dictionary = {
         "Les e-mails du compte : les textes par langue, une seule mise en page qui échappe chaque valeur, deux transports qui ne lèvent jamais d’exception — et les e-mails d’exemple de la version, rendus. Et l’annonce d’un changement juridique : la liste que lit l’avis dans l’app, et son e-mail à chaque compte. Les types de notification de l’app et les interrupteurs de chaque compte, le PATCH des réglages, qui reçoit une entrée dans la boîte de réception, un push ou un e-mail, les heures calmes et le résumé, la charge utile du push et la réponse d’un service push, et le jeton signé de désabonnement en un clic.",
     },
     "server-feedback": {
-      title: "Retours et téléversements",
+      title: "Retours, assistant et téléversements",
       short: "Retours",
       blurb:
-        "Le contrat des retours en fonctions pures — schémas, statuts, règles du PATCH, reprise, signalement des plantages, effacement — ses routes en une fabrique de routeurs, et des pièces jointes jugées sur leurs octets. Et le stockage d’objets où une application garde ses fichiers : une seule interface pour le disque local, Cloud Storage ou S3.",
+        "Le contrat des retours en fonctions pures — schémas, statuts, règles du PATCH, reprise, signalement des plantages, effacement — ses routes en une fabrique de routeurs, la commande qui lit les retours et y inscrit ce qui a été fait, et des pièces jointes jugées sur leurs octets. Et le stockage d’objets où une application garde ses fichiers : une seule interface pour le disque local, Cloud Storage ou S3. L’assistant d’aide aussi : des réponses tirées d’un corpus que l’application construit à partir de ses propres écrans, par un modèle derrière un port, dans des plafonds quotidiens, et ses routes.",
     },
     "server-limits": {
       title: "Limites, erreurs, CORS et synchronisation",
@@ -584,7 +584,7 @@ export const fr: Dictionary = {
       title: "App, base de données et santé",
       short: "App",
       blurb:
-        "Les routes construites une fois et vite, la base de données avec une unité de travail par requête et le travail dû après son commit, le schéma vérifié contre les modèles au démarrage, une base de test par worker et la base locale configurée une fois. Et la version en cours avec son journal des modifications et son état de santé, et une ligne de log par requête.",
+        "Les routes construites une fois et vite, la base de données avec une unité de travail par requête et le travail dû après son commit, le schéma vérifié contre les modèles au démarrage, une base de test par worker et la base locale configurée une fois. Et la version en cours avec son journal des modifications et son état de santé, une ligne de log par requête et des métriques envoyées par OpenTelemetry. Et ce qu’une personne a écrit, chiffré au repos sous un trousseau de clés qui tourne.",
     },
     "server-translation-review": {
       title: "Relecture des traductions",
@@ -1319,6 +1319,8 @@ export const fr: Dictionary = {
       "dates de fin de l’essai et de la bêta",
       "refuser les écritures quand l’abonnement expire",
       "catalogue des formules avec les prix",
+      "monter les routes de facturation",
+      "changer la formule d’un compte en tant qu’admin",
     ],
     "server-mail": [
       "envoyer un e-mail de réinitialisation du mot de passe",
@@ -1346,6 +1348,8 @@ export const fr: Dictionary = {
       "effacer les retours d’un utilisateur supprimé",
       "monter les routes des retours",
       "stocker des fichiers dans un bucket cloud",
+      "traiter les retours depuis le terminal",
+      "répondre aux questions sur l’application avec l’IA",
     ],
     "server-limits": [
       "limiter le débit d’une route",
@@ -1366,6 +1370,9 @@ export const fr: Dictionary = {
       "configurer le Postgres local",
       "route de version et de santé",
       "une ligne de log par requête",
+      "chiffrer une colonne au repos",
+      "faire tourner la clé de chiffrement",
+      "envoyer des métriques par OTLP",
     ],
     "server-translation-review": [
       "relire les traductions via l’API",

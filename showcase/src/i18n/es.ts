@@ -557,7 +557,7 @@ export const es: Dictionary = {
       title: "Facturación",
       short: "Facturación",
       blurb:
-        "Los planes y sus límites, la situación de la suscripción con las fechas de la prueba y de la beta, el bloqueo de solo lectura al vencer, y los webhooks de Paddle: firmas comprobadas, eventos normalizados, un solo dispatch.",
+        "Los planes y sus límites, la situación de la suscripción con las fechas de la prueba y de la beta, el bloqueo de solo lectura al vencer, y los webhooks de Paddle: firmas comprobadas, eventos normalizados, un solo dispatch. Y las rutas mismas — las del pagador, el webhook del proveedor, el cambio de plan por un operador — sobre un solo servicio, sus puertos, la tarea de avisos y tablas listas.",
     },
     "server-mail": {
       title: "Correo y Notificaciones",
@@ -566,10 +566,10 @@ export const es: Dictionary = {
         "El correo de la cuenta: los textos por idioma, una sola plantilla que escapa cada valor, dos transportes que nunca lanzan excepciones — y los correos de ejemplo de la versión, renderizados. Y el anuncio de un cambio legal: la lista que lee el aviso en la app y su correo a cada cuenta. Los tipos de notificación de la app y los interruptores de cada cuenta, el PATCH de los ajustes, quién recibe una entrada en la bandeja, un push o un correo, las horas de silencio y el resumen, la carga del push y la respuesta de un servicio push, y el token firmado para darse de baja con un clic.",
     },
     "server-feedback": {
-      title: "Comentarios y subidas",
+      title: "Comentarios, asistente y subidas",
       short: "Comentarios",
       blurb:
-        "El contrato de comentarios como funciones puras — esquemas, estados, las reglas del PATCH, correcciones, registro de bloqueos, borrado — sus rutas como una fábrica de routers, y adjuntos juzgados por sus bytes. Y el almacén de objetos donde una app guarda sus archivos: una sola interfaz para el disco local, Cloud Storage o S3.",
+        "El contrato de comentarios como funciones puras — esquemas, estados, las reglas del PATCH, correcciones, registro de bloqueos, borrado — sus rutas como una fábrica de routers, el comando que lee los informes y anota lo que se hizo, y adjuntos juzgados por sus bytes. Y el almacén de objetos donde una app guarda sus archivos: una sola interfaz para el disco local, Cloud Storage o S3. También el asistente de ayuda: respuestas a partir de un corpus que la app construye con sus propias pantallas, mediante un modelo tras un puerto, dentro de límites diarios, y sus rutas.",
     },
     "server-limits": {
       title: "Límites, errores, CORS y sincronización",
@@ -581,7 +581,7 @@ export const es: Dictionary = {
       title: "App, base de datos y salud",
       short: "App",
       blurb:
-        "Las rutas construidas una vez y rápido, la base de datos con una unidad de trabajo por petición y el trabajo pendiente tras su commit, el esquema comprobado contra los modelos al arrancar, una base de datos de pruebas por worker y la local configurada una vez. Y la versión en ejecución con su registro de cambios y su estado de salud, y una línea de log por petición.",
+        "Las rutas construidas una vez y rápido, la base de datos con una unidad de trabajo por petición y el trabajo pendiente tras su commit, el esquema comprobado contra los modelos al arrancar, una base de datos de pruebas por worker y la local configurada una vez. Y la versión en ejecución con su registro de cambios y su estado de salud, una línea de log por petición y métricas enviadas por OpenTelemetry. Y lo que escribió una persona, cifrado en reposo bajo un llavero que rota.",
     },
     "server-translation-review": {
       title: "Revisión de traducciones",
@@ -1310,6 +1310,8 @@ export const es: Dictionary = {
       "fechas de fin de la prueba y de la beta",
       "rechazar escrituras al vencer la suscripción",
       "catálogo de planes con precios",
+      "montar las rutas de facturación",
+      "cambiar el plan de una cuenta como admin",
     ],
     "server-mail": [
       "enviar un correo para restablecer la contraseña",
@@ -1337,6 +1339,8 @@ export const es: Dictionary = {
       "borrar los comentarios de un usuario eliminado",
       "montar las rutas de comentarios",
       "guardar archivos en un bucket en la nube",
+      "atender los comentarios desde la terminal",
+      "responder preguntas sobre la app con IA",
     ],
     "server-limits": [
       "limitar la frecuencia de una ruta",
@@ -1357,6 +1361,9 @@ export const es: Dictionary = {
       "configurar el Postgres local",
       "ruta de versión y de salud",
       "una línea de log por petición",
+      "cifrar una columna en reposo",
+      "rotar la clave de cifrado",
+      "enviar métricas por OTLP",
     ],
     "server-translation-review": [
       "revisar traducciones a través de la API",
