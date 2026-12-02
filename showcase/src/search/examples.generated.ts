@@ -1031,6 +1031,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
   "release-notes": [
     "ReleaseNotes — one release, on the kit's parser",
     "parseChangelogItem · changelogSectionKey · groupByScope",
+    "WhatsNewDialog — the releases since this device last looked",
   ],
   "server-auth": [
     "auth · Functions",

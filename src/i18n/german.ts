@@ -2506,5 +2506,15 @@ export function germanLabels(numberLocale: string): UiKitLabels {
       undoFailed: "Rückgängig machen hat nicht geklappt – es wurde nichts zurückgesetzt.",
       redoFailed: "Wiederholen hat nicht geklappt.",
     },
+    // 0.68: `WhatsNewDialog` (keksdose's what's-new dialog, kit round B) — its heading, the line
+    // under it, the switch and the two buttons.
+    whatsNew: {
+      title: (version) => `Neu in v${version}`,
+      since: (version) => `Änderungen seit v${version} – der Version, die dieses Gerät zuletzt hatte.`,
+      latest: "Die neuesten Versionen.",
+      dontShowAgain: "Nach künftigen Updates nicht mehr anzeigen",
+      allReleases: "Alle Versionen",
+      close: "Schließen",
+    },
   };
 }

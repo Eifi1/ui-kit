@@ -1,14 +1,20 @@
 import { useState } from "react";
 import {
+  Button,
   Disclosure,
   ReleaseNotes,
   ToggleGroup,
+  WhatsNewDialog,
   changelogSectionKey,
+  compareVersions,
   groupByScope,
   parseChangelog,
   parseChangelogItem,
+  releasesSince,
+  whatsNewNeedsReleases,
 } from "@eifi1/ui-kit";
-import { Example, Note, OutTable, code } from "../lib/section";
+import type { ReleaseNotesRelease } from "@eifi1/ui-kit";
+import { Example, Note, OutTable, Row, READOUT, code } from "../lib/section";
 
 /**
  * RELEASE NOTES — a changelog for a reader (0.55): the kit's parser for the file every
@@ -122,11 +128,92 @@ function ChangelogHelpers() {
   );
 }
 
+/** An app's history, newest first: one release with nothing to say among them. */
+const HISTORY: ReleaseNotesRelease[] = [
+  {
+    version: "1.5.0",
+    date: "2026-11-30",
+    sections: [{ title: "Features", items: ["**reports:** a year on one page"] }],
+  },
+  {
+    version: "1.4.0",
+    date: "2026-11-24",
+    sections: [
+      { title: "Features", items: ["**accounts:** a shared account shows who changed what"] },
+      { title: "Bug Fixes", items: ["**export:** umlauts survive the CSV"] },
+    ],
+  },
+  { version: "1.3.2", date: "2026-11-20", sections: [] },
+  { version: "1.3.1", date: "2026-11-18", sections: [{ title: "Bug Fixes", items: ["**sync:** a retry waits"] }] },
+  { version: "1.3.0", date: "2026-11-10", sections: [{ title: "Features", items: ["**budget:** goals by month"] }] },
+];
+
+function WhatsNewDemo() {
+  const current = "1.4.0";
+  const [lastSeen, setLastSeen] = useState<string | null>("1.4.0");
+  const [enabled, setEnabled] = useState(true);
+  const [open, setOpen] = useState(false);
+  return (
+    <Example
+      label="WhatsNewDialog — the releases since this device last looked"
+      hint="once per update, the whole range; or by hand, the latest few"
+    >
+      <Row>
+        <Button variant="secondary" onClick={() => setLastSeen("1.3.0")}>
+          Update from v1.3.0
+        </Button>
+        <Button variant="secondary" onClick={() => setLastSeen(null)}>
+          First run
+        </Button>
+        <Button variant="ghost" onClick={() => setOpen(true)}>
+          What&apos;s new (by hand)
+        </Button>
+        <span className={READOUT}>
+          lastSeen = {lastSeen ?? "null"} · enabled = {String(enabled)} · needs the history ={" "}
+          {String(whatsNewNeedsReleases({ current, lastSeen, open }))}
+        </span>
+      </Row>
+      <WhatsNewDialog
+        current={current}
+        releases={HISTORY}
+        lastSeen={lastSeen}
+        onSeen={setLastSeen}
+        enabled={enabled}
+        onEnabledChange={setEnabled}
+        open={open}
+        onOpenChange={setOpen}
+      />
+      <OutTable
+        rows={[
+          ['compareVersions("1.4.10", "1.4.9")', String(compareVersions("1.4.10", "1.4.9"))],
+          ['compareVersions("1.4.0-rc.1", "1.4.0")', String(compareVersions("1.4.0-rc.1", "1.4.0"))],
+          [
+            'releasesSince(HISTORY, "1.3.0", "1.4.0")',
+            releasesSince(HISTORY, "1.3.0", "1.4.0")
+              .map((r) => r.version)
+              .join(", "),
+          ],
+        ]}
+      />
+      <Note>
+        After an update the dialog lists every release between the version this device last saw and the one it runs —
+        not past it, and not the newest alone — on {code("ReleaseNotes")}. A first run records the version and shows
+        nothing; so does an update with nothing to say (1.3.2 here), or one while the notice is switched off. Ticking
+        &ldquo;don&rsquo;t show&rdquo; keeps the notes on screen until they are closed. Opened by hand it lists the
+        unseen releases, else the latest three, and {code("allReleasesHref")} leads on to the changelog page. The app
+        keeps the version seen and the switch (a device preference), and fetches the history only while{" "}
+        {code("whatsNewNeedsReleases")} says so; {code("releases={undefined}")} waits for it, {code("null")} settles.
+      </Note>
+    </Example>
+  );
+}
+
 export function ReleaseNotesPage() {
   return (
     <>
       <ReleaseNotesDemo />
       <ChangelogHelpers />
+      <WhatsNewDemo />
     </>
   );
 }

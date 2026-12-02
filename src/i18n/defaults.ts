@@ -113,6 +113,7 @@ import { DEFAULT_REORDER_LABELS } from "../components/reorder-labels";
 import { DEFAULT_ACCOUNT_FAILURE_LABELS } from "../accounts/account-failure-labels";
 import { DEFAULT_API_FAILURE_LABELS } from "../lib/api-failure-labels";
 import { DEFAULT_QUERY_STATE_LABELS } from "../components/query-state-labels";
+import { DEFAULT_WHATS_NEW_LABELS } from "../components/whats-new-labels";
 import { DEFAULT_UNDO_JOURNAL_LABELS } from "../hooks/undo-journal-labels";
 import { DEFAULT_LEAVE_GUARD_LABELS } from "../hooks/leave-guard-labels";
 import { DEFAULT_ACCOUNT_ROSTER_LABELS } from "../accounts/account-roster-labels";
@@ -300,4 +301,5 @@ export const DEFAULT_UI_KIT_LABELS: UiKitLabels = {
   queryState: DEFAULT_QUERY_STATE_LABELS,
   leaveGuard: DEFAULT_LEAVE_GUARD_LABELS,
   undoJournal: DEFAULT_UNDO_JOURNAL_LABELS,
+  whatsNew: DEFAULT_WHATS_NEW_LABELS,
 };

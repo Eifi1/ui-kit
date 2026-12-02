@@ -4,9 +4,11 @@ import { describe, expect, it } from "vitest";
 
 import {
   changelogSectionKey,
+  compareVersions,
   groupByScope,
   parseChangelog,
   parseChangelogItem,
+  releasesSince,
   type ChangelogRelease,
 } from "../changelog";
 
@@ -471,5 +473,44 @@ describe("the kit's CHANGELOG.md", () => {
     expect(hand.date).toBe("2026-09-24");
     expect(hand.body).toMatch(/^The inputs keksdose, kastlan and lenkbank still hand-rolled after adopting 0\.5/);
     expect(hand.sections.map((s) => s.key)).toEqual(["added", "fixed", "changed"]);
+  });
+});
+
+describe("compareVersions (keksdose's what's-new, feedback #171)", () => {
+  it("orders by numeric segment, not lexically", () => {
+    // A string compare would ship this: "0.4.9" > "0.4.10", so a device on 0.4.9 would
+    // never be told about anything again.
+    expect(compareVersions("0.4.10", "0.4.9")).toBe(1);
+    expect(compareVersions("0.5.0", "0.4.27")).toBe(1);
+    expect(compareVersions("1.0.0", "0.99.99")).toBe(1);
+    expect(["0.4.10", "0.4.9", "0.5.0"].sort(compareVersions)).toEqual(["0.4.9", "0.4.10", "0.5.0"]);
+  });
+
+  it("treats equal versions as equal, whatever the padding or a leading v", () => {
+    expect(compareVersions("0.4.27", "0.4.27")).toBe(0);
+    expect(compareVersions("1.2", "1.2.0")).toBe(0);
+    expect(compareVersions("v1.2.0", "1.2.0")).toBe(0);
+  });
+
+  it("sorts a prerelease before its own release", () => {
+    expect(compareVersions("1.2.3-rc.1", "1.2.3")).toBe(-1);
+    expect(compareVersions("1.2.3", "1.2.3-rc.1")).toBe(1);
+    expect(compareVersions("1.2.3-rc.1", "1.2.3-rc.2")).toBe(-1);
+  });
+});
+
+describe("releasesSince (keksdose's what's-new, feedback #171)", () => {
+  const all = ["0.5.0", "0.4.27", "0.4.26", "0.4.25"].map((version) => ({ version }));
+
+  it("returns every release the device skipped, not just the newest", () => {
+    expect(releasesSince(all, "0.4.25", "0.5.0").map((r) => r.version)).toEqual(["0.5.0", "0.4.27", "0.4.26"]);
+  });
+
+  it("excludes the version already seen and anything newer than the running build", () => {
+    expect(releasesSince(all, "0.4.26", "0.4.27").map((r) => r.version)).toEqual(["0.4.27"]);
+  });
+
+  it("is empty when the device is already current", () => {
+    expect(releasesSince(all, "0.5.0", "0.5.0")).toEqual([]);
   });
 });

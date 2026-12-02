@@ -2423,6 +2423,16 @@ export function uiKitLabelsEs(numberLocale = "es-ES"): UiKitLabels {
       undoFailed: "No se pudo deshacer: no se ha restaurado nada.",
       redoFailed: "No se pudo rehacer.",
     },
+    // 0.68: `WhatsNewDialog` (keksdose's what's-new dialog, kit round B) — its heading, the line
+    // under it, the switch and the two buttons.
+    whatsNew: {
+      title: (version) => `Novedades de la v${version}`,
+      since: (version) => `Cambios desde la v${version}, la última versión que usó este dispositivo.`,
+      latest: "Las versiones más recientes.",
+      dontShowAgain: "No mostrar tras las próximas actualizaciones",
+      allReleases: "Todas las versiones",
+      close: "Cerrar",
+    },
   };
 }
 

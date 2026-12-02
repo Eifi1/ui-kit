@@ -1431,3 +1431,8 @@ export type {
   UndoJournalLabels,
   UseUndoRedoOptions,
 } from "./hooks/use-undo-journal";
+// "What's new" after an update: the releases since this device's last visit, once, or the
+// latest few by hand (keksdose's whats-new dialog, #171), and the version order under it.
+export { compareVersions, releasesSince } from "./lib/changelog";
+export { WhatsNewDialog, whatsNewNeedsReleases, DEFAULT_WHATS_NEW_LABELS } from "./components/whats-new-dialog";
+export type { WhatsNewDialogProps, WhatsNewLabels } from "./components/whats-new-dialog";

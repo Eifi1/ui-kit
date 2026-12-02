@@ -2468,6 +2468,16 @@ export function uiKitLabelsFr(numberLocale = "fr-FR"): UiKitLabels {
       undoFailed: "Impossible d’annuler – rien n’a été rétabli.",
       redoFailed: "Impossible de rétablir.",
     },
+    // 0.68: `WhatsNewDialog` (keksdose's what's-new dialog, kit round B) — its heading, the line
+    // under it, the switch and the two buttons.
+    whatsNew: {
+      title: (version) => `Nouveautés de la v${version}`,
+      since: (version) => `Changements depuis la v${version}, la dernière version exécutée sur cet appareil.`,
+      latest: "Les dernières versions.",
+      dontShowAgain: "Ne plus afficher après les prochaines mises à jour",
+      allReleases: "Toutes les versions",
+      close: "Fermer",
+    },
   };
 }
 

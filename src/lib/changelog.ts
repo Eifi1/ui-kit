@@ -333,3 +333,49 @@ export function parseChangelog(markdown: string): ChangelogRelease[] {
   close();
   return releases;
 }
+
+/* ── What a device has not seen (0.68) ───────────────────────────────────── */
+
+/**
+ * Order two release numbers the way the release tooling writes them (0.68, keksdose's
+ * what's-new, feedback #171): negative, zero or positive, as a sort comparator wants.
+ *
+ * `commit-and-tag-version` writes plain `MAJOR.MINOR.PATCH`, so a numeric compare segment
+ * by segment is exact for every version the four repositories have shipped — and a string
+ * compare is not: "0.4.9" sorts after "0.4.10", and a device on 0.4.9 would never be told
+ * about anything again. Missing segments are zeros ("1.2" is "1.2.0"); a leading "v" is
+ * dropped. Anything after a "-" (a `-rc.1`) is compared as text AFTER the numbers, which
+ * orders a prerelease before its release, the semver rule, without a semver parser.
+ */
+export function compareVersions(a: string, b: string): number {
+  const parse = (version: string): [number[], string] => {
+    const [core, ...rest] = version.trim().replace(/^v/i, "").split("-");
+    return [core.split(".").map((n) => Number(n) || 0), rest.join("-")];
+  };
+  const [an, apre] = parse(a);
+  const [bn, bpre] = parse(b);
+  for (let i = 0; i < Math.max(an.length, bn.length); i++) {
+    const d = (an[i] ?? 0) - (bn[i] ?? 0);
+    if (d !== 0) return d < 0 ? -1 : 1;
+  }
+  if (apre === bpre) return 0;
+  // A prerelease sorts BEFORE its own release ("" is the release).
+  if (!apre) return 1;
+  if (!bpre) return -1;
+  return apre < bpre ? -1 : 1;
+}
+
+/**
+ * The releases a device has not seen: every one after `lastSeen`, up to and including
+ * `current`, in the order given. The RANGE, not the newest entry — releases are cut faster
+ * than a phone reloads, and a device that skipped three would be told about one and miss
+ * the rest. Never past `current`: a server that ships the whole file to an older build
+ * must not advertise a release that build does not have.
+ */
+export function releasesSince<R extends { version: string }>(
+  releases: readonly R[],
+  lastSeen: string,
+  current: string,
+): R[] {
+  return releases.filter((r) => compareVersions(r.version, lastSeen) > 0 && compareVersions(r.version, current) <= 0);
+}
