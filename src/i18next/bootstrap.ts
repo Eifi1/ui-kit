@@ -2,10 +2,18 @@ import { useCallback, useEffect } from "react";
 import type { i18n as I18n, InitOptions } from "i18next";
 import { initReactI18next, useTranslation } from "react-i18next";
 import type { AppLanguages } from "../i18n/app-languages";
+import { DEFAULT_UI_KIT_LABELS } from "../i18n/defaults";
 import type { UiKitLabels } from "../i18n/kit-labels";
-import { loadUiKitLabels, primeUiKitLabels, useUiKitLabels, type KitLanguageCode } from "../i18n/languages";
+import {
+  loadUiKitLabels,
+  peekUiKitLabels,
+  primeUiKitLabels,
+  useUiKitLabels,
+  type KitLanguageCode,
+} from "../i18n/languages";
 import { withAllPlurals } from "../i18n/plurals";
 import { registerDeviceSetting } from "../lib/device-settings";
+import { matchOfferedLanguage } from "../settings/use-account-language";
 
 /**
  * The start every app wrote around i18next, once (0.68, kit round C, the i18n bootstrap):
@@ -80,6 +88,17 @@ export interface I18nextBootstrapOptions<Code extends KitLanguageCode, Part exte
    * the new language and in the fallback.
    */
   parts?: Readonly<Record<Part, (code: Code) => Promise<CatalogueWords> | undefined>>;
+  /**
+   * One language's namespaces in its file's order, for {@link I18nextBootstrap.loadBundle}
+   * (0.68.1, Kurvenschmiede): a translation review groups its rows by namespace in the order
+   * they come, and a catalogue cut into a core and `parts` at build time has lost it — put
+   * back together, every part's namespaces would follow the core's, the engine's words at the
+   * end of the page. Kurvenschmiede's core modules export it (`order`, the file's
+   * `Object.keys`): `order: (code) => (code === "de-CH" ? deCHOrder : FETCHED[code]?.().then(
+   * (core) => core.order))`. Without it, the core's namespaces come first, then each part's in
+   * `parts`' order — the file's whenever there are no parts.
+   */
+  order?: (code: Code) => readonly string[] | Promise<readonly string[] | undefined> | undefined;
   /** The i18next namespace `bundled`, `load` and `parts` go into. Default `translation`. */
   namespace?: string;
   /** The kit's catalogue for the fallback, compiled in beside `bundled`
@@ -152,8 +171,10 @@ export interface I18nextBootstrap<Code extends KitLanguageCode, Part extends str
    *  withWords("sizing", import("@/features/sizing/page")))`. */
   withWords<T>(part: Part, page: Promise<T>): Promise<T>;
   /** One language's whole catalogue as shipped — the core and every part, without the
-   *  filled plurals — for a translation review. Needs `load` (or `bundled`, for the
-   *  fallback); with a backend plugin, read the backend. */
+   *  filled plurals, its namespaces in the file's order where `order` gives it — for a
+   *  translation review. Needs `load` (or `bundled`, for the fallback); with a backend
+   *  plugin, read the backend. A code that means no offered language rejects (0.68.1): a
+   *  review of "pt" is no review of the fallback's words. */
   loadBundle(code: string): Promise<CatalogueWords>;
   /** The offered code on screen, for a switcher's value and the account form. */
   useLanguage(): Code;
@@ -163,6 +184,15 @@ export interface I18nextBootstrap<Code extends KitLanguageCode, Part extends str
    *  previous language's through a switch made some other way; `undefined` only before
    *  the first catalogue arrived (never after {@link init}). */
   useKitLabels(): UiKitLabels | undefined;
+  /**
+   * The kit's catalogue for the language on screen, read synchronously — for code outside
+   * React that words something (0.68.1, Kurvenschmiede): an API client's failure sentence
+   * (`describeApiFailure(error, getKitLabels().apiFailure, …)`), a toast from a store. The
+   * language on screen's, else the fallback's (compiled in with `kitLabels`), else the kit's
+   * English — only before the first catalogue arrived, a test that never started i18next.
+   * `into` as for {@link changeLanguage}.
+   */
+  getKitLabels(into?: I18n): UiKitLabels;
   /** What every language switcher calls with the reader's pick: the language applies,
    *  becomes this device's pick, and — signed in, not a demo — the account's. Rejects when
    *  the switch or the save fails; the device keeps a pick whose save failed. */
@@ -200,7 +230,7 @@ const withReact = new WeakSet<I18n>();
  * The app's i18next start (see {@link I18nextBootstrapOptions}). Create it once, at module
  * scope, and export what the app uses:
  *
- *     export const { init, changeLanguage, followAccount, useLanguage, useLocale, useKitLabels, usePickLanguage } =
+ *     export const { init, changeLanguage, followAccount, useLanguage, useLocale, useKitLabels, getKitLabels, usePickLanguage } =
  *       createI18nextBootstrap({ i18n, languages, bundled: deCH, load: (code) => FETCHED[code]?.(), kitLabels: uiKitLabelsDeCh() });
  *
  * Creating it joins the device-settings registry (the language key, `appearance`) and
@@ -350,18 +380,32 @@ export function createI18nextBootstrap<Code extends KitLanguageCode, Part extend
   }
 
   async function loadBundle(code: string): Promise<CatalogueWords> {
-    const lng = languages.resolve(code);
+    // Exact or by language (`de` → `de-CH`), as `resolve`; but never the fallback for a code
+    // that names nothing offered (0.68.1, Kurvenschmiede).
+    const lng = matchOfferedLanguage(code, languages.offered) as Code | null;
+    if (lng === null) {
+      throw new Error(
+        `createI18nextBootstrap: loadBundle has no catalogue for "${code}" (offered: ${languages.offered.join(", ")})`,
+      );
+    }
     const fromBundle = lng === fallback && bundled;
     if (!fromBundle && !load) {
       throw new Error("createI18nextBootstrap: loadBundle reads `load`; with a backend plugin, read the backend");
     }
-    const core = fromBundle ? bundled : ((await load?.(lng)) ?? {});
-    const rest = await Promise.all(
-      Object.values<((code: Code) => Promise<CatalogueWords> | undefined) | undefined>(parts).map(
+    const [core, order, ...rest] = await Promise.all([
+      fromBundle ? bundled : Promise.resolve(load?.(lng)).then((words) => words ?? {}),
+      options.order?.(lng),
+      ...Object.values<((code: Code) => Promise<CatalogueWords> | undefined) | undefined>(parts).map(
         (get) => get?.(lng) ?? Promise.resolve({}),
       ),
-    );
-    return Object.assign({}, core, ...rest) as CatalogueWords;
+    ]);
+    const whole = Object.assign({}, core, ...rest) as CatalogueWords;
+    if (!order) return whole;
+    // The file's order; a namespace it does not name (a file changed since) keeps its place
+    // after them rather than going missing from the review.
+    const named = order.filter((ns) => Object.hasOwn(whole, ns));
+    const others = Object.keys(whole).filter((ns) => !named.includes(ns));
+    return Object.fromEntries([...named, ...others].map((ns) => [ns, whole[ns]]));
   }
 
   app.on("languageChanged", (lng: string) => languages.syncHtmlLang(lng));
@@ -388,6 +432,7 @@ export function createI18nextBootstrap<Code extends KitLanguageCode, Part extend
     useLanguage,
     useLocale: () => languages.tagOf(useLanguage()),
     useKitLabels: () => useUiKitLabels(useLanguage()),
+    getKitLabels: (into = app) => peekUiKitLabels(onScreen(into)) ?? peekUiKitLabels(fallback) ?? DEFAULT_UI_KIT_LABELS,
     usePickLanguage: ({ account, save, isDemo = false } = {}) => {
       const { i18n: into } = useTranslation();
       return useCallback(

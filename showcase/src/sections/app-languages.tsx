@@ -173,8 +173,11 @@ void followAccount(me.locale);`}
         and the language on screen; a part asked for while a switch is fetching holds the switch until it is in. The
         bootstrap joins the device settings: a reset forgets the pick and shows the language a new device starts in. The
         hooks read the instance the tree renders under, so a test&apos;s own {code("I18nextProvider")} is the one they
-        see. {code("primeUiKitLabels(code, labels)")} is what {code("kitLabels")} does with the bundled catalogue: the
-        kit&apos;s loader answers with it and never fetches that language.
+        see. {code("getKitLabels()")} is the same catalogue for code outside React, an API client&apos;s failure
+        sentence. {code("loadBundle(code)")} is one language&apos;s whole catalogue for a translation review, its
+        namespaces in the file&apos;s order when {code("order")} gives it; a code no offered language matches is
+        refused. {code("primeUiKitLabels(code, labels)")} is what {code("kitLabels")} does with the bundled catalogue:
+        the kit&apos;s loader answers with it and never fetches that language.
       </Note>
     </Example>
   );

@@ -1692,7 +1692,12 @@ language without choosing it (`{ remember: true }` for a reader's pick without a
 `usePickLanguage` remembers it and saves it to a signed-in, non-demo account. Creating the
 bootstrap joins the device settings: a reset forgets the pick and shows what a new device
 starts in. The hooks read the instance the tree renders under (`useTranslation`), so a test's
-own `I18nextProvider` instance is the one they see.
+own `I18nextProvider` instance is the one they see. `getKitLabels()` is `useKitLabels()` for
+code outside React — an API client's failure sentence: the language on screen's catalogue,
+else the fallback's, else the kit's English. `loadBundle(code)` is one language's whole
+catalogue for a translation review, its namespaces in the file's order when `order` gives it
+(a catalogue cut into parts at build time lost it); a code no offered language matches is
+refused.
 
 ### The worked example
 
