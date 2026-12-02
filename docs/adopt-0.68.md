@@ -336,3 +336,12 @@ What each app changes — each item removes a local workaround; none is required
   has `fast-xml-parser` 5.12.0 (the same advisory, under its commit-and-tag-version): `npm update fast-xml-parser
   --package-lock-only`.
 - kastlan (paused): nothing now.
+
+## 0.68.2
+
+`eifi1-version-sync` finds the repository's top level from a hook. git hands a hook `GIT_DIR`, and a `GIT_DIR`
+without `GIT_WORK_TREE` makes `git rev-parse --show-toplevel` answer the directory it is asked in; a pre-push that
+ran the check from a subdirectory of a worktree (`frontend/`) read no `.versionrc`. The top level is now first
+discovered with `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE` unset, as the commit check does — server-kit 0.34.2
+fixes the same in `dependency_check`, found on Kurvenschmiede's release push. Nothing to change; an app that unsets
+the three variables in its hook can drop that. Legal wording: none.
