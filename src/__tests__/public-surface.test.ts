@@ -432,7 +432,10 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // `returnFocus`, `TRANSLATION_REVIEW_SWIPE_ACTIONS`, `releaseThisDevicePush`, and (via
   // /feedback) `FEEDBACK_SWIPE_ACTIONS`; (−2) `ConsentAgainNotice` and
   // `DEFAULT_CONSENT_AGAIN_LABELS`, with the `consentAgain` namespace.
-  ["@eifi1/ui-kit", barrel, 1051],
+  // 0.68 (+6, kit round B, the explainers): `useFrameLoop`, `RunPauseButton`, `RestartButton`,
+  // `DEFAULT_PLAY_CONTROLS_LABELS`, `svgPoint` and `holdTouch` (Staunlabor's play.ts,
+  // play-controls.tsx, svg-point.ts and grab.ts).
+  ["@eifi1/ui-kit", barrel, 1057],
   // 0.8.0 series-chart marks (+5 here and in the barrel): `anchoredBand`,
   // `visibleSeries`, `seriesLegendEntries`, `axisExtent`, `defaultZoomAxes`.
   // 0.15.4: `resolveTooltipPlacement` (+1 here and in the barrel).

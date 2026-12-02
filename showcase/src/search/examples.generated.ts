@@ -663,6 +663,11 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "CalendarHeatmap — colorFrom/colorTo, fill and emptyColor",
     "CalendarHeatmap — anchor, where a long window ends",
   ],
+  "explainers": [
+    "useFrameLoop with Run/Pause and Restart",
+    "The play buttons, icon only",
+    "svgPoint and holdTouch — a handle in a drawing",
+  ],
   "dialogs": [
     "Modal",
     "Modal — tall content, a popover inside, pass-through attributes",
@@ -1442,6 +1447,10 @@ export const PAGE_SECTIONS: Readonly<Record<string, readonly string[]>> = {
   "calendar-heatmap": [
     "CalendarHeatmapDemo",
     "HeatmapRampDemo",
+  ],
+  "explainers": [
+    "FrameLoopDemo",
+    "SvgPointerDemo",
   ],
   "dialogs": [
     "Dialogs",

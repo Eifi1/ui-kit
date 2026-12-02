@@ -2457,6 +2457,13 @@ export function uiKitLabelsFr(numberLocale = "fr-FR"): UiKitLabels {
       failed: "Le chargement a échoué.",
       retry: "Réessayer",
     },
+    // 0.68: `RunPauseButton` and `RestartButton` (kit round B) — Staunlabor's reviewed
+    // `experiments.play.*`.
+    playControls: {
+      run: "Reprendre",
+      pause: "Pause",
+      restart: "Recommencer",
+    },
   };
 }
 

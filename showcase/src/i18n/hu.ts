@@ -404,6 +404,12 @@ export const hu: Dictionary = {
       blurb:
         "Napok árnyalt négyzetekként: egy év hetekben vagy egy hónap, kiválasztható nap, a skála fokozatai, felső határa és színe, a legutóbbi napokra vágott hosszú időszak, és jobbról balra.",
     },
+    explainers: {
+      title: "Képletek, mozgás és rajzok",
+      short: "Magyarázók",
+      blurb:
+        "Amire egy rajzzal magyarázó oldalnak szüksége van: szedett képletek jelölésről jelölésre elmagyarázva, egy animáció képkocka-ciklusa Tovább/Szünet és Újrakezdés gombbal, és egy fogantyú, amelyet az olvasó a rajzon húz.",
+    },
     layout: {
       title: "Lenyíló szakasz és párbeszédkeret",
       short: "Lenyíló",
@@ -1072,6 +1078,19 @@ export const hu: Dictionary = {
       "napok hőtérképe",
       "napok színezése érték szerint",
       "az év egy pillantásra",
+    ],
+    explainers: [
+      "képlet szedése",
+      "LaTeX vagy KaTeX matematika",
+      "egyenlet jelöléseinek magyarázata",
+      "szám egy képletben",
+      "szimuláció animálása",
+      "lejátszás és szünet gomb",
+      "animáció újraindítása",
+      "requestAnimationFrame ciklus",
+      "pont húzása egy SVG-ben",
+      "mutató helyzete SVG-egységekben",
+      "húzás telefonon a görgetés letiltása nélkül",
     ],
     overlays: [
       "tartalom az oldal felett",

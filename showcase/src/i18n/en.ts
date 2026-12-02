@@ -408,6 +408,12 @@ export const en: Dictionary = {
       blurb:
         "Days as shaded squares: a year of weeks or one month, a day that can be picked, the scale's steps, top and colour, a long window cut to its latest days, and right-to-left.",
     },
+    explainers: {
+      title: "Formulas, motion & drawings",
+      short: "Explainers",
+      blurb:
+        "What a page that teaches with a drawing needs: formulas typeset and explained symbol by symbol, an animation's frame loop with its Run/Pause and Restart, and a handle the reader drags in a drawing.",
+    },
     layout: {
       title: "Disclosure & dialog frame",
       short: "Disclosure",
@@ -1061,6 +1067,19 @@ export const en: Dictionary = {
       "heatmap of days",
       "shade days by value",
       "year at a glance",
+    ],
+    explainers: [
+      "typeset a formula",
+      "LaTeX or KaTeX maths",
+      "explain the symbols of an equation",
+      "a number inside a formula",
+      "animate a simulation",
+      "play and pause button",
+      "restart an animation",
+      "requestAnimationFrame loop",
+      "drag a point in an SVG",
+      "pointer position in SVG units",
+      "drag on a phone without blocking scroll",
     ],
     overlays: ["show something on top of the page", "open a dialog", "popup or menu", "tooltip", "command palette"],
     dialogs: [

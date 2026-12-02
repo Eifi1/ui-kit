@@ -1389,3 +1389,11 @@ export { DemoBanner } from "./demo/demo-banner";
 export type { DemoBannerProps } from "./demo/demo-banner";
 export { DemoEnded } from "./demo/demo-ended";
 export type { DemoEndedProps } from "./demo/demo-ended";
+
+// ── explainers ───────────────────────────────────────────────────────────────
+// 0.68 (kit round B): what Kurvenschmiede's course and Staunlabor's exhibits both animate and
+// drag with. The formulas, which need KaTeX, are `@eifi1/ui-kit/math`.
+export { useFrameLoop } from "./hooks/use-frame-loop";
+export { RunPauseButton, RestartButton, DEFAULT_PLAY_CONTROLS_LABELS } from "./components/play-controls";
+export type { RunPauseButtonProps, RestartButtonProps, PlayControlsLabels } from "./components/play-controls";
+export { svgPoint, holdTouch } from "./lib/svg-pointer";

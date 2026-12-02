@@ -2495,5 +2495,12 @@ export function germanLabels(numberLocale: string): UiKitLabels {
       failed: "Das konnte nicht geladen werden.",
       retry: "Erneut versuchen",
     },
+    // 0.68: `RunPauseButton` and `RestartButton` (kit round B) — Staunlabor's reviewed
+    // `experiments.play.*`.
+    playControls: {
+      run: "Weiter",
+      pause: "Anhalten",
+      restart: "Neu starten",
+    },
   };
 }

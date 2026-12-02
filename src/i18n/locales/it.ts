@@ -2435,6 +2435,13 @@ export function uiKitLabelsIt(numberLocale = "it-IT"): UiKitLabels {
       failed: "Impossibile caricare.",
       retry: "Riprova",
     },
+    // 0.68: `RunPauseButton` and `RestartButton` (kit round B) — Staunlabor's reviewed
+    // `experiments.play.*`.
+    playControls: {
+      run: "Continua",
+      pause: "Pausa",
+      restart: "Ricomincia",
+    },
   };
 }
 

@@ -407,6 +407,12 @@ export const de: Dictionary = {
       blurb:
         "Tage als schattierte Quadrate: ein Jahr in Wochen oder ein Monat, ein auswählbarer Tag, Stufen, Obergrenze und Farbe der Skala, ein langer Zeitraum auf die letzten Tage gekürzt, und von rechts nach links.",
     },
+    explainers: {
+      title: "Formeln, Bewegung & Zeichnungen",
+      short: "Erklären",
+      blurb:
+        "Was eine Seite braucht, die mit einer Zeichnung erklärt: gesetzte Formeln, Zeichen für Zeichen erklärt, die Bildschleife einer Animation mit Weiter/Anhalten und Neustart, und ein Griff, den man in einer Zeichnung zieht.",
+    },
     layout: {
       title: "Aufklappbereich & Dialograhmen",
       short: "Aufklappen",
@@ -1076,6 +1082,19 @@ export const de: Dictionary = {
       "Heatmap der Tage",
       "Tage nach Wert einfärben",
       "Jahr auf einen Blick",
+    ],
+    explainers: [
+      "Formel setzen",
+      "LaTeX- oder KaTeX-Mathematik",
+      "Zeichen einer Gleichung erklären",
+      "Zahl in einer Formel",
+      "Simulation animieren",
+      "Abspielen- und Pause-Knopf",
+      "Animation neu starten",
+      "requestAnimationFrame-Schleife",
+      "Punkt in einem SVG ziehen",
+      "Zeigerposition in SVG-Einheiten",
+      "auf dem Handy ziehen, ohne das Scrollen zu sperren",
     ],
     overlays: ["etwas über der Seite anzeigen", "Dialog öffnen", "Popup oder Menü", "Tooltip", "Befehlspalette"],
     dialogs: [

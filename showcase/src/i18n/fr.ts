@@ -402,6 +402,12 @@ export const fr: Dictionary = {
       blurb:
         "Les jours en carrés ombrés : une année en semaines ou un mois, un jour que l'on peut choisir, les paliers, le plafond et la couleur de l'échelle, une longue période réduite à ses derniers jours, et de droite à gauche.",
     },
+    explainers: {
+      title: "Formules, mouvement et dessins",
+      short: "Explications",
+      blurb:
+        "Ce dont a besoin une page qui explique avec un dessin : des formules composées et expliquées symbole par symbole, la boucle d'images d'une animation avec Reprendre/Pause et Recommencer, et une poignée que le lecteur fait glisser dans un dessin.",
+    },
     layout: {
       title: "Section repliable et cadre de dialogue",
       short: "Repliable",
@@ -1070,6 +1076,19 @@ export const fr: Dictionary = {
       "carte de chaleur des jours",
       "colorer les jours selon la valeur",
       "l'année d'un coup d'œil",
+    ],
+    explainers: [
+      "composer une formule",
+      "mathématiques LaTeX ou KaTeX",
+      "expliquer les symboles d'une équation",
+      "un nombre dans une formule",
+      "animer une simulation",
+      "bouton lecture et pause",
+      "relancer une animation",
+      "boucle requestAnimationFrame",
+      "faire glisser un point dans un SVG",
+      "position du pointeur en unités SVG",
+      "glisser sur mobile sans bloquer le défilement",
     ],
     overlays: [
       "afficher quelque chose par-dessus la page",

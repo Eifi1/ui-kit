@@ -140,6 +140,7 @@ import {
   DEFAULT_TOP_BAR_LABELS,
 } from "./shared-labels";
 import type { UiKitLabels } from "./kit-labels";
+import { DEFAULT_PLAY_CONTROLS_LABELS } from "../components/play-controls-labels";
 
 /**
  * The whole English tree in one object: what a translation is written against, and
@@ -296,4 +297,5 @@ export const DEFAULT_UI_KIT_LABELS: UiKitLabels = {
   accountTeams: DEFAULT_ACCOUNT_TEAMS_LABELS,
   apiFailure: DEFAULT_API_FAILURE_LABELS,
   queryState: DEFAULT_QUERY_STATE_LABELS,
+  playControls: DEFAULT_PLAY_CONTROLS_LABELS,
 };

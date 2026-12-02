@@ -2415,6 +2415,13 @@ export function uiKitLabelsHu(numberLocale = "hu-HU"): UiKitLabels {
       failed: "Nem sikerült betölteni.",
       retry: "Újrapróbálás",
     },
+    // 0.68: `RunPauseButton` and `RestartButton` (kit round B) — Staunlabor's reviewed
+    // `experiments.play.*`.
+    playControls: {
+      run: "Tovább",
+      pause: "Szünet",
+      restart: "Újrakezdés",
+    },
   };
 }
 

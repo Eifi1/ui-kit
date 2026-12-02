@@ -2293,6 +2293,13 @@ export function uiKitLabelsZh(numberLocale = "zh-CN"): UiKitLabels {
       failed: "加载失败。",
       retry: "重试",
     },
+    // 0.68: `RunPauseButton` and `RestartButton` (kit round B) — Staunlabor's reviewed
+    // `experiments.play.*`.
+    playControls: {
+      run: "继续",
+      pause: "暂停",
+      restart: "重新开始",
+    },
   };
 }
 

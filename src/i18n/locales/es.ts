@@ -2412,6 +2412,13 @@ export function uiKitLabelsEs(numberLocale = "es-ES"): UiKitLabels {
       failed: "No se pudo cargar.",
       retry: "Reintentar",
     },
+    // 0.68: `RunPauseButton` and `RestartButton` (kit round B) — Staunlabor's reviewed
+    // `experiments.play.*`.
+    playControls: {
+      run: "Seguir",
+      pause: "Pausa",
+      restart: "Empezar de nuevo",
+    },
   };
 }
 

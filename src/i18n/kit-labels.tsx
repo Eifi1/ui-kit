@@ -137,6 +137,7 @@ import type { FieldSuggestionLabels } from "../components/field-parts";
 import type { ReleaseNotesLabels } from "../components/release-notes-labels";
 import type { QuantityLabels } from "../components/quantity-input";
 import type { ReorderLabels } from "../components/reorder";
+import type { PlayControlsLabels } from "../components/play-controls";
 
 /**
  * EVERY string the kit renders, as one typed tree — and an optional provider that
@@ -568,6 +569,9 @@ export interface UiKitLabels {
   /** 0.67: `QueryState`, `CardPending` and `UnreadyCard` — a read with nothing to draw:
    *  offline, or failed with a Try again (kit round A, A17). */
   queryState: QueryStateLabels;
+  /** 0.68: `RunPauseButton` and `RestartButton` — an animation's Run, Pause and Start again
+   *  (kit round B, Staunlabor's play cards). */
+  playControls: PlayControlsLabels;
 }
 
 /**
