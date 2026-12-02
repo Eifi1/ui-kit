@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import type { i18n as I18n, InitOptions } from "i18next";
 import { initReactI18next, useTranslation } from "react-i18next";
 import type { AppLanguages } from "../i18n/app-languages";
@@ -167,6 +167,17 @@ export interface I18nextBootstrap<Code extends KitLanguageCode, Part extends str
    *  becomes this device's pick, and — signed in, not a demo — the account's. Rejects when
    *  the switch or the save fails; the device keeps a pick whose save failed. */
   usePickLanguage(options?: PickLanguageOptions<Code>): (code: string) => Promise<void>;
+  /**
+   * {@link followAccount} while mounted, each time `account` changes, into the instance the
+   * tree renders under — once, in the shell (0.68, kit round B, the account wired into the
+   * shell): `useFollowAccount(useAccountLocale())` on `@eifi1/ui-kit/accounts`, or an app's
+   * own store's `user?.locale` (`undefined` signed out). Kurvenschmiede's `useSessionUser`
+   * and keksdose's `AccountLanguageProvider` each wrote this effect; it is here, not in
+   * `/accounts`, because applying a language is i18next's and only this entry reaches it. A
+   * switch that fails (offline, a chunk a deploy replaced) keeps the language on screen and
+   * says so on the console; the next change of `account` tries again.
+   */
+  useFollowAccount(account: string | null | undefined): void;
 }
 
 /** What one instance has been handed: the parts its pages asked for, and each piece of
@@ -391,6 +402,16 @@ export function createI18nextBootstrap<Code extends KitLanguageCode, Part extend
         },
         [into, account, save, isDemo],
       );
+    },
+    useFollowAccount: (account) => {
+      const { i18n: into } = useTranslation();
+      useEffect(() => {
+        // Signed out, or an account with no language: nothing to follow (followAccount's rule).
+        if (!account) return;
+        followAccount(account, { i18n: into }).catch((error: unknown) =>
+          console.warn(`[ui-kit i18next] the account's "${account}" could not be applied`, error),
+        );
+      }, [into, account]);
     },
   };
 }

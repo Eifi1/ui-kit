@@ -165,6 +165,8 @@ const NOT_ON_A_PAGE: Record<string, string> = {
     "server-kit 0.32's opt-in teams for the admin: DataTable, AdminActionConfirm and the roster's patterns wired through AccountsProvider; each part is on its own page",
   AccountTeamsPage:
     "server-kit 0.32's opt-in teams for a member and a manager, wired through AccountsProvider; its Card, Chip, ToggleGroup and RowActions are on their own pages",
+  AccountCompleteNamePrompt:
+    "CompleteNameDialog wired to the session and server-kit's routes through AccountsProvider; CompleteNameDialog is on its own page",
 };
 
 /**
@@ -282,6 +284,11 @@ const NOT_SHOWN: Record<string, string> = {
   useDemoStart: ACCOUNTS,
   accountTourProgress: ACCOUNTS,
   useAccountTourProgress: ACCOUNTS,
+  // 0.68 (kit round B): the account wired into the shell.
+  useAccountZoneReport: ACCOUNTS,
+  useAccountLocale: ACCOUNTS,
+  useAccountLanguageSave: ACCOUNTS,
+  useAccountAppearancePicks: ACCOUNTS,
   landingSessionOf: "the landing's `session` from a session store's state; shown through the landing specimen",
   releaseSyncEngine: ENGINE,
   syncEngineFor: ENGINE,

@@ -7,6 +7,7 @@ import {
   createSessionRefresh,
   isSignedOutStep,
   isTransientRefreshFailure,
+  jwtClaims,
   jwtExpiresAt,
   markUnanswered,
 } from "../session-refresh";
@@ -1057,5 +1058,14 @@ describe("jwtExpiresAt", () => {
     expect(jwtExpiresAt(jwt({ exp: null }))).toBeNull();
     expect(jwtExpiresAt(`h.${btoa("[1]")}.s`)).toBeNull();
     expect(jwtExpiresAt(`h.${btoa("null")}.s`)).toBeNull();
+  });
+});
+
+describe("jwtClaims", () => {
+  it("reads the payload (the name prompt's `sid`, 0.68); null for anything that is no JWT", () => {
+    expect(jwtClaims(jwt({ sid: "s1", exp: 1 }))).toEqual({ sid: "s1", exp: 1 });
+    expect(jwtClaims("opaque")).toBeNull();
+    expect(jwtClaims("a.%%%.c")).toBeNull();
+    expect(jwtClaims(`h.${btoa("null")}.s`)).toBeNull();
   });
 });

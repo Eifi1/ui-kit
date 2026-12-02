@@ -238,3 +238,20 @@ export { useDemoStart } from "./accounts/account-demo";
 export type { DemoStartOptions } from "./accounts/account-demo";
 export { accountTourProgress, useAccountTourProgress } from "./accounts/account-tours";
 export type { AccountTourProgress, AccountTourProgressOptions } from "./accounts/account-tours";
+// 0.68 (kit round B, the account wired into the shell): the name question, the device's zone,
+// the account's language and its appearance on the client's session — what each app wrote
+// between its store and the kit's parts. The language's side only: applying it is
+// `@eifi1/ui-kit/i18next`'s (`useFollowAccount`, `usePickLanguage`).
+export { AccountCompleteNamePrompt } from "./accounts/account-name-prompt";
+export type { AccountCompleteNamePromptProps } from "./accounts/account-name-prompt";
+export {
+  useAccountAppearancePicks,
+  useAccountLanguageSave,
+  useAccountLocale,
+  useAccountZoneReport,
+} from "./accounts/account-shell";
+export type {
+  AccountAppearancePicksOptions,
+  AccountAppearanceStores,
+  AccountLanguageSave,
+} from "./accounts/account-shell";

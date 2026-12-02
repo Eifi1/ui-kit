@@ -601,7 +601,10 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // `useNotificationSettings`, `useUpdateNotificationSettings`, `useUnsubscribe`;
   // `accountLegalApi`, `useLegalChanges`, `useAdminLegalChanges`, `useLegalChangeSend`;
   // `useDemoStart`; `accountTourProgress`, `useAccountTourProgress`.
-  ["@eifi1/ui-kit/accounts", accounts, 84],
+  // 0.68 (+5, kit round B, the account wired into the shell): `AccountCompleteNamePrompt`,
+  // `useAccountZoneReport`, `useAccountLocale`, `useAccountLanguageSave`,
+  // `useAccountAppearancePicks`.
+  ["@eifi1/ui-kit/accounts", accounts, 89],
   // 0.46.0: local-first phase 3 (docs/local-first-harmonization.md §2.3) — `createSyncDb`,
   // `SYNC_DB_STORES`, `createSyncEngine`, `DEFAULT_HOLD_CODES`, `DEFAULT_SYNC_BACKOFF_MS`,
   // `syncEngineFor`, `releaseSyncEngine`, `useSyncWorker`, `useSyncStatus`, `useSyncQuery` and the

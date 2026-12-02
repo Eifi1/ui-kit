@@ -7,6 +7,7 @@ import { createAppLanguages } from "../../i18n/app-languages";
 import { peekUiKitLabels } from "../../i18n/languages";
 import { uiKitLabelsDeCh } from "../../i18n/locales/de-CH";
 import { deviceSettings, resetDeviceSettings } from "../../lib/device-settings";
+import { drainTasks } from "../../test/tasks";
 import { createI18nextBootstrap, type CatalogueWords, type I18nextBootstrapOptions } from "../bootstrap";
 
 /**
@@ -334,6 +335,41 @@ describe("the hooks", () => {
     await act(() => boot.changeLanguage("it"));
     expect(result.current.language).toBe("it");
     expect(result.current.labels).toBe(peekUiKitLabels("it"));
+  });
+
+  describe("useFollowAccount", () => {
+    it("follows the account's language into the instance it renders under, as it changes", async () => {
+      const { boot, i18n, testI18n } = await twoInstances();
+      testI18n.addResourceBundle("de-CH", "translation", DE);
+      const { rerender } = renderHook(({ account }) => boot.useFollowAccount(account), {
+        wrapper: under(testI18n),
+        initialProps: { account: undefined as string | null | undefined },
+      });
+      expect(testI18n.language).toBe("en");
+      rerender({ account: "it" });
+      await waitFor(() => expect(testI18n.language).toBe("it"));
+      expect(testI18n.t("greeting")).toBe("Buongiorno");
+      rerender({ account: null });
+      expect(testI18n.language).toBe("it");
+      expect(i18n.language).toBe("de-CH");
+    });
+
+    it("leaves a pick made on this device alone, and a failed switch on screen", async () => {
+      const { boot, testI18n, languages } = await twoInstances();
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      languages.remember("fr");
+      const picked = renderHook(() => boot.useFollowAccount("it"), { wrapper: under(testI18n) });
+      await drainTasks();
+      expect(testI18n.language).toBe("en");
+      picked.unmount();
+      languages.forget();
+
+      const failing = setup({ load: () => Promise.reject(new Error("offline")) });
+      await failing.boot.init({ language: "de-CH" });
+      renderHook(() => failing.boot.useFollowAccount("fr"), { wrapper: under(failing.i18n) });
+      await waitFor(() => expect(warn).toHaveBeenCalledWith(expect.stringContaining('"fr"'), expect.any(Error)));
+      expect(failing.i18n.language).toBe("de-CH");
+    });
   });
 
   describe("usePickLanguage", () => {

@@ -222,23 +222,35 @@ export function isTransientRefreshFailure(error: unknown): boolean {
 // ── Renewing ahead ────────────────────────────────────────────────────────────
 
 /**
- * A JWT's `exp`, in milliseconds since the epoch; `null` for anything that is no JWT or
- * carries no numeric `exp`. Reads the payload only — the signature is the server's to check.
+ * A JWT's claims, or `null` for anything that is no JWT. Reads the payload only — the
+ * signature is the server's to check.
  *
- * @internal Package-private — not re-exported from the barrel: the default of
- * {@link SessionRefreshOptions.expiresAt}.
+ * @internal Package-private — not re-exported from the barrel. Apart from
+ * {@link jwtExpiresAt} since 0.68: the accounts entry's name prompt reads server-kit's `sid`
+ * (the server session a sign-in starts and a renewal keeps) through it.
  */
-export function jwtExpiresAt(token: string): number | null {
+export function jwtClaims(token: string): Record<string, unknown> | null {
   const payload = token.split(".")[1];
   if (!payload || typeof atob !== "function") return null;
   try {
     const base64 = payload.replace(/-/g, "+").replace(/_/g, "/");
     const claims: unknown = JSON.parse(atob(base64 + "=".repeat((4 - (base64.length % 4)) % 4)));
-    const exp = typeof claims === "object" && claims !== null ? (claims as { exp?: unknown }).exp : undefined;
-    return typeof exp === "number" && Number.isFinite(exp) ? exp * 1000 : null;
+    return typeof claims === "object" && claims !== null ? (claims as Record<string, unknown>) : null;
   } catch {
     return null;
   }
+}
+
+/**
+ * A JWT's `exp`, in milliseconds since the epoch; `null` for anything that is no JWT or
+ * carries no numeric `exp`.
+ *
+ * @internal Package-private — not re-exported from the barrel: the default of
+ * {@link SessionRefreshOptions.expiresAt}.
+ */
+export function jwtExpiresAt(token: string): number | null {
+  const exp = jwtClaims(token)?.exp;
+  return typeof exp === "number" && Number.isFinite(exp) ? exp * 1000 : null;
 }
 
 // ── The flight ────────────────────────────────────────────────────────────────
