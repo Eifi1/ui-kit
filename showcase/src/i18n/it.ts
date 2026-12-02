@@ -396,6 +396,12 @@ export const it: Dictionary = {
       blurb:
         "I giorni come quadrati sfumati: un anno in settimane o un mese, un giorno selezionabile, i livelli, il massimo e il colore della scala, un periodo lungo ridotto agli ultimi giorni, e da destra a sinistra.",
     },
+    explainers: {
+      title: "Formule, movimento e disegni",
+      short: "Spiegazioni",
+      blurb:
+        "Ciò che serve a una pagina che spiega con un disegno: formule composte e spiegate simbolo per simbolo, il ciclo dei fotogrammi di un'animazione con Continua/Pausa e Ricomincia, e una maniglia che il lettore trascina in un disegno.",
+    },
     layout: {
       title: "Sezione espandibile e cornice dei dialoghi",
       short: "Espandibile",
@@ -1070,6 +1076,19 @@ export const it: Dictionary = {
       "heatmap dei giorni",
       "colorare i giorni per valore",
       "l'anno a colpo d'occhio",
+    ],
+    explainers: [
+      "comporre una formula",
+      "matematica LaTeX o KaTeX",
+      "spiegare i simboli di un'equazione",
+      "un numero in una formula",
+      "animare una simulazione",
+      "pulsante play e pausa",
+      "riavviare un'animazione",
+      "ciclo requestAnimationFrame",
+      "trascinare un punto in un SVG",
+      "posizione del puntatore in unità SVG",
+      "trascinare sul telefono senza bloccare lo scorrimento",
     ],
     overlays: [
       "mostrare qualcosa sopra la pagina",

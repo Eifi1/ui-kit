@@ -92,6 +92,10 @@
       "types": "./dist/push-worker.d.ts",
       "import": "./dist/push-worker.js"
     },
+    "./math": {
+      "types": "./dist/math.d.ts",
+      "import": "./dist/math.js"
+    },
     "./i18n/*": {
       "types": "./dist/i18n/locales/*.d.ts",
       "import": "./dist/i18n/locales/*.js"
@@ -147,6 +151,7 @@
     "@testing-library/react": ">=16",
     "dexie": "^4",
     "idb-keyval": "^6",
+    "katex": ">=0.19",
     "lucide-react": ">=0.577.0 <2",
     "modern-screenshot": "^4.7.0",
     "react": ">=19.2",
@@ -173,6 +178,9 @@
       "optional": true
     },
     "idb-keyval": {
+      "optional": true
+    },
+    "katex": {
       "optional": true
     },
     "modern-screenshot": {
@@ -224,6 +232,7 @@
     "husky": "^9.1.7",
     "idb-keyval": "^6.2.6",
     "jsdom": "^31.0.0",
+    "katex": "^0.19.1",
     "lucide-react": "^1.47.0",
     "modern-screenshot": "^4.7.0",
     "playwright-core": "~1.65.0",

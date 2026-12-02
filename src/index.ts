@@ -1436,3 +1436,10 @@ export type {
 export { compareVersions, releasesSince } from "./lib/changelog";
 export { WhatsNewDialog, whatsNewNeedsReleases, DEFAULT_WHATS_NEW_LABELS } from "./components/whats-new-dialog";
 export type { WhatsNewDialogProps, WhatsNewLabels } from "./components/whats-new-dialog";
+// ── explainers ───────────────────────────────────────────────────────────────
+// 0.68 (kit round B): what Kurvenschmiede's course and Staunlabor's exhibits both animate and
+// drag with. The formulas, which need KaTeX, are `@eifi1/ui-kit/math`.
+export { useFrameLoop } from "./hooks/use-frame-loop";
+export { RunPauseButton, RestartButton, DEFAULT_PLAY_CONTROLS_LABELS } from "./components/play-controls";
+export type { RunPauseButtonProps, RestartButtonProps, PlayControlsLabels } from "./components/play-controls";
+export { svgPoint, holdTouch } from "./lib/svg-pointer";

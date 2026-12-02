@@ -399,6 +399,12 @@ export const es: Dictionary = {
       blurb:
         "Los días como cuadrados sombreados: un año en semanas o un mes, un día que se puede elegir, los niveles, el tope y el color de la escala, un periodo largo recortado a sus últimos días, y de derecha a izquierda.",
     },
+    explainers: {
+      title: "Fórmulas, movimiento y dibujos",
+      short: "Explicaciones",
+      blurb:
+        "Lo que necesita una página que explica con un dibujo: fórmulas compuestas y explicadas símbolo a símbolo, el bucle de fotogramas de una animación con Seguir/Pausa y Empezar de nuevo, y un tirador que el lector arrastra en un dibujo.",
+    },
     layout: {
       title: "Sección plegable y marco de diálogo",
       short: "Plegable",
@@ -1073,6 +1079,19 @@ export const es: Dictionary = {
       "mapa de calor de días",
       "sombrear días por valor",
       "el año de un vistazo",
+    ],
+    explainers: [
+      "componer una fórmula",
+      "matemáticas LaTeX o KaTeX",
+      "explicar los símbolos de una ecuación",
+      "un número dentro de una fórmula",
+      "animar una simulación",
+      "botón de reproducir y pausa",
+      "reiniciar una animación",
+      "bucle requestAnimationFrame",
+      "arrastrar un punto en un SVG",
+      "posición del puntero en unidades SVG",
+      "arrastrar en el móvil sin bloquear el desplazamiento",
     ],
     overlays: [
       "mostrar algo encima de la página",

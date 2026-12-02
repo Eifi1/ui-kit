@@ -2516,5 +2516,16 @@ export function germanLabels(numberLocale: string): UiKitLabels {
       allReleases: "Alle Versionen",
       close: "Schließen",
     },
+    // 0.68: `RunPauseButton` and `RestartButton` (kit round B) — Staunlabor's reviewed
+    // `experiments.play.*`.
+    playControls: {
+      run: "Weiter",
+      pause: "Anhalten",
+      restart: "Neu starten",
+    },
+    // 0.68: `Equation` (`@eifi1/ui-kit/math`) — Staunlabor's `experiments.equation.symbols`.
+    equation: {
+      symbols: "Was die Zeichen bedeuten",
+    },
   };
 }

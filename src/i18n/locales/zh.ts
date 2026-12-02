@@ -2314,6 +2314,17 @@ export function uiKitLabelsZh(numberLocale = "zh-CN"): UiKitLabels {
       allReleases: "所有版本",
       close: "关闭",
     },
+    // 0.68: `RunPauseButton` and `RestartButton` (kit round B) — Staunlabor's reviewed
+    // `experiments.play.*`.
+    playControls: {
+      run: "继续",
+      pause: "暂停",
+      restart: "重新开始",
+    },
+    // 0.68: `Equation` (`@eifi1/ui-kit/math`) — Staunlabor's `experiments.equation.symbols`.
+    equation: {
+      symbols: "符号的含义",
+    },
   };
 }
 

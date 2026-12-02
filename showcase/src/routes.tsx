@@ -73,6 +73,7 @@ import {
   Wand2,
   Wrench,
   LayoutTemplate,
+  Radical,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { AppShellNavItem } from "@eifi1/ui-kit";
@@ -412,6 +413,10 @@ const AdminForbidden042Demo = lazySection(() => import("./sections/admin-area"),
 // 0.31.0: the Server kit group — server-kit's modules, read out of its release's api.json.
 const ServerModules = lazySection(() => import("./server-kit/server-kit-page"), "ServerModules");
 const ServerKitOverview = lazySection(() => import("./server-kit/server-kit-page"), "ServerKitOverview");
+// 0.68 (kit round B): the explainers — @eifi1/ui-kit/math, the frame loop, the SVG pointer.
+const FormulasDemo = lazySection(() => import("./sections/explainers"), "FormulasDemo");
+const FrameLoopDemo = lazySection(() => import("./sections/explainers"), "FrameLoopDemo");
+const SvgPointerDemo = lazySection(() => import("./sections/explainers"), "SvgPointerDemo");
 
 /**
  * One page per component area, grouped for the sidebar — and every group with more
@@ -1413,6 +1418,31 @@ export const GROUPS: ShowcaseGroup[] = [
           <>
             <CalendarHeatmapDemo />
             <HeatmapRampDemo />
+          </>
+        ),
+      },
+      {
+        slug: "explainers",
+        title: "Formulas, motion & drawings",
+        short: "Explainers",
+        blurb:
+          "What a page that teaches with a drawing needs: formulas typeset and explained symbol by symbol, an animation's frame loop with its Run/Pause and Restart, and a handle the reader drags in a drawing.",
+        icon: Radical,
+        components: [
+          "Tex",
+          "Equation",
+          "texNumber",
+          "RunPauseButton",
+          "RestartButton",
+          "useFrameLoop",
+          "svgPoint",
+          "holdTouch",
+        ],
+        Body: () => (
+          <>
+            <FormulasDemo />
+            <FrameLoopDemo />
+            <SvgPointerDemo />
           </>
         ),
       },

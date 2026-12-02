@@ -70,6 +70,7 @@ export type PageSlug =
   | "series-chart-marks"
   | "stats"
   | "calendar-heatmap"
+  | "explainers"
   | "overlays"
   | "dialogs"
   | "confirm-floating"
