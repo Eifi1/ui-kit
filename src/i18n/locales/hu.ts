@@ -2437,8 +2437,9 @@ export function uiKitLabelsHu(numberLocale = "hu-HU"): UiKitLabels {
       close: "Bezárás",
     },
     // 0.68: `RunPauseButton` and `RestartButton` (kit round B) — Staunlabor's reviewed
-    // `experiments.play.*`.
+    // `experiments.play.*`; 0.68.1 `start`, the first press of an animation that starts paused.
     playControls: {
+      start: "Indítás",
       run: "Tovább",
       pause: "Szünet",
       restart: "Újrakezdés",

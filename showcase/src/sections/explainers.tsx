@@ -133,7 +133,7 @@ export function FrameLoopDemo() {
         hint="dt in seconds, never more than 50 ms at once nor below zero; the latest callback, without restarting the loop"
       >
         <Row>
-          <RunPauseButton running={running} onRunningChange={setRunning} />
+          <RunPauseButton running={running} started={time > 0} onRunningChange={setRunning} />
           <RestartButton onClick={restart} />
         </Row>
         <svg viewBox="0 0 200 100" role="img" aria-label="A pendulum" className="mt-3 h-40 w-full max-w-md">
@@ -145,13 +145,15 @@ export function FrameLoopDemo() {
         <Note>
           {code("useFrameLoop(running, (dt, now) => …)")} calls back once a frame while {code("running")}. Restart sets
           the state back and leaves the clock as it is. An animation that starts by itself starts paused for a reader
-          who asked for reduced motion: {code("useState(() => !prefersReducedMotion())")}.
+          who asked for reduced motion: {code("useState(() => !prefersReducedMotion())")}. With{" "}
+          {code("started={t > 0}")} the button offers Start until the animation has run, and again after a restart while
+          paused; Run, which reads as going on, only once there is something to go on with.
         </Note>
       </Example>
 
       <Example label="The play buttons, icon only" hint="beside a drawing: the words are the name and the tooltip">
         <Row>
-          <RunPauseButton iconOnly running={running} onRunningChange={setRunning} />
+          <RunPauseButton iconOnly running={running} started={time > 0} onRunningChange={setRunning} />
           <RestartButton iconOnly onClick={restart} />
           <RestartButton onClick={restart} labels={{ restart: "Let go again" }} />
         </Row>

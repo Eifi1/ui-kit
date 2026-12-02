@@ -1435,7 +1435,9 @@ import { Equation, Tex, texNumber } from "@eifi1/ui-kit/math";
 
 The animation and the drawing beside such a formula need no peer and come from the main
 barrel: `useFrameLoop(running, (dt, now) => …)` with `RunPauseButton` and `RestartButton`,
-and `svgPoint` / `holdTouch` for a handle the reader drags.
+and `svgPoint` / `holdTouch` for a handle the reader drags. An animation that starts paused
+(under reduced motion) passes `started={t > 0}`, and the button offers Start before its first
+run rather than Run (0.68.1).
 
 ### Pasted and imported tables — `@eifi1/ui-kit/table-text`
 

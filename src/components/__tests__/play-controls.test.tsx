@@ -16,6 +16,17 @@ describe("RunPauseButton (0.68)", () => {
     expect(onRunningChange).toHaveBeenLastCalledWith(false);
   });
 
+  it("offers Start before the first run, Run only after it (0.68.1)", () => {
+    const onRunningChange = vi.fn();
+    const { rerender } = render(<RunPauseButton running={false} started={false} onRunningChange={onRunningChange} />);
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    expect(onRunningChange).toHaveBeenLastCalledWith(true);
+    rerender(<RunPauseButton running started={false} onRunningChange={onRunningChange} />);
+    expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument();
+    rerender(<RunPauseButton running={false} started onRunningChange={onRunningChange} />);
+    expect(screen.getByRole("button", { name: "Run" })).toBeInTheDocument();
+  });
+
   it("icon-only, its words are its name", () => {
     render(<RunPauseButton running iconOnly onRunningChange={() => {}} />);
     const button = screen.getByRole("button", { name: "Pause" });
@@ -26,10 +37,13 @@ describe("RunPauseButton (0.68)", () => {
     render(
       <UiKitProvider labels={UI_KIT_LABELS_DE_CH}>
         <RunPauseButton running={false} onRunningChange={() => {}} />
+        <RunPauseButton running={false} started={false} iconOnly onRunningChange={() => {}} />
         <RestartButton onClick={() => {}} />
       </UiKitProvider>,
     );
+    // Staunlabor's reviewed "Weiter" stays for going on; a first press is "Starten".
     expect(screen.getByRole("button", { name: "Weiter" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Starten" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Neu starten" })).toBeInTheDocument();
   });
 });
