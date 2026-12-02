@@ -41,6 +41,20 @@ describe("flagSubset", () => {
     for (const code of CURRENCY_FLAG_COUNTRIES) expect(css).toContain(`.fi-${code}{`);
   });
 
+  it("with inlineLimit names a larger flag by its file, for Vite to emit (0.68, Kurvenschmiede)", () => {
+    const split = flagSubset({
+      root: process.cwd(),
+      inlineLimit: 4096,
+      sheets: { "virtual:flags-split.css": { countries: ["ch", "es"] } },
+    });
+    const css = split.load!(split.resolveId!("virtual:flags-split.css")!)!;
+    // ch.svg is a few hundred bytes, es.svg 81 kB: one inline, one a path ending in the file.
+    expect(css).toMatch(/\.fi-ch\{background-image:url\("data:image\/svg\+xml;base64,/);
+    expect(css).toMatch(/\.fi-es\{background-image:url\("\/[^"]*\/flags\/4x3\/es\.svg"\)\}/);
+    // A real `vite build` of such a sheet emits es.svg as dist/assets/es-<hash>.svg and keeps
+    // the small flags inline: checked by hand on Vite 8.3.6 when this option landed.
+  });
+
   it("fails the build on an empty sheet or a country flag-icons has no flag for", () => {
     expect(() => load("virtual:flags-none.css")).toThrow(/empty box/);
     expect(() => load("virtual:flags-bad.css")).toThrow(/"zz"/);
