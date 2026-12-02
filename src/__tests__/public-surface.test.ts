@@ -448,7 +448,8 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.68 (+2, kit round C, the i18n bootstrap): `createAppLanguages`, an app's languages
   // decided once (all four apps), and `primeUiKitLabels`, the fallback's bundled kit
   // catalogue handed to the loader (Kurvenschmiede, Staunlabor).
-  ["@eifi1/ui-kit", barrel, 1079],
+  // 0.68 (+1, kit round B): `landingSessionOf`, the three apps' `useLandingSession` rule.
+  ["@eifi1/ui-kit", barrel, 1080],
   // 0.8.0 series-chart marks (+5 here and in the barrel): `anchoredBand`,
   // `visibleSeries`, `seriesLegendEntries`, `axisExtent`, `defaultZoomAxes`.
   // 0.15.4: `resolveTooltipPlacement` (+1 here and in the barrel).
@@ -592,7 +593,15 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.66 (+1, refactor audit 2026-11-22, API-5): `useAdminActionLog`, the log's query under its
   // own name; `useAdminActions` stays one minor, deprecated.
   // 0.67 (−1): `useAdminActions`, deprecated in 0.66 for `useAdminActionLog`.
-  ["@eifi1/ui-kit/accounts", accounts, 63],
+  // 0.68 (+10, kit round B, server-kit 0.34's billing layer 2): `useLandingSession`; billing's
+  // `accountBillingApi` and `useBillingSwitch`, `useBillingOverview`, `useBillingPlans`,
+  // `useBillingActions`, `useBillingPortal`, `useBillingCheckoutReturn`, `useAdminPlans`,
+  // `useAdminPlanChange`.
+  // 0.68 (+11, kit round B, the rest of server-kit 0.34's layer 2): `accountNotificationsApi`,
+  // `useNotificationSettings`, `useUpdateNotificationSettings`, `useUnsubscribe`;
+  // `accountLegalApi`, `useLegalChanges`, `useAdminLegalChanges`, `useLegalChangeSend`;
+  // `useDemoStart`; `accountTourProgress`, `useAccountTourProgress`.
+  ["@eifi1/ui-kit/accounts", accounts, 84],
   // 0.46.0: local-first phase 3 (docs/local-first-harmonization.md §2.3) — `createSyncDb`,
   // `SYNC_DB_STORES`, `createSyncEngine`, `DEFAULT_HOLD_CODES`, `DEFAULT_SYNC_BACKOFF_MS`,
   // `syncEngineFor`, `releaseSyncEngine`, `useSyncWorker`, `useSyncStatus`, `useSyncQuery` and the

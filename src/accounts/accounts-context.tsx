@@ -59,6 +59,29 @@ export const accountQueryKeys = {
   teamsMine: ["teams", "mine"] as const,
   /** Every team, for the admin (`GET /admin/teams`). */
   teamsAdmin: ["teams", "admin"] as const,
+  /** Billing (0.68, server-kit 0.34's billing layer 2): a landing invalidates it all. The
+   *  three apps' own keys, spelt as keksdose, Kurvenschmiede and kastlan spelt them, so an
+   *  app's own invalidation by `["billing"]` and its persister's deny list keep working.
+   *  Under their own root, as the feedback's: one account's subscription is never the
+   *  next one's, so the provider drops it when the account changes. */
+  billing: ["billing"] as const,
+  /** `GET /billing/status`: whether billing exists, and kastlan's standing beside it. */
+  billingStatus: ["billing", "status"] as const,
+  /** `GET /billing/overview`: the payer's own subscription. */
+  billingOverview: ["billing", "overview"] as const,
+  /** `GET /billing/plans`: the plans on sale, with kastlan's `current`. */
+  billingPlans: ["billing", "plans"] as const,
+  /** `GET /admin/plans` (0.68): the operator's catalogue, under the admin's root. */
+  adminPlans: ["accounts", "admin", "plans"] as const,
+  /** `GET /admin/legal-changes` (0.68): each change's mail, under the admin's root. */
+  adminLegalChanges: ["accounts", "admin", "legal-changes"] as const,
+  /** `GET /notifications/settings` (0.68, server-kit 0.34): the one resource the types
+   *  card, the quiet hours and keksdose's check-up read — the three apps' own key. */
+  notificationSettings: ["notifications", "settings"] as const,
+  /** `GET /legal/changes` (0.68): public, the same for every account, so the provider
+   *  keeps it — keksdose's key (Kurvenschmiede's was `["legal-changes"]`, kastlan's
+   *  `["meta", "legal-changes"]`). */
+  legalChanges: ["legal", "changes"] as const,
 };
 
 export interface AccountsProviderProps {
@@ -72,8 +95,9 @@ export interface AccountsProviderProps {
  *
  * When the account in the session changes — a sign-out, another tab, a sign-in as someone
  * else — it drops the kit's own queries (`accountQueryKeys.all`, and the feedback's
- * `accountQueryKeys.feedback` and the teams' `accountQueryKeys.teams`, roots of their own so an
- * app may persist them): what one account read
+ * `accountQueryKeys.feedback`, the teams' `accountQueryKeys.teams`, and since 0.68 the
+ * billing's and the notification settings', roots of their own so an app may persist them):
+ * what one account read
  * (its sessions, its passkeys, its pending address) is never shown to the next one in this
  * tab, Kurvenschmiede's F33. The app's own queries are its `onSessionEnded`'s to drop.
  */
@@ -90,6 +114,10 @@ export function AccountsProvider({ client, children }: AccountsProviderProps) {
       queryClient.removeQueries({ queryKey: accountQueryKeys.feedback });
       // The teams' own root (0.64): one account's teams are never the next one's.
       queryClient.removeQueries({ queryKey: accountQueryKeys.teams });
+      // 0.68: the subscription and the notification switches are the account's too. The
+      // legal changes are public and stay.
+      queryClient.removeQueries({ queryKey: accountQueryKeys.billing });
+      queryClient.removeQueries({ queryKey: accountQueryKeys.notificationSettings });
     });
   }, [client, queryClient]);
   return <AccountsContext.Provider value={client}>{children}</AccountsContext.Provider>;
