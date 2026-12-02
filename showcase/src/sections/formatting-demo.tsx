@@ -17,6 +17,8 @@ import {
   formatPowerOfTen,
   formatPercent,
   formatRelativeTime,
+  splitPowerOfTen,
+  superscriptNumber,
   toneTextClass,
   useKitFormat,
 } from "@eifi1/ui-kit";
@@ -58,6 +60,18 @@ const SPECIMENS: Specimen[] = [
   {
     expr: "formatPowerOfTen(v / 1e12)",
     run: (locale, v) => formatPowerOfTen(v === null ? null : v / 1e12, { locale }),
+  },
+  {
+    expr: "formatPowerOfTen(v / 1e12, { significant: 2 })",
+    run: (locale, v) => formatPowerOfTen(v === null ? null : v / 1e12, { locale, significant: 2 }),
+  },
+  {
+    expr: "splitPowerOfTen(v / 1e12, { significant: 2 }), in a layout of the app's own",
+    run: (locale, v) => {
+      if (v === null) return EMPTY_FORMATTED_VALUE;
+      const { mantissa, exponent } = splitPowerOfTen(v / 1e12, { significant: 2 });
+      return `${formatNumber(mantissa, { locale, significant: 2 })} · 10${superscriptNumber(exponent)}`;
+    },
   },
   {
     expr: 'formatNumber(-v, { signDisplay: "exceptZero" })',
