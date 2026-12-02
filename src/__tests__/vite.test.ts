@@ -9,6 +9,11 @@ import { CURRENCY_FLAG_COUNTRIES, firstWaveGuard, firstWaveProblems, flagSubset,
 /** `@eifi1/ui-kit/vite` (0.67, kit round A, A20). */
 
 describe("flagSubset", () => {
+  let dir: string | undefined;
+  afterEach(() => {
+    if (dir) rmSync(dir, { recursive: true, force: true });
+    dir = undefined;
+  });
   const plugin = flagSubset({
     root: process.cwd(),
     sheets: {
@@ -30,8 +35,28 @@ describe("flagSubset", () => {
     const css = load("virtual:flags-languages.css")!;
     expect(css.match(/\.fi-[a-z]{2}\{/g)).toEqual([".fi-ch{", ".fi-fr{", ".fi-gb{"]);
     expect(css).toContain(".fi{background-size:contain");
-    expect(css).toContain("data:image/svg+xml;base64,");
+    expect(css).toContain('.fi-ch{background-image:url("data:image/svg+xml,%3csvg%20');
     expect(load("virtual:flags-currencies.css")!).not.toContain(".fi{");
+  });
+
+  it("writes a flag as Vite writes an inlined SVG: the markup, minimally escaped (0.68.1)", () => {
+    const css = load("virtual:flags-languages.css")!;
+    // Not base64, which hides the markup's repetition from gzip (Kurvenschmiede measured its
+    // sheet 0.6–0.8 kB of gzip larger).
+    expect(css).not.toContain(";base64,");
+    const uri = /\.fi-ch\{background-image:url\("([^"]*)"\)\}/.exec(css)![1];
+    expect(uri).not.toMatch(/[\s<>#]/);
+    // Decoded, it is the file — whitespace between tags dropped, `"` written as `'`.
+    const file = readFileSync(join(process.cwd(), "node_modules/flag-icons/flags/4x3/ch.svg"), "utf8");
+    const decoded = decodeURIComponent(uri.slice("data:image/svg+xml,".length));
+    expect(decoded).toBe(file.trim().replaceAll(/>\s+</g, "><").replaceAll('"', "'").replaceAll(/\s+/g, " "));
+  });
+
+  it("leaves an SVG with text in it as base64, as Vite does", () => {
+    dir = mkdtempSync(join(tmpdir(), "flags-"));
+    writeFileSync(join(dir, "xx.svg"), '<svg xmlns="http://www.w3.org/2000/svg"><text>"it\'s"</text></svg>');
+    const text = flagSubset({ flagsDir: dir, sheets: { "virtual:t.css": { countries: ["xx"] } } });
+    expect(text.load!(text.resolveId!("virtual:t.css")!)).toContain('url("data:image/svg+xml;base64,');
   });
 
   it("the currency sheet holds every flag the kit's pickers draw", () => {
@@ -49,10 +74,21 @@ describe("flagSubset", () => {
     });
     const css = split.load!(split.resolveId!("virtual:flags-split.css")!)!;
     // ch.svg is a few hundred bytes, es.svg 81 kB: one inline, one a path ending in the file.
-    expect(css).toMatch(/\.fi-ch\{background-image:url\("data:image\/svg\+xml;base64,/);
+    expect(css).toMatch(/\.fi-ch\{background-image:url\("data:image\/svg\+xml,%3csvg/);
     expect(css).toMatch(/\.fi-es\{background-image:url\("\/[^"]*\/flags\/4x3\/es\.svg"\)\}/);
     // A real `vite build` of such a sheet emits es.svg as dist/assets/es-<hash>.svg and keeps
     // the small flags inline: checked by hand on Vite 8.3.6 when this option landed.
+  });
+
+  it("with inlineLimit: 0 names every flag by its file, leaving it to Vite's assetsInlineLimit", () => {
+    const files = flagSubset({
+      root: process.cwd(),
+      inlineLimit: 0,
+      sheets: { "virtual:f.css": { countries: ["ch"] } },
+    });
+    expect(files.load!(files.resolveId!("virtual:f.css")!)).toMatch(
+      /\.fi-ch\{background-image:url\("\/[^"]*\/ch\.svg"\)\}/,
+    );
   });
 
   it("fails the build on an empty sheet or a country flag-icons has no flag for", () => {

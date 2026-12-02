@@ -140,7 +140,10 @@ build: { rollupOptions: { output: { manualChunks: kitManualChunks() } } },
 
 A few flags are large (`es.svg` 81 kB, `mx.svg` 38 kB). `flagSubset({ inlineLimit: 4096, sheets })`
 (0.68) names a flag above the limit by its file, and Vite emits it as an asset of its own that the
-browser fetches only when that flag is drawn; the rest stay inline.
+browser fetches only when that flag is drawn; the rest stay inline. `inlineLimit: 0` names every
+flag by its file: Vite's `build.assetsInlineLimit` decides, as for any `url()` of a stylesheet. An
+inlined flag is written as Vite writes an SVG (0.68.1): the markup URL-encoded, not base64, which
+compresses worse.
 
 ## Wiring
 
