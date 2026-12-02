@@ -566,16 +566,10 @@ export const en: Dictionary = {
         "Plans and their limits, the subscription's standing with the trial's and the beta's dates, the read-only gate on lapse, and Paddle's webhooks: signatures checked, events normalised, one dispatch.",
     },
     "server-mail": {
-      title: "Mail",
+      title: "Mail & notifications",
       short: "Mail",
       blurb:
-        "Account mail: the words per language, one escaped layout, two transports that never raise — and the sample mails of the release, rendered. And the legal-change announcement: the list the in-app notice reads, and its mail to every account.",
-    },
-    "server-notifications": {
-      title: "Notifications",
-      short: "Notifications",
-      blurb:
-        "The app's notification types and each account's switches, the settings PATCH, who gets an inbox row, a push or a mail, quiet hours and the digest, the push payload and a push service's answer, and the signed one-click unsubscribe token.",
+        "Account mail: the words per language, one escaped layout, two transports that never raise — and the sample mails of the release, rendered. And the legal-change announcement: the list the in-app notice reads, and its mail to every account. The app's notification types and each account's switches, the settings PATCH, who gets an inbox row, a push or a mail, quiet hours and the digest, the push payload and a push service's answer, and the signed one-click unsubscribe token.",
     },
     "server-feedback": {
       title: "Feedback & uploads",
@@ -1311,8 +1305,6 @@ export const en: Dictionary = {
       "send mail through Resend",
       "log mail in development",
       "reply-to support address",
-    ],
-    "server-notifications": [
       "register the app's notification types",
       "notification settings endpoint",
       "who gets a push or a mail",

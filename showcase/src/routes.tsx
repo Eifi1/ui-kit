@@ -2346,25 +2346,17 @@ export const GROUPS: ShowcaseGroup[] = [
         icon: CreditCard,
         serverModules: ["billing"],
       }),
+      // Mail and notifications on one page (0.68): the Server kit group stays at ten pages,
+      // the phone's row of page pills. `notifications` (server-kit 0.9, docs/
+      // notifications-harmonization.md §4.1) is the server half of the kit's Notifications page.
       serverPage({
         slug: "server-mail",
-        title: "Mail",
+        title: "Mail & notifications",
         short: "Mail",
         blurb:
-          "Account mail: the words per language, one escaped layout, two transports that never raise — and the sample mails of the release, rendered. And the legal-change announcement: the list the in-app notice reads, and its mail to every account.",
+          "Account mail: the words per language, one escaped layout, two transports that never raise — and the sample mails of the release, rendered. And the legal-change announcement: the list the in-app notice reads, and its mail to every account. The app's notification types and each account's switches, the settings PATCH, who gets an inbox row, a push or a mail, quiet hours and the digest, the push payload and a push service's answer, and the signed one-click unsubscribe token.",
         icon: Mail,
-        serverModules: ["mail", "legal"],
-      }),
-      // server-kit 0.9 (docs/notifications-harmonization.md §4.1): the server half of the
-      // kit's Notifications page.
-      serverPage({
-        slug: "server-notifications",
-        title: "Notifications",
-        short: "Notifications",
-        blurb:
-          "The app's notification types and each account's switches, the settings PATCH, who gets an inbox row, a push or a mail, quiet hours and the digest, the push payload and a push service's answer, and the signed one-click unsubscribe token.",
-        icon: Bell,
-        serverModules: ["notifications", "notifications.router"],
+        serverModules: ["mail", "legal", "notifications", "notifications.router"],
       }),
       serverPage({
         slug: "server-feedback",

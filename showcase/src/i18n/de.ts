@@ -569,16 +569,10 @@ export const de: Dictionary = {
         "Tarife und ihre Limits, der Stand des Abonnements mit den Daten der Testphase und der Beta, die Nur-Lesen-Sperre bei Ablauf und die Webhooks von Paddle: Signaturen geprüft, Ereignisse vereinheitlicht, ein Dispatch.",
     },
     "server-mail": {
-      title: "E-Mail",
+      title: "E-Mail & Benachrichtigungen",
       short: "E-Mail",
       blurb:
-        "E-Mails zum Konto: die Texte pro Sprache, ein einziges Layout, das jeden Wert escapt, zwei Transporte, die nie eine Ausnahme werfen — und die Beispiel-E-Mails des Releases, gerendert. Dazu die Ankündigung einer Rechtsänderung: die Liste, die der Hinweis in der App liest, und ihre E-Mail an jedes Konto.",
-    },
-    "server-notifications": {
-      title: "Benachrichtigungen",
-      short: "Benachrichtigungen",
-      blurb:
-        "Die Benachrichtigungsarten der App und die Schalter jedes Kontos, der PATCH der Einstellungen, wer einen Eintrag im Posteingang, einen Push oder eine E-Mail bekommt, Ruhezeiten und die Zusammenfassung, die Push-Nutzlast und die Antwort eines Push-Dienstes, und das signierte Token zum Abmelden mit einem Klick.",
+        "E-Mails zum Konto: die Texte pro Sprache, ein einziges Layout, das jeden Wert escapt, zwei Transporte, die nie eine Ausnahme werfen — und die Beispiel-E-Mails des Releases, gerendert. Dazu die Ankündigung einer Rechtsänderung: die Liste, die der Hinweis in der App liest, und ihre E-Mail an jedes Konto. Die Benachrichtigungsarten der App und die Schalter jedes Kontos, der PATCH der Einstellungen, wer einen Eintrag im Posteingang, einen Push oder eine E-Mail bekommt, Ruhezeiten und die Zusammenfassung, die Push-Nutzlast und die Antwort eines Push-Dienstes, und das signierte Token zum Abmelden mit einem Klick.",
     },
     "server-feedback": {
       title: "Feedback & Uploads",
@@ -1333,8 +1327,6 @@ export const de: Dictionary = {
       "E-Mail über Resend senden",
       "E-Mails in der Entwicklung protokollieren",
       "Support-Adresse als Antwortadresse",
-    ],
-    "server-notifications": [
       "Benachrichtigungsarten der App registrieren",
       "Endpunkt für Benachrichtigungseinstellungen",
       "wer einen Push oder eine E-Mail bekommt",

@@ -560,16 +560,10 @@ export const es: Dictionary = {
         "Los planes y sus límites, la situación de la suscripción con las fechas de la prueba y de la beta, el bloqueo de solo lectura al vencer, y los webhooks de Paddle: firmas comprobadas, eventos normalizados, un solo dispatch.",
     },
     "server-mail": {
-      title: "Correo",
+      title: "Correo y Notificaciones",
       short: "Correo",
       blurb:
-        "El correo de la cuenta: los textos por idioma, una sola plantilla que escapa cada valor, dos transportes que nunca lanzan excepciones — y los correos de ejemplo de la versión, renderizados. Y el anuncio de un cambio legal: la lista que lee el aviso en la app y su correo a cada cuenta.",
-    },
-    "server-notifications": {
-      title: "Notificaciones",
-      short: "Notificaciones",
-      blurb:
-        "Los tipos de notificación de la app y los interruptores de cada cuenta, el PATCH de los ajustes, quién recibe una entrada en la bandeja, un push o un correo, las horas de silencio y el resumen, la carga del push y la respuesta de un servicio push, y el token firmado para darse de baja con un clic.",
+        "El correo de la cuenta: los textos por idioma, una sola plantilla que escapa cada valor, dos transportes que nunca lanzan excepciones — y los correos de ejemplo de la versión, renderizados. Y el anuncio de un cambio legal: la lista que lee el aviso en la app y su correo a cada cuenta. Los tipos de notificación de la app y los interruptores de cada cuenta, el PATCH de los ajustes, quién recibe una entrada en la bandeja, un push o un correo, las horas de silencio y el resumen, la carga del push y la respuesta de un servicio push, y el token firmado para darse de baja con un clic.",
     },
     "server-feedback": {
       title: "Comentarios y subidas",
@@ -1324,8 +1318,6 @@ export const es: Dictionary = {
       "enviar correo con Resend",
       "registrar el correo en desarrollo",
       "dirección de respuesta del soporte",
-    ],
-    "server-notifications": [
       "registrar los tipos de notificación de la app",
       "endpoint de ajustes de notificaciones",
       "quién recibe un push o un correo",

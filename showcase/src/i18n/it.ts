@@ -557,16 +557,10 @@ export const it: Dictionary = {
         "I piani e i loro limiti, la posizione dell’abbonamento con le date della prova e della beta, il blocco di sola lettura alla scadenza, e i webhook di Paddle: firme verificate, eventi normalizzati, un solo dispatch.",
     },
     "server-mail": {
-      title: "Email",
+      title: "Email e Notifiche",
       short: "Email",
       blurb:
-        "Le email dell’account: i testi per lingua, un unico layout che fa l’escape di ogni valore, due trasporti che non sollevano mai eccezioni — e le email di esempio della release, renderizzate. E l’annuncio di una modifica legale: l’elenco che legge l’avviso nell’app e la sua email a ogni account.",
-    },
-    "server-notifications": {
-      title: "Notifiche",
-      short: "Notifiche",
-      blurb:
-        "I tipi di notifica dell’app e gli interruttori di ogni account, il PATCH delle impostazioni, chi riceve una voce nella posta in arrivo, un push o un’e-mail, le ore di silenzio e il riepilogo, il payload del push e la risposta di un servizio push, e il token firmato per la disiscrizione con un clic.",
+        "Le email dell’account: i testi per lingua, un unico layout che fa l’escape di ogni valore, due trasporti che non sollevano mai eccezioni — e le email di esempio della release, renderizzate. E l’annuncio di una modifica legale: l’elenco che legge l’avviso nell’app e la sua email a ogni account. I tipi di notifica dell’app e gli interruttori di ogni account, il PATCH delle impostazioni, chi riceve una voce nella posta in arrivo, un push o un’e-mail, le ore di silenzio e il riepilogo, il payload del push e la risposta di un servizio push, e il token firmato per la disiscrizione con un clic.",
     },
     "server-feedback": {
       title: "Feedback e upload",
@@ -1327,8 +1321,6 @@ export const it: Dictionary = {
       "inviare email tramite Resend",
       "registrare le email in sviluppo",
       "indirizzo di risposta del supporto",
-    ],
-    "server-notifications": [
       "registrare i tipi di notifica dell’app",
       "endpoint delle impostazioni di notifica",
       "chi riceve un push o un’e-mail",

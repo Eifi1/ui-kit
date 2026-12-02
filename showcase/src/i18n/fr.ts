@@ -563,16 +563,10 @@ export const fr: Dictionary = {
         "Les formules et leurs limites, la situation de l’abonnement avec les dates de l’essai et de la bêta, le verrou de lecture seule à l’expiration, et les webhooks de Paddle\u00a0: signatures vérifiées, événements normalisés, un seul dispatch.",
     },
     "server-mail": {
-      title: "E-mails",
+      title: "E-mails et Notifications",
       short: "E-mails",
       blurb:
-        "Les e-mails du compte\u00a0: les textes par langue, une seule mise en page qui échappe chaque valeur, deux transports qui ne lèvent jamais d’exception — et les e-mails d’exemple de la version, rendus. Et l’annonce d’un changement juridique\u00a0: la liste que lit l’avis dans l’app, et son e-mail à chaque compte.",
-    },
-    "server-notifications": {
-      title: "Notifications",
-      short: "Notifications",
-      blurb:
-        "Les types de notification de l’app et les interrupteurs de chaque compte, le PATCH des réglages, qui reçoit une entrée dans la boîte de réception, un push ou un e-mail, les heures calmes et le résumé, la charge utile du push et la réponse d’un service push, et le jeton signé de désabonnement en un clic.",
+        "Les e-mails du compte : les textes par langue, une seule mise en page qui échappe chaque valeur, deux transports qui ne lèvent jamais d’exception — et les e-mails d’exemple de la version, rendus. Et l’annonce d’un changement juridique : la liste que lit l’avis dans l’app, et son e-mail à chaque compte. Les types de notification de l’app et les interrupteurs de chaque compte, le PATCH des réglages, qui reçoit une entrée dans la boîte de réception, un push ou un e-mail, les heures calmes et le résumé, la charge utile du push et la réponse d’un service push, et le jeton signé de désabonnement en un clic.",
     },
     "server-feedback": {
       title: "Retours et téléversements",
@@ -1333,8 +1327,6 @@ export const fr: Dictionary = {
       "envoyer des e-mails via Resend",
       "journaliser les e-mails en développement",
       "adresse de réponse du support",
-    ],
-    "server-notifications": [
       "enregistrer les types de notification de l’app",
       "point d’accès des réglages de notification",
       "qui reçoit un push ou un e-mail",

@@ -1156,8 +1156,6 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "legal · Models",
     "legal · Enums",
     "legal · Constants",
-  ],
-  "server-notifications": [
     "notifications · Functions",
     "notifications · Classes",
     "notifications · Models",
@@ -1669,9 +1667,6 @@ export const PAGE_SECTIONS: Readonly<Record<string, readonly string[]>> = {
     "ServerModules",
   ],
   "server-mail": [
-    "ServerModules",
-  ],
-  "server-notifications": [
     "ServerModules",
   ],
   "server-feedback": [

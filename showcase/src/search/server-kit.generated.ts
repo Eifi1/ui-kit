@@ -859,7 +859,7 @@ export const SERVER_KIT_MODULES: readonly ServerKitSearchModule[] = [
     ],
   },
   {
-    page: "server-notifications",
+    page: "server-mail",
     module: "notifications",
     summary: "Notifications, as code (``docs/notifications-harmonization.md`` §4.1 in ``Eifi1/ui-kit``).",
     members: [
@@ -965,7 +965,7 @@ export const SERVER_KIT_MODULES: readonly ServerKitSearchModule[] = [
     ],
   },
   {
-    page: "server-notifications",
+    page: "server-mail",
     module: "notifications.router",
     summary: "The inbox's routes and the queue's jobs route (§10.1 rule 5, §10.4 rule 4; 0.16).",
     members: [

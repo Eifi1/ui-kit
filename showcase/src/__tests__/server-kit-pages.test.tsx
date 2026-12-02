@@ -15,15 +15,7 @@ import { MOUNT_TIMEOUT_MS, renderShowcase, useShowcaseEnvironment } from "./show
 // two kit pages are there for the frame's "Server side" line (TST-8: this file loaded all
 // 250-odd sections for them).
 useShowcaseEnvironment({
-  pages: [
-    "server-settings",
-    "server-auth",
-    "server-mail",
-    "server-feedback",
-    "server-notifications",
-    "settings",
-    "tokens",
-  ],
+  pages: ["server-settings", "server-auth", "server-mail", "server-feedback", "settings", "tokens"],
 });
 
 const api = SERVER_KIT_API;
@@ -133,9 +125,9 @@ describe("a module page", () => {
   );
 
   it(
-    "gives notifications a page of its own, linked to both contract sections",
+    "puts notifications on the mail page, linked to both contract sections",
     () => {
-      renderShowcase("/server-notifications");
+      renderShowcase("/server-mail");
       const mod = findModule(api, "notifications")!;
       expect(screen.getByRole("heading", { name: mod.name, level: 2 })).toHaveAttribute("id", "notifications");
       const [shapes, kitPart] = mod.contract!.links;
@@ -153,7 +145,7 @@ describe("a module page", () => {
       const kitLinks = within(main).getAllByRole("link", { name: "Notifications" });
       expect(kitLinks.length).toBeGreaterThan(0);
       for (const link of kitLinks) expect(link).toHaveAttribute("href", "/notifications");
-      expectLinksLand("server-notifications");
+      expectLinksLand("server-mail");
     },
     MOUNT_TIMEOUT_MS,
   );

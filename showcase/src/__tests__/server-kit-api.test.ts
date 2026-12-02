@@ -73,7 +73,7 @@ describe("cross-links", () => {
     expect(serverModulesFor("notifications")).toEqual(["notifications", "notifications.router"]);
     expect(serverModulesFor("feedback-compose")).toEqual(expect.arrayContaining(["feedback", "feedback.router"]));
     expect(serverPageOf("feedback.router")).toBe("server-feedback");
-    expect(serverPageOf("notifications")).toBe("server-notifications");
+    expect(serverPageOf("notifications")).toBe("server-mail");
     // server-kit 0.26: the object store an app keeps the attachment field's files in.
     expect(serverPageOf("objects")).toBe("server-feedback");
     // server-kit 0.32: the opt-in teams on the User admin page.
