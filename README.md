@@ -670,7 +670,7 @@ columns, strings and permissions (see the note at the top of `src/feedback/feedb
 
 <!-- BEGIN GENERATED: exports — node scripts/gen-export-inventory.mjs -->
 
-**2396 names from 411 modules** in the main barrel — 1080 values and 1316 types — and 452 more in 20 standalone entries. _Italic_ is a type-only export.
+**2396 names from 411 modules** in the main barrel — 1080 values and 1316 types — and 461 more in 20 standalone entries. _Italic_ is a type-only export.
 
 Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 `node scripts/gen-export-inventory.mjs`; the counts are pinned by
@@ -695,7 +695,7 @@ Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 | `@eifi1/ui-kit/testing/react` | 3 |
 | `@eifi1/ui-kit/rhf` | 52 |
 | `@eifi1/ui-kit/offline` | 42 |
-| `@eifi1/ui-kit/accounts` | 192 |
+| `@eifi1/ui-kit/accounts` | 201 |
 | `@eifi1/ui-kit/sync` | 39 |
 | `@eifi1/ui-kit/sync/testing` | 3 |
 | `@eifi1/ui-kit/push-worker` | 10 |
@@ -1320,6 +1320,8 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `accounts/account-legal-hooks` | `useAdminLegalChanges`, `useLegalChanges`, `useLegalChangeSend` |
 | `accounts/account-demo` | `useDemoStart`, _`DemoStartOptions`_ |
 | `accounts/account-tours` | `accountTourProgress`, `useAccountTourProgress`, _`AccountTourProgress`_, _`AccountTourProgressOptions`_ |
+| `accounts/account-name-prompt` | `AccountCompleteNamePrompt`, _`AccountCompleteNamePromptProps`_ |
+| `accounts/account-shell` | `useAccountAppearancePicks`, `useAccountLanguageSave`, `useAccountLocale`, `useAccountZoneReport`, _`AccountAppearancePicksOptions`_, _`AccountAppearanceStores`_, _`AccountLanguageSave`_ |
 
 ### @eifi1/ui-kit/sync (standalone)
 
