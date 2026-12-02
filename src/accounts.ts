@@ -188,3 +188,29 @@ export { AccountTeamsPage, AccountTeamsSection } from "./accounts/account-teams"
 export type { AccountTeamsPageProps, AccountTeamsSectionProps } from "./accounts/account-teams";
 export { DEFAULT_ACCOUNT_TEAMS_LABELS } from "./accounts/account-teams-labels";
 export type { AccountTeamRefusalLabels, AccountTeamsLabels } from "./accounts/account-teams-labels";
+// 0.68 (kit round B): the client half of server-kit 0.34's layer-2 routes and the account
+// wired into the shell. TanStack Query hooks, so here and not in the barrel; each part's
+// routes in a module of its own, on the client's `http`, so `createAccountsClient` stays
+// what it was and an app that draws no billing loads none.
+export { useLandingSession } from "./accounts/account-session";
+export { accountBillingApi } from "./accounts/account-billing-api";
+export type {
+  AccountAdminPlan,
+  AccountBillingApi,
+  AccountBillingPaths,
+  AccountBillingPlan,
+  AccountBillingStatus,
+  AccountPlanGrant,
+  AccountProviderPage,
+} from "./accounts/account-billing-api";
+export {
+  useAdminPlanChange,
+  useAdminPlans,
+  useBillingActions,
+  useBillingCheckoutReturn,
+  useBillingOverview,
+  useBillingPlans,
+  useBillingPortal,
+  useBillingSwitch,
+} from "./accounts/account-billing-hooks";
+export type { BillingCheckoutOptions, BillingQueryOptions, BillingSwitch } from "./accounts/account-billing-hooks";
