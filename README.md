@@ -77,6 +77,8 @@ when it chooses. To work on the design system and an app together, use
 | `dexie` | peer, `^4`, **optional** | The sync engine's device copy, in `@eifi1/ui-kit/sync` only (0.46); `/offline` loads without it. |
 | `@testing-library/react` | peer, `>=16`, **optional** | `rowMenuAction` in `@eifi1/ui-kit/testing/react` only (0.50), for an app's own tests; `@eifi1/ui-kit/testing` stays pure. |
 | `katex` | peer, `>=0.19`, **optional** | `Tex` and `Equation` in `@eifi1/ui-kit/math` only (0.68); the main barrel does not import it. Its stylesheet is yours to load beside the pages that draw formulas: `import "katex/dist/katex.min.css"`. |
+| `i18next` | peer, `>=25`, **optional** | Only `@eifi1/ui-kit/i18next` (0.68, the i18n bootstrap) names it, for its types: the instance is the app's. `createAppLanguages` in the main barrel needs no i18n library. |
+| `react-i18next` | peer, `>=15`, **optional** | `@eifi1/ui-kit/i18next` only: its hooks read the instance a tree renders under through `useTranslation`, so a test's own `I18nextProvider` instance is the one they see. |
 | `clsx`, `tailwind-merge`, `zustand` | dependency | Small, imported directly, and the kit owns the version. Add `zustand` to Vite's `dedupe` (below) — the appearance stores are singletons. |
 | `flag-icons` | **nothing — you supply the stylesheet** | See below. |
 
@@ -1601,6 +1603,57 @@ keeps the previous language's catalogue through a switch until the next one is i
 Italian and Spanish `many`) from each `key_other`, so a catalogue written with English's
 `_one`/`_other` never falls back to another language for a million. `languageOptions` feeds `LanguageMenu` (which draws `fi fi-<country>` — the app loads
 the flag CSS) and `LanguageSetting` (a native select: names only).
+
+### The i18n bootstrap
+
+The start every app wrote around the registry, once (0.68). Its framework-free half is in the
+main barrel: `createAppLanguages({ offered, storageKey, fallback?, legacyKeys? })` decides an
+app's languages once and answers `resolve(...tags)`, `tagOf(code)`, `options` (the switchers'
+rows), `stored()` / `remember(code)` / `forget()` (this device's pick, through the guarded
+storage helpers; an old spelling such as `de` is written back as `de-CH`, a legacy key moved
+over once), `start({ account, browser })` (H5's order, with the source that decided it) and
+`syncHtmlLang(code)`.
+
+The i18next half is its own entry, `@eifi1/ui-kit/i18next`, with i18next and react-i18next
+optional peers of it alone:
+
+```tsx
+import i18n from "i18next";
+import { createAppLanguages } from "@eifi1/ui-kit";
+import { createI18nextBootstrap } from "@eifi1/ui-kit/i18next";
+import { uiKitLabelsDeCh } from "@eifi1/ui-kit/i18n/de-CH";
+import deCH from "./locales/de-CH.json";
+
+export const languages = createAppLanguages({ offered: ["de-CH", "en", "fr", "it"], storageKey: "myapp-lang" });
+const FETCHED = import.meta.glob<{ default: Record<string, unknown> }>(["./locales/*.json", "!./locales/de-CH.json"]);
+
+export const { init, changeLanguage, followAccount, useLanguage, useLocale, useKitLabels, usePickLanguage } =
+  createI18nextBootstrap({
+    i18n,
+    languages,
+    bundled: deCH, // the fallback, compiled in; leave out to fetch it like the others
+    load: (code) => FETCHED[`./locales/${code}.json`]?.().then((m) => m.default),
+    kitLabels: uiKitLabelsDeCh(), // the kit's fallback words, compiled in (primeUiKitLabels)
+    account: () => useAuth.getState().user?.locale,
+  });
+
+await init(); // before the first render
+<UiKitProvider labels={useKitLabels()} locale={useLocale()}>…</UiKitProvider>
+const pick = usePickLanguage({ account: user ? (user.locale ?? null) : undefined, save, isDemo });
+```
+
+A switch fetches the app's catalogue and the kit's together, then changes the language;
+`<html lang>` follows i18next's `languageChanged`; every catalogue is registered through
+`withAllPlurals`. `init` starts in the fallback when the reader's language cannot be fetched.
+Without `load`, an i18next backend plugin loads the catalogues (`i18n.loadLanguages` before
+the switch). `parts` and `withWords(part, import(page))` fetch words only some pages use with
+those pages; a part asked for during a switch holds it until the part is in. `followAccount`
+applies the account's language where the device has no pick; `changeLanguage(code)` shows a
+language without choosing it (`{ remember: true }` for a reader's pick without an account);
+`usePickLanguage` remembers it and saves it to a signed-in, non-demo account. Creating the
+bootstrap joins the device settings: a reset forgets the pick and shows what a new device
+starts in. The hooks read the instance the tree renders under (`useTranslation`), so a test's
+own `I18nextProvider` instance is the one they see.
 
 ### The worked example
 

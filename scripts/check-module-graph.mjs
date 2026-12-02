@@ -124,6 +124,20 @@ for (const name of catalogues) {
     fail(`${PUSH_WORKER} reaches ${extra.join(", ")} — only notifications/push-worker.js may come with it`);
 }
 
+// The i18n bootstrap's i18next half (0.68) stays behind `@eifi1/ui-kit/i18next`, in what the
+// build emits as well as in the sources (packaging-contract.test.ts): the barrel's runtime
+// closure reaches neither peer, and the entry keeps react-i18next's import — the one package
+// it loads; i18next itself is named for types only, gone from the .js.
+{
+  const I18NEXT_PEERS = ["i18next", "react-i18next"];
+  const { packages: fromBarrel } = closure("dist/index.js");
+  const leaked = I18NEXT_PEERS.filter((peer) => fromBarrel.has(peer));
+  if (leaked.length) fail(`dist/index.js reaches ${leaked.join(", ")} — only @eifi1/ui-kit/i18next may`);
+  if (!closure("dist/i18next.js").packages.has("react-i18next")) {
+    fail("dist/i18next.js no longer imports react-i18next itself — the build bundled it");
+  }
+}
+
 // No runtime import cycle among the modules: static imports only, since a type import is
 // gone from the .js and a dynamic `import()` runs after its importer has loaded. The pay
 // page and the bin are bundles of their own.

@@ -19,7 +19,7 @@ are in [archive/i18n-history.md](archive/i18n-history.md).
 | | H2 language registry | ui-kit 0.19 (`KIT_LANGUAGES`, `resolveLanguage`, `loadUiKitLabels`, `formatLocaleOf`, `languageOptions`); 0.20 (`useUiKitLabels`, `peekUiKitLabels`) | refactor audit DOC-2 (the barrel, not an `i18n/languages` subpath) |
 | | H3 German is `de-CH` | app-side; the kit reads every German as `de-CH` (0.19, `resolveLanguage`) | |
 | | H4 register | ui-kit 0.18 (de-CH formal), 0.18.1 (es, it); the rest app-side | |
-| | H5 detection and persistence | ui-kit 0.19 (`resolveLanguage`'s order), 0.31 (`useAccountLanguage`); server-kit 0.5 (`canonical_locale`) | settings §6.2 (detection never writes the device's choice) |
+| | H5 detection and persistence | ui-kit 0.19 (`resolveLanguage`'s order), 0.31 (`useAccountLanguage`); server-kit 0.5 (`canonical_locale`); ui-kit 0.68 (the bootstrap: `createAppLanguages` in the barrel, `createI18nextBootstrap` in `@eifi1/ui-kit/i18next`) | settings §6.2 (detection never writes the device's choice) |
 | | H6 formatting locale | ui-kit 0.19 (`formatLocaleOf`) | |
 | | H7 server text | server-kit 0.3 (`mail.pick`); ui-kit 0.22 (`LanguageSelect`), 0.29 (`InvitationsPanel`'s `locale`) | |
 | | H8 catalogue checks | ui-kit 0.5 (`missingKitLabels`), 0.19 (`kitLabelStrings`), 0.20 (`withAllPlurals`) | |
@@ -135,7 +135,10 @@ device → the account's language (read back on sign-in) → the browser → the
 account on its own). The account keeps `locale`, every request still sends
 `Accept-Language`, and a signed-out visitor can switch (`AuthLayout` has a
 `LanguageMenu` slot). `<html lang>` follows the language (`formatLocaleOf`). Storage key
-`<app>-lang`.
+`<app>-lang`. Since ui-kit 0.68 the whole start is a kit part (kit round C): `createAppLanguages`
+(the offered codes, the fallback, the device's pick, the order, `<html lang>`) and, on i18next,
+`createI18nextBootstrap` (catalogues fetched before the switch, the kit's beside the app's, the
+account followed, the device reset, the pick saved to the account).
 
 **H6 — Formatting locale: per language (decided).** Each language formats like its
 home: `de-CH`, `en-GB` (British, like the spelling), `es-ES`, `fr-FR`, `it-IT`,

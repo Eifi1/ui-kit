@@ -54,7 +54,11 @@ src/
   offline/ sync/      local-first: the persisted query cache (@eifi1/ui-kit/offline) and
                       the sync engine (@eifi1/ui-kit/sync, dexie an optional peer)
   i18n/               UiKitProvider, the label tree, the language registry; locales/ holds
-                      the seven catalogues (one subpath each: @eifi1/ui-kit/i18n/<code>)
+                      the seven catalogues (one subpath each: @eifi1/ui-kit/i18n/<code>);
+                      app-languages.ts, an app's languages decided once (createAppLanguages)
+  i18next.ts  i18next/
+                      the i18n bootstrap on i18next (@eifi1/ui-kit/i18next, standalone;
+                      i18next and react-i18next optional peers of it alone)
   auth/ account/ admin/ settings/ billing/ landing/ demo/
                       the harmonised app areas, one per contract in docs/: sign-in,
                       the account's own settings, user admin, the settings page, plans,

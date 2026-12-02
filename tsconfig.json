@@ -35,6 +35,7 @@
       "@eifi1/ui-kit/table-text": ["./src/table-text.ts"],
       "@eifi1/ui-kit/testing": ["./src/testing/index.ts"],
       "@eifi1/ui-kit/math": ["./src/math.ts"],
+      "@eifi1/ui-kit/i18next": ["./src/i18next.ts"],
       "@eifi1/ui-kit/i18n/*": ["./src/i18n/locales/*.ts"]
     }
   },

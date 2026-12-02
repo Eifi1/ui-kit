@@ -477,6 +477,45 @@ describe("@eifi1/ui-kit/vite reaches Node's built-ins only, and nothing else doe
   });
 });
 
+/**
+ * 0.68 (kit round C, the i18n bootstrap): i18next and react-i18next are optional peers of
+ * `@eifi1/ui-kit/i18next` alone — the same rule as react-hook-form's. All four apps run both,
+ * but an app on another library installs neither; the bootstrap's framework-free half
+ * (`createAppLanguages`, in the barrel) reaches no i18next at all.
+ */
+describe("i18next and react-i18next stay behind @eifi1/ui-kit/i18next", () => {
+  const PEERS = ["i18next", "react-i18next"];
+
+  it.each(PEERS)("%s is imported by the i18next entry's modules and nowhere else", (peer) => {
+    const importers = importedPackages().get(peer) ?? [];
+    // Not vacuous: the bootstrap itself must be seen importing it.
+    expect(importers).toContain("src/i18next/bootstrap.ts");
+    const outside = importers.filter((file) => !/^src\/i18next(\.ts|\/)/.test(file));
+    expect(outside, `${peer} imported outside src/i18next*`).toEqual([]);
+  });
+
+  it.each(PEERS)("%s is an optional peer, and a devDependency for this repo's own tests", (peer) => {
+    expect(pkg.peerDependencies[peer]).toBeDefined();
+    expect(pkg.peerDependenciesMeta?.[peer]?.optional).toBe(true);
+    expect(pkg.devDependencies[peer]).toBeDefined();
+    expect(pkg.dependencies[peer]).toBeUndefined();
+  });
+
+  it("neither is reached from the main barrel, however deep the re-export; /i18next reaches both", () => {
+    const fromBarrel = packagesReachedFrom("src/index.ts");
+    for (const peer of PEERS) expect(fromBarrel).not.toContain(peer);
+    const fromEntry = packagesReachedFrom("src/i18next.ts");
+    for (const peer of PEERS) expect(fromEntry).toContain(peer);
+    // The half in the barrel is i18next-free, types included.
+    const core = packagesReachedFrom("src/i18n/app-languages.ts");
+    for (const peer of PEERS) expect(core).not.toContain(peer);
+  });
+
+  it("is an exports entry", () => {
+    expect(pkg.exports["./i18next"]).toEqual({ types: "./dist/i18next.d.ts", import: "./dist/i18next.js" });
+  });
+});
+
 describe("@eifi1/ui-kit/testing is pure (0.33)", () => {
   // The guard an app runs from its own test suite (docs/colour-roles-harmonization.md
   // §8.3): browser-safe like the rest of the kit, so it runs under jsdom or node alike.

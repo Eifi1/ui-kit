@@ -72,6 +72,8 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "Completeness per language",
     "One DEFAULT_*_LABELS per namespace",
     "The key tree",
+    "createAppLanguages — an app's languages, decided once",
+    "createI18nextBootstrap — the start on i18next",
     "TranslationReviewPanel — one locale at a time",
     "ReviewStatusChip — the vocabulary",
     "TranslationProgress — one locale's bar and legend",
@@ -1280,6 +1282,7 @@ export const PAGE_SECTIONS: Readonly<Record<string, readonly string[]>> = {
   ],
   "localisation": [
     "Localisation",
+    "AppLanguagesDemo",
     "TranslationReviewDemo",
     "TranslationReview025Demo",
   ],

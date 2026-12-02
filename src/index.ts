@@ -317,6 +317,11 @@ export * from "./i18n/languages";
 // forms of an app's word a kit part picks from by count (0.33.1, `PlanColumnUsage.label`).
 export { withAllPlurals } from "./i18n/plurals";
 export type { PluralForms } from "./i18n/plurals";
+// An app's languages decided once — offered, fallback, the device's pick, the start order,
+// `<html lang>` (0.68, the i18n bootstrap's framework-free half; i18next's is
+// `@eifi1/ui-kit/i18next`).
+export { createAppLanguages } from "./i18n/app-languages";
+export type { AppLanguages, AppLanguagesOptions, StartLanguage } from "./i18n/app-languages";
 
 // ── components ───────────────────────────────────────────────────────────────
 // The kit's core controls, one module each since 0.34 (MOD-2, refactor audit 2026-10):
