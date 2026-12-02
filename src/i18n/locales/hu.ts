@@ -2420,6 +2420,12 @@ export function uiKitLabelsHu(numberLocale = "hu-HU"): UiKitLabels {
     leaveGuard: {
       confirm: "Elveti a nem mentett módosításokat?",
     },
+    // 0.68: the undo journal (keksdose's, kit round B) — its failure toasts; the buttons are
+    // `toast.undo` and `toast.redo`.
+    undoJournal: {
+      undoFailed: "A visszavonás nem sikerült – semmi sem állt vissza.",
+      redoFailed: "Az újra végrehajtás nem sikerült.",
+    },
   };
 }
 

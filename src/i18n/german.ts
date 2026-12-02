@@ -2500,5 +2500,11 @@ export function germanLabels(numberLocale: string): UiKitLabels {
     leaveGuard: {
       confirm: "Nicht gespeicherte Änderungen verwerfen?",
     },
+    // 0.68: the undo journal (keksdose's, kit round B) — its failure toasts; the buttons are
+    // `toast.undo` and `toast.redo`.
+    undoJournal: {
+      undoFailed: "Rückgängig machen hat nicht geklappt – es wurde nichts zurückgesetzt.",
+      redoFailed: "Wiederholen hat nicht geklappt.",
+    },
   };
 }

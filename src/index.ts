@@ -1419,3 +1419,15 @@ export {
   DEFAULT_LEAVE_GUARD_LABELS,
 } from "./hooks/use-leave-guard";
 export type { LeaveGuardOptions, LeaveGuardLabels } from "./hooks/use-leave-guard";
+// The undo/redo journal: one entry per action, the handler per kind, the toast that
+// offers the opposite step, and Mod+Z / Mod+Shift+Z (keksdose's shared/undo, #184).
+export { createUndoJournal, useUndoRedo, DEFAULT_UNDO_JOURNAL_LABELS } from "./hooks/use-undo-journal";
+export type {
+  UndoCommand,
+  UndoEntry,
+  UndoHandler,
+  UndoJournal,
+  UndoJournalOptions,
+  UndoJournalLabels,
+  UseUndoRedoOptions,
+} from "./hooks/use-undo-journal";

@@ -2298,6 +2298,12 @@ export function uiKitLabelsZh(numberLocale = "zh-CN"): UiKitLabels {
     leaveGuard: {
       confirm: "放弃未保存的更改？",
     },
+    // 0.68: the undo journal (keksdose's, kit round B) — its failure toasts; the buttons are
+    // `toast.undo` and `toast.redo`.
+    undoJournal: {
+      undoFailed: "撤销失败，未恢复任何内容。",
+      redoFailed: "重做失败。",
+    },
   };
 }
 

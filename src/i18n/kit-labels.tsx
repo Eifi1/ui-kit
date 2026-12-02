@@ -132,6 +132,7 @@ import type { AccountTranslationsLabels } from "../accounts/account-translations
 import type { AccountTeamsLabels } from "../accounts/account-teams-labels";
 import type { ApiFailureLabels } from "../lib/api-failure";
 import type { QueryStateLabels } from "../components/query-state";
+import type { UndoJournalLabels } from "../hooks/use-undo-journal";
 import type { LeaveGuardLabels } from "../hooks/use-leave-guard";
 import type { HeldChangesBannerLabels } from "../shell/held-changes-banner-labels";
 import type { FieldSuggestionLabels } from "../components/field-parts";
@@ -572,6 +573,9 @@ export interface UiKitLabels {
   /** 0.68: `useLeaveGuard`'s question before a Back throws unsaved edits away (keksdose's
    *  unsaved-changes guard, kit round B). */
   leaveGuard: LeaveGuardLabels;
+  /** 0.68: the undo journal's failure toasts (keksdose's undo/redo journal, kit round B); its
+   *  buttons are the toast's own `toast.undo` and `toast.redo`. */
+  undoJournal: UndoJournalLabels;
 }
 
 /**

@@ -2462,6 +2462,12 @@ export function uiKitLabelsFr(numberLocale = "fr-FR"): UiKitLabels {
     leaveGuard: {
       confirm: "Abandonner les modifications non enregistrées\u202f?",
     },
+    // 0.68: the undo journal (keksdose's, kit round B) — its failure toasts; the buttons are
+    // `toast.undo` and `toast.redo`.
+    undoJournal: {
+      undoFailed: "Impossible d’annuler – rien n’a été rétabli.",
+      redoFailed: "Impossible de rétablir.",
+    },
   };
 }
 

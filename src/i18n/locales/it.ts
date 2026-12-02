@@ -2440,6 +2440,12 @@ export function uiKitLabelsIt(numberLocale = "it-IT"): UiKitLabels {
     leaveGuard: {
       confirm: "Scartare le modifiche non salvate?",
     },
+    // 0.68: the undo journal (keksdose's, kit round B) — its failure toasts; the buttons are
+    // `toast.undo` and `toast.redo`.
+    undoJournal: {
+      undoFailed: "Impossibile annullare – non è stato ripristinato nulla.",
+      redoFailed: "Impossibile ripetere.",
+    },
   };
 }
 

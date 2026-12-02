@@ -2417,6 +2417,12 @@ export function uiKitLabelsEs(numberLocale = "es-ES"): UiKitLabels {
     leaveGuard: {
       confirm: "¿Descartar los cambios sin guardar?",
     },
+    // 0.68: the undo journal (keksdose's, kit round B) — its failure toasts; the buttons are
+    // `toast.undo` and `toast.redo`.
+    undoJournal: {
+      undoFailed: "No se pudo deshacer: no se ha restaurado nada.",
+      redoFailed: "No se pudo rehacer.",
+    },
   };
 }
 

@@ -1152,6 +1152,8 @@ export const GROUPS: ShowcaseGroup[] = [
           "isQueryUnready",
           "describeApiFailure",
           "useDescribeApiFailure",
+          "createUndoJournal",
+          "useUndoRedo",
         ],
         Body: () => (
           <>

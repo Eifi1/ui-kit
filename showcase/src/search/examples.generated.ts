@@ -469,6 +469,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "EmptyState — inline size sm",
     "Toasts — every tone, with and without a description",
     "Toasts — an action, undo and redo",
+    "createUndoJournal · useUndoRedo — one action, one step back",
     "Toasts — replace by id, and loading to success",
     "Toasts — redact, and where they appear on a phone",
     "Toaster — dismissOnMiddleClick",
