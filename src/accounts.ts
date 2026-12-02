@@ -214,3 +214,27 @@ export {
   useBillingSwitch,
 } from "./accounts/account-billing-hooks";
 export type { BillingCheckoutOptions, BillingQueryOptions, BillingSwitch } from "./accounts/account-billing-hooks";
+export { accountNotificationsApi } from "./accounts/account-notifications-api";
+export type {
+  AccountNotificationSettings,
+  AccountNotificationsApi,
+  AccountUnsubscribed,
+} from "./accounts/account-notifications-api";
+export {
+  useNotificationSettings,
+  useUnsubscribe,
+  useUpdateNotificationSettings,
+} from "./accounts/account-notifications-hooks";
+export { accountLegalApi } from "./accounts/account-legal-api";
+export type {
+  AccountLegalApi,
+  AccountLegalChangeSendResult,
+  AccountLegalChangeSendState,
+  AccountLegalChangeStanding,
+  AccountLegalChangeStop,
+} from "./accounts/account-legal-api";
+export { useAdminLegalChanges, useLegalChanges, useLegalChangeSend } from "./accounts/account-legal-hooks";
+export { useDemoStart } from "./accounts/account-demo";
+export type { DemoStartOptions } from "./accounts/account-demo";
+export { accountTourProgress, useAccountTourProgress } from "./accounts/account-tours";
+export type { AccountTourProgress, AccountTourProgressOptions } from "./accounts/account-tours";

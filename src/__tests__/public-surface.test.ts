@@ -581,7 +581,11 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // `accountBillingApi` and `useBillingSwitch`, `useBillingOverview`, `useBillingPlans`,
   // `useBillingActions`, `useBillingPortal`, `useBillingCheckoutReturn`, `useAdminPlans`,
   // `useAdminPlanChange`.
-  ["@eifi1/ui-kit/accounts", accounts, 73],
+  // 0.68 (+11, kit round B, the rest of server-kit 0.34's layer 2): `accountNotificationsApi`,
+  // `useNotificationSettings`, `useUpdateNotificationSettings`, `useUnsubscribe`;
+  // `accountLegalApi`, `useLegalChanges`, `useAdminLegalChanges`, `useLegalChangeSend`;
+  // `useDemoStart`; `accountTourProgress`, `useAccountTourProgress`.
+  ["@eifi1/ui-kit/accounts", accounts, 84],
   // 0.46.0: local-first phase 3 (docs/local-first-harmonization.md §2.3) — `createSyncDb`,
   // `SYNC_DB_STORES`, `createSyncEngine`, `DEFAULT_HOLD_CODES`, `DEFAULT_SYNC_BACKOFF_MS`,
   // `syncEngineFor`, `releaseSyncEngine`, `useSyncWorker`, `useSyncStatus`, `useSyncQuery` and the
