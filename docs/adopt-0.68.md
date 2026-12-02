@@ -233,3 +233,66 @@ A flag larger than `inlineLimit` bytes is named by its file and Vite emits it as
 only when it is drawn; the rest stay inline. Kurvenschmiede's eight language flags were 112 kB (26.6 kB gzip)
 of render-blocking CSS inlined (`es.svg` 81 kB); on a Vite 8 build the sheet with `inlineLimit: 4096` is
 1.8 kB. Default unchanged.
+
+## 0.68.1
+
+The gaps the apps found adopting 0.68.0 (Kurvenschmiede's report unless named otherwise). Nothing is removed or
+renamed; no new export. Legal wording: none.
+
+- **`loadBundle` keeps the file's namespace order and refuses an unknown code** (`@eifi1/ui-kit/i18next`). The new
+  bootstrap option `order: (code) => namespaces` (a list, or a promise of one) puts a catalogue cut into a core and
+  `parts` back in its file's order, which the translation review groups its rows by; a namespace the order does not
+  name is kept, after the rest. Without it: the core, then each part, as before. A code no offered language matches
+  (`"pt"`) rejects instead of reviewing the fallback's words under its name; `de` still means `de-CH`.
+- **The kit's words outside React, synchronously:** `getKitLabels(into?)` on the bootstrap (the language on
+  screen's catalogue, else the fallback's, else the kit's English), and the same read as **`languages.kitLabels(code)`**
+  on what `createAppLanguages` returns — for an API client that cannot import the bootstrap, which imports the
+  client's session.
+- **`describeAccountFailure` words billing's codes** with the new `billing` option (`BillingLabels`), after the
+  app's `appCode` — `describeApiFailure`'s order since 0.67.1, so an app keeps its own sentence for one billing code
+  by answering it and `undefined` for the rest. `useDescribeAccountFailure`, `useFailureBeside` and the team pages
+  pass the provider's billing words. Behaviour change: a kit account part that said "did not work" for a billing
+  refusal (a manager's team add that server-kit's `billing_gate` refused) now says billing's sentence.
+- **`flagSubset` writes an inlined flag as Vite writes an SVG** — the markup URL-encoded, not base64. Measured on the
+  generated sheet (gzip −9): Kurvenschmiede's eight language flags at `inlineLimit: 4096` 1,670 → 1,076 B; the same
+  eight all inline 26,459 → 16,475 B; the currency sheet 47,539 → 37,378 B. `inlineLimit: 0` is documented: every
+  flag a file, Vite's `build.assetsInlineLimit` decides. Behaviour change: the bytes of an inlined flag (a snapshot
+  of the sheet moves).
+- **`RunPauseButton started`** (default `true`, as before): with `started={false}` the paused button offers the new
+  `playControls.start` — Start, Starten, Lancer, Avvia, Empezar, Indítás, 开始 — rather than Run ("Weiter"), which
+  reads as going on. Pass what the animation knows, `started={t > 0}`, so a restart while paused offers Start again.
+- **KaTeX's stylesheet is an explicit step** (README, "Formulas"): import `katex/dist/katex.min.css` in a module the
+  formula pages load. `/math` cannot import it: a stylesheet imported from `dist/math.js` breaks Node, which loads
+  the kit in an app's tests (externalised by vitest: "Unknown file extension .css"), in `verify-package` and in any
+  script. A development build of `Tex` now says on the console, once per page load, when `.katex` lacks KaTeX's font
+  (never under vitest, dead code in production).
+- `fast-xml-parser` 5.12.1 in the kit's lock (GHSA-7cfw-w2rf-f3jc, dev only, under commit-and-tag-version).
+- The showcase's Server kit pages document server-kit 0.34: its 22 new modules on the existing ten pages (Feedback's
+  is now "Feedback, assistant & uploads"), each linked to the kit pages its routes feed.
+
+What each app changes — each item removes a local workaround; none is required:
+
+- Kurvenschmiede:
+  - `shared/i18n/index.ts`: delete its own `loadBundle`; pass `order: (code) => (code === FALLBACK_LOCALE ?
+    deCHOrder : FETCHED[code]?.().then((core) => core.order))` to `createI18nextBootstrap` and export `loadBundle`
+    from `i18nStart` under the same name (the translations page imports it as before; `catalogue-loading.test.ts`'s
+    `loadBundle("pt")` still rejects naming "pt").
+  - `shared/api/client.ts`: `kitLabels()` becomes `languages.kitLabels(i18n.language)` (`languages` from
+    `shared/i18n/languages.ts`, no import cycle); `peekUiKitLabels` and `DEFAULT_UI_KIT_LABELS` go from its imports.
+  - `appRefusal` (a kit part's `appCode`) drops `billingRefusalText(coded, billingWords())`: the kit's parts word
+    billing's codes after it. It keeps `ownBillingRefusal` first (`billing_read_only`, `plan_limit` with its
+    figure). `describeAccountRefusal` passes `billing: billingWords()` beside its `appCode`, or billing's codes stay
+    unworded there (it calls `describeAccountFailure` itself).
+  - `vite.config.ts`: `inlineLimit: 0` stays as it is, now the documented form; its comment's 0.8 kB of gzip no
+    longer holds — the kit inlines a flag in Vite's own encoding, so 0 and 4096 now come out alike.
+  - The chain animation and the corner's sweep keep their own `labels`; nothing to change. The formula pages
+    already import KaTeX's sheet (`lesson-frame.tsx`).
+- Staunlabor: an exhibit that starts paused (`startsRunning` false under reduced motion) passes `started={t > 0}`
+  — or its own "has run" — to `RunPauseButton`; its reviewed "Weiter" stays for going on. `kit-labels.ts`'
+  `kitLabels(code)`, if still there after the bootstrap, is `languages.kitLabels(code)`. `formula-styles.ts`
+  already imports KaTeX's sheet.
+- keksdose: `shared/api/error.ts`' `peekUiKitLabels(i18n.resolvedLanguage ?? …)` can be `languages.kitLabels(…)`
+  once its languages are `createAppLanguages`'. The kit's account parts word billing's codes for it. Its lock still
+  has `fast-xml-parser` 5.12.0 (the same advisory, under its commit-and-tag-version): `npm update fast-xml-parser
+  --package-lock-only`.
+- kastlan (paused): nothing now.
