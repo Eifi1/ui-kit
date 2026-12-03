@@ -345,3 +345,9 @@ ran the check from a subdirectory of a worktree (`frontend/`) read no `.versionr
 discovered with `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE` unset, as the commit check does — server-kit 0.34.2
 fixes the same in `dependency_check`, found on Kurvenschmiede's release push. Nothing to change; an app that unsets
 the three variables in its hook can drop that. Legal wording: none.
+
+The landing's `Hero`, `FeatureRow` and `CtaBand` titles break a word wider than their column. Kurvenschmiede's de-CH
+hero ("Sollwertkurven für den Prüfstand …") ran 11 px past a 360 px phone at Extra large: one German word at
+`text-4xl` is wider than the column, and nothing let it break. The titles now carry `hyphens-auto` (hyphenated where
+the browser has the page language's dictionary, so keep `<html lang>` right) and `overflow-wrap: anywhere` (broken
+where it has none). Nothing to change. Legal wording: none.
