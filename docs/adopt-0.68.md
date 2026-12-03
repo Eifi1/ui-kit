@@ -348,9 +348,11 @@ the three variables in its hook can drop that. Legal wording: none.
 
 The landing's `Hero`, `FeatureRow` and `CtaBand` titles break a word wider than their column. Kurvenschmiede's de-CH
 hero ("Sollwertkurven für den Prüfstand …") ran 11 px past a 360 px phone at Extra large: one German word at
-`text-4xl` is wider than the column, and nothing let it break. The titles now carry `hyphens-auto` (hyphenated where
-the browser has the page language's dictionary, so keep `<html lang>` right) and `overflow-wrap: anywhere` (broken
-where it has none). Nothing to change. Legal wording: none.
+`text-4xl` is wider than the column, and nothing let it break. The titles now carry `overflow-wrap: anywhere`: only a
+word that fits no line is broken, so every title that fitted before looks as it did. No automatic hyphenation, which
+would hyphenate any word at a line end and by `<html lang>`. A title that wants a hyphen at its break can carry soft
+hyphens (U+00AD, `\u00AD` in a locale string) where it may break: "Soll\u00ADwert\u00ADkurven". Nothing to change.
+Legal wording: none.
 
 `ShareCard`/`ShareDialog`'s invite row: the role choice is a labelled field beside the address field, level with it
 at every text size. Kurvenschmiede measured the bare toggle at 46 px beside the 42 px field at Normal, and 22 px
