@@ -369,7 +369,8 @@ labelled `ToggleGroup` and a number field with a hint in one row. At Large the h
 two grew with it: an Input's label rose 50 px above its frame and the frame grew to 67 px, and the toggle's frame came
 out lower and taller than its neighbours. Two causes, both fixed. The label-above box of every labelled field at
 Large (`LABEL_ABOVE_BOX`) shared a stretched row's extra height among its label row and field row; it now keeps both at
-their own height (`content-start`) and leaves the rest empty under the field. And a labelled `ToggleGroup` no longer
+their own height (`content-start`) and leaves the rest empty under the field; a field's own parts (a select's chevron,
+a number field's calculator, a clear ×) stay in the field's row, centred on the field. And a labelled `ToggleGroup` no longer
 stretches to its row (`h-full`/`flex-1` are gone): its height is a field's by arithmetic, 42 px at Normal and at least
 2px + 2.25rem at Large. Nothing to change; a row that set `items-start` only to stop that stretch can drop it.
 Legal wording: none.

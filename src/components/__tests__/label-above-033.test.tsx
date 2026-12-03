@@ -26,6 +26,8 @@ const BOX = [
   // 0.68.2: a box a row stretched keeps label and field at their height (Kurvenschmiede).
   "large:content-start",
   "large:[&>.absolute:not([data-field-label])]:row-start-2",
+  // 0.68.2: and end there, so in a stretched box a chevron stays in its field's middle.
+  "large:[&>.absolute:not([data-field-label])]:row-end-3",
 ];
 
 const labelOf = (text: string) => screen.getByText(text).closest("label, [data-field-label]")!;
