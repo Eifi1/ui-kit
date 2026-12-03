@@ -107,6 +107,20 @@ describe("ToggleGroup field chrome geometry (keksdose K1, feedback #117 rework)"
     expect(container.querySelector("[data-label-floor]")).toBeNull();
   });
 
+  it("keeps its own height in a row a neighbour made taller (0.68.2)", () => {
+    // Kurvenschmiede's corner page: a field with a hint beside it made the row taller, and
+    // `h-full` + `flex-1` stretched the chrome (and at Large the label's row) to match.
+    const { container } = render(<ToggleGroup label="Geführt durch" value="a" onChange={vi.fn()} options={OPTIONS} />);
+    const chrome = screen.getByRole("radiogroup").parentElement!;
+    const wrapper = container.firstElementChild as HTMLElement;
+    for (const el of [wrapper, chrome.parentElement!, chrome]) {
+      const tokens = el.className.split(/\s+/);
+      expect(tokens).not.toContain("h-full");
+      expect(tokens).not.toContain("flex-1");
+    }
+    expect(chrome.parentElement!.className.split(/\s+/)).toContain("large:content-start");
+  });
+
   it("honours size=sm inside the chrome: 12px type in a 16px line", () => {
     render(<ToggleGroup label="Group by" size="sm" value="a" onChange={vi.fn()} options={OPTIONS} />);
     const cls = screen.getByRole("radio", { name: "Any" }).className;

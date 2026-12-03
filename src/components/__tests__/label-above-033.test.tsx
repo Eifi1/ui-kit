@@ -23,6 +23,8 @@ const ABOVE = ["large:static", "large:row-start-1", "large:block", "large:pointe
 const BOX = [
   "large:grid",
   "large:grid-cols-[minmax(0,1fr)]",
+  // 0.68.2: a box a row stretched keeps label and field at their height (Kurvenschmiede).
+  "large:content-start",
   "large:[&>.absolute:not([data-field-label])]:row-start-2",
 ];
 

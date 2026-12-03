@@ -94,10 +94,11 @@ export interface ToggleGroupBaseProps<T extends string>
    * border, surface, the top strip with a small static label in it, a labelled
    * {@link Select}'s height — so beside an Input or a Select it reads as one of them
    * rather than as a control with a caption over it. lenkbank builds exactly this by
-   * hand as `ToggleField` (features/gear/common.tsx:97, feedback #69), and its notes
-   * are why the chrome STRETCHES to its row as well as matching the select's padding:
-   * a native select's height is the browser's, so a toggle a few pixels short of it
-   * is levelled up by the row rather than by arithmetic.
+   * hand as `ToggleField` (features/gear/common.tsx:97, feedback #69). Its height is the
+   * field's by arithmetic — 42 px at Normal, at least 2px + 2.25rem at Large — and no
+   * longer by stretching to its row (0.68.2): a neighbour with a hint or a caption under
+   * it made the row, and so the toggle, taller than the fields beside it (Kurvenschmiede's
+   * corner page; 101 px beside a 42 px field at Normal in the kit's own measurement).
    *
    * The label names the group (`aria-labelledby`), so `aria-label` is not needed. With
    * a label, `className` styles the field's wrapper — as on {@link Select} — and the
@@ -225,9 +226,9 @@ const CHROME_PAD: Record<"sm" | "md", string> = { md: "pt-5 pb-0.5 large:pt-0.5"
  * At Large and Extra large, at least a field's height (0.68.2, Kurvenschmiede's share
  * dialog). There a field is FIELD_BASE's `py-2` round a `text-sm` line, 2px + 2.25rem
  * (47 / 56 px), while the chrome's moat and segment come to 2px + 1.375rem (30 / 35 px):
- * level with a field only where a stretched row pulled it up. A row that aligns its
- * cells to the top (the share dialog's invite row, so an error under the address does not
- * stretch the toggle) left it 17 px short. The segments stay centred in the taller box.
+ * level with a field only where a stretched row pulled it up — and the row pulled it past
+ * the field wherever a neighbour had a hint. Now its height is this floor and its own
+ * content (see `label`). The segments stay centred in the taller box.
  */
 const CHROME_MIN_AT_LARGE = "large:min-h-[calc(2.25rem+2px)]";
 const CHROME_SEGMENT: Record<"sm" | "md", string> = { md: "py-0 leading-[1.125rem]", sm: "py-0 leading-4" };
@@ -757,9 +758,9 @@ export function ToggleGroup<T extends string>(props: ToggleGroupProps<T>): React
     );
   }
   return (
-    // `h-full` + `flex-1`: the chrome fills a grid or stretched flex row, which is what
-    // levels it with a select beside it whatever the browser makes of the select.
-    <div className={cn("flex h-full flex-col", className)}>
+    // Its own height, not the row's (0.68.2): see `label`. A stretched row leaves the
+    // space under the caption or error, as it does under an Input.
+    <div className={cn("flex flex-col", className)}>
       {typeof label === "string" && (
         // The label's width as a floor where the group sizes itself (0.68.2, Kurvenschmiede's
         // share dialog, fr "Ce que la personne peut faire" over two short roles): the label
@@ -777,15 +778,10 @@ export function ToggleGroup<T extends string>(props: ToggleGroupProps<T>): React
           )}
         />
       )}
-      <FloatingField
-        className="flex flex-1 flex-col"
-        label={<span id={labelId}>{label}</span>}
-        staticLabel
-        hint={labelHint}
-      >
+      <FloatingField className="flex flex-col" label={<span id={labelId}>{label}</span>} staticLabel hint={labelHint}>
         <div
           className={cn(
-            "flex flex-1 flex-col justify-center rounded-md border border-subtle bg-surface px-1 shadow-sm",
+            "flex flex-col justify-center rounded-md border border-subtle bg-surface px-1 shadow-sm",
             CHROME_PAD[size],
             CHROME_MIN_AT_LARGE,
             dimmed && "bg-surface-2 opacity-60",

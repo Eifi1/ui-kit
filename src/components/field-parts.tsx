@@ -99,7 +99,11 @@ export const LABEL_ABOVE_AT_LARGE =
  * one the second row would be empty.
  */
 export const LABEL_ABOVE_BOX =
-  "large:grid large:grid-cols-[minmax(0,1fr)] large:[&>.absolute:not([data-field-label])]:row-start-2";
+  // `content-start` (0.68.2, Kurvenschmiede's corner page): a box a row stretched taller
+  // than label + field — a neighbour with a hint under it — shared the extra among its
+  // rows, so the label drifted up from its field (50 px instead of 4) and the field grew.
+  // Now both rows keep their height and the rest stays empty under the field, as in a Field.
+  "large:grid large:grid-cols-[minmax(0,1fr)] large:content-start large:[&>.absolute:not([data-field-label])]:row-start-2";
 
 // A field that always has a value (select / dropdown trigger) keeps the label
 // permanently in the floated position — small, in the top strip, value below. At Large,
