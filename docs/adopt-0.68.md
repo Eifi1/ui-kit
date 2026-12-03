@@ -373,4 +373,12 @@ their own height (`content-start`) and leaves the rest empty under the field; a 
 a number field's calculator, a clear ×) stay in the field's row, centred on the field. And a labelled `ToggleGroup` no longer
 stretches to its row (`h-full`/`flex-1` are gone): its height is a field's by arithmetic, 42 px at Normal and at least
 2px + 2.25rem at Large. Nothing to change; a row that set `items-start` only to stop that stretch can drop it.
+
+Two layouts leaned on that stretch and show it now (Kurvenschmiede's run over 70 pages). A control centred in a
+row beside a labelled field, such as a checkbox, was level with the field's middle only while the field grew with the
+row. At Large it now sits below that middle. Align the pair at the end (`items-end`) and centre the control in a box a
+field tall (`min-h-[42px] large:min-h-[calc(2.25rem+2px)]`). Two fields side by side whose labels wrap to a different
+number of lines at Large now start at different heights, each frame right under its label. Before, the field with
+the shorter label stretched until the bottoms met, so its frame came out taller than a field. A shorter label lines
+the frames up, or `items-end` on a row where no field shows a hint or message under itself.
 Legal wording: none.
