@@ -351,3 +351,11 @@ hero ("Sollwertkurven für den Prüfstand …") ran 11 px past a 360 px phone at
 `text-4xl` is wider than the column, and nothing let it break. The titles now carry `hyphens-auto` (hyphenated where
 the browser has the page language's dictionary, so keep `<html lang>` right) and `overflow-wrap: anywhere` (broken
 where it has none). Nothing to change. Legal wording: none.
+
+`ShareCard`/`ShareDialog`'s invite row: the role choice is a labelled field beside the address field, level with it
+at every text size. Kurvenschmiede measured the bare toggle at 46 px beside the 42 px field at Normal, and 22 px
+higher and 10 px taller than it at Large. The toggle now wears `ToggleGroup`'s field chrome, so `labels.role` (default
+"Role") shows as its label as well as naming it; it is the word the group was already announced by. And a labelled
+`ToggleGroup` is at least a field's height at Large and Extra large (47 / 56 px). It reached that only where a
+stretched row pulled it up, so one in a row aligned to the top was 17 px short. Nothing to change; check that your
+`labels.role` reads as a field label. Legal wording: none.

@@ -423,14 +423,17 @@ export function SharePanel({
             />
             {choosable && (
               <ToggleGroup<string>
-                aria-label={labels.role}
+                // A FIELD beside the address field (0.68.2, Kurvenschmiede): the toggle's own
+                // chrome with the role's label in it is a labelled field's height at every
+                // text size, and at Large its label stands above it as the address field's
+                // does. A bare group levelled by `min-h-10` was 46 px beside the 42 px field
+                // at Normal, and 22 px higher and 10 px taller than it at Large.
+                label={labels.role}
                 options={roles.map((r) => ({ value: r.key, label: r.label }))}
                 value={newRole}
                 onChange={setNewRole}
                 disabled={busy !== null}
                 caption={roles.some((r) => r.description) ? (key: string) => roleOf(key)?.description : undefined}
-                // Level with the floating field beside it, as the two apps do by hand.
-                optionClassName="sm:min-h-10"
               />
             )}
           </div>

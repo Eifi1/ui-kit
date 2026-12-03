@@ -71,6 +71,21 @@ describe("ToggleGroup field chrome geometry (keksdose K1, feedback #117 rework)"
     });
   }
 
+  it("is at least a field's height at Large, where the label stands above (0.68.2)", () => {
+    // A field at Large is FIELD_BASE's py-2 round a text-sm line: 2px + 2.25rem. The
+    // chrome's own moat and segment are 2px + 1.375rem, so a row that does not stretch
+    // it (Kurvenschmiede's share dialog) left it 17 px short of the field beside it.
+    for (const size of ["md", "sm"] as const) {
+      const { unmount } = render(
+        <ToggleGroup label="Group by" size={size} value="a" onChange={vi.fn()} options={OPTIONS} />,
+      );
+      const chrome = screen.getByRole("radiogroup", { name: "Group by" }).parentElement!;
+      expect(chrome.className.split(/\s+/), size).toContain("large:min-h-[calc(2.25rem+2px)]");
+      expect(chrome.className.split(/\s+/), size).toContain("justify-center");
+      unmount();
+    }
+  });
+
   it("honours size=sm inside the chrome: 12px type in a 16px line", () => {
     render(<ToggleGroup label="Group by" size="sm" value="a" onChange={vi.fn()} options={OPTIONS} />);
     const cls = screen.getByRole("radio", { name: "Any" }).className;

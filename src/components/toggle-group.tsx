@@ -220,6 +220,15 @@ export interface ToggleGroupBaseProps<T extends string>
 // At Large the chrome's label stands above it (0.33, §10.17): no strip, the same moat top
 // and bottom.
 const CHROME_PAD: Record<"sm" | "md", string> = { md: "pt-5 pb-0.5 large:pt-0.5", sm: "pt-5 pb-1 large:pt-1" };
+/**
+ * At Large and Extra large, at least a field's height (0.68.2, Kurvenschmiede's share
+ * dialog). There a field is FIELD_BASE's `py-2` round a `text-sm` line, 2px + 2.25rem
+ * (47 / 56 px), while the chrome's moat and segment come to 2px + 1.375rem (30 / 35 px):
+ * level with a field only where a stretched row pulled it up. A row that aligns its
+ * cells to the top (the share dialog's invite row, so an error under the address does not
+ * stretch the toggle) left it 17 px short. The segments stay centred in the taller box.
+ */
+const CHROME_MIN_AT_LARGE = "large:min-h-[calc(2.25rem+2px)]";
 const CHROME_SEGMENT: Record<"sm" | "md", string> = { md: "py-0 leading-[1.125rem]", sm: "py-0 leading-4" };
 
 /**
@@ -760,6 +769,7 @@ export function ToggleGroup<T extends string>(props: ToggleGroupProps<T>): React
           className={cn(
             "flex flex-1 flex-col justify-center rounded-md border border-subtle bg-surface px-1 shadow-sm",
             CHROME_PAD[size],
+            CHROME_MIN_AT_LARGE,
             dimmed && "bg-surface-2 opacity-60",
             hasError && FIELD_INVALID,
             chromeClassName,
