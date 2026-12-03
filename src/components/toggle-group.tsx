@@ -3,6 +3,7 @@ import type { ComponentPropsWithoutRef, KeyboardEvent, ReactElement, ReactNode, 
 import { cn } from "../lib/cn";
 import { horizontalStep } from "../lib/direction";
 import { FIELD_INVALID, FloatingField, Label } from "./field-base";
+import { STATIC_LABEL_TYPE } from "./field-parts";
 import { Tooltip } from "./tooltip";
 import { useCommitReason, type CommitScope } from "./write-lock";
 import { hasContent } from "../lib/presence";
@@ -759,6 +760,23 @@ export function ToggleGroup<T extends string>(props: ToggleGroupProps<T>): React
     // `h-full` + `flex-1`: the chrome fills a grid or stretched flex row, which is what
     // levels it with a select beside it whatever the browser makes of the select.
     <div className={cn("flex h-full flex-col", className)}>
+      {typeof label === "string" && (
+        // The label's width as a floor where the group sizes itself (0.68.2, Kurvenschmiede's
+        // share dialog, fr "Ce que la personne peut faire" over two short roles): the label
+        // is drawn over the chrome, out of flow, so a group narrower than its words cut them
+        // at Normal. At Large it stands above in flow and widens the group itself. As
+        // SelectWidthFloor: generated content in an unpainted, zero-height box, so a test's
+        // `getByText(label)` still finds the one label and nothing is read twice. Wrapping,
+        // so a narrow column is not pushed wider than its longest word.
+        <span
+          aria-hidden
+          data-label-floor={label}
+          className={cn(
+            STATIC_LABEL_TYPE,
+            "invisible block h-0 overflow-hidden px-3 large:hidden before:content-[attr(data-label-floor)]",
+          )}
+        />
+      )}
       <FloatingField
         className="flex flex-1 flex-col"
         label={<span id={labelId}>{label}</span>}

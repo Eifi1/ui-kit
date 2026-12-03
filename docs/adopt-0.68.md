@@ -359,5 +359,7 @@ at every text size. Kurvenschmiede measured the bare toggle at 46 px beside the 
 higher and 10 px taller than it at Large. The toggle now wears `ToggleGroup`'s field chrome, so `labels.role` (default
 "Role") shows as its label as well as naming it; it is the word the group was already announced by. And a labelled
 `ToggleGroup` is at least a field's height at Large and Extra large (47 / 56 px). It reached that only where a
-stretched row pulled it up, so one in a row aligned to the top was 17 px short. Nothing to change; check that your
+stretched row pulled it up, so one in a row aligned to the top was 17 px short. At Normal it is also at least as wide as a
+string label where it sizes itself: the label is drawn over it, and a group narrower than its words cut them
+(Kurvenschmiede's French "Ce que la personne peut faire" over two roles). Nothing to change; check that your
 `labels.role` reads as a field label. Legal wording: none.
