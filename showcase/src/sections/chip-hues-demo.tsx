@@ -225,8 +225,9 @@ function ToggleGroupSmallAndField() {
           <code className="font-mono">size=&quot;sm&quot;</code> is 12px options at{" "}
           <code className="font-mono">px-2 py-1</code>, for a group beside a small caption. With a{" "}
           <code className="font-mono">label</code> the group stands in a form row AS a field: the border, the surface
-          and the small static label strip of a labelled <code className="font-mono">Select</code>, stretched to its row
-          so it levels with the select whatever the browser makes of that. The label names the group (
+          and the small static label strip of a labelled <code className="font-mono">Select</code>, and a field&apos;s
+          height at every text size, so it levels with the select beside it; a taller neighbour, like the Gear group
+          with its error, no longer stretches it. The label names the group (
           <code className="font-mono">aria-labelledby</code>); <code className="font-mono">hint</code> is the ? on the
           label line; <code className="font-mono">error</code> paints the frame, marks the group{" "}
           <code className="font-mono">aria-invalid</code> and describes it with the message.
