@@ -180,6 +180,24 @@ describe("FeatureRows, TrustStrip and PublicFooter", () => {
     expect(screen.getByRole("list").className.split(" ")).toContain("grid-cols-1");
   });
 
+  it("hero, row and CTA titles break a word wider than the column (0.68.2)", () => {
+    render(
+      <MemoryRouter>
+        <Hero title="Sollwertkurven" session="none" access={ACCESS} demoHref={null} />
+        <FeatureRow title="Prüfstandsteuerung" visual={<div>mock</div>} />
+        <CtaBand title="Rückwärtsfahrtfreigabe" session="none" access={ACCESS} demoHref={null} />
+      </MemoryRouter>,
+    );
+    // Kurvenschmiede, de-CH at Extra large: "Sollwertkurven" at text-4xl ran 11 px past
+    // a 360 px phone. Broken only where a word fits no line — no automatic hyphenation,
+    // which would hyphenate any word at a line end, by `<html lang>` (see the Hero).
+    for (const heading of screen.getAllByRole("heading")) {
+      const classes = heading.className.split(" ");
+      expect(classes, heading.textContent ?? "").toContain("[overflow-wrap:anywhere]");
+      expect(classes, heading.textContent ?? "").not.toContain("hyphens-auto");
+    }
+  });
+
   it("footer: the legal links and the tagline", () => {
     render(<PublicFooter tagline="Garden planning for small plots." />);
     expect(screen.getByRole("navigation", { name: "Legal" })).toBeInTheDocument();

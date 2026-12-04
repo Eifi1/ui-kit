@@ -109,7 +109,16 @@ export function Hero({
     >
       <div>
         {shownBadge != null && <div className="mb-4">{shownBadge}</div>}
-        <Heading className="text-4xl font-bold tracking-tight text-balance text-primary sm:text-5xl">{title}</Heading>
+        {/* `overflow-wrap: anywhere` (0.68.2, Kurvenschmiede): one long word — "Sollwertkurven"
+            at text-4xl — is wider than a 360 px column at Extra large and ran 11 px past it.
+            Now it breaks, and only a word that fits no line is broken. Not `hyphens: auto`:
+            that hyphenates ANY word at a line end, on a desktop too, and by `<html lang>`,
+            which an app may hold at one language while the text is another. A title that
+            wants a hyphen at its break carries soft hyphens (U+00AD) where it may break.
+            The section headings below too. */}
+        <Heading className="text-4xl font-bold tracking-tight text-balance [overflow-wrap:anywhere] text-primary sm:text-5xl">
+          {title}
+        </Heading>
         {subtitle != null && <p className="mt-4 max-w-xl text-lg text-secondary">{subtitle}</p>}
         <div className="mt-8">
           {actions ?? (
@@ -202,7 +211,7 @@ export function FeatureRow({
             {eyebrow}
           </p>
         )}
-        <Heading className="mt-2 text-2xl font-semibold tracking-tight text-balance text-primary sm:text-3xl">
+        <Heading className="mt-2 text-2xl font-semibold tracking-tight text-balance [overflow-wrap:anywhere] text-primary sm:text-3xl">
           {title}
         </Heading>
         {description != null && <p className="mt-3 max-w-xl text-secondary">{description}</p>}
@@ -303,7 +312,7 @@ export function CtaBand({
   return (
     <section {...rest} data-slot="landing-cta" className={cn("border-t border-subtle bg-surface", className)}>
       <div className="mx-auto max-w-5xl px-4 py-16 text-center">
-        <Heading className="text-2xl font-semibold tracking-tight text-balance text-primary sm:text-3xl">
+        <Heading className="text-2xl font-semibold tracking-tight text-balance [overflow-wrap:anywhere] text-primary sm:text-3xl">
           {title}
         </Heading>
         {subtitle != null && <p className="mx-auto mt-3 max-w-xl text-secondary">{subtitle}</p>}

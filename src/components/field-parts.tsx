@@ -93,13 +93,21 @@ export const LABEL_ABOVE_AT_LARGE =
  * a date or month picker's root — at Large, while it holds a label above
  * ({@link LABEL_ABOVE_AT_LARGE}): one column, the label's row over the field's. The
  * field's own absolute parts in the box (a chevron, a clear ×, a reveal toggle, a
- * calculator) are placed in the second row, so their `top-1/2` and `inset-y-*` still
- * measure the FIELD and not label and field together; the label's own elements carry
+ * calculator) are placed in the second row, start and end, so their `top-1/2` and
+ * `inset-y-*` still measure the FIELD and not label and field together, nor the empty
+ * rest of a box its row stretched; the label's own elements carry
  * `data-field-label` and stay in the first. Only on a box with a visible label: without
  * one the second row would be empty.
  */
 export const LABEL_ABOVE_BOX =
-  "large:grid large:grid-cols-[minmax(0,1fr)] large:[&>.absolute:not([data-field-label])]:row-start-2";
+  // `content-start` (0.68.2, Kurvenschmiede's corner page): a box a row stretched taller
+  // than label + field — a neighbour with a hint under it — shared the extra among its
+  // rows, so the label drifted up from its field (50 px instead of 4) and the field grew.
+  // Now both rows keep their height and the rest stays empty under the field, as in a Field.
+  // `row-end-3` with it: an absolute part's grid area with an `auto` end runs to the box's
+  // bottom edge, so in that taller box a chevron or a calculator sank below its field's
+  // middle (the showcase's states grid). Lines 2 to 3 are the field's row and nothing more.
+  "large:grid large:grid-cols-[minmax(0,1fr)] large:content-start large:[&>.absolute:not([data-field-label])]:row-start-2 large:[&>.absolute:not([data-field-label])]:row-end-3";
 
 // A field that always has a value (select / dropdown trigger) keeps the label
 // permanently in the floated position — small, in the top strip, value below. At Large,

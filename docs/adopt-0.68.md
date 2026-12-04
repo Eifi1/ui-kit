@@ -336,3 +336,49 @@ What each app changes — each item removes a local workaround; none is required
   has `fast-xml-parser` 5.12.0 (the same advisory, under its commit-and-tag-version): `npm update fast-xml-parser
   --package-lock-only`.
 - kastlan (paused): nothing now.
+
+## 0.68.2
+
+`eifi1-version-sync` finds the repository's top level from a hook. git hands a hook `GIT_DIR`, and a `GIT_DIR`
+without `GIT_WORK_TREE` makes `git rev-parse --show-toplevel` answer the directory it is asked in; a pre-push that
+ran the check from a subdirectory of a worktree (`frontend/`) read no `.versionrc`. The top level is now first
+discovered with `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE` unset, as the commit check does — server-kit 0.34.2
+fixes the same in `dependency_check`, found on Kurvenschmiede's release push. Nothing to change; an app that unsets
+the three variables in its hook can drop that. Legal wording: none.
+
+The landing's `Hero`, `FeatureRow` and `CtaBand` titles break a word wider than their column. Kurvenschmiede's de-CH
+hero ("Sollwertkurven für den Prüfstand …") ran 11 px past a 360 px phone at Extra large: one German word at
+`text-4xl` is wider than the column, and nothing let it break. The titles now carry `overflow-wrap: anywhere`: only a
+word that fits no line is broken, so every title that fitted before looks as it did. No automatic hyphenation, which
+would hyphenate any word at a line end and by `<html lang>`. A title that wants a hyphen at its break can carry soft
+hyphens (U+00AD, `\u00AD` in a locale string) where it may break: "Soll\u00ADwert\u00ADkurven". Nothing to change.
+Legal wording: none.
+
+`ShareCard`/`ShareDialog`'s invite row: the role choice is a labelled field beside the address field, level with it
+at every text size. Kurvenschmiede measured the bare toggle at 46 px beside the 42 px field at Normal, and 22 px
+higher and 10 px taller than it at Large. The toggle now wears `ToggleGroup`'s field chrome, so `labels.role` (default
+"Role") shows as its label as well as naming it; it is the word the group was already announced by. And a labelled
+`ToggleGroup` is at least a field's height at Large and Extra large (47 / 56 px). It reached that only where a
+stretched row pulled it up, so one in a row aligned to the top was 17 px short. At Normal it is also at least as wide as a
+string label where it sizes itself: the label is drawn over it, and a group narrower than its words cut them
+(Kurvenschmiede's French "Ce que la personne peut faire" over two roles). Nothing to change; check that your
+`labels.role` reads as a field label. Legal wording: none.
+
+A field in a row that something else makes taller keeps its own height. Kurvenschmiede's corner page has `Titel`, a
+labelled `ToggleGroup` and a number field with a hint in one row. At Large the hint made the row taller, and the other
+two grew with it: an Input's label rose 50 px above its frame and the frame grew to 67 px, and the toggle's frame came
+out lower and taller than its neighbours. Two causes, both fixed. The label-above box of every labelled field at
+Large (`LABEL_ABOVE_BOX`) shared a stretched row's extra height among its label row and field row; it now keeps both at
+their own height (`content-start`) and leaves the rest empty under the field; a field's own parts (a select's chevron,
+a number field's calculator, a clear ×) stay in the field's row, centred on the field. And a labelled `ToggleGroup` no longer
+stretches to its row (`h-full`/`flex-1` are gone): its height is a field's by arithmetic, 42 px at Normal and at least
+2px + 2.25rem at Large. Nothing to change; a row that set `items-start` only to stop that stretch can drop it.
+
+Two layouts leaned on that stretch and show it now (Kurvenschmiede's run over 70 pages). A control centred in a
+row beside a labelled field, such as a checkbox, was level with the field's middle only while the field grew with the
+row. At Large it now sits below that middle. Align the pair at the end (`items-end`) and centre the control in a box a
+field tall (`min-h-[42px] large:min-h-[calc(2.25rem+2px)]`). Two fields side by side whose labels wrap to a different
+number of lines at Large now start at different heights, each frame right under its label. Before, the field with
+the shorter label stretched until the bottoms met, so its frame came out taller than a field. A shorter label lines
+the frames up, or `items-end` on a row where no field shows a hint or message under itself.
+Legal wording: none.

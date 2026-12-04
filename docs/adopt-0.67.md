@@ -188,6 +188,13 @@ focus follow (`document.activeElement` is the body or gone). Search your unpushe
     `"version:check": "eifi1-version-sync"` in package.json — a bare `run:` has no `node_modules/.bin` on its
     `PATH`, an npm script has. `pre-release-check: npx --no-install eifi1-version-sync` works as well
     (keksdose's): npx finds `node_modules/.bin` itself.
+    shared-workflows v1.3.2 makes `npx --no-install eifi1-version-sync` the default, so an app on that pin passes
+    nothing.
+  - **Every CI job that calls a kit bin installs the workspace** (Kurvenschmiede's PR #47): a job that ran a
+    standalone `scripts/` file never needed `npm ci`, and the bin is not there without it ("eifi1-version-sync:
+    not found", "eifi1-dead-code: not found"). Give the versioning job, and a backend job that runs
+    `check:deadcode:backend`, `actions/setup-node` and `npm ci --ignore-scripts` (in the backend job after its
+    tests).
   - `.husky/pre-push`: `… | eifi1-pushed-commits "$1"`; `.husky/commit-msg` (keksdose, kastlan):
     `eifi1-commit-msg "$1"`. `check-commit-msg.cjs` and `check-pushed-commits.cjs` go; the kit holds its
     copies to shared-workflows' pin, which Kurvenschmiede's and Staunlabor's hand-edited copies were not.

@@ -71,6 +71,56 @@ describe("ToggleGroup field chrome geometry (keksdose K1, feedback #117 rework)"
     });
   }
 
+  it("is at least a field's height at Large, where the label stands above (0.68.2)", () => {
+    // A field at Large is FIELD_BASE's py-2 round a text-sm line: 2px + 2.25rem. The
+    // chrome's own moat and segment are 2px + 1.375rem, so a row that does not stretch
+    // it (Kurvenschmiede's share dialog) left it 17 px short of the field beside it.
+    for (const size of ["md", "sm"] as const) {
+      const { unmount } = render(
+        <ToggleGroup label="Group by" size={size} value="a" onChange={vi.fn()} options={OPTIONS} />,
+      );
+      const chrome = screen.getByRole("radiogroup", { name: "Group by" }).parentElement!;
+      expect(chrome.className.split(/\s+/), size).toContain("large:min-h-[calc(2.25rem+2px)]");
+      expect(chrome.className.split(/\s+/), size).toContain("justify-center");
+      unmount();
+    }
+  });
+
+  it("holds the chrome to at least its label's width at Normal, without a second text (0.68.2)", () => {
+    const { container } = render(
+      <ToggleGroup label="Ce que la personne peut faire" value="a" onChange={vi.fn()} options={OPTIONS} />,
+    );
+    const floor = container.querySelector<HTMLElement>("[data-label-floor]")!;
+    expect(floor.getAttribute("data-label-floor")).toBe("Ce que la personne peut faire");
+    expect(floor.getAttribute("aria-hidden")).toBe("true");
+    const classes = floor.className.split(/\s+/);
+    // The label's inset either side, its type, unpainted, gone at Large (the label is in flow there).
+    for (const token of ["px-3", "text-caption", "invisible", "h-0", "large:hidden"]) expect(classes).toContain(token);
+    expect(floor.textContent).toBe("");
+    expect(screen.getAllByText("Ce que la personne peut faire")).toHaveLength(1);
+  });
+
+  it("draws no label floor for a label that is not a string", () => {
+    const { container } = render(
+      <ToggleGroup label={<em>Group by</em>} value="a" onChange={vi.fn()} options={OPTIONS} />,
+    );
+    expect(container.querySelector("[data-label-floor]")).toBeNull();
+  });
+
+  it("keeps its own height in a row a neighbour made taller (0.68.2)", () => {
+    // Kurvenschmiede's corner page: a field with a hint beside it made the row taller, and
+    // `h-full` + `flex-1` stretched the chrome (and at Large the label's row) to match.
+    const { container } = render(<ToggleGroup label="Geführt durch" value="a" onChange={vi.fn()} options={OPTIONS} />);
+    const chrome = screen.getByRole("radiogroup").parentElement!;
+    const wrapper = container.firstElementChild as HTMLElement;
+    for (const el of [wrapper, chrome.parentElement!, chrome]) {
+      const tokens = el.className.split(/\s+/);
+      expect(tokens).not.toContain("h-full");
+      expect(tokens).not.toContain("flex-1");
+    }
+    expect(chrome.parentElement!.className.split(/\s+/)).toContain("large:content-start");
+  });
+
   it("honours size=sm inside the chrome: 12px type in a 16px line", () => {
     render(<ToggleGroup label="Group by" size="sm" value="a" onChange={vi.fn()} options={OPTIONS} />);
     const cls = screen.getByRole("radio", { name: "Any" }).className;

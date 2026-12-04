@@ -3,9 +3,11 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { execFileSync } from "node:child_process";
+import { realpathSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { readBumpFiles, runVersionSync, versionsOf, type VersionSyncIo } from "../../tooling/version-sync";
+import { gitTopLevel, readBumpFiles, runVersionSync, versionsOf, type VersionSyncIo } from "../../tooling/version-sync";
 
 /**
  * `eifi1-version-sync` and the kit's version updaters (0.67, Marcel 2026-12-01: the repo
@@ -235,5 +237,58 @@ describe("eifi1-version-sync", () => {
     expect(source).toBe(".versionrc.json");
     expect(bumpFiles).toHaveLength(6);
     expect(versionsOf(root, bumpFiles[4]!, io)).toEqual([{ file: "backend/uv.lock", version: "0.1.18" }]);
+  });
+});
+
+describe("the top level from a hook (0.68.2)", () => {
+  it("a GIT_DIR without GIT_WORK_TREE is discovered with the git place variables unset", () => {
+    const asked: NodeJS.ProcessEnv[] = [];
+    const ask = (env: NodeJS.ProcessEnv) => (asked.push(env), env.GIT_DIR ? "/repo/frontend" : "/repo");
+    expect(gitTopLevel({ GIT_DIR: "/repo/.git/worktrees/x", GIT_INDEX_FILE: "i", HOME: "/h" }, ask)).toBe("/repo");
+    expect(asked).toEqual([{ HOME: "/h" }]);
+  });
+
+  it("a set GIT_WORK_TREE, or no GIT_DIR, asks git as it is; a failed discovery falls back", () => {
+    const seen: Array<string | undefined> = [];
+    const ask = (env: NodeJS.ProcessEnv) => (seen.push(env.GIT_DIR), "/t");
+    gitTopLevel({ GIT_DIR: "/r/.git", GIT_WORK_TREE: "/r" }, ask);
+    gitTopLevel({}, ask);
+    expect(seen).toEqual(["/r/.git", undefined]);
+    const failing = (env: NodeJS.ProcessEnv) => (env.GIT_DIR ? "/plain" : null);
+    expect(gitTopLevel({ GIT_DIR: ".git" }, failing)).toBe("/plain");
+  });
+
+  it("finds a real worktree's top from its subdirectory under the hook's GIT_DIR", () => {
+    const base = mkdtempSync(join(tmpdir(), "version-sync-git-"));
+    try {
+      const git = (cwd: string, ...args: string[]) =>
+        execFileSync("git", args, { cwd, encoding: "utf8", env: { ...process.env, GIT_DIR: undefined } }).trim();
+      const main = join(base, "main");
+      mkdirSync(join(main, "frontend"), { recursive: true });
+      git(base, "init", "-q", "-b", "main", main);
+      writeFileSync(join(main, "frontend", "package.json"), "{}");
+      git(main, "add", "-A");
+      git(main, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "init");
+      const tree = join(base, "wt");
+      git(main, "worktree", "add", "-q", tree, "-b", "feature");
+      const env: NodeJS.ProcessEnv = { ...process.env, GIT_DIR: git(tree, "rev-parse", "--absolute-git-dir") };
+      delete env.GIT_WORK_TREE;
+      const frontend = join(tree, "frontend");
+      const ask = (e: NodeJS.ProcessEnv) => {
+        try {
+          return execFileSync("git", ["rev-parse", "--show-toplevel"], {
+            cwd: frontend,
+            env: e,
+            encoding: "utf8",
+          }).trim();
+        } catch {
+          return null;
+        }
+      };
+      expect(realpathSync(ask(env) ?? "")).toBe(realpathSync(frontend)); // the bug, as git answers it
+      expect(realpathSync(gitTopLevel(env, ask) ?? "")).toBe(realpathSync(tree));
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
   });
 });

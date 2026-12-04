@@ -21,6 +21,18 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 (commit-and-tag-version); write the entry in the commit, not here.
 
 
+## [0.68.2](https://github.com/Eifi1/ui-kit/compare/v0.68.1...v0.68.2) (2026-12-04)
+
+### Fixed
+
+* **fields:** a chevron or icon stays centred on its field in a row a neighbour makes taller ([2c73865](https://github.com/Eifi1/ui-kit/commit/2c738651dca99147bdc66a1d38fafaf1859ae98e))
+* **fields:** a labelled field keeps its height in a row a neighbour makes taller ([be960e0](https://github.com/Eifi1/ui-kit/commit/be960e009fc7dcc42b2f879b915deb2c1b4f00b6))
+* **landing:** a hero, row or CTA title breaks a word wider than its column ([99f427a](https://github.com/Eifi1/ui-kit/commit/99f427a64ea686e1d644e55e007ad17d19ffa7f0))
+* **landing:** break only a word that fits no line, without automatic hyphenation ([359d680](https://github.com/Eifi1/ui-kit/commit/359d680daab9cc49d01c7c7bfeff8c10dfd6cb94))
+* **share:** the invite row's role choice is a field, level with the address at every size ([36c028f](https://github.com/Eifi1/ui-kit/commit/36c028f1307c8b99f9271ad260fe4b7c74c360f0))
+* **toggle-group:** a labelled group is at least as wide as its label at Normal ([ab9afe6](https://github.com/Eifi1/ui-kit/commit/ab9afe6e41fad9220e895fcb1a2d6b3de9a41233))
+* **version-sync:** a hook's GIT_DIR no longer makes a subdirectory the top level ([601de28](https://github.com/Eifi1/ui-kit/commit/601de28fd8a5328303687a39f67db5d18626dcf1))
+
 ## [0.68.1](https://github.com/Eifi1/ui-kit/compare/v0.68.0...v0.68.1) (2026-12-02)
 
 ### Added

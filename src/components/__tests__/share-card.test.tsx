@@ -83,6 +83,16 @@ describe("ShareCard", () => {
     expect(field().getAttribute("aria-invalid")).toBe("true");
   });
 
+  it("sets the new grant's role as a field beside the address, named by its label (0.68.2)", () => {
+    setup({ onAdd: vi.fn() });
+    // Field chrome, not a bare group levelled by min-h-10: 46 px beside the 42 px address
+    // field at Normal, 22 px higher and 10 px taller at Large (Kurvenschmiede).
+    const group = screen.getByRole("radiogroup", { name: "Role" });
+    expect(group.getAttribute("aria-labelledby")).toBeTruthy();
+    expect(group.parentElement!.className).toContain("border-subtle");
+    for (const radio of within(group).getAllByRole("radio")) expect(radio.className).not.toContain("min-h-10");
+  });
+
   it("adds an address with the chosen role and clears the field once it resolves", async () => {
     const onAdd = vi.fn().mockResolvedValue(undefined);
     setup({ onAdd });

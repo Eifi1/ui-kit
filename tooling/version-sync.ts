@@ -125,16 +125,39 @@ export function runVersionSync(argv: string[], io: VersionSyncIo = nodeIo()): nu
   return 1;
 }
 
-function gitTopLevel(): string | null {
+function askTopLevel(env: NodeJS.ProcessEnv): string | null {
   try {
     const top = execFileSync("git", ["rev-parse", "--show-toplevel"], {
       encoding: "utf8",
+      env,
       stdio: ["ignore", "pipe", "ignore"],
     }).trim();
     return top || null;
   } catch {
     return null;
   }
+}
+
+/**
+ * The git top level (0.68.2). git runs a hook with GIT_DIR exported, and a GIT_DIR without
+ * GIT_WORK_TREE makes git answer the directory it is asked in — a pre-push that runs this from
+ * `frontend/` read no `.versionrc` (server-kit 0.34.2's `dependency_check`, Kurvenschmiede's
+ * worktree push). With GIT_DIR set and no GIT_WORK_TREE the top level is first discovered
+ * with the git place variables unset, the rule the commit check follows.
+ */
+export function gitTopLevel(
+  env: NodeJS.ProcessEnv = process.env,
+  ask: (env: NodeJS.ProcessEnv) => string | null = askTopLevel,
+): string | null {
+  if (env.GIT_DIR && !env.GIT_WORK_TREE) {
+    const discover = { ...env };
+    delete discover.GIT_DIR;
+    delete discover.GIT_WORK_TREE;
+    delete discover.GIT_INDEX_FILE;
+    const found = ask(discover);
+    if (found) return found;
+  }
+  return ask(env);
 }
 
 /** The real process: what the bin hands runVersionSync. */
