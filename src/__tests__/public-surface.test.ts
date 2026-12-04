@@ -450,7 +450,10 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // catalogue handed to the loader (Kurvenschmiede, Staunlabor).
   // 0.68 (+1, kit round B): `landingSessionOf`, the three apps' `useLandingSession` rule.
   // 0.68.1 (+1, Staunlabor's checks): `splitPowerOfTen`, formatPowerOfTen's two halves.
-  ["@eifi1/ui-kit", barrel, 1081],
+  // 0.69 (+4, fields in a taller row): `FIELD_BOX` and `LABEL_ABOVE_BOX`, the box a composed
+  // field's parts hang off (keksdose's sunk chevron); `BesideField` and `FIELD_FRAME_HEIGHT`, a
+  // control level with the labelled fields beside it (Kurvenschmiede).
+  ["@eifi1/ui-kit", barrel, 1085],
   // 0.8.0 series-chart marks (+5 here and in the barrel): `anchoredBand`,
   // `visibleSeries`, `seriesLegendEntries`, `axisExtent`, `defaultZoomAxes`.
   // 0.15.4: `resolveTooltipPlacement` (+1 here and in the barrel).

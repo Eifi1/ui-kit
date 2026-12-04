@@ -1369,7 +1369,7 @@ export const PAGE_SECTIONS: Readonly<Record<string, readonly string[]>> = {
     "Textarea024Demo",
     "TextareaEdge025Demo",
     "FieldSuggestionDemo",
-    "FieldsRow069Demo",
+    "FieldsTallerRowDemo",
   ],
   "forms": [
     "FormsRhf",

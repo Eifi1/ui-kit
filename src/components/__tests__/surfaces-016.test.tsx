@@ -235,13 +235,14 @@ describe("Select hint with a FieldHint (P8)", () => {
     expect(screen.getByRole("combobox", { name: "Type" })).toBeInTheDocument();
   });
 
-  it("leaves an unlabelled Select with no hint exactly as it was", () => {
+  it("leaves an unlabelled Select with no hint as it was: its box, no row", () => {
     const { container } = render(
       <Select aria-label="Type" className="w-40">
         <option>Giro</option>
       </Select>,
     );
-    expect(layoutRoot(container)!.className).toBe("relative w-40");
+    // `h-fit` since 0.69 (FIELD_BOX): the box keeps its own height in a row that stretches.
+    expect(layoutRoot(container)!.className).toBe("relative h-fit w-40");
   });
 });
 
