@@ -9,8 +9,9 @@
  *    as the "no canvas" branch it is;
  *  - `URL.createObjectURL` / `revokeObjectURL` — a counter stands in for the URL: jsdom ≥ 30.1
  *    reads its own Blob storage and throws on a `File` a test builds with Node's;
- *  - a passive `ResizeObserver` where there is none (recharts' ResponsiveContainer needs one to
- *    mount). A test that drives sizes uses `stubResizeObserver`.
+ *  - a passive `ResizeObserver` where there is none (recharts' ResponsiveContainer before 3.11
+ *    needs one to mount). It reports nothing, so a chart under it draws nothing; a test that
+ *    wants one drawn sizes it with `stubResizeObserver().resize`.
  *
  * Framework-free: returns its undo. Call it once in the app's test setup.
  */
