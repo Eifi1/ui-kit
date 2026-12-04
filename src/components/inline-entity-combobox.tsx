@@ -30,6 +30,7 @@ import {
 import { DEFAULT_COMBOBOX_LABELS, useKitLabels, useKitLocale } from "../i18n/kit-labels";
 import { sameName, searchRanked } from "../lib/text-match";
 import {
+  FIELD_BOX,
   EndHintRow,
   FieldCaption,
   LABEL_IN_ROW,
@@ -535,7 +536,7 @@ export function InlineEntityCombobox<V extends string | number, C extends ComboC
     // description, invalid or required state: those belong on the <input> below,
     // which is the combobox a reader meets. Spread FIRST, so the field's ARIA and the
     // handlers carrying live #309 and dev#549 cannot be replaced from outside.
-    <div {...rest} ref={wrapperRef} className={cn("relative", className)}>
+    <div {...rest} ref={wrapperRef} className={cn(FIELD_BOX, className)}>
       {/* A real <label for> — see {@link Combobox}; with a "?", in a row after the field. */}
       {label !== undefined && hintParts.labelHint === undefined && (
         <ComboboxFieldLabel htmlFor={fieldId} className={inert ? "opacity-50" : undefined}>

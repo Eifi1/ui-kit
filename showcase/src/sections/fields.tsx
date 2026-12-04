@@ -14,6 +14,7 @@ import {
   Textarea,
   usePhoneLayout,
   FIELD_BASE,
+  FIELD_BOX,
   FIELD_DISPLAY,
   FIELD_FLOATING_PAD,
   FIELD_INVALID,
@@ -715,7 +716,9 @@ export function Fields() {
             {/* The static half. FLOATING_LABEL_STATIC on a real <label> because a
                 <select> is labelable; FieldLabel next door is the same placement as
                 a <span>, for a trigger that is a <button> and therefore is not. */}
-            <div className="relative w-56 max-w-full">
+            {/* FIELD_BOX rather than a bare `relative`: the chevron centres on this box,
+                so it keeps its own height in a row that stretches its items (0.69). */}
+            <div className={cn(FIELD_BOX, "w-56 max-w-full")}>
               <select
                 id={handRolledPickId}
                 className={cn(FIELD_BASE, FIELD_FLOATING_PAD, "appearance-none pe-9")}

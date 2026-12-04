@@ -347,6 +347,7 @@ export {
   FLOATING_INPUT_CLASS,
   FIELD_DISPLAY,
   FIELD_TRIGGER,
+  FIELD_BOX,
   FieldChevron,
   FLOATING_LABEL_CLASS,
   FloatingField,

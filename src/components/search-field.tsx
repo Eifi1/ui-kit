@@ -3,7 +3,7 @@ import type { InputHTMLAttributes, Ref } from "react";
 import { Search, X } from "lucide-react";
 import { cn } from "../lib/cn";
 import { FIELD_BASE, FIELD_TOUCH_TEXT } from "./field-base";
-import { mergeRefs } from "./field-parts";
+import { FIELD_BOX, mergeRefs } from "./field-parts";
 import { DEFAULT_COMMON_LABELS, useKitLabels } from "../i18n/kit-labels";
 
 interface SearchFieldOwnProps extends Omit<
@@ -121,7 +121,7 @@ export function SearchField({
   const name = ariaLabel;
   const inline = variant === "inline";
   return (
-    <div className={cn("relative", className)}>
+    <div className={cn(FIELD_BOX, className)}>
       <Search
         aria-hidden
         className={cn(

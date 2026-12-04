@@ -3,6 +3,7 @@ import type { KeyboardEvent, MouseEvent, ReactNode, Ref, SelectHTMLAttributes } 
 import { cn } from "../lib/cn";
 import type { CommitScope } from "./write-lock";
 import {
+  FIELD_BOX,
   LockFrame,
   mergeDescribedBy,
   type DisabledReasonDisplay,
@@ -233,7 +234,7 @@ export function Select(props: SelectProps) {
       return (
         <FieldGroup errorEl={below} reserve={reserve}>
           {withReason(
-            <div className={cn("flex items-center gap-1.5", boxClass)}>
+            <div className={cn("flex h-fit items-center gap-1.5", boxClass)}>
               <div className="relative min-w-0 flex-1">
                 {select}
                 {chevron}
@@ -247,7 +248,7 @@ export function Select(props: SelectProps) {
     return (
       <FieldGroup errorEl={below} reserve={reserve}>
         {withReason(
-          <div className={cn("relative", boxClass)}>
+          <div className={cn(FIELD_BOX, boxClass)}>
             {select}
             {chevron}
           </div>,

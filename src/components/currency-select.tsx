@@ -1,7 +1,7 @@
 import { useCallback, useId } from "react";
 import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react";
 import { FieldChevron, FIELD_TRIGGER, FIELD_INVALID, FIELD_FLOATING_PAD } from "./field-base";
-import { FieldLabel } from "./field-parts";
+import { FIELD_BOX, FieldLabel } from "./field-parts";
 import {
   assignRef,
   EndHintRow,
@@ -297,7 +297,7 @@ export function CurrencySelect({
     // The wrapper takes `rest`; the trigger takes the name. This field's label is a
     // floating <span> rather than a <label for>, so a caller who wants the control to
     // announce more than the code inside it has nowhere else to put it.
-    <div {...rest} className={cn("relative", className)}>
+    <div {...rest} className={cn(FIELD_BOX, className)}>
       {label !== undefined &&
         (labelHint === undefined ? (
           <FieldLabel>{label}</FieldLabel>
