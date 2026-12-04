@@ -54,7 +54,10 @@ Nothing is removed or renamed.
   opens no file dialog, which needs a user activation. So `open("camera")` on mount brings up the viewfinder, while
   Photos, Files and the camera app — the viewfinder's fallback where it cannot stream (an insecure context, a denied
   permission) — open nothing then. A viewfinder that fails on arrival closes, and the reader taps the Camera tile
-  again, which works; `open` has already answered `true` by then.
+  again, which works; `open` has already answered `true` by then. "No camera" is `useHasCamera`'s answer, which
+  comes a moment after the first button on a page mounts; before it, Camera is offered. So on a page that has not
+  heard yet, `open("camera")` in a mount effect answers `true` on a device without a camera too, and the viewfinder
+  finds none and closes. On a page reached from one that had the button the answer is kept, and it answers `false`.
 
   ```tsx
   const actions = useRef<AttachButtonActions>(null);
@@ -67,6 +70,9 @@ Nothing is removed or renamed.
   - keksdose: "Photograph another receipt" opens the scan page's viewfinder on arrival through `actions`, with its
     own once-only state (a navigation state or search param it clears after the call). A `false` answer (a desktop
     without a camera, the page locked) leaves the page as a plain arrival.
+- **`AttachButton` mounts its Photos input only where Photos is a tile.** On a desktop (Files is the one dialog)
+  there is no gallery input any more; a test that picked "the" `image/*` input finds only the Files input and the
+  camera app's (`capture`).
 
 ### Languages (keksdose)
 
@@ -93,8 +99,10 @@ Nothing is removed or renamed.
     (`LanguageOption`), where `LANGUAGES`' was `KitLanguageCode`; `languages.offered` is typed by the codes.
   - keksdose's flag script (`scripts/flag-sheets.ts`) reads `country:` out of `languages.ts` by regex. With the list
     gone it finds none, and its sheet's `atLeast: 2` stops the build, as it is meant to. The four flags are the kit's
-    for those codes (`ch`, `gb`, `fr`, `it`, as `languages.options` says): name them in the script, where
-    `flag-sheets.test.ts` already pins them.
+    for those codes: **`languageFlagCountries(codes)`** (new in `@eifi1/ui-kit/vite`) names them from the table
+    `KIT_LANGUAGES` reads (`["de-CH", "en", "fr", "it"]` → `["ch", "fr", "gb", "it"]`; an unknown code throws). The
+    script cannot import `languages.ts` (it imports the barrel), so keep the four codes in a module both import — a
+    `languages.codes.ts` with the `offered` tuple — and the flags have one source again.
 
 ### Fields (Kurvenschmiede, keksdose)
 
@@ -147,8 +155,8 @@ beforeAll(async () => {
 A `vi.mock("@eifi1/ui-kit", …)` in the setup file is fine (its factory runs on the first import), and so are static
 imports of `@eifi1/ui-kit/testing` and the `@eifi1/ui-kit/i18n/<code>` catalogues, which import no chart.
 
-- keksdose: done (its `test/setup.ts`). Kurvenschmiede, Staunlabor, kastlan: check that no setup file imports
-  `@eifi1/ui-kit` at the top, or that no test mocks recharts.
+- keksdose: nothing to do; its `test/setup.ts` already imports the kit in a `beforeAll`. Kurvenschmiede, Staunlabor,
+  kastlan: check that no setup file imports `@eifi1/ui-kit` at the top, or that no test mocks recharts.
 
 ## Per app
 
