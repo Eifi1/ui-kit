@@ -450,6 +450,24 @@ describe("AttachButton actions — open(tile) from outside (0.69)", () => {
     expect(opened[0]).toHaveAttribute("accept", "image/*,application/pdf");
   });
 
+  it("mounts the Photos input only where Photos is a tile: no gallery input on a desktop", async () => {
+    withMedia({ camera: false });
+    /** The gallery's input: an image `accept` and no `capture` (that one is the camera app's). */
+    const galleries = (container: HTMLElement) =>
+      Array.from(container.querySelectorAll('input[type="file"]')).filter(
+        (input) => input.getAttribute("accept") === "image/*" && !input.hasAttribute("capture"),
+      );
+    const desktop = render(<AttachButton accept="image/*,application/pdf" onFiles={vi.fn()} />);
+    await settle();
+    expect(galleries(desktop.container)).toHaveLength(0);
+    desktop.unmount();
+
+    stubPhone({ coarse: true });
+    const phone = render(<AttachButton accept="image/*,application/pdf" onFiles={vi.fn()} />);
+    await settle();
+    expect(galleries(phone.container)).toHaveLength(1);
+  });
+
   it("answers false where the device positively has no camera", async () => {
     withMedia({ camera: false });
     const actions = createRef<AttachButtonActions>();

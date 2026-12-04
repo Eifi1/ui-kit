@@ -88,6 +88,14 @@ export interface AttachButtonActions {
    * screenshot under way, or locked by `disabledReason` or the write lock. `true` once it
    * has asked; what the browser or the reader answers is not known here.
    *
+   * "The device has none" is {@link useHasCamera}'s answer, which comes a moment after the
+   * first button on the page mounts (the browser lists its devices asynchronously); until
+   * then it is "maybe", and Camera is offered. So `open("camera")` in a mount effect, on a
+   * page that has not heard yet, answers `true` on a device without a camera too: the
+   * viewfinder finds no camera and closes, as below. Called after that answer — or on a
+   * page reached from one that had the button, since the answer is kept — it answers
+   * `false` there.
+   *
    * Without a tap — on arrival — the browser lets the page ask for the camera
    * (`getUserMedia`), but opens no file dialog: a file input opens only in a user
    * activation. So Photos and Files open nothing then, nor does the camera app, the
@@ -470,23 +478,28 @@ export function AttachButton(props: AttachButtonProps) {
   }));
 
   const tileAccept = (tile: AttachTile) => tiles.find((t) => t.tile === tile)?.accept ?? "";
+  const offersPhotos = tiles.some((t) => t.tile === "photos");
   const hidden = (
     <>
       {/* `hidden`, out of the Tab order and the tree: the tiles are the way in. One per
           way in, each with its own `accept` — the gallery and the document picker are two
           different dialogs on Android — and the camera app's, which is never `multiple`
           (Chrome drops `capture` from an input that says `multiple`). */}
-      <input
-        ref={photosInput}
-        type="file"
-        accept={tileAccept("photos") || "image/*"}
-        multiple={multiple}
-        disabled={refusing}
-        className="hidden"
-        tabIndex={-1}
-        aria-hidden
-        onChange={(e) => fromInput("photos", e)}
-      />
+      {/* Only where Photos is a tile: on a desktop Files is the one dialog, and a second
+          image input there would be one more for a test (or a script) to pick from. */}
+      {offersPhotos && (
+        <input
+          ref={photosInput}
+          type="file"
+          accept={tileAccept("photos")}
+          multiple={multiple}
+          disabled={refusing}
+          className="hidden"
+          tabIndex={-1}
+          aria-hidden
+          onChange={(e) => fromInput("photos", e)}
+        />
+      )}
       <input
         ref={filesInput}
         type="file"
