@@ -328,6 +328,8 @@ const TranslationReview025Demo = lazySection(
 );
 const TextareaEdge025Demo = lazySection(() => import("./sections/fields"), "TextareaEdge025Demo");
 const FieldSuggestionDemo = lazySection(() => import("./sections/fields"), "FieldSuggestionDemo");
+// 0.69: fields in a row a neighbour makes taller, and BesideField.
+const FieldsRow069Demo = lazySection(() => import("./sections/fields-row-069-demo"), "FieldsRow069Demo");
 const FeedbackDialogButtons025Demo = lazySection(
   () => import("./sections/feedback-compose"),
   "FeedbackDialogButtons025Demo",
@@ -702,6 +704,7 @@ export const GROUPS: ShowcaseGroup[] = [
           "IbanInput",
           "PhoneInput",
           "FieldStrip",
+          "BesideField",
         ],
         Body: () => (
           <>
@@ -714,6 +717,7 @@ export const GROUPS: ShowcaseGroup[] = [
             <Textarea024Demo />
             <TextareaEdge025Demo />
             <FieldSuggestionDemo />
+            <FieldsRow069Demo />
           </>
         ),
       },
