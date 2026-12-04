@@ -11,7 +11,18 @@ Nothing is removed or renamed.
 
 ## Behaviour changes (no edit needed)
 
-None in the parts below.
+- **A field without a hint keeps its own height in a row a neighbour makes taller (keksdose).** A field with no
+  hint, error or counter is not wrapped, so its own box is the item of the caller's flex row or grid, and a row's
+  default `stretch` made that box as tall as a neighbour with a hint under it. The parts that centre on the box — a
+  select's chevron, a clear ×, a reveal toggle, a number field's calculator — then sat below the field's middle:
+  keksdose's price filter showed "Ebene"'s chevron 9 px low at Normal, beside "Güte", whose hint kept it wrapped. Every
+  field's outermost box now has a height of its own (`FIELD_BOX`, `relative h-fit`): FloatingField's, the unlabelled
+  Select's and Input's, and the roots of DatePicker, MonthPicker, SearchField, Combobox, InlineEntityCombobox,
+  EntityCombobox, MultiEntityCombobox, Autocomplete, CurrencySelect and MultiSelect. The box stands at the top of
+  the row, as a wrapped field's box always did; the field itself does not move, since it sat at the top of its
+  stretched box. A row that aligns its items (`items-end`, `items-center`) places it as before, and a caller's own
+  `h-*` on the field still wins. At Large, 0.68.2's `content-start` already kept label and field together; now the box
+  is not stretched in the first place.
 
 ## New
 
@@ -85,7 +96,31 @@ None in the parts below.
     for those codes (`ch`, `gb`, `fr`, `it`, as `languages.options` says): name them in the script, where
     `flag-sheets.test.ts` already pins them.
 
-<!-- Field layout: the field-layout sections of 0.69 go here, one ### per area, beside the ones above. -->
+### Fields (Kurvenschmiede, keksdose)
+
+- **`BesideField`** — a box for a control that stands beside labelled fields in a row (a Checkbox, a Switch, a
+  Button), level with their frames: a field's frame tall at every text size (`FIELD_FRAME_HEIGHT`: 2.5rem + 2px, the
+  frame with its label strip at Normal; 2.25rem + 2px from Large on, where the label stands above), its content
+  centred. Give the row `items-end`, and the frames and the box share a bottom edge, so the control sits on the
+  frames' middle whether the labels stand in the frames or above them, and however many lines a neighbour's label
+  wraps to. Kurvenschmiede's recipe from 0.68.2, now in the kit, with the reason it is a box around the control and not
+  classes on it: a checkbox whose words wrap (a phone at Extra large) keeps its tick on their first line, where
+  `items-center` on the Checkbox would put it between the lines. A field with a hint or a message UNDER its frame does
+  not belong in such a row: `items-end` would line the box up with that text. Move the hint into the label line (a
+  `FieldHint` "?"), or keep that field out of the row.
+  ```tsx
+  <div className="grid items-end gap-3 sm:grid-cols-3">
+    <Input label="Ramp list above (%)" … />
+    <Input label="Repeats" … />
+    <BesideField>
+      <Checkbox label="Back to the start at the end" … />
+    </BesideField>
+  </div>
+  ```
+  - Kurvenschmiede: `CHECKBOX_BESIDE_A_FIELD` in the shortcut dialog (on its 0.68.2 branch) becomes `<BesideField>`.
+- **`FIELD_BOX`** — the class behind the behaviour change above, public for a control composed from `FieldChevron`
+  and the field constants: use it in place of a bare `relative` on the box the chevron or a clear × is positioned
+  against, when that box is what the row lays out. No app does this today.
 
 ## Testing: the setup file imports the barrel late (keksdose)
 
@@ -116,6 +151,8 @@ imports of `@eifi1/ui-kit/testing` and the `@eifi1/ui-kit/i18n/<code>` catalogue
 
 - keksdose: the receipt zone's `browse={false}`; the scan page's `actions` for "Photograph another receipt";
   `optionLabels` in `createAppLanguages`, and its own `LANGUAGES` list and the flag script's regex go (above).
-- Kurvenschmiede, Staunlabor, kastlan: nothing from the parts above.
+- Kurvenschmiede: `BesideField` for its checkbox box in the shortcut dialog (above). Nothing else.
+- Staunlabor, kastlan: nothing to change. Every app gets the fields' own height (Behaviour changes); a before/after
+  sweep of each app at Normal and Large shows where a chevron or a × moves onto its field's middle.
 
 Legal wording: none.
