@@ -680,7 +680,7 @@ columns, strings and permissions (see the note at the top of `src/feedback/feedb
 
 <!-- BEGIN GENERATED: exports — node scripts/gen-export-inventory.mjs -->
 
-**2403 names from 412 modules** in the main barrel — 1085 values and 1318 types — and 462 more in 20 standalone entries. _Italic_ is a type-only export.
+**2403 names from 412 modules** in the main barrel — 1085 values and 1318 types — and 463 more in 20 standalone entries. _Italic_ is a type-only export.
 
 Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 `node scripts/gen-export-inventory.mjs`; the counts are pinned by
@@ -1251,7 +1251,7 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 
 | Module | Exports |
 |---|---|
-| `vite` | `CURRENCY_FLAG_COUNTRIES`, `firstWaveGuard`, `firstWaveProblems`, `flagSubset`, `KIT_VENDOR_CHUNKS`, `kitManualChunks`, _`FlagSheet`_, _`FlagSubsetOptions`_, _`KitVitePlugin`_ |
+| `vite` | `CURRENCY_FLAG_COUNTRIES`, `firstWaveGuard`, `firstWaveProblems`, `flagSubset`, `KIT_VENDOR_CHUNKS`, `kitManualChunks`, `languageFlagCountries`, _`FlagSheet`_, _`FlagSubsetOptions`_, _`KitVitePlugin`_ |
 
 ### @eifi1/ui-kit/testing (standalone)
 
