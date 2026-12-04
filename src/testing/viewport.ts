@@ -268,12 +268,22 @@ export interface ResizeObserverStub {
   /**
    * Report `target` at `size` to every live observer watching it, as a browser does once
    * layout settles: one entry, with `contentRect` and the three box sizes all `size`.
+   * Before the callbacks run, `target` also reads `size` from its `clientWidth` /
+   * `clientHeight` and `offsetWidth` / `offsetHeight`, as it would after that layout: an
+   * observer may take the entry as only a cue and measure the element itself. recharts'
+   * `ResponsiveContainer` does so from 3.11 on, and charted 0×0 on the entry alone.
+   * `size` stands in for jsdom's 0 only: where the element answers a size of its own (a
+   * test that lays out with its own getters, or a value it set), that answer wins.
    * Synchronous; wrap it in `act()` when the callback sets state.
    */
   resize(target: Element, size: StubbedBoxSize): void;
   /** The elements some live observer watches now, each once. */
   observed(): Element[];
-  /** Put back the `ResizeObserver` that was there before — in jsdom, none. */
+  /**
+   * Put back the `ResizeObserver` that was there before — in jsdom, none — and each resized
+   * element's own size properties as they were before {@link ResizeObserverStub.resize}
+   * stood in front of them (one the test set again since stays the test's).
+   */
   restore(): void;
 }
 
@@ -316,8 +326,43 @@ export function stubResizeObserver(): ResizeObserverStub {
     value: StubResizeObserver,
   });
 
+  /**
+   * Per resized element and size property: the getter the stub put there, and the element's
+   * own property it stands in front of (`undefined`: none). A test that sets the property
+   * again after a resize replaces the getter; the next resize stands in front of that.
+   */
+  const sized = new Map<Element, Map<string, { getter: () => unknown; own: PropertyDescriptor | undefined }>>();
+  const read = (descriptor: PropertyDescriptor, of: Element): unknown =>
+    descriptor.get ? descriptor.get.call(of) : descriptor.value;
+  /** What `of[key]` answers without the stub: its own earlier property, else its prototype chain's. */
+  const laidOut = (of: Element, key: string, own: PropertyDescriptor | undefined): unknown => {
+    if (own) return read(own, of);
+    for (let proto = Object.getPrototypeOf(of); proto; proto = Object.getPrototypeOf(proto)) {
+      const descriptor = Object.getOwnPropertyDescriptor(proto, key);
+      if (descriptor) return read(descriptor, of);
+    }
+    return undefined;
+  };
+  const giveSize = (target: Element, width: number, height: number) => {
+    let saved = sized.get(target);
+    if (!saved) sized.set(target, (saved = new Map()));
+    const sizes = { clientWidth: width, clientHeight: height, offsetWidth: width, offsetHeight: height };
+    for (const [key, value] of Object.entries(sizes)) {
+      const current = Object.getOwnPropertyDescriptor(target, key);
+      const previous = saved.get(key);
+      const own = previous && current?.get === previous.getter ? previous.own : current;
+      const getter = function (this: Element) {
+        const answer = laidOut(this, key, own);
+        return typeof answer === "number" && answer !== 0 ? answer : value;
+      };
+      saved.set(key, { getter, own });
+      Object.defineProperty(target, key, { configurable: true, get: getter });
+    }
+  };
+
   return {
     resize(target, { width, height }) {
+      giveSize(target, width, height);
       const box = [{ inlineSize: width, blockSize: height }];
       const contentRect = {
         x: 0,
@@ -350,6 +395,15 @@ export function stubResizeObserver(): ResizeObserverStub {
     },
     restore() {
       live.clear();
+      for (const [target, saved] of sized) {
+        for (const [key, { getter, own }] of saved) {
+          // A property the test set again since is the test's; leave it.
+          if (Object.getOwnPropertyDescriptor(target, key)?.get !== getter) continue;
+          if (own) Object.defineProperty(target, key, own);
+          else Reflect.deleteProperty(target, key);
+        }
+      }
+      sized.clear();
       if (before) Object.defineProperty(globalThis, "ResizeObserver", before);
       else Reflect.deleteProperty(globalThis, "ResizeObserver");
     },

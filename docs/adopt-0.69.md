@@ -172,3 +172,30 @@ imports of `@eifi1/ui-kit/testing` and the `@eifi1/ui-kit/i18n/<code>` catalogue
   sweep of each app at Normal and Large shows where a chevron or a × moves onto its field's middle.
 
 Legal wording: none.
+
+## 0.69.1
+
+`stubResizeObserver().resize(target, size)` (`@eifi1/ui-kit/testing`) also gives `target` that size as its
+`clientWidth` / `clientHeight` and `offsetWidth` / `offsetHeight` before the observers are called, and `restore()`
+takes the four back. From recharts 3.11 on, `ResponsiveContainer` takes a `ResizeObserver` callback only as a cue
+and measures the element itself (`clientWidth` / `clientHeight` less padding); the entry's `contentRect` is not read.
+jsdom lays nothing out, so a chart a test sized with `resize` stayed 0×0 and drew nothing: keksdose's report, 257
+"width(0) and height(0)" warnings and three tests that found no bar to press. A component that measures itself
+inside its callback now reads the size the test gave, as it would in a browser. The size stands in for jsdom's 0
+only: an element that answers a size of its own (a test that lays out with getters on `HTMLElement.prototype`, as the
+kit's DataTable fit tests do, or a value the test set on it) keeps that answer. Recharts before 3.11 read the entry
+and is unaffected. Legal wording: none.
+
+What an app's tests may see when recharts moves to 3.11 (keksdose is on 3.11.3; Kurvenschmiede and Staunlabor are on
+3.10.1 until their next Dependabot round):
+
+- A chart under `stubJsdomGaps`' passive `ResizeObserver` draws nothing at 3.10 and at 3.11 alike, with the same one
+  warning. Nothing changes there.
+- A chart a test sizes with `stubResizeObserver().resize(...)` draws again with 0.69.1; at 0.69.0 with recharts 3.11
+  it stayed empty.
+- A test with its own `ResizeObserver` stub that reports a `contentRect` gets 0×0 charts at 3.11. Size the element
+  itself: `resize` from `@eifi1/ui-kit/testing`, or getters for `clientWidth` / `clientHeight` on
+  `.recharts-responsive-container`, as keksdose's `test/setup.ts` does (4402bd824).
+
+Per app: no app calls `stubResizeObserver` today. keksdose can keep its setup getters, or size the charts its tests
+press with `resize` instead. Kurvenschmiede, Staunlabor, kastlan: nothing to change.

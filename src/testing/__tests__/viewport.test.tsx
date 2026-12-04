@@ -1,5 +1,6 @@
 import { act, render, renderHook, screen } from "@testing-library/react";
 import { useEffect, useRef, useState } from "react";
+import { Bar, BarChart, ResponsiveContainer } from "recharts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { breakpointQuery, usePhoneLayout } from "../../hooks/use-breakpoint";
 import { applyTextSize, TEXT_SCALE } from "../../theme/text-size";
@@ -251,5 +252,79 @@ describe("stubResizeObserver", () => {
       ro.restore();
     }
     expect("ResizeObserver" in globalThis).toBe(false);
+  });
+
+  it("gives the resized element that size as layout would, before the callbacks; restore takes it back", () => {
+    const ro = stubResizeObserver();
+    const target = document.createElement("div");
+    try {
+      const measured: Array<[number, number]> = [];
+      const observer = new ResizeObserver(() => measured.push([target.clientWidth, target.clientHeight]));
+      observer.observe(target);
+      ro.resize(target, { width: 320, height: 40 });
+      expect(measured).toEqual([[320, 40]]);
+      expect([target.offsetWidth, target.offsetHeight]).toEqual([320, 40]);
+      ro.resize(target, { width: 300, height: 40 });
+      expect(target.clientWidth).toBe(300);
+    } finally {
+      ro.restore();
+    }
+    expect([target.clientWidth, target.clientHeight, target.offsetWidth, target.offsetHeight]).toEqual([0, 0, 0, 0]);
+    expect(Object.getOwnPropertyNames(target)).toEqual([]);
+  });
+
+  it("stands in for jsdom's 0 only: a size the test lays out or sets itself wins", () => {
+    const ro = stubResizeObserver();
+    const pinned = document.createElement("div");
+    Object.defineProperty(pinned, "clientWidth", { configurable: true, value: 7 });
+    const laidOut = document.createElement("div");
+    laidOut.dataset.width = "640";
+    const proto = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetWidth")!;
+    Object.defineProperty(HTMLElement.prototype, "offsetWidth", {
+      configurable: true,
+      get(this: HTMLElement) {
+        return Number(this.dataset.width ?? 0);
+      },
+    });
+    try {
+      ro.resize(pinned, { width: 50, height: 5 });
+      expect([pinned.clientWidth, pinned.clientHeight]).toEqual([7, 5]);
+      ro.resize(laidOut, { width: 900, height: 5 });
+      expect([laidOut.offsetWidth, laidOut.clientWidth]).toEqual([640, 900]);
+      laidOut.dataset.width = "480";
+      expect(laidOut.offsetWidth).toBe(480);
+      // Set again after a resize (DataTable's expansion-width test): the newer value wins.
+      Object.defineProperty(pinned, "clientWidth", { configurable: true, value: 9 });
+      ro.resize(pinned, { width: 50, height: 5 });
+      expect(pinned.clientWidth).toBe(9);
+    } finally {
+      ro.restore();
+      Object.defineProperty(HTMLElement.prototype, "offsetWidth", proto);
+    }
+    expect([pinned.clientWidth, pinned.clientHeight]).toEqual([9, 0]);
+    expect(Object.getOwnPropertyNames(laidOut)).toEqual([]);
+  });
+
+  it("sizes recharts' ResponsiveContainer, which measures the element itself from 3.11 on (keksdose)", () => {
+    const ro = stubResizeObserver();
+    // On mount the container measures 0×0 and recharts warns; that is jsdom, not the stub.
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const { container } = render(
+        <ResponsiveContainer>
+          <BarChart data={[{ v: 1 }, { v: 2 }]}>
+            <Bar dataKey="v" isAnimationActive={false} />
+          </BarChart>
+        </ResponsiveContainer>,
+      );
+      const box = container.querySelector(".recharts-responsive-container")!;
+      expect(container.querySelectorAll(".recharts-bar-rectangle")).toHaveLength(0);
+      act(() => ro.resize(box, { width: 400, height: 300 }));
+      expect(container.querySelector("svg.recharts-surface")).toHaveAttribute("width", "400");
+      expect(container.querySelectorAll(".recharts-bar-rectangle")).toHaveLength(2);
+    } finally {
+      warn.mockRestore();
+      ro.restore();
+    }
   });
 });
