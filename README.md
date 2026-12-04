@@ -125,12 +125,19 @@ entry preloads a chunk only lazy pages need:
 
 ```ts
 // vite.config.ts
-import { CURRENCY_FLAG_COUNTRIES, firstWaveGuard, flagSubset, kitManualChunks } from "@eifi1/ui-kit/vite";
+import {
+  CURRENCY_FLAG_COUNTRIES,
+  firstWaveGuard,
+  flagSubset,
+  kitManualChunks,
+  languageFlagCountries,
+} from "@eifi1/ui-kit/vite";
 
 plugins: [
   react(),
   flagSubset({ sheets: {
-    "virtual:flags-languages.css": { countries: ["ch", "fr", "gb", "it"], base: true },
+    // the kit's flag per offered code (0.69): ["ch", "fr", "gb", "it"]
+    "virtual:flags-languages.css": { countries: languageFlagCountries(["de-CH", "en", "fr", "it"]), base: true },
     "virtual:flags-currencies.css": { countries: CURRENCY_FLAG_COUNTRIES, atLeast: 20 },
   } }),
   firstWaveGuard(), // ["charts", "katex"] by default
@@ -673,7 +680,7 @@ columns, strings and permissions (see the note at the top of `src/feedback/feedb
 
 <!-- BEGIN GENERATED: exports — node scripts/gen-export-inventory.mjs -->
 
-**2397 names from 411 modules** in the main barrel — 1081 values and 1316 types — and 462 more in 20 standalone entries. _Italic_ is a type-only export.
+**2403 names from 412 modules** in the main barrel — 1085 values and 1318 types — and 463 more in 20 standalone entries. _Italic_ is a type-only export.
 
 Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 `node scripts/gen-export-inventory.mjs`; the counts are pinned by
@@ -681,7 +688,7 @@ Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 
 | Entry point | Names |
 |---|---|
-| `@eifi1/ui-kit` | 2397 |
+| `@eifi1/ui-kit` | 2403 |
 | `@eifi1/ui-kit/chart` | 109 |
 | `@eifi1/ui-kit/shell` | 117 |
 | `@eifi1/ui-kit/data-table` | 57 |
@@ -693,7 +700,7 @@ Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 | `@eifi1/ui-kit/table-text` | 14 |
 | `@eifi1/ui-kit/currencies` | 3 |
 | `@eifi1/ui-kit/eslint` | 1 |
-| `@eifi1/ui-kit/vite` | 9 |
+| `@eifi1/ui-kit/vite` | 10 |
 | `@eifi1/ui-kit/testing` | 37 |
 | `@eifi1/ui-kit/testing/react` | 3 |
 | `@eifi1/ui-kit/rhf` | 52 |
@@ -759,7 +766,7 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `components/button` | `Button`, _`ButtonLinkProps`_, _`ButtonProps`_ |
 | `components/button-look` | `buttonClasses`, `TOUCH_TARGET_LARGE`, _`ButtonClassesOptions`_, _`ButtonSize`_, _`ButtonTone`_, _`ButtonVariant`_ |
 | `components/icon-button` | `IconButton`, _`IconButtonGlyphSize`_, _`IconButtonLinkProps`_, _`IconButtonProps`_, _`IconButtonSize`_, _`IconButtonTone`_, _`IconButtonToneColor`_, _`IconButtonVariant`_ |
-| `components/field-base` | `DEFAULT_CHARACTER_COUNT_LABELS`, `DEFAULT_PASSWORD_REVEAL_LABELS`, `FIELD_BASE`, `FIELD_DISPLAY`, `FIELD_FLOATING_PAD`, `FIELD_INVALID`, `FIELD_TOUCH_TEXT`, `FIELD_TRIGGER`, `FIELD_WRITABLE_LOOK`, `FieldChevron`, `FLOATING_INPUT_CLASS`, `FLOATING_LABEL_CLASS`, `FloatingField`, `Label`, _`CharacterCountLabels`_, _`FieldChevronProps`_, _`FloatingFieldProps`_, _`LabelProps`_, _`PasswordRevealLabels`_ |
+| `components/field-base` | `DEFAULT_CHARACTER_COUNT_LABELS`, `DEFAULT_PASSWORD_REVEAL_LABELS`, `FIELD_BASE`, `FIELD_BOX`, `FIELD_DISPLAY`, `FIELD_FLOATING_PAD`, `FIELD_INVALID`, `FIELD_TOUCH_TEXT`, `FIELD_TRIGGER`, `FIELD_WRITABLE_LOOK`, `FieldChevron`, `FLOATING_INPUT_CLASS`, `FLOATING_LABEL_CLASS`, `FloatingField`, `Label`, _`CharacterCountLabels`_, _`FieldChevronProps`_, _`FloatingFieldProps`_, _`LabelProps`_, _`PasswordRevealLabels`_ |
 | `components/input` | `Input`, _`InputProps`_ |
 | `components/select` | `Select`, _`SelectProps`_ |
 | `components/textarea` | `Textarea`, _`TextareaProps`_ |
@@ -767,9 +774,10 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `components/spinner` | `Spinner`, _`SpinnerProps`_ |
 | `components/empty-state` | `EmptyState`, _`EmptyStateProps`_ |
 | `components/tabs` | `DEFAULT_TABS_LABELS`, `Tabs`, _`TabItem`_, _`TabsLabels`_, _`TabsProps`_ |
-| `components/field-parts` | `CompactControls`, `DEFAULT_FIELD_SUGGESTION_LABELS`, `DISABLED_REASON_LINE_CLASS`, `DisabledReasonLine`, `FieldHint`, `FieldLabel`, `FieldSuggestion`, `FLOATING_LABEL_STATIC`, `useDisabledReasonLine`, _`DisabledReasonDisplay`_, _`FieldHintProps`_, _`FieldLabelProps`_, _`FieldSuggestionLabels`_, _`FieldSuggestionProps`_ |
+| `components/field-parts` | `CompactControls`, `DEFAULT_FIELD_SUGGESTION_LABELS`, `DISABLED_REASON_LINE_CLASS`, `DisabledReasonLine`, `FieldHint`, `FieldLabel`, `FieldSuggestion`, `FLOATING_LABEL_STATIC`, `LABEL_ABOVE_BOX`, `useDisabledReasonLine`, _`DisabledReasonDisplay`_, _`FieldHintProps`_, _`FieldLabelProps`_, _`FieldSuggestionLabels`_, _`FieldSuggestionProps`_ |
 | `components/focus-ring` | `FOCUS_RING`, `FOCUS_RING_WIDTH` |
 | `components/field` | `Field`, _`FieldControlProps`_, _`FieldLabelVisibility`_, _`FieldProps`_, _`FieldRenderMeta`_ |
+| `components/beside-field` | `BesideField`, `FIELD_FRAME_HEIGHT`, _`BesideFieldProps`_ |
 | `components/search-field` | `SearchField`, _`SearchFieldProps`_ |
 | `components/dropdown` | `DropdownPanel`, `DropdownSearchHeader`, `useDropdown`, `useDropdownSearch`, _`DropdownPanelProps`_, _`DropdownSearchHeaderProps`_ |
 | `components/popover` | `DEFAULT_POPOVER_LABELS`, `Popover`, _`PopoverLabels`_, _`PopoverProps`_ |
@@ -818,7 +826,7 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `components/file-button` | `DEFAULT_FILE_PICKER_LABELS`, `FileButton`, _`FileButtonProps`_ |
 | `components/camera-button` | `CameraButton`, _`CameraButtonProps`_ |
 | `components/camera-capture` | `CameraCapture`, _`CameraCaptureProps`_, _`CameraFacing`_ |
-| `components/attach-button` | `AttachButton`, `attachDropzoneProps`, _`AttachButtonProps`_, _`AttachOptions`_, _`AttachSource`_, _`AttachTile`_ |
+| `components/attach-button` | `AttachButton`, `attachDropzoneProps`, _`AttachButtonActions`_, _`AttachButtonProps`_, _`AttachOptions`_, _`AttachSource`_, _`AttachTile`_ |
 | `components/chart` | `ChartContainer`, `ChartLegend`, `ChartLegendContent`, `ChartTooltip`, `ChartTooltipContent`, `useChart`, _`ChartConfig`_, _`ChartSeriesConfig`_ |
 | `components/treemap` | `fitLabel`, `Treemap`, `TreemapCell`, _`TreemapCellProps`_, _`TreemapEdges`_, _`TreemapNode`_, _`TreemapProps`_ |
 | `components/treemap-labels` | `DEFAULT_TREEMAP_LABELS`, _`TreemapLabels`_ |
@@ -1243,7 +1251,7 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 
 | Module | Exports |
 |---|---|
-| `vite` | `CURRENCY_FLAG_COUNTRIES`, `firstWaveGuard`, `firstWaveProblems`, `flagSubset`, `KIT_VENDOR_CHUNKS`, `kitManualChunks`, _`FlagSheet`_, _`FlagSubsetOptions`_, _`KitVitePlugin`_ |
+| `vite` | `CURRENCY_FLAG_COUNTRIES`, `firstWaveGuard`, `firstWaveProblems`, `flagSubset`, `KIT_VENDOR_CHUNKS`, `kitManualChunks`, `languageFlagCountries`, _`FlagSheet`_, _`FlagSubsetOptions`_, _`KitVitePlugin`_ |
 
 ### @eifi1/ui-kit/testing (standalone)
 
@@ -1659,9 +1667,10 @@ the flag CSS) and `LanguageSetting` (a native select: names only).
 ### The i18n bootstrap
 
 The start every app wrote around the registry, once (0.68). Its framework-free half is in the
-main barrel: `createAppLanguages({ offered, storageKey, fallback?, legacyKeys? })` decides an
-app's languages once and answers `resolve(...tags)`, `tagOf(code)`, `options` (the switchers'
-rows), `stored()` / `remember(code)` / `forget()` (this device's pick, through the guarded
+main barrel: `createAppLanguages({ offered, storageKey, fallback?, legacyKeys?, optionLabels? })`
+decides an app's languages once and answers `resolve(...tags)`, `tagOf(code)`, `options` (the
+switchers' rows, each language's native name unless `optionLabels` names its row otherwise:
+`{ "de-CH": "Deutsch (Schweiz)" }`), `stored()` / `remember(code)` / `forget()` (this device's pick, through the guarded
 storage helpers; an old spelling such as `de` is written back as `de-CH`, a legacy key moved
 over once), `start({ account, browser })` (H5's order, with the source that decided it),
 `syncHtmlLang(code)`, and `kitLabels(code)` — the kit's catalogue for a language, synchronously,

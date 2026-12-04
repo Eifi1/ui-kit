@@ -7,6 +7,7 @@ import { usePhoneLayout } from "../hooks/use-breakpoint";
 import { useKitLabels } from "../i18n/kit-labels";
 import type { CommitScope } from "./write-lock";
 import {
+  FIELD_BOX,
   EndHintRow,
   FieldCaption,
   LockFrame,
@@ -313,7 +314,7 @@ export function Input(props: InputProps) {
       <FieldGroup errorEl={below} reserve={reserve}>
         {withReason(
           <EndHintRow hint={endHint} className={boxClass}>
-            <div className={cn("relative", ownClass)}>
+            <div className={cn(FIELD_BOX, ownClass)}>
               <input
                 ref={ref}
                 id={id}

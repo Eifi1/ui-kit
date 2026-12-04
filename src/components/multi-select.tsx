@@ -1,7 +1,7 @@
 import { useCallback, useId, useMemo } from "react";
 import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react";
 import { FieldChevron, FIELD_TRIGGER, FIELD_INVALID, FIELD_FLOATING_PAD } from "./field-base";
-import { FieldLabel } from "./field-parts";
+import { FIELD_BOX, FieldLabel } from "./field-parts";
 import { cn } from "../lib/cn";
 import { ComboboxPanel, useComboboxCore, type ComboOption } from "./combobox-core";
 import {
@@ -302,7 +302,7 @@ export function MultiSelect<V extends string | number = string | number>(props: 
     // `rest` dresses the wrapper; the name belongs to the trigger below it, which is
     // the thing with a role. Spread FIRST so the ARIA the trigger composes, and the
     // handlers that open the list, cannot be replaced by accident from outside.
-    <div {...rest} className={cn("relative", className)}>
+    <div {...rest} className={cn(FIELD_BOX, className)}>
       {label !== undefined && field.labelHint === undefined && (
         <FieldLabel className={inert ? "opacity-50" : undefined}>{label}</FieldLabel>
       )}

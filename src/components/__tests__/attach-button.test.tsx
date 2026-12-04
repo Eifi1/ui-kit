@@ -1,6 +1,14 @@
+import { createRef, useEffect, useRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { AttachButton, attachDropzoneProps, attachTiles, type AttachOptions } from "../attach-button";
+import {
+  AttachButton,
+  attachDropzoneProps,
+  attachTiles,
+  type AttachButtonActions,
+  type AttachOptions,
+  type AttachTile,
+} from "../attach-button";
 import { FileDropzone } from "../file-dropzone";
 import { Modal } from "../modal";
 import { WriteLockProvider } from "../write-lock";
@@ -394,6 +402,119 @@ describe("AttachButton — busy and locked", () => {
   });
 });
 
+/** `actions.current.open(tile)` inside `act`, and what it answered. */
+function openNow(actions: { current: AttachButtonActions | null }, tile: AttachTile): boolean | undefined {
+  let answer: boolean | undefined;
+  act(() => {
+    answer = actions.current?.open(tile);
+  });
+  return answer;
+}
+
+describe("AttachButton actions — open(tile) from outside (0.69)", () => {
+  /** keksdose's "Photograph another receipt": the scan page opens the viewfinder on arrival,
+   *  once, by its own rule — here, an effect that runs on mount. */
+  function OpensOnArrival({ tile, onOpened }: { tile: AttachTile; onOpened: (opened: boolean | undefined) => void }) {
+    const actions = useRef<AttachButtonActions>(null);
+    useEffect(() => onOpened(actions.current?.open(tile)), [tile, onOpened]);
+    return <AttachButton accept="image/*,application/pdf" multiple onFiles={vi.fn()} actions={actions} />;
+  }
+
+  it("opens the viewfinder on arrival, without a tap", async () => {
+    withMedia();
+    withFrame();
+    // `useHasCamera` keeps one answer for the page, and an earlier test left "no camera":
+    // the page this one arrives from has heard that there is one.
+    const before = render(<AttachButton accept="image/*" onFiles={vi.fn()} />);
+    await settle();
+    before.unmount();
+    const onOpened = vi.fn();
+    render(<OpensOnArrival tile="camera" onOpened={onOpened} />);
+    expect(onOpened).toHaveBeenCalledWith(true);
+    expect(await screen.findByRole("button", { name: "Take the photo" })).toBeInTheDocument();
+    expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalled();
+  });
+
+  it("answers false, and opens nothing, for a tile this button does not offer here", async () => {
+    withMedia();
+    const opened = spyDialogs();
+    const actions = createRef<AttachButtonActions>();
+    render(<AttachButton accept="image/*,application/pdf" onFiles={vi.fn()} actions={actions} />);
+    await settle();
+    // A desktop: Photos is Files, and without `onCaptureScreenshot` there is no Screenshot.
+    expect(openNow(actions, "photos")).toBe(false);
+    expect(openNow(actions, "screenshot")).toBe(false);
+    expect(opened).toHaveLength(0);
+    expect(openNow(actions, "files")).toBe(true);
+    expect(opened).toHaveLength(1);
+    expect(opened[0]).toHaveAttribute("accept", "image/*,application/pdf");
+  });
+
+  it("mounts the Photos input only where Photos is a tile; each input says which it is (data-attach-input)", async () => {
+    withMedia({ camera: false });
+    /** The hidden inputs by their `data-attach-input`, with each one's `accept`. */
+    const inputs = (container: HTMLElement) =>
+      Object.fromEntries(
+        Array.from(container.querySelectorAll<HTMLInputElement>("input[data-attach-input]"), (input) => [
+          input.dataset.attachInput,
+          input.getAttribute("accept"),
+        ]),
+      );
+    const desktop = render(<AttachButton accept="image/*,application/pdf" onFiles={vi.fn()} />);
+    await settle();
+    expect(inputs(desktop.container)).toEqual({ files: "image/*,application/pdf", camera: "image/*" });
+    desktop.unmount();
+
+    stubPhone({ coarse: true });
+    const phone = render(<AttachButton accept="image/*,application/pdf" onFiles={vi.fn()} />);
+    await settle();
+    expect(inputs(phone.container)).toEqual({ photos: "image/*", files: "application/pdf", camera: "image/*" });
+    // The marker is what a test takes an input by; `capture` stays on the camera app's alone.
+    expect(phone.container.querySelector('[data-attach-input="camera"]')).toHaveAttribute("capture");
+    expect(phone.container.querySelector('[data-attach-input="files"]')).not.toHaveAttribute("capture");
+  });
+
+  it("answers false where the device positively has no camera", async () => {
+    withMedia({ camera: false });
+    const actions = createRef<AttachButtonActions>();
+    render(<AttachButton accept="image/*" onFiles={vi.fn()} actions={actions} />);
+    await settle();
+    expect(openNow(actions, "camera")).toBe(false);
+  });
+
+  it.each([
+    ["pending", { pending: true }],
+    ["disabled", { disabled: true }],
+    ["locked", { disabledReason: "Read-only in the demo." }],
+  ])("answers false while %s, and opens nothing", async (_what, state) => {
+    withMedia({ camera: false });
+    const opened = spyDialogs();
+    const actions = createRef<AttachButtonActions>();
+    render(<AttachButton accept="application/pdf" onFiles={vi.fn()} actions={actions} {...state} />);
+    await settle();
+    expect(openNow(actions, "files")).toBe(false);
+    expect(opened).toHaveLength(0);
+  });
+
+  it("closes an open sheet before it opens the tile, and works inline too", async () => {
+    stubPhone({ coarse: true });
+    withMedia();
+    const opened = spyDialogs();
+    const actions = createRef<AttachButtonActions>();
+    const { rerender } = render(<AttachButton accept="image/*,application/pdf" onFiles={vi.fn()} actions={actions} />);
+    await settle();
+    fireEvent.click(trigger());
+    expect(sheet()).toBeInTheDocument();
+    expect(openNow(actions, "photos")).toBe(true);
+    expect(sheet()).toBeNull();
+    expect(opened.at(-1)).toHaveAttribute("accept", "image/*");
+
+    rerender(<AttachButton accept="image/*,application/pdf" onFiles={vi.fn()} actions={actions} layout="inline" />);
+    expect(openNow(actions, "files")).toBe(true);
+    expect(opened.at(-1)).toHaveAttribute("accept", "application/pdf");
+  });
+});
+
 describe("AttachButton inline, in a FileDropzone", () => {
   it("the tiles are buttons in place; a drop on the zone is screened alike and says 'drop'", async () => {
     stubPhone({ coarse: true });
@@ -433,5 +554,30 @@ describe("AttachButton inline, in a FileDropzone", () => {
     fireEvent.drop(zone, { dataTransfer: { files: [jpeg(), big], types: ["Files"] } });
     expect(onFiles).toHaveBeenLastCalledWith([expect.objectContaining({ name: "page.jpg" })], "drop");
     expect(onReject).toHaveBeenLastCalledWith([expect.objectContaining({ file: big, reason: "size" })], "drop");
+  });
+
+  it("the sheet layout in a zone with browse={false}: the paperclip is its one button, and the focus after a removal", async () => {
+    withMedia();
+    const options: AttachOptions = { accept: "image/*,application/pdf", multiple: true, onFiles: vi.fn() };
+    function Host() {
+      const [files, setFiles] = useState<File[]>([pdf()]);
+      return (
+        <FileDropzone
+          {...attachDropzoneProps(options)}
+          files={files}
+          onClear={() => setFiles([])}
+          browse={false}
+          renderBody={() => <AttachButton {...options} />}
+        />
+      );
+    }
+    render(<Host />);
+    await settle();
+    const zone = screen.getByRole("group", { name: "File upload" });
+    // keksdose's desktop showed Browse beside the paperclip: two ways to one file dialog.
+    expect(within(zone).queryByRole("button", { name: "Browse" })).toBeNull();
+    expect(trigger()).toBeInTheDocument();
+    fireEvent.click(within(zone).getByRole("button", { name: "Remove all files" }));
+    expect(trigger()).toHaveFocus();
   });
 });

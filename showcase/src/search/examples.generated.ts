@@ -120,6 +120,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "Textarea — the floated label on a scrolled field",
     "Textarea — the label strip's lower edge",
     "FieldSuggestion — where a prefilled value came from",
+    "Fields in a row a neighbour makes taller",
   ],
   "forms": [
     "Form · RhfTextField · RhfNumberField · RhfSelect · RhfInlineEntityCombobox · RhfTextarea · RhfCheckbox",
@@ -272,6 +273,8 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "AttachButton — a sheet on a phone, a menu on a desktop",
     "AttachButton — one way in opens it directly",
     "AttachButton — layout=\"inline\" in a FileDropzone",
+    "AttachButton actions — open a way in from outside",
+    "FileDropzone browse={false} — the AttachButton is the way in",
     "FeedbackAttachmentField — picker=\"sheet\"",
   ],
   "media": [
@@ -1366,6 +1369,7 @@ export const PAGE_SECTIONS: Readonly<Record<string, readonly string[]>> = {
     "Textarea024Demo",
     "TextareaEdge025Demo",
     "FieldSuggestionDemo",
+    "FieldsTallerRowDemo",
   ],
   "forms": [
     "FormsRhf",

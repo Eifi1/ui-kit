@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { UiKitLabels } from "./kit-labels";
 import type { LanguageOption } from "../shell/topbar-controls";
+import { LANGUAGE_FLAGS } from "./language-flags";
 
 /**
  * "Which language is this reader in, and what does the kit say in it?" — the one
@@ -68,7 +69,8 @@ export interface KitLanguage {
   /** ISO 3166-1 alpha-2 country (lowercase) for flag-icons' `fi fi-<flag>` class —
    *  NOT the language code: English flies the UK flag, German the Swiss one, Chinese
    *  the PRC's (the catalogue is Simplified). The kit renders the class name only; the
-   *  app supplies the flag stylesheet (README, "What you install alongside it"). */
+   *  app supplies the flag stylesheet (README, "What you install alongside it"), whose
+   *  countries `languageFlagCountries` in `@eifi1/ui-kit/vite` reads from the same table. */
   readonly flag: string;
 }
 
@@ -83,13 +85,19 @@ export interface KitLanguage {
  * a code without one does not compile).
  */
 export const KIT_LANGUAGES: readonly KitLanguage[] = [
-  { code: "de-CH", nativeName: "Deutsch", englishName: "German", formatLocale: "de-CH", flag: "ch" },
-  { code: "en", nativeName: "English", englishName: "English", formatLocale: "en-GB", flag: "gb" },
-  { code: "es", nativeName: "Español", englishName: "Spanish", formatLocale: "es-ES", flag: "es" },
-  { code: "fr", nativeName: "Français", englishName: "French", formatLocale: "fr-FR", flag: "fr" },
-  { code: "it", nativeName: "Italiano", englishName: "Italian", formatLocale: "it-IT", flag: "it" },
-  { code: "hu", nativeName: "Magyar", englishName: "Hungarian", formatLocale: "hu-HU", flag: "hu" },
-  { code: "zh", nativeName: "简体中文", englishName: "Chinese (Simplified)", formatLocale: "zh-CN", flag: "cn" },
+  { code: "de-CH", nativeName: "Deutsch", englishName: "German", formatLocale: "de-CH", flag: LANGUAGE_FLAGS["de-CH"] },
+  { code: "en", nativeName: "English", englishName: "English", formatLocale: "en-GB", flag: LANGUAGE_FLAGS.en },
+  { code: "es", nativeName: "Español", englishName: "Spanish", formatLocale: "es-ES", flag: LANGUAGE_FLAGS.es },
+  { code: "fr", nativeName: "Français", englishName: "French", formatLocale: "fr-FR", flag: LANGUAGE_FLAGS.fr },
+  { code: "it", nativeName: "Italiano", englishName: "Italian", formatLocale: "it-IT", flag: LANGUAGE_FLAGS.it },
+  { code: "hu", nativeName: "Magyar", englishName: "Hungarian", formatLocale: "hu-HU", flag: LANGUAGE_FLAGS.hu },
+  {
+    code: "zh",
+    nativeName: "简体中文",
+    englishName: "Chinese (Simplified)",
+    formatLocale: "zh-CN",
+    flag: LANGUAGE_FLAGS.zh,
+  },
 ];
 
 const ALL_CODES: readonly KitLanguageCode[] = KIT_LANGUAGES.map((language) => language.code);
@@ -362,8 +370,8 @@ export function useUiKitLabels(code: string, formatLocale: string = catalogueFor
  * native `<select>`, whose options can hold text only, so it shows the names and
  * ignores `country`; the same array serves both.
  *
- * A label of the app's own (keksdose's "Deutsch (Schweiz)") is a `.map` over the
- * result.
+ * A label of the app's own (keksdose's "Deutsch (Schweiz)") is `createAppLanguages`'
+ * `optionLabels`, or a `.map` over the result.
  */
 export function languageOptions(codes: readonly KitLanguageCode[] = ALL_CODES): LanguageOption[] {
   return codes.flatMap((code) => {

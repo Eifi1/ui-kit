@@ -1,14 +1,16 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   AlertBanner,
   AttachButton,
+  Button,
+  Checkbox,
   FeedbackAttachmentField,
   FileDropzone,
   attachDropzoneProps,
   formatFileSize,
 } from "@eifi1/ui-kit";
-import type { AttachOptions, AttachSource, FileRejection } from "@eifi1/ui-kit";
-import { Example, Note, OutTable, Stage, code } from "../lib/section";
+import type { AttachButtonActions, AttachOptions, AttachSource, AttachTile, FileRejection } from "@eifi1/ui-kit";
+import { Example, Note, OutTable, Row, Stage, code } from "../lib/section";
 
 /**
  * ATTACH — `AttachButton`: camera, photos, files and a screenshot behind one paperclip,
@@ -96,6 +98,42 @@ export function AttachDemo() {
       </Example>
 
       <Example
+        label="AttachButton actions — open a way in from outside"
+        hint="open(tile) on the actions ref: what a page calls to open the camera on arrival. Each button here asks for one tile and shows the answer."
+      >
+        <Stage>
+          <ActionsSpecimen />
+        </Stage>
+        <Note>
+          {code("open(tile)")} does what a tap on that tile does and answers {code("true")}; it answers {code("false")}{" "}
+          and opens nothing where the button does not offer the tile here (Photos on a desktop, where Files is the one
+          dialog; Screenshot without {code("onCaptureScreenshot")}) or refuses it (pending, disabled, locked). A handle
+          rather than an {code("autoOpen")} prop: a prop would open again on every remount, and when &ldquo;once&rdquo;
+          is over is the page&apos;s to know. Called on arrival, without a tap, it can open the viewfinder, which asks
+          for the camera itself; a file dialog opens only in a tap, so Photos and Files and the camera app — the
+          viewfinder&apos;s fallback where it cannot stream — open nothing then, and the reader taps the tile again.
+        </Note>
+      </Example>
+
+      <Example
+        label="FileDropzone browse={false} — the AttachButton is the way in"
+        hint="The sheet layout in the zone's body and no Browse beside it: one button on a desktop, where there were two that open a file dialog."
+      >
+        <Stage>
+          <NoBrowseSpecimen />
+        </Stage>
+        <Note>
+          {code("browse={false}")} drops the zone&apos;s Browse where the body brings its own way in: here the sheet
+          layout&apos;s paperclip, with {code("attachDropzoneProps")} screening a drop as the tiles screen a pick. The
+          zone keeps the rest — the drop, a click anywhere on it, busy, the lock and its reason, the inline error, the
+          live regions and &ldquo;Remove all files&rdquo; — and after a removal the focus goes to the body&apos;s first
+          control, the paperclip. Honoured only with {code("renderBody")}: the default body has nothing to stand in for
+          Browse. A development build says so on the console, and says when a body without Browse renders no focusable
+          control.
+        </Note>
+      </Example>
+
+      <Example
         label='FeedbackAttachmentField — picker="sheet"'
         hint="One trigger instead of the add and capture buttons; the Screenshot tile is offered while the screenshot slot is empty."
       >
@@ -162,6 +200,91 @@ function InlineSpecimen() {
         renderBody={() => (
           <div className="flex flex-col items-center gap-2 py-2">
             <AttachButton {...options} layout="inline" size="sm" />
+          </div>
+        )}
+      />
+      <OutTable
+        rows={[
+          ["source", last.source],
+          ["files", listed(last.files)],
+        ]}
+      />
+      <Refusal rejections={rejections} />
+    </div>
+  );
+}
+
+const ASKED: readonly AttachTile[] = ["camera", "photos", "files", "screenshot"];
+
+function ActionsSpecimen() {
+  const { last, rejections, onFiles, onReject } = useLast();
+  const actions = useRef<AttachButtonActions>(null);
+  const [answer, setAnswer] = useState("—");
+  const [pending, setPending] = useState(false);
+  return (
+    <div className="space-y-2">
+      <Row>
+        <AttachButton
+          variant="secondary"
+          accept="image/*,application/pdf"
+          multiple
+          pending={pending}
+          camera={{ fileName: "receipt" }}
+          onFiles={onFiles}
+          onReject={onReject}
+          actions={actions}
+        />
+        <Checkbox label="pending" checked={pending} onCheckedChange={setPending} />
+      </Row>
+      <Row>
+        {ASKED.map((tile) => (
+          <Button
+            key={tile}
+            size="sm"
+            variant="ghost"
+            onClick={() => setAnswer(`open("${tile}") → ${String(actions.current?.open(tile))}`)}
+          >
+            open(&quot;{tile}&quot;)
+          </Button>
+        ))}
+      </Row>
+      <OutTable
+        rows={[
+          ["answer", answer],
+          ["source", last.source],
+          ["files", listed(last.files)],
+        ]}
+      />
+      <Refusal rejections={rejections} />
+    </div>
+  );
+}
+
+function NoBrowseSpecimen() {
+  const { last, rejections, onFiles, onReject } = useLast();
+  const [files, setFiles] = useState<File[]>([]);
+  const options: AttachOptions = {
+    accept: "image/jpeg,image/png,application/pdf",
+    multiple: true,
+    maxFiles: 10,
+    onFiles: (picked, source) => {
+      setFiles((kept) => [...kept, ...picked]);
+      onFiles(picked, source);
+    },
+    onReject,
+  };
+  return (
+    <div className="space-y-2">
+      <FileDropzone
+        {...attachDropzoneProps(options)}
+        files={files}
+        onClear={() => setFiles([])}
+        rejectionFeedback="none"
+        browse={false}
+        renderBody={({ files: chosen }) => (
+          <div className="flex flex-col items-center gap-2 py-2">
+            <p className="text-sm text-secondary">{chosen.length ? listed(chosen) : "Drop receipts here"}</p>
+            <AttachButton {...options} variant="secondary" camera={{ fileName: "receipt" }} />
           </div>
         )}
       />

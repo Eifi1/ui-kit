@@ -21,6 +21,7 @@ import { splitTriggerAria } from "./trigger-aria";
 import type { TriggerAria } from "./trigger-aria";
 import { FIELD_TRIGGER, FIELD_FLOATING_PAD, FIELD_INVALID } from "./field-base";
 import {
+  FIELD_BOX,
   assignRef,
   FieldLabelLine,
   LABEL_ABOVE_BOX,
@@ -594,7 +595,7 @@ export function DateField({
     // named by `aria-labelledby` and must keep the id pair it is given.
     // At Large a labelled box is a grid: the label above, the calendar glyph and the
     // clear × measured against the trigger's row (LABEL_ABOVE_BOX, 0.33 §10.17).
-    <div {...wrapperRest} ref={rootRef} className={cn("relative", label !== undefined && LABEL_ABOVE_BOX, className)}>
+    <div {...wrapperRest} ref={rootRef} className={cn(FIELD_BOX, label !== undefined && LABEL_ABOVE_BOX, className)}>
       {label !== undefined && <FieldLabelLine label={label} hint={labelHint} />}
       {/* The visible FieldLabel is a plain span, not a `<label htmlFor>`, so it names
           nothing on its own — this hidden twin is what the trigger is named by.

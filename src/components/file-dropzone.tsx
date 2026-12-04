@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { ComponentPropsWithRef, MouseEvent, ReactNode } from "react";
 import { Upload, X } from "lucide-react";
 import { Button } from "./button";
@@ -81,7 +81,8 @@ export interface FileDropzoneProps extends Omit<ComponentPropsWithRef<"div">, "o
    * Show a remove button inside the zone once something is chosen (kastlan asked for
    * it: the only way to un-choose a file was to reload). Single mode: removes the file.
    * Multiple mode: a "remove all" button. The host clears its own state here — the
-   * zone is controlled. Focus moves to the Browse button, and the removal is announced.
+   * zone is controlled. Focus moves to the Browse button (with {@link browse}`={false}`, to
+   * the body's first focusable control), and the removal is announced.
    */
   onClear?: () => void;
   /** Multiple mode: a remove button per listed file. */
@@ -169,9 +170,29 @@ export interface FileDropzoneProps extends Omit<ComponentPropsWithRef<"div">, "o
    *
    * The Browse button, the inline error and the live regions stay: Browse is the
    * keyboard path, and a body that forgot it would leave the zone unreachable without
-   * a pointer. A click on a control inside the body does not also open the picker.
+   * a pointer. A body that brings its own trigger can drop Browse with
+   * {@link browse}`={false}`. A click on a control inside the body does not also open
+   * the picker.
    */
   renderBody?: (state: FileDropzoneState) => ReactNode;
+  /**
+   * `false`: no Browse button — the body's own control is the way in (0.69, keksdose).
+   * Its receipt zone holds an `<AttachButton layout="sheet">` in `renderBody`, the pattern
+   * `attachDropzoneProps` documents, and with Browse beside it a desktop showed two
+   * buttons that open a file dialog. Default `true`.
+   *
+   * **Honoured only together with `renderBody`**, and ignored without it (a development
+   * build says so on the console): the default body has no control of its own, so a zone
+   * without Browse would have no keyboard path at all.
+   *
+   * Everything else stays the zone's: the drop, the click anywhere on it, `busy`,
+   * `disabled`, `disabledReason` and the write lock, the inline error, the live regions,
+   * and multiple mode's "Clear all". Because the body's control is now the keyboard path,
+   * a development build warns once when the body has no focusable control after mount,
+   * and after `onClear` / `onRemove` the focus goes to the body's first focusable control,
+   * where it went to Browse.
+   */
+  browse?: boolean;
   /** Extra classes for the dropzone's root. */
   className?: string;
 }
@@ -208,12 +229,16 @@ export function FileDropzone({
   disabledReason: ownDisabledReason,
   commit,
   renderBody,
+  browse = true,
   className,
   "aria-label": ariaLabel,
   "aria-describedby": describedByProp,
   ...rest
 }: FileDropzoneProps) {
   const [error, setError] = useState<string | null>(null);
+  // Browse goes only where a custom body can stand in for it; the default body cannot.
+  const ownBrowse = browse || !renderBody;
+  const ignoredBrowse = !browse && !renderBody;
   const disabledReason = useCommitReason(commit, ownDisabledReason);
   const locked = hasContent(disabledReason);
   // Locked counts as inert for every file path (drop, click, Browse, remove); only the
@@ -286,11 +311,46 @@ export function FileDropzone({
   };
 
   // The remove buttons unmount with the file they removed, and focus would fall to
-  // <body>. Browse is where the next action (pick again) starts.
+  // <body>. Browse is where the next action (pick again) starts. Without Browse it is the
+  // body's own control, looked up once the removal has rendered: the body may change with
+  // it (a list of files gone, an empty state in its place), and a control found now could
+  // be one that is about to unmount.
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [bodyFocus, setBodyFocus] = useState(0);
   const afterRemoval = (message: string) => {
-    browseRef.current?.focus();
+    if (ownBrowse) browseRef.current?.focus();
+    else setBodyFocus((n) => n + 1);
     status.announce(message);
   };
+  useLayoutEffect(() => {
+    if (bodyFocus === 0) return;
+    bodyControls(bodyRef.current)
+      .find((control) => !(control as HTMLButtonElement).disabled)
+      ?.focus();
+  }, [bodyFocus]);
+
+  // Development builds only, once per zone: a `browse={false}` that does nothing, and a
+  // body without Browse that leaves the zone with no keyboard path. After mount, because
+  // the body's control is the body's to render; a disabled one counts (busy, it is still
+  // the way in once the upload is done).
+  const warned = useRef(false);
+  useEffect(() => {
+    if (warned.current || !devWarnings()) return;
+    if (ignoredBrowse) {
+      warned.current = true;
+      console.warn(
+        "[ui-kit] FileDropzone: browse={false} is ignored without renderBody. The default body has no " +
+          "control of its own, so Browse stays: it is the zone's keyboard path.",
+      );
+    } else if (!ownBrowse && bodyControls(bodyRef.current).length === 0) {
+      warned.current = true;
+      console.warn(
+        "[ui-kit] FileDropzone: browse={false}, and renderBody rendered no focusable control, so a keyboard " +
+          "cannot open the picker. Render the body's own trigger (an AttachButton, or a button that calls " +
+          "the state's `open`), or leave Browse on. (Development builds only; once per zone.)",
+      );
+    }
+  }, [ignoredBrowse, ownBrowse]);
 
   // The enter/leave counter lives in the shared hook: the boolean this was flickered
   // across every child of the zone in Safari, whose drag events carry no
@@ -315,6 +375,18 @@ export function FileDropzone({
       {disabledReason}
     </div>
   );
+  const customBody = renderBody?.({
+    dragOver,
+    disabled: Boolean(disabled),
+    busy: Boolean(busy),
+    locked,
+    disabledReason: locked ? disabledReason : undefined,
+    files: chosen,
+    error: showError ? error : null,
+    open,
+    labels,
+  });
+  const clearAll = Boolean(multiple && chosen.length > 0 && onClear);
 
   return (
     <>
@@ -383,17 +455,15 @@ export function FileDropzone({
         )}
       >
         {renderBody ? (
-          renderBody({
-            dragOver,
-            disabled: Boolean(disabled),
-            busy: Boolean(busy),
-            locked,
-            disabledReason: locked ? disabledReason : undefined,
-            files: chosen,
-            error: showError ? error : null,
-            open,
-            labels,
-          })
+          ownBrowse ? (
+            customBody
+          ) : (
+            // `contents`: a box for finding the body's controls in, and none in the zone's
+            // flex column. Only without Browse, so a body that keeps it lays out as before.
+            <div ref={bodyRef} data-slot="file-dropzone-body" className="contents">
+              {customBody}
+            </div>
+          )
         ) : busy ? (
           <>
             {/* `label={null}`: the zone is `aria-busy` and the line below says the
@@ -472,36 +542,40 @@ export function FileDropzone({
             )}
           </>
         )}
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <Button
-            ref={browseRef}
-            type="button"
-            variant="secondary"
-            disabled={controlDisabled}
-            disabledReason={controlReason}
-            onClick={(e) => {
-              e.stopPropagation();
-              open();
-            }}
-          >
-            {browseLabel}
-          </Button>
-          {multiple && chosen.length > 0 && onClear && (
-            <Button
-              type="button"
-              variant="ghost"
-              disabled={controlDisabled}
-              disabledReason={controlReason}
-              onClick={(e) => {
-                e.stopPropagation();
-                onClear();
-                afterRemoval(labels.cleared);
-              }}
-            >
-              {labels.clearAll}
-            </Button>
-          )}
-        </div>
+        {(ownBrowse || clearAll) && (
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {ownBrowse && (
+              <Button
+                ref={browseRef}
+                type="button"
+                variant="secondary"
+                disabled={controlDisabled}
+                disabledReason={controlReason}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  open();
+                }}
+              >
+                {browseLabel}
+              </Button>
+            )}
+            {clearAll && (
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={controlDisabled}
+                disabledReason={controlReason}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onClear?.();
+                  afterRemoval(labels.cleared);
+                }}
+              >
+                {labels.clearAll}
+              </Button>
+            )}
+          </div>
+        )}
         {showError && (
           // Every field's error type (DUP-8: this was `text-xs`); the zone's `gap-2`
           // spaces it, so not the class's own `mt-1` as well.
@@ -547,6 +621,25 @@ export function FileDropzone({
       <span {...status.regionProps} />
       <span {...alert.regionProps} />
     </>
+  );
+}
+
+/** The kit's dev switch, as `lib/logger.ts` reads it: a development build, never a
+ *  production one (the consumer's bundler makes `import.meta.env.DEV` false there), and
+ *  never under vitest. Read per call so a test can switch it on with `vi.stubEnv`.
+ *  Optional-chained: `import.meta.env` is a Vite injection, absent under plain Node. */
+function devWarnings(): boolean {
+  return Boolean(import.meta.env?.DEV) && !import.meta.env?.VITEST;
+}
+
+const BODY_CONTROL = "button, a[href], input:not([type='hidden']), select, textarea, [tabindex]";
+
+/** The controls in a custom body a keyboard can reach, disabled ones included, in
+ *  document order. `tabindex="-1"` is out: an AttachButton's hidden file inputs. */
+function bodyControls(body: HTMLElement | null): HTMLElement[] {
+  if (!body) return [];
+  return Array.from(body.querySelectorAll<HTMLElement>(BODY_CONTROL)).filter(
+    (control) => control.getAttribute("tabindex") !== "-1",
   );
 }
 

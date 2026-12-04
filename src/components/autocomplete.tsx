@@ -27,6 +27,7 @@ import {
 } from "./combobox-core";
 import { DEFAULT_COMBOBOX_LABELS, useKitLabels } from "../i18n/kit-labels";
 import {
+  FIELD_BOX,
   EndHintRow,
   FieldCaption,
   LABEL_IN_ROW,
@@ -350,7 +351,7 @@ export function Autocomplete<V extends string | number = string>(props: Autocomp
   return (
     // `relative`: the floating label and the live region's `sr-only` both need a
     // local containing block.
-    <div className={cn("relative", className)}>
+    <div className={cn(FIELD_BOX, className)}>
       {/* A real <label for> (lenkbank), and still `aria-labelledby`'s target, so the
           name — and the listbox's, which borrows it — is exactly what it was. */}
       {hasLabel && hintParts.labelHint === undefined && (

@@ -4,6 +4,7 @@ import type { ComponentPropsWithRef, ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { useKitLabels } from "../i18n/kit-labels";
 import {
+  FIELD_BOX,
   FieldCaption,
   FLOATING_LABEL_STATIC,
   LABEL_ABOVE_AT_LARGE,
@@ -374,7 +375,9 @@ export function FloatingField({
     // this box — so it is merged through `cn` after the spread rather than left where
     // a caller's stray `className` or `style` could unset it. At Large, with a label
     // above, a grid: the label's row over the field's, the field's parts in the latter.
-    <div {...rest} className={cn("relative", above && LABEL_ABOVE_BOX, className)}>
+    // FIELD_BOX: a height of its own, so a row that stretches its items does not stretch
+    // this box and pull the parts off the field's middle.
+    <div {...rest} className={cn(FIELD_BOX, above && LABEL_ABOVE_BOX, className)}>
       {children}
       {withHint ? (
         // Static: `inset-x-3` rather than `start-3`, so a long label truncates at
@@ -513,6 +516,9 @@ export interface PasswordRevealLabels {
 
 // Defined in ./field-base-labels, which holds no component code (0.34, KS U8).
 export { DEFAULT_PASSWORD_REVEAL_LABELS };
+
+// Defined in ./field-parts beside LABEL_ABOVE_BOX, public from here with the other field classes.
+export { FIELD_BOX };
 
 /**
  * What the character counter of {@link Input} and {@link Textarea} (`showCount`) says.

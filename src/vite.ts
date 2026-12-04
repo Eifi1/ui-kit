@@ -15,6 +15,7 @@ import { createRequire } from "node:module";
 import { basename, dirname, join, resolve } from "node:path";
 
 import { CURRENCY_COUNTRIES } from "./currencies";
+import { LANGUAGE_FLAGS } from "./i18n/language-flags";
 
 /** The part of a Vite (Rollup) plugin these helpers use — Vite's `Plugin` takes it as is. */
 export interface KitVitePlugin {
@@ -70,6 +71,31 @@ export interface FlagSubsetOptions {
 export const CURRENCY_FLAG_COUNTRIES: readonly string[] = Object.freeze(
   [...new Set(Object.values(CURRENCY_COUNTRIES).map((code) => code.toLowerCase()))].sort(),
 );
+
+/**
+ * The flags an app's languages fly, for its language sheet (0.69, keksdose) — the kit's flag
+ * per code, the one its switchers draw (German the Swiss flag, English the UK's), lower case,
+ * once each, sorted:
+ *
+ *     languageFlagCountries(["de-CH", "en", "fr", "it"]) // ["ch", "fr", "gb", "it"]
+ *
+ * The codes are the app's offered ones; keep them in a module the config can import (the
+ * app's `languages.ts` imports the kit's barrel, which Node cannot evaluate here). A code the
+ * kit has no catalogue for throws, naming it, so a typo fails the build instead of shipping a
+ * sheet without that flag.
+ */
+export function languageFlagCountries(codes: readonly string[]): string[] {
+  const flags: Readonly<Record<string, string>> = LANGUAGE_FLAGS;
+  const unknown = codes.filter((code) => !Object.hasOwn(flags, code));
+  if (unknown.length > 0) {
+    throw new Error(
+      `languageFlagCountries: ${unknown.map((code) => JSON.stringify(code)).join(", ")} ` +
+        `${unknown.length === 1 ? "is not a kit language" : "are not kit languages"} ` +
+        `(${Object.keys(flags).join(", ")})`,
+    );
+  }
+  return [...new Set(codes.map((code) => flags[code]))].sort();
+}
 
 // flag-icons' own base rules, verbatim, so the class contract the kit renders (`fi fi-ch`) is
 // unchanged. `.fis` (the square variant) is left out: nothing in the kit uses it.

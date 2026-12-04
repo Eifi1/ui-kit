@@ -109,6 +109,26 @@ export const LABEL_ABOVE_BOX =
   // middle (the showcase's states grid). Lines 2 to 3 are the field's row and nothing more.
   "large:grid large:grid-cols-[minmax(0,1fr)] large:content-start large:[&>.absolute:not([data-field-label])]:row-start-2 large:[&>.absolute:not([data-field-label])]:row-end-3";
 
+/**
+ * The box a field's absolute parts hang off — a select's chevron, a clear ×, a reveal
+ * toggle, a number field's calculator — when that box is also what the caller's row
+ * lays out: {@link FloatingField}'s wrapper, an unlabelled field's `relative` box, a
+ * date picker's or a combobox's root. Use it in place of a bare `relative` on such a box
+ * in a control of your own.
+ *
+ * `h-fit` (0.69, keksdose's price filter): a field with no hint, error or counter is
+ * not wrapped (FieldGroup renders nothing of its own), so its box IS the flex or grid
+ * item, and a row's default `stretch` made it as tall as the tallest neighbour — a field
+ * with a hint under it. The parts centre on the box (`top-1/2`, `inset-y-0`), so the
+ * chevron of "Ebene" sat 9 px under its select's middle at Normal, while "Güte" beside
+ * it, wrapped for its hint, kept its own box. With a height of its own the box is not
+ * stretched; it stands at the top of the row as a wrapped field's box does, and a row
+ * that aligns its items (`items-end`, `items-center`) places it as before. A caller's
+ * own `h-*` still wins, being merged after it. At Large {@link LABEL_ABOVE_BOX}'s rows
+ * already kept their height (0.68.2); now the box keeps its own too.
+ */
+export const FIELD_BOX = "relative h-fit";
+
 // A field that always has a value (select / dropdown trigger) keeps the label
 // permanently in the floated position — small, in the top strip, value below. At Large,
 // a label above the field (LABEL_ABOVE_AT_LARGE).

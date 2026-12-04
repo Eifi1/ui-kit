@@ -2,7 +2,7 @@ import { useCallback, useId, useMemo, type ComponentPropsWithoutRef, type ReactN
 import { X } from "lucide-react";
 import { cn } from "../lib/cn";
 import { FieldChevron, FIELD_TRIGGER, FIELD_FLOATING_PAD, FIELD_INVALID } from "./field-base";
-import { FieldLabel } from "./field-parts";
+import { FIELD_BOX, FieldLabel } from "./field-parts";
 import { ComboboxPanel, endHintRowProps, offersCreate, useComboboxCore, type ComboOption } from "./combobox-core";
 import { DEFAULT_COMBOBOX_LABELS, DEFAULT_COMMON_LABELS, useKitLabels, useKitLocale } from "../i18n/kit-labels";
 import {
@@ -236,7 +236,7 @@ export function MultiEntityCombobox<V extends string | number>(props: MultiEntit
     // id, description, invalid and required state above — go on the trigger, which
     // has one. Spread FIRST so the trigger's ARIA and the
     // handlers that open the panel cannot be clobbered from outside.
-    <div {...rest} className={cn("relative", className)}>
+    <div {...rest} className={cn(FIELD_BOX, className)}>
       {label !== undefined && hintParts.labelHint === undefined && <FieldLabel>{label}</FieldLabel>}
       <EndHintRow {...endHintRowProps("hint" in props, label !== undefined, hintParts.labelHint)}>
         {withLock(

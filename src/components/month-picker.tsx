@@ -16,6 +16,7 @@ import type { TriggerAria } from "./trigger-aria";
 import { useKitDateFormatter, useKitLabels, useKitLocale, type LabelOverride } from "../i18n/kit-labels";
 import { hasContent } from "../lib/presence";
 import {
+  FIELD_BOX,
   FieldBox,
   FieldLabelLine,
   LABEL_ABOVE_BOX,
@@ -1012,7 +1013,7 @@ export function MonthPicker(props: MonthPickerProps) {
     <div
       {...wrapperRest}
       ref={rootRef}
-      className={cn("relative", small && "w-fit max-w-full", label !== undefined && LABEL_ABOVE_BOX, rootClass)}
+      className={cn(FIELD_BOX, small && "w-fit max-w-full", label !== undefined && LABEL_ABOVE_BOX, rootClass)}
     >
       {label !== undefined && <FieldLabelLine label={label} hint={messages.labelHint} />}
       {/* The hidden twin the trigger is named by — see DateField. `sr-only-fixed`,

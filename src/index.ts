@@ -347,6 +347,7 @@ export {
   FLOATING_INPUT_CLASS,
   FIELD_DISPLAY,
   FIELD_TRIGGER,
+  FIELD_BOX,
   FieldChevron,
   FLOATING_LABEL_CLASS,
   FloatingField,
@@ -369,6 +370,8 @@ export * from "./components/tabs";
 // The static label lives in field-parts since 0.23 (it is what the field anatomy there
 // draws, and field-parts must not import the controls).
 export { FieldLabel, FLOATING_LABEL_STATIC, FieldHint } from "./components/field-parts";
+// 0.69: the Large grid a composed field's box takes while its label stands above (showcase "composing your own").
+export { LABEL_ABOVE_BOX } from "./components/field-parts";
 export type { FieldLabelProps, FieldHintProps } from "./components/field-parts";
 // 0.55 (keksdose dev #638): a field's "suggested from" caption, as its `hint`, with a clear.
 export { FieldSuggestion, DEFAULT_FIELD_SUGGESTION_LABELS } from "./components/field-parts";
@@ -387,6 +390,8 @@ export {
 export type { DisabledReasonDisplay } from "./components/field-parts";
 // The label-ABOVE field group (label, hint, error, required), inside wizards or out.
 export * from "./components/field";
+// 0.69 (Kurvenschmiede's 0.68.2 recipe): a control level with the labelled fields beside it.
+export * from "./components/beside-field";
 export * from "./components/search-field";
 export * from "./components/dropdown";
 export * from "./components/popover";
@@ -494,9 +499,11 @@ export { CameraCapture, DEFAULT_CAMERA_LABELS } from "./components/camera-captur
 export type { CameraCaptureProps, CameraFacing, CameraLabels } from "./components/camera-capture";
 // 0.66: one way in for attachments — camera, photos, files and a screenshot behind one
 // paperclip; a sheet on a phone, a menu on a desktop, or the tiles inline (the
-// AttachButton draft, Marcel 2026-11-16).
+// AttachButton draft, Marcel 2026-11-16). 0.69: `AttachButtonActions`, its `actions` ref's
+// `open(tile)`, for keksdose's scan page that opens the camera on arrival.
 export { AttachButton, DEFAULT_ATTACH_LABELS, attachDropzoneProps } from "./components/attach-button";
 export type {
+  AttachButtonActions,
   AttachButtonProps,
   AttachLabels,
   AttachOptions,

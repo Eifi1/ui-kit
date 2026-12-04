@@ -1,7 +1,10 @@
 import { useId, useState, useRef } from "react";
 import {
+  BesideField,
+  Checkbox,
   cn,
   Combobox,
+  DatePicker,
   FieldChevron,
   FieldHint,
   FieldSuggestion,
@@ -14,6 +17,7 @@ import {
   Textarea,
   usePhoneLayout,
   FIELD_BASE,
+  FIELD_BOX,
   FIELD_DISPLAY,
   FIELD_FLOATING_PAD,
   FIELD_INVALID,
@@ -22,6 +26,7 @@ import {
   FLOATING_INPUT_CLASS,
   FLOATING_LABEL_CLASS,
   FLOATING_LABEL_STATIC,
+  LABEL_ABOVE_BOX,
   ToggleGroup,
 } from "@eifi1/ui-kit";
 import { ConstList, Example, Note, Row, Stage, code } from "../lib/section";
@@ -715,7 +720,11 @@ export function Fields() {
             {/* The static half. FLOATING_LABEL_STATIC on a real <label> because a
                 <select> is labelable; FieldLabel next door is the same placement as
                 a <span>, for a trigger that is a <button> and therefore is not. */}
-            <div className="relative w-56 max-w-full">
+            {/* FIELD_BOX rather than a bare `relative`: the chevron centres on this box,
+                so it keeps its own height in a row that stretches its items (0.69). And
+                LABEL_ABOVE_BOX: at Large the label stands above the field, and the box's
+                grid keeps the chevron in the field's row, not on label and field together. */}
+            <div className={cn(FIELD_BOX, LABEL_ABOVE_BOX, "w-56 max-w-full")}>
               <select
                 id={handRolledPickId}
                 className={cn(FIELD_BASE, FIELD_FLOATING_PAD, "appearance-none pe-9")}
@@ -1098,6 +1107,64 @@ export function FieldSuggestionDemo() {
         suggestion for “Category””); without {code("onClear")} the caption is the words alone, and without{" "}
         {code("from")} it says “Suggested”. Once the user chooses, the app passes its own hint back.
       </Note>
+    </Example>
+  );
+}
+
+/**
+ * Fields in a row a neighbour makes taller: a field without a hint keeps its own height
+ * (FIELD_BOX), so its chevron stays on its middle; and BesideField sets a checkbox level
+ * with the labelled fields beside it.
+ */
+export function FieldsTallerRowDemo() {
+  const [level, setLevel] = useState("kind");
+  const [quality, setQuality] = useState("all");
+  const [from, setFrom] = useState("2026-12-01");
+  const [back, setBack] = useState(true);
+  return (
+    <Example
+      label="Fields in a row a neighbour makes taller"
+      hint="the chevron of a field without a hint stays on its middle; BesideField sets a checkbox level with the fields"
+    >
+      <div className="space-y-6">
+        {/* A grid row stretches its items: "Quality" is taller by its hint line. */}
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Select label="Level" value={level} onChange={(e) => setLevel(e.target.value)}>
+            <option value="kind">Kind</option>
+            <option value="group">Group</option>
+          </Select>
+          <Select
+            label="Quality"
+            value={quality}
+            onChange={(e) => setQuality(e.target.value)}
+            hint="Demeter counts as organic."
+          >
+            <option value="all">All</option>
+            <option value="organic">Organic</option>
+          </Select>
+          <DatePicker label="From" value={from} onChange={setFrom} locale="en-GB" />
+        </div>
+        {/* `items-end`: the frames and the checkbox's box share a bottom edge. */}
+        <div className="grid items-end gap-3 sm:grid-cols-3">
+          <Input label="Ramp list above (%)" defaultValue="80" inputMode="decimal" />
+          <Input label="Repeats" defaultValue="3" inputMode="numeric" />
+          <BesideField>
+            <Checkbox label="Back to the start at the end" checked={back} onChange={(e) => setBack(e.target.checked)} />
+          </BesideField>
+        </div>
+      </div>
+      <div className="mt-3">
+        <Note>
+          A field with no hint, error or counter is not wrapped, so its own box is what the row lays out, and a grid or
+          flex row stretches it to the tallest neighbour. Its chevron, clear × or calculator centre on that box, so
+          every field&apos;s box has a height of its own (<code className="font-mono">FIELD_BOX</code>, for a control of
+          your own): it stands at the top of the row, as a wrapped field does, and the chevron of “Level” stays on its
+          select&apos;s middle. <code className="font-mono">BesideField</code> is a field&apos;s frame tall at every
+          text size with its content centred: in a row with <code className="font-mono">items-end</code> the checkbox
+          stays on the frames&apos; middle whether the labels stand in the frames or above them. A field with a hint or
+          message under it does not belong in such a row; the bottom edge would be its text.
+        </Note>
+      </div>
     </Example>
   );
 }
