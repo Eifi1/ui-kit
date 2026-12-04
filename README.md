@@ -673,7 +673,7 @@ columns, strings and permissions (see the note at the top of `src/feedback/feedb
 
 <!-- BEGIN GENERATED: exports — node scripts/gen-export-inventory.mjs -->
 
-**2397 names from 411 modules** in the main barrel — 1081 values and 1316 types — and 462 more in 20 standalone entries. _Italic_ is a type-only export.
+**2398 names from 411 modules** in the main barrel — 1081 values and 1317 types — and 462 more in 20 standalone entries. _Italic_ is a type-only export.
 
 Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 `node scripts/gen-export-inventory.mjs`; the counts are pinned by
@@ -681,7 +681,7 @@ Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 
 | Entry point | Names |
 |---|---|
-| `@eifi1/ui-kit` | 2397 |
+| `@eifi1/ui-kit` | 2398 |
 | `@eifi1/ui-kit/chart` | 109 |
 | `@eifi1/ui-kit/shell` | 117 |
 | `@eifi1/ui-kit/data-table` | 57 |
@@ -818,7 +818,7 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `components/file-button` | `DEFAULT_FILE_PICKER_LABELS`, `FileButton`, _`FileButtonProps`_ |
 | `components/camera-button` | `CameraButton`, _`CameraButtonProps`_ |
 | `components/camera-capture` | `CameraCapture`, _`CameraCaptureProps`_, _`CameraFacing`_ |
-| `components/attach-button` | `AttachButton`, `attachDropzoneProps`, _`AttachButtonProps`_, _`AttachOptions`_, _`AttachSource`_, _`AttachTile`_ |
+| `components/attach-button` | `AttachButton`, `attachDropzoneProps`, _`AttachButtonActions`_, _`AttachButtonProps`_, _`AttachOptions`_, _`AttachSource`_, _`AttachTile`_ |
 | `components/chart` | `ChartContainer`, `ChartLegend`, `ChartLegendContent`, `ChartTooltip`, `ChartTooltipContent`, `useChart`, _`ChartConfig`_, _`ChartSeriesConfig`_ |
 | `components/treemap` | `fitLabel`, `Treemap`, `TreemapCell`, _`TreemapCellProps`_, _`TreemapEdges`_, _`TreemapNode`_, _`TreemapProps`_ |
 | `components/treemap-labels` | `DEFAULT_TREEMAP_LABELS`, _`TreemapLabels`_ |

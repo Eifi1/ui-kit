@@ -1,7 +1,14 @@
-import { useState } from "react";
+import { createRef, useEffect, useRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { AttachButton, attachDropzoneProps, attachTiles, type AttachOptions } from "../attach-button";
+import {
+  AttachButton,
+  attachDropzoneProps,
+  attachTiles,
+  type AttachButtonActions,
+  type AttachOptions,
+  type AttachTile,
+} from "../attach-button";
 import { FileDropzone } from "../file-dropzone";
 import { Modal } from "../modal";
 import { WriteLockProvider } from "../write-lock";
@@ -392,6 +399,95 @@ describe("AttachButton — busy and locked", () => {
     expect(trigger()).toHaveAccessibleDescription("Read-only in the demo.");
     fireEvent.click(trigger());
     expect(sheet()).toBeNull();
+  });
+});
+
+/** `actions.current.open(tile)` inside `act`, and what it answered. */
+function openNow(actions: { current: AttachButtonActions | null }, tile: AttachTile): boolean | undefined {
+  let answer: boolean | undefined;
+  act(() => {
+    answer = actions.current?.open(tile);
+  });
+  return answer;
+}
+
+describe("AttachButton actions — open(tile) from outside (0.69)", () => {
+  /** keksdose's "Photograph another receipt": the scan page opens the viewfinder on arrival,
+   *  once, by its own rule — here, an effect that runs on mount. */
+  function OpensOnArrival({ tile, onOpened }: { tile: AttachTile; onOpened: (opened: boolean | undefined) => void }) {
+    const actions = useRef<AttachButtonActions>(null);
+    useEffect(() => onOpened(actions.current?.open(tile)), [tile, onOpened]);
+    return <AttachButton accept="image/*,application/pdf" multiple onFiles={vi.fn()} actions={actions} />;
+  }
+
+  it("opens the viewfinder on arrival, without a tap", async () => {
+    withMedia();
+    withFrame();
+    // `useHasCamera` keeps one answer for the page, and an earlier test left "no camera":
+    // the page this one arrives from has heard that there is one.
+    const before = render(<AttachButton accept="image/*" onFiles={vi.fn()} />);
+    await settle();
+    before.unmount();
+    const onOpened = vi.fn();
+    render(<OpensOnArrival tile="camera" onOpened={onOpened} />);
+    expect(onOpened).toHaveBeenCalledWith(true);
+    expect(await screen.findByRole("button", { name: "Take the photo" })).toBeInTheDocument();
+    expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalled();
+  });
+
+  it("answers false, and opens nothing, for a tile this button does not offer here", async () => {
+    withMedia();
+    const opened = spyDialogs();
+    const actions = createRef<AttachButtonActions>();
+    render(<AttachButton accept="image/*,application/pdf" onFiles={vi.fn()} actions={actions} />);
+    await settle();
+    // A desktop: Photos is Files, and without `onCaptureScreenshot` there is no Screenshot.
+    expect(openNow(actions, "photos")).toBe(false);
+    expect(openNow(actions, "screenshot")).toBe(false);
+    expect(opened).toHaveLength(0);
+    expect(openNow(actions, "files")).toBe(true);
+    expect(opened).toHaveLength(1);
+    expect(opened[0]).toHaveAttribute("accept", "image/*,application/pdf");
+  });
+
+  it("answers false where the device positively has no camera", async () => {
+    withMedia({ camera: false });
+    const actions = createRef<AttachButtonActions>();
+    render(<AttachButton accept="image/*" onFiles={vi.fn()} actions={actions} />);
+    await settle();
+    expect(openNow(actions, "camera")).toBe(false);
+  });
+
+  it.each([
+    ["pending", { pending: true }],
+    ["disabled", { disabled: true }],
+    ["locked", { disabledReason: "Read-only in the demo." }],
+  ])("answers false while %s, and opens nothing", async (_what, state) => {
+    withMedia({ camera: false });
+    const opened = spyDialogs();
+    const actions = createRef<AttachButtonActions>();
+    render(<AttachButton accept="application/pdf" onFiles={vi.fn()} actions={actions} {...state} />);
+    await settle();
+    expect(openNow(actions, "files")).toBe(false);
+    expect(opened).toHaveLength(0);
+  });
+
+  it("closes an open sheet before it opens the tile, and works inline too", async () => {
+    stubPhone({ coarse: true });
+    withMedia();
+    const opened = spyDialogs();
+    const actions = createRef<AttachButtonActions>();
+    const { rerender } = render(<AttachButton accept="image/*,application/pdf" onFiles={vi.fn()} actions={actions} />);
+    await settle();
+    fireEvent.click(trigger());
+    expect(sheet()).toBeInTheDocument();
+    expect(openNow(actions, "photos")).toBe(true);
+    expect(sheet()).toBeNull();
+    expect(opened.at(-1)).toHaveAttribute("accept", "image/*");
+
+    rerender(<AttachButton accept="image/*,application/pdf" onFiles={vi.fn()} actions={actions} layout="inline" />);
+    expect(openNow(actions, "files")).toBe(true);
+    expect(opened.at(-1)).toHaveAttribute("accept", "application/pdf");
   });
 });
 

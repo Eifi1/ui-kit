@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { ChangeEvent, ComponentPropsWithoutRef, MouseEvent, ReactNode, Ref } from "react";
 import { flushSync } from "react-dom";
 import { Camera, Check, FolderOpen, Images, Paperclip, Scan } from "lucide-react";
@@ -71,6 +71,33 @@ export interface AttachOptions extends FileScreenOptions {
 
 type ButtonOwnProps = ComponentPropsWithoutRef<typeof Button>;
 
+/**
+ * What an {@link AttachButton} does when told from outside: its `actions` ref (0.69).
+ * keksdose's "Photograph another receipt" lands on the scan page with the viewfinder
+ * already open: `useEffect(() => { if (cameFromAnother) actions.current?.open("camera") }, [])`.
+ */
+export interface AttachButtonActions {
+  /**
+   * Open one way in, as a tap on its tile or menu row does: the viewfinder, the gallery,
+   * the file dialog, the screenshot. A sheet that is open closes first.
+   *
+   * `false`, and nothing opens, where the button does not offer `tile` here (no Photos on
+   * a desktop, where Files is the one dialog; no Camera where the device has none or
+   * `accept` takes no JPEG; no Screenshot without `onCaptureScreenshot`; a tile `sources`
+   * leaves out — see {@link attachTiles}) or where it refuses: `disabled`, `pending`, a
+   * screenshot under way, or locked by `disabledReason` or the write lock. `true` once it
+   * has asked; what the browser or the reader answers is not known here.
+   *
+   * Without a tap — on arrival — the browser lets the page ask for the camera
+   * (`getUserMedia`), but opens no file dialog: a file input opens only in a user
+   * activation. So Photos and Files open nothing then, nor does the camera app, the
+   * viewfinder's fallback where it cannot stream (an insecure context, a denied
+   * permission): a viewfinder that fails on arrival closes, and the reader taps the tile
+   * again, which works.
+   */
+  open: (tile: AttachTile) => boolean;
+}
+
 export interface AttachButtonProps
   extends
     AttachOptions,
@@ -112,6 +139,13 @@ export interface AttachButtonProps
   labels?: LabelOverride<AttachLabels>;
   /** The trigger `<button>` (`layout="sheet"`). */
   ref?: Ref<HTMLButtonElement>;
+  /**
+   * {@link AttachButtonActions}: `open(tile)` from outside, for a page that opens the
+   * camera on arrival (0.69, keksdose). A handle and not an `autoOpen` prop: a declarative
+   * one would open again on every remount (a route revisited, a list re-keyed), and when
+   * "once" is over is the app's to know.
+   */
+  actions?: Ref<AttachButtonActions>;
 }
 
 /* ── Which tiles ─────────────────────────────────────────────────────────── */
@@ -310,6 +344,7 @@ export function AttachButton(props: AttachButtonProps) {
     className,
     onClick,
     ref,
+    actions,
     ...rest
   } = props;
   const labels = useKitLabels("attach", DEFAULT_ATTACH_LABELS, labelsProp);
@@ -424,6 +459,16 @@ export function AttachButton(props: AttachButtonProps) {
     if (from === "camera") tookTrip(picked[0]);
     else deliver(from, picked);
   };
+  // Recreated every render (no deps), so `open` reads this render's tiles and refusal: a
+  // camera `useHasCamera` has just ruled out, a lock that has just arrived.
+  useImperativeHandle(actions, () => ({
+    open: (tile) => {
+      if (refusing || !tiles.some((t) => t.tile === tile)) return false;
+      run(tile, sheetOpen ? () => setSheetOpen(false) : undefined);
+      return true;
+    },
+  }));
+
   const tileAccept = (tile: AttachTile) => tiles.find((t) => t.tile === tile)?.accept ?? "";
   const hidden = (
     <>

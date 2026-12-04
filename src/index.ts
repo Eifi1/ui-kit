@@ -494,9 +494,11 @@ export { CameraCapture, DEFAULT_CAMERA_LABELS } from "./components/camera-captur
 export type { CameraCaptureProps, CameraFacing, CameraLabels } from "./components/camera-capture";
 // 0.66: one way in for attachments — camera, photos, files and a screenshot behind one
 // paperclip; a sheet on a phone, a menu on a desktop, or the tiles inline (the
-// AttachButton draft, Marcel 2026-11-16).
+// AttachButton draft, Marcel 2026-11-16). 0.69: `AttachButtonActions`, its `actions` ref's
+// `open(tile)`, for keksdose's scan page that opens the camera on arrival.
 export { AttachButton, DEFAULT_ATTACH_LABELS, attachDropzoneProps } from "./components/attach-button";
 export type {
+  AttachButtonActions,
   AttachButtonProps,
   AttachLabels,
   AttachOptions,

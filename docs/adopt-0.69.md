@@ -30,12 +30,38 @@ None in the parts below.
   `browse={false}`, so a zone that keeps Browse lays out as before.
   - keksdose: `browse={false}` on the receipt zone whose `renderBody` holds the AttachButton. A test that clicked
     **Browse** there opens the AttachButton (or clicks the zone).
+- **`AttachButton actions`** — a ref to **`AttachButtonActions`** (barrel, type only), whose `open(tile): boolean`
+  does what a tap on that tile does. It answers `false` and opens nothing where the button does not offer the tile
+  here (`attachTiles`' rule: no Photos on a desktop, where Files is the one dialog; no Camera where the device has
+  none or `accept` takes no JPEG; no Screenshot without `onCaptureScreenshot`; a tile `sources` leaves out) or where
+  it refuses (`disabled`, `pending`, a screenshot under way, locked by `disabledReason` or the write lock); `true`
+  once it has asked. An open sheet closes first. It reads the render it is called after, so a lock that has just
+  arrived refuses. Chosen over an `autoOpen` prop: a declarative one would open again on every remount (a route
+  revisited, a list re-keyed), and when "once" is over is the app's to know, so the app keeps that rule.
+
+  The limit to know: on arrival, without a tap, the browser lets a page ask for the camera (`getUserMedia`) but
+  opens no file dialog, which needs a user activation. So `open("camera")` on mount brings up the viewfinder, while
+  Photos, Files and the camera app — the viewfinder's fallback where it cannot stream (an insecure context, a denied
+  permission) — open nothing then. A viewfinder that fails on arrival closes, and the reader taps the Camera tile
+  again, which works; `open` has already answered `true` by then.
+
+  ```tsx
+  const actions = useRef<AttachButtonActions>(null);
+  useEffect(() => {
+    if (arrivedFromAnother) actions.current?.open("camera"); // once, by the page's own rule
+  }, [arrivedFromAnother]);
+  <AttachButton {...options} actions={actions} />;
+  ```
+
+  - keksdose: "Photograph another receipt" opens the scan page's viewfinder on arrival through `actions`, with its
+    own once-only state (a navigation state or search param it clears after the call). A `false` answer (a desktop
+    without a camera, the page locked) leaves the page as a plain arrival.
 
 <!-- Field layout: the field-layout sections of 0.69 go here, one ### per area, beside the ones above. -->
 
 ## Per app
 
-- keksdose: the receipt zone's `browse={false}` (above).
+- keksdose: the receipt zone's `browse={false}`; the scan page's `actions` for "Photograph another receipt" (above).
 - Kurvenschmiede, Staunlabor, kastlan: nothing from the parts above.
 
 Legal wording: none.

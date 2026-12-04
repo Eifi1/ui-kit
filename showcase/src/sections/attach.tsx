@@ -1,14 +1,16 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   AlertBanner,
   AttachButton,
+  Button,
+  Checkbox,
   FeedbackAttachmentField,
   FileDropzone,
   attachDropzoneProps,
   formatFileSize,
 } from "@eifi1/ui-kit";
-import type { AttachOptions, AttachSource, FileRejection } from "@eifi1/ui-kit";
-import { Example, Note, OutTable, Stage, code } from "../lib/section";
+import type { AttachButtonActions, AttachOptions, AttachSource, AttachTile, FileRejection } from "@eifi1/ui-kit";
+import { Example, Note, OutTable, Row, Stage, code } from "../lib/section";
 
 /**
  * ATTACH — `AttachButton`: camera, photos, files and a screenshot behind one paperclip,
@@ -93,6 +95,24 @@ export function AttachDemo() {
         <Stage>
           <InlineSpecimen />
         </Stage>
+      </Example>
+
+      <Example
+        label="AttachButton actions — open a way in from outside"
+        hint="open(tile) on the actions ref: what a page calls to open the camera on arrival. Each button here asks for one tile and shows the answer."
+      >
+        <Stage>
+          <ActionsSpecimen />
+        </Stage>
+        <Note>
+          {code("open(tile)")} does what a tap on that tile does and answers {code("true")}; it answers {code("false")}{" "}
+          and opens nothing where the button does not offer the tile here (Photos on a desktop, where Files is the one
+          dialog; Screenshot without {code("onCaptureScreenshot")}) or refuses it (pending, disabled, locked). A handle
+          rather than an {code("autoOpen")} prop: a prop would open again on every remount, and when &ldquo;once&rdquo;
+          is over is the page&apos;s to know. Called on arrival, without a tap, it can open the viewfinder, which asks
+          for the camera itself; a file dialog opens only in a tap, so Photos and Files and the camera app — the
+          viewfinder&apos;s fallback where it cannot stream — open nothing then, and the reader taps the tile again.
+        </Note>
       </Example>
 
       <Example
@@ -185,6 +205,52 @@ function InlineSpecimen() {
       />
       <OutTable
         rows={[
+          ["source", last.source],
+          ["files", listed(last.files)],
+        ]}
+      />
+      <Refusal rejections={rejections} />
+    </div>
+  );
+}
+
+const ASKED: readonly AttachTile[] = ["camera", "photos", "files", "screenshot"];
+
+function ActionsSpecimen() {
+  const { last, rejections, onFiles, onReject } = useLast();
+  const actions = useRef<AttachButtonActions>(null);
+  const [answer, setAnswer] = useState("—");
+  const [pending, setPending] = useState(false);
+  return (
+    <div className="space-y-2">
+      <Row>
+        <AttachButton
+          variant="secondary"
+          accept="image/*,application/pdf"
+          multiple
+          pending={pending}
+          camera={{ fileName: "receipt" }}
+          onFiles={onFiles}
+          onReject={onReject}
+          actions={actions}
+        />
+        <Checkbox label="pending" checked={pending} onCheckedChange={setPending} />
+      </Row>
+      <Row>
+        {ASKED.map((tile) => (
+          <Button
+            key={tile}
+            size="sm"
+            variant="ghost"
+            onClick={() => setAnswer(`open("${tile}") → ${String(actions.current?.open(tile))}`)}
+          >
+            open(&quot;{tile}&quot;)
+          </Button>
+        ))}
+      </Row>
+      <OutTable
+        rows={[
+          ["answer", answer],
           ["source", last.source],
           ["files", listed(last.files)],
         ]}
