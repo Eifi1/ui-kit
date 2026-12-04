@@ -761,7 +761,9 @@ function DropzoneStates() {
         zone&apos;s <code className="font-mono">renderBody</code> is handed{" "}
         <code className="font-mono">{"{ dragOver, disabled, busy, files, error, open, labels }"}</code> and brings a
         second trigger; the Browse button, the inline error region and the live regions stay, because Browse is the
-        keyboard path. None of the four label props is passed: they default to the provider&apos;s strings.
+        keyboard path. A body with a trigger of its own drops it with{" "}
+        <code className="font-mono">{"browse={false}"}</code> (the Attach page). None of the four label props is passed:
+        they default to the provider&apos;s strings.
       </Note>
     </>
   );

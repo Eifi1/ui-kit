@@ -272,6 +272,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "AttachButton — a sheet on a phone, a menu on a desktop",
     "AttachButton — one way in opens it directly",
     "AttachButton — layout=\"inline\" in a FileDropzone",
+    "FileDropzone browse={false} — the AttachButton is the way in",
     "FeedbackAttachmentField — picker=\"sheet\"",
   ],
   "media": [

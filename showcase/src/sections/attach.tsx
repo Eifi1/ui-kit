@@ -96,6 +96,24 @@ export function AttachDemo() {
       </Example>
 
       <Example
+        label="FileDropzone browse={false} — the AttachButton is the way in"
+        hint="The sheet layout in the zone's body and no Browse beside it: one button on a desktop, where there were two that open a file dialog."
+      >
+        <Stage>
+          <NoBrowseSpecimen />
+        </Stage>
+        <Note>
+          {code("browse={false}")} drops the zone&apos;s Browse where the body brings its own way in: here the sheet
+          layout&apos;s paperclip, with {code("attachDropzoneProps")} screening a drop as the tiles screen a pick. The
+          zone keeps the rest — the drop, a click anywhere on it, busy, the lock and its reason, the inline error, the
+          live regions and &ldquo;Remove all files&rdquo; — and after a removal the focus goes to the body&apos;s first
+          control, the paperclip. Honoured only with {code("renderBody")}: the default body has nothing to stand in for
+          Browse. A development build says so on the console, and says when a body without Browse renders no focusable
+          control.
+        </Note>
+      </Example>
+
+      <Example
         label='FeedbackAttachmentField — picker="sheet"'
         hint="One trigger instead of the add and capture buttons; the Screenshot tile is offered while the screenshot slot is empty."
       >
@@ -162,6 +180,45 @@ function InlineSpecimen() {
         renderBody={() => (
           <div className="flex flex-col items-center gap-2 py-2">
             <AttachButton {...options} layout="inline" size="sm" />
+          </div>
+        )}
+      />
+      <OutTable
+        rows={[
+          ["source", last.source],
+          ["files", listed(last.files)],
+        ]}
+      />
+      <Refusal rejections={rejections} />
+    </div>
+  );
+}
+
+function NoBrowseSpecimen() {
+  const { last, rejections, onFiles, onReject } = useLast();
+  const [files, setFiles] = useState<File[]>([]);
+  const options: AttachOptions = {
+    accept: "image/jpeg,image/png,application/pdf",
+    multiple: true,
+    maxFiles: 10,
+    onFiles: (picked, source) => {
+      setFiles((kept) => [...kept, ...picked]);
+      onFiles(picked, source);
+    },
+    onReject,
+  };
+  return (
+    <div className="space-y-2">
+      <FileDropzone
+        {...attachDropzoneProps(options)}
+        files={files}
+        onClear={() => setFiles([])}
+        rejectionFeedback="none"
+        browse={false}
+        renderBody={({ files: chosen }) => (
+          <div className="flex flex-col items-center gap-2 py-2">
+            <p className="text-sm text-secondary">{chosen.length ? listed(chosen) : "Drop receipts here"}</p>
+            <AttachButton {...options} variant="secondary" camera={{ fileName: "receipt" }} />
           </div>
         )}
       />

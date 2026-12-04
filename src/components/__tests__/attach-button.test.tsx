@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { AttachButton, attachDropzoneProps, attachTiles, type AttachOptions } from "../attach-button";
@@ -433,5 +434,30 @@ describe("AttachButton inline, in a FileDropzone", () => {
     fireEvent.drop(zone, { dataTransfer: { files: [jpeg(), big], types: ["Files"] } });
     expect(onFiles).toHaveBeenLastCalledWith([expect.objectContaining({ name: "page.jpg" })], "drop");
     expect(onReject).toHaveBeenLastCalledWith([expect.objectContaining({ file: big, reason: "size" })], "drop");
+  });
+
+  it("the sheet layout in a zone with browse={false}: the paperclip is its one button, and the focus after a removal", async () => {
+    withMedia();
+    const options: AttachOptions = { accept: "image/*,application/pdf", multiple: true, onFiles: vi.fn() };
+    function Host() {
+      const [files, setFiles] = useState<File[]>([pdf()]);
+      return (
+        <FileDropzone
+          {...attachDropzoneProps(options)}
+          files={files}
+          onClear={() => setFiles([])}
+          browse={false}
+          renderBody={() => <AttachButton {...options} />}
+        />
+      );
+    }
+    render(<Host />);
+    await settle();
+    const zone = screen.getByRole("group", { name: "File upload" });
+    // keksdose's desktop showed Browse beside the paperclip: two ways to one file dialog.
+    expect(within(zone).queryByRole("button", { name: "Browse" })).toBeNull();
+    expect(trigger()).toBeInTheDocument();
+    fireEvent.click(within(zone).getByRole("button", { name: "Remove all files" }));
+    expect(trigger()).toHaveFocus();
   });
 });
