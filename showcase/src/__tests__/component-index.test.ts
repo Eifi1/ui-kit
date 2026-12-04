@@ -209,6 +209,7 @@ const NOT_SHOWN: Record<string, string> = {
   kitManualChunks: VITE,
   firstWaveGuard: VITE,
   firstWaveProblems: VITE,
+  languageFlagCountries: VITE,
   useSettledQuery:
     "a TanStack query against the app's server (`@eifi1/ui-kit/offline`): a specimen would need one; SliderField is what drives it",
   useFeedbackCategoryLabels: LABEL_HOOK,
