@@ -179,6 +179,26 @@ primitives with the shared ones. Keep this app's domain-specific pieces local.
      submit the form itself:
      `fireEvent.submit(screen.getByRole("dialog").querySelector("form")!)`. A real
      browser needs nothing (Kurvenschmiede's 0.30 adoption).
+   - **The setup file imports the barrel late.** A setup file's static imports run
+     before a test file registers its `vi.mock(...)` calls, and `@eifi1/ui-kit` imports
+     recharts: a static `import … from "@eifi1/ui-kit"` at the top of `test/setup.ts`
+     loads the real recharts first, and a test file's `vi.mock("recharts")` (a fixed-width
+     `ResponsiveContainer`) no longer reaches the kit's charts. Work that needs the kit
+     before every test, such as loading its catalogues for the app's languages, goes in a
+     `beforeAll` with the kit imported there; by then the test file's mocks are in, and
+     the import is the same, mocked module (keksdose, 0.68):
+     ```ts
+     beforeAll(async () => {
+       const [{ loadUiKitLabels }, { languages }] = await Promise.all([
+         import("@eifi1/ui-kit"),
+         import("@/shared/i18n/languages"),
+       ]);
+       await Promise.all(languages.offered.map((code) => loadUiKitLabels(code)));
+     });
+     ```
+     `vi.mock("@eifi1/ui-kit", …)` in the setup file is fine (its factory runs on first
+     import), and so are static imports of `@eifi1/ui-kit/testing` and the
+     `@eifi1/ui-kit/i18n/<code>` catalogues, which import no chart.
 
 ## Every later bump
 

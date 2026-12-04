@@ -87,6 +87,31 @@ None in the parts below.
 
 <!-- Field layout: the field-layout sections of 0.69 go here, one ### per area, beside the ones above. -->
 
+## Testing: the setup file imports the barrel late (keksdose)
+
+Documentation only (ADOPTING.md, step 9). A vitest setup file's static imports run before a test file registers its
+`vi.mock(...)` calls, and `@eifi1/ui-kit` imports recharts. keksdose's setup imported the barrel at the top to
+preload the kit's catalogues for its four languages; that loaded the real recharts first, and
+`cashflow-chart-width`'s `vi.mock("recharts")` (a fixed-width `ResponsiveContainer`) no longer reached the kit's
+charts. It now preloads them in a `beforeAll` with the kit imported there: by then the test file's mocks are in, and
+the import is the same, mocked module.
+
+```ts
+beforeAll(async () => {
+  const [{ loadUiKitLabels }, { languages }] = await Promise.all([
+    import("@eifi1/ui-kit"),
+    import("@/shared/i18n/languages"),
+  ]);
+  await Promise.all(languages.offered.map((code) => loadUiKitLabels(code)));
+});
+```
+
+A `vi.mock("@eifi1/ui-kit", …)` in the setup file is fine (its factory runs on the first import), and so are static
+imports of `@eifi1/ui-kit/testing` and the `@eifi1/ui-kit/i18n/<code>` catalogues, which import no chart.
+
+- keksdose: done (its `test/setup.ts`). Kurvenschmiede, Staunlabor, kastlan: check that no setup file imports
+  `@eifi1/ui-kit` at the top, or that no test mocks recharts.
+
 ## Per app
 
 - keksdose: the receipt zone's `browse={false}`; the scan page's `actions` for "Photograph another receipt";
