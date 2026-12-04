@@ -70,9 +70,14 @@ Nothing is removed or renamed.
   - keksdose: "Photograph another receipt" opens the scan page's viewfinder on arrival through `actions`, with its
     own once-only state (a navigation state or search param it clears after the call). A `false` answer (a desktop
     without a camera, the page locked) leaves the page as a plain arrival.
-- **`AttachButton` mounts its Photos input only where Photos is a tile.** On a desktop (Files is the one dialog)
-  there is no gallery input any more; a test that picked "the" `image/*` input finds only the Files input and the
-  camera app's (`capture`).
+- **`AttachButton` mounts its Photos input only where Photos is a tile**, and each hidden input says which it is:
+  **`data-attach-input="photos" | "files" | "camera"`**. On a desktop (Files is the one dialog, and jsdom is a
+  desktop) there is no gallery input any more, so a test that took the inputs by position finds another one there:
+  Kurvenschmiede's `top-bar.test.tsx` took the second as Files (Photos, Files, Camera until 0.68.2) and got the
+  camera app's, whose `image/*` refused its text file. Take an input by its marker instead:
+  `container.querySelector('input[data-attach-input="files"]')`.
+  - Kurvenschmiede: `top-bar.test.tsx` "files a report after its file is uploaded". keksdose, Staunlabor: grep the
+    tests for `input[type="file"]` taken by index or destructuring.
 
 ### Languages (keksdose)
 

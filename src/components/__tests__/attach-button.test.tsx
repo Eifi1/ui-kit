@@ -450,22 +450,28 @@ describe("AttachButton actions — open(tile) from outside (0.69)", () => {
     expect(opened[0]).toHaveAttribute("accept", "image/*,application/pdf");
   });
 
-  it("mounts the Photos input only where Photos is a tile: no gallery input on a desktop", async () => {
+  it("mounts the Photos input only where Photos is a tile; each input says which it is (data-attach-input)", async () => {
     withMedia({ camera: false });
-    /** The gallery's input: an image `accept` and no `capture` (that one is the camera app's). */
-    const galleries = (container: HTMLElement) =>
-      Array.from(container.querySelectorAll('input[type="file"]')).filter(
-        (input) => input.getAttribute("accept") === "image/*" && !input.hasAttribute("capture"),
+    /** The hidden inputs by their `data-attach-input`, with each one's `accept`. */
+    const inputs = (container: HTMLElement) =>
+      Object.fromEntries(
+        Array.from(container.querySelectorAll<HTMLInputElement>("input[data-attach-input]"), (input) => [
+          input.dataset.attachInput,
+          input.getAttribute("accept"),
+        ]),
       );
     const desktop = render(<AttachButton accept="image/*,application/pdf" onFiles={vi.fn()} />);
     await settle();
-    expect(galleries(desktop.container)).toHaveLength(0);
+    expect(inputs(desktop.container)).toEqual({ files: "image/*,application/pdf", camera: "image/*" });
     desktop.unmount();
 
     stubPhone({ coarse: true });
     const phone = render(<AttachButton accept="image/*,application/pdf" onFiles={vi.fn()} />);
     await settle();
-    expect(galleries(phone.container)).toHaveLength(1);
+    expect(inputs(phone.container)).toEqual({ photos: "image/*", files: "application/pdf", camera: "image/*" });
+    // The marker is what a test takes an input by; `capture` stays on the camera app's alone.
+    expect(phone.container.querySelector('[data-attach-input="camera"]')).toHaveAttribute("capture");
+    expect(phone.container.querySelector('[data-attach-input="files"]')).not.toHaveAttribute("capture");
   });
 
   it("answers false where the device positively has no camera", async () => {

@@ -484,12 +484,15 @@ export function AttachButton(props: AttachButtonProps) {
       {/* `hidden`, out of the Tab order and the tree: the tiles are the way in. One per
           way in, each with its own `accept` — the gallery and the document picker are two
           different dialogs on Android — and the camera app's, which is never `multiple`
-          (Chrome drops `capture` from an input that says `multiple`). */}
+          (Chrome drops `capture` from an input that says `multiple`). Each is named by
+          `data-attach-input` (0.69), so a test takes the one it means: which ones are
+          mounted depends on the device, and their position with it. */}
       {/* Only where Photos is a tile: on a desktop Files is the one dialog, and a second
           image input there would be one more for a test (or a script) to pick from. */}
       {offersPhotos && (
         <input
           ref={photosInput}
+          data-attach-input="photos"
           type="file"
           accept={tileAccept("photos")}
           multiple={multiple}
@@ -502,6 +505,7 @@ export function AttachButton(props: AttachButtonProps) {
       )}
       <input
         ref={filesInput}
+        data-attach-input="files"
         type="file"
         accept={tileAccept("files") || undefined}
         multiple={multiple}
@@ -513,6 +517,7 @@ export function AttachButton(props: AttachButtonProps) {
       />
       <input
         ref={captureInput}
+        data-attach-input="camera"
         type="file"
         accept={tileAccept("camera") || "image/*"}
         capture={cameraOptions?.facing ?? "environment"}
