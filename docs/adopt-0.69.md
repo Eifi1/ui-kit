@@ -57,11 +57,40 @@ None in the parts below.
     own once-only state (a navigation state or search param it clears after the call). A `false` answer (a desktop
     without a camera, the page locked) leaves the page as a plain arrival.
 
+### Languages (keksdose)
+
+- **`createAppLanguages({ …, optionLabels })`** — a code's own label in `languages.options`, the rows `LanguageMenu`,
+  `LanguageSetting` and `AccountMenuLanguage` take: `optionLabels: { "de-CH": "Deutsch (Schweiz)" }`. keksdose's one
+  German is Swiss Standard German, and its menus name the region so a reader from Germany or Austria is not
+  surprised by "Strasse"; the kit's list says "Deutsch", so keksdose kept a `LANGUAGES` list of its own beside the
+  kit's. Only the rows' labels change: the code, its flag, `resolve`, `tagOf` and every stored pick stay as they were,
+  and a code left out keeps its native name. Typed by `offered` (`NoInfer`): a label for a code the app does not
+  offer does not compile, rather than widening the codes. Without `optionLabels`, `options` is what it was.
+  - keksdose: `shared/i18n/languages.ts` becomes the one call, and `LANGUAGES` goes:
+    ```ts
+    export const languages = createAppLanguages({
+      offered: ["de-CH", "en", "fr", "it"],
+      storageKey: "keksdose-lang",
+      fallback: "de-CH",
+      optionLabels: { "de-CH": "Deutsch (Schweiz)" },
+    });
+    ```
+    `options={LANGUAGES}` (appearance card, landing header, register page) becomes `options={languages.options}`;
+    the account menu, the budget share card and the reviewer scope map over `languages.options` (the same `code`,
+    `label`, `country`); the admin page's `INVITATION_LANGUAGES` is `languages.offered`; the translations page's
+    `languageLabel` finds its row in `languages.options`. One type moves: a row's `code` is `string` there
+    (`LanguageOption`), where `LANGUAGES`' was `KitLanguageCode`; `languages.offered` is typed by the codes.
+  - keksdose's flag script (`scripts/flag-sheets.ts`) reads `country:` out of `languages.ts` by regex. With the list
+    gone it finds none, and its sheet's `atLeast: 2` stops the build, as it is meant to. The four flags are the kit's
+    for those codes (`ch`, `gb`, `fr`, `it`, as `languages.options` says): name them in the script, where
+    `flag-sheets.test.ts` already pins them.
+
 <!-- Field layout: the field-layout sections of 0.69 go here, one ### per area, beside the ones above. -->
 
 ## Per app
 
-- keksdose: the receipt zone's `browse={false}`; the scan page's `actions` for "Photograph another receipt" (above).
+- keksdose: the receipt zone's `browse={false}`; the scan page's `actions` for "Photograph another receipt";
+  `optionLabels` in `createAppLanguages`, and its own `LANGUAGES` list and the flag script's regex go (above).
 - Kurvenschmiede, Staunlabor, kastlan: nothing from the parts above.
 
 Legal wording: none.

@@ -47,6 +47,18 @@ export interface AppLanguagesOptions<Code extends KitLanguageCode = KitLanguageC
    * detector kept it before `kastlan-lang`. Forgotten with the pick ({@link AppLanguages.forget}).
    */
   readonly legacyKeys?: readonly string[];
+  /**
+   * A code's own label in {@link AppLanguages.options}, where the app's menus name a
+   * language otherwise than the kit's list (0.69, keksdose): its one German is Swiss
+   * Standard German, and its menus say "Deutsch (Schweiz)", so a reader from Germany or
+   * Austria is not surprised by "Strasse", where the kit's list says "Deutsch". The rows'
+   * labels only: the code, its flag, `resolve`, `tagOf` and every stored pick stay as they
+   * were. A code left out keeps its native name. Typed by `offered` (`NoInfer`): a label
+   * for a code the app does not offer does not compile, rather than widening the codes.
+   *
+   *     optionLabels: { "de-CH": "Deutsch (Schweiz)" }
+   */
+  readonly optionLabels?: Partial<Record<NoInfer<Code>, string>>;
 }
 
 /** The language a reader starts in, and which source decided it (settings §6.2). */
@@ -59,7 +71,8 @@ export interface AppLanguages<Code extends KitLanguageCode = KitLanguageCode> {
   readonly offered: readonly Code[];
   readonly fallback: Code;
   readonly storageKey: string;
-  /** The rows `LanguageMenu` and `LanguageSetting` take, in `offered`'s order. */
+  /** The rows `LanguageMenu` and `LanguageSetting` take, in `offered`'s order: each
+   *  language's native name, or its `optionLabels` entry. */
   readonly options: LanguageOption[];
   /** The offered code the first candidate that matches one means — exact, then by
    *  language (every German `de-CH`, every Chinese `zh`) — else the fallback. */
@@ -113,7 +126,7 @@ export function createAppLanguages<Code extends KitLanguageCode>(
   options: AppLanguagesOptions<Code>,
 ): AppLanguages<Code> {
   const offered: readonly Code[] = [...options.offered];
-  const { storageKey, legacyKeys = [] } = options;
+  const { storageKey, legacyKeys = [], optionLabels = {} } = options;
   if (offered.length === 0) throw new Error("createAppLanguages: `offered` names no language");
   const fallback = (options.fallback ?? resolveLanguage([], offered)) as Code;
   if (!offered.includes(fallback)) throw new Error(`createAppLanguages: the fallback "${fallback}" is not offered`);
@@ -149,7 +162,10 @@ export function createAppLanguages<Code extends KitLanguageCode>(
     offered,
     fallback,
     storageKey,
-    options: languageOptions(offered),
+    options: languageOptions(offered).map((option) => {
+      const label = (optionLabels as Partial<Record<string, string>>)[option.code];
+      return label === undefined ? option : { ...option, label };
+    }),
     resolve,
     tagOf,
     stored,

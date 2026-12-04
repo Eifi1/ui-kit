@@ -1659,9 +1659,10 @@ the flag CSS) and `LanguageSetting` (a native select: names only).
 ### The i18n bootstrap
 
 The start every app wrote around the registry, once (0.68). Its framework-free half is in the
-main barrel: `createAppLanguages({ offered, storageKey, fallback?, legacyKeys? })` decides an
-app's languages once and answers `resolve(...tags)`, `tagOf(code)`, `options` (the switchers'
-rows), `stored()` / `remember(code)` / `forget()` (this device's pick, through the guarded
+main barrel: `createAppLanguages({ offered, storageKey, fallback?, legacyKeys?, optionLabels? })`
+decides an app's languages once and answers `resolve(...tags)`, `tagOf(code)`, `options` (the
+switchers' rows, each language's native name unless `optionLabels` names its row otherwise:
+`{ "de-CH": "Deutsch (Schweiz)" }`), `stored()` / `remember(code)` / `forget()` (this device's pick, through the guarded
 storage helpers; an old spelling such as `de` is written back as `de-CH`, a legacy key moved
 over once), `start({ account, browser })` (H5's order, with the source that decided it),
 `syncHtmlLang(code)`, and `kitLabels(code)` — the kit's catalogue for a language, synchronously,

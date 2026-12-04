@@ -66,6 +66,35 @@ describe("createAppLanguages — the list", () => {
     expect(languages.options.map((option) => option.code)).toEqual(["de-CH", "en", "fr", "it"]);
     expect(languages.options[0]).toMatchObject({ label: "Deutsch", country: "ch" });
   });
+
+  it("labels a row the app's own way with optionLabels, and nothing else moves (0.69, keksdose)", () => {
+    const swiss = createAppLanguages({
+      offered: ["de-CH", "en", "fr", "it"],
+      storageKey: KEY,
+      optionLabels: { "de-CH": "Deutsch (Schweiz)" },
+    });
+    expect(swiss.options).toEqual([
+      { code: "de-CH", label: "Deutsch (Schweiz)", country: "ch" },
+      { code: "en", label: "English", country: "gb" },
+      { code: "fr", label: "Français", country: "fr" },
+      { code: "it", label: "Italiano", country: "it" },
+    ]);
+    expect(swiss.resolve("de-AT")).toBe("de-CH");
+    expect(swiss.tagOf("de")).toBe("de-CH");
+    swiss.remember("de");
+    expect(swiss.stored()).toBe("de-CH");
+  });
+
+  it("types optionLabels by what is offered", () => {
+    const options = createAppLanguages({
+      offered: ["en", "fr"],
+      storageKey: KEY,
+      // @ts-expect-error -- "it" is not offered: a label for it does not compile, nor widen the codes.
+      optionLabels: { it: "Italiano (Svizzera)" },
+    }).options;
+    // At run time a label for a code that is not offered is simply unused.
+    expect(options.map((option) => option.label)).toEqual(["English", "Français"]);
+  });
 });
 
 describe("createAppLanguages — the device's pick", () => {

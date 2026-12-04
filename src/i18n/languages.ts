@@ -362,8 +362,8 @@ export function useUiKitLabels(code: string, formatLocale: string = catalogueFor
  * native `<select>`, whose options can hold text only, so it shows the names and
  * ignores `country`; the same array serves both.
  *
- * A label of the app's own (keksdose's "Deutsch (Schweiz)") is a `.map` over the
- * result.
+ * A label of the app's own (keksdose's "Deutsch (Schweiz)") is `createAppLanguages`'
+ * `optionLabels`, or a `.map` over the result.
  */
 export function languageOptions(codes: readonly KitLanguageCode[] = ALL_CODES): LanguageOption[] {
   return codes.flatMap((code) => {

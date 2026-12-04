@@ -21,7 +21,12 @@ export function AppLanguagesDemo() {
 }
 
 const DEMO_KEY = "uikit-showcase-demo-lang";
-const languages = createAppLanguages({ offered: ["de-CH", "en", "fr", "it"], storageKey: DEMO_KEY });
+const languages = createAppLanguages({
+  offered: ["de-CH", "en", "fr", "it"],
+  storageKey: DEMO_KEY,
+  // The rows' own label for one code; the kit's list says "Deutsch".
+  optionLabels: { "de-CH": "Deutsch (Schweiz)" },
+});
 
 type Account = "out" | "none" | "it" | "en-GB";
 const ACCOUNTS: { value: Account; label: string }[] = [
@@ -53,6 +58,7 @@ function LanguagesExample() {
 export const languages = createAppLanguages({
   offered: ["de-CH", "en", "fr", "it"],
   storageKey: "myapp-lang",
+  optionLabels: { "de-CH": "Deutsch (Schweiz)" }, // the menus' row; the kit's list says "Deutsch"
 });
 
 languages.start({ account: user?.locale }); // this device → the account → the browser → de-CH
@@ -105,6 +111,7 @@ languages.remember(code);                     // a reader's own pick, and only t
           ['languages.tagOf("en")', languages.tagOf("en")],
           ['languages.tagOf("fr-CH")', languages.tagOf("fr-CH")],
           ["languages.fallback", languages.fallback],
+          ["languages.options[0].label", languages.options[0].label],
         ]}
       />
       <Note>
@@ -116,7 +123,10 @@ languages.remember(code);                     // a reader's own pick, and only t
         {code("de-informal")}) is read as the code it is now and written back so; {code("legacyKeys")} moves a pick an
         earlier version kept under another key. Storage that throws (a private window, blocked site data) reads as no
         pick. {code("syncHtmlLang(code)")} writes the language&apos;s tag to {code("<html lang>")} — {code("en-GB")},
-        never a bare {code("en")} — which this specimen leaves to the top bar.
+        never a bare {code("en")} — which this specimen leaves to the top bar. {code("optionLabels")} names a
+        code&apos;s row in {code("options")} the app&apos;s own way — &ldquo;Deutsch (Schweiz)&rdquo; for a German that
+        is Swiss Standard German — so the menus need no list of their own; the code, its flag and every stored pick stay
+        as they were, and a code left out keeps its native name.
       </Note>
     </Example>
   );
