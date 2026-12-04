@@ -86,8 +86,16 @@ export function RunPauseButton({
 }
 
 export interface RestartButtonProps {
-  /** Back to the start: the caller resets its state; the clock it leaves as it is. */
+  /** Back to the start: the caller resets its state. */
   onClick: () => void;
+  /**
+   * Run from the start: after `onClick`, a press asks for running — pass Run/Pause's setter
+   * (`onRunningChange={setRunning}`), and a restart from pause plays instead of showing the
+   * first frame (Staunlabor, 2026-12: "Neu starten" always starts). Left out, the clock stays
+   * as it is: for a page whose restart is something else, named through `labels` (it lifts
+   * the weight again, refills the funnel), and the reader then starts it.
+   */
+  onRunningChange?: (running: boolean) => void;
   disabled?: boolean;
   /** As {@link RunPauseButtonProps.iconOnly}. */
   iconOnly?: boolean;
@@ -95,25 +103,31 @@ export interface RestartButtonProps {
   labels?: LabelOverride<PlayControlsLabels>;
 }
 
-/** The animation from its start. Restarting leaves Run/Pause as it is: a running animation
- *  runs on from the start, a paused one shows its first frame. */
+/** The animation from its start, running: with `onRunningChange` a press resets and runs it,
+ *  from pause too. Without it, Run/Pause stays as it is: a running animation runs on from
+ *  the start, a paused one shows its first frame. */
 export function RestartButton({
   onClick,
+  onRunningChange,
   disabled = false,
   iconOnly = false,
   className,
   labels: overrides,
 }: RestartButtonProps) {
   const labels = useKitLabels("playControls", DEFAULT_PLAY_CONTROLS_LABELS, overrides);
+  const restart = () => {
+    onClick();
+    onRunningChange?.(true);
+  };
   if (iconOnly) {
     return (
-      <IconButton size="sm" label={labels.restart} disabled={disabled} onClick={onClick} className={className}>
+      <IconButton size="sm" label={labels.restart} disabled={disabled} onClick={restart} className={className}>
         <RotateCcw aria-hidden />
       </IconButton>
     );
   }
   return (
-    <Button variant="secondary" size="sm" disabled={disabled} onClick={onClick} className={className}>
+    <Button variant="secondary" size="sm" disabled={disabled} onClick={restart} className={className}>
       <RotateCcw className="size-4" aria-hidden />
       {labels.restart}
     </Button>

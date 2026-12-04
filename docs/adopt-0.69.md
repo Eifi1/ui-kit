@@ -199,3 +199,18 @@ What an app's tests may see when recharts moves to 3.11 (keksdose is on 3.11.3; 
 
 Per app: no app calls `stubResizeObserver` today. keksdose can keep its setup getters, or size the charts its tests
 press with `resize` instead. Kurvenschmiede, Staunlabor, kastlan: nothing to change.
+
+## 0.69.2
+
+`RestartButton` takes `onRunningChange`: pass Run/Pause's setter (`onRunningChange={setRunning}`) and a press resets
+(`onClick`) and then runs the animation, from pause too. Marcel's call on Staunlabor's Brownian motion page, where
+"Neu starten" from pause only reset: a button that says start always starts. Left out, the clock stays as it is, as
+before; that is for a page whose restart is something else, named through `labels` ("Wieder hochheben", "Zurück in den
+Trichter"), which the reader then runs. Nothing breaks. Legal wording: none.
+
+Per app:
+
+- Staunlabor: the 19 pages that call `setRunning(true)` after the reset can pass `onRunningChange={setRunning}`
+  instead; the pages with their own words for the reset leave it out.
+- Kurvenschmiede, keksdose, kastlan: no `RestartButton` (Kurvenschmiede's chain animation and corner motion have
+  Run/Pause only); nothing to change.

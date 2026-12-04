@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { UiKitProvider } from "../../i18n/kit-labels";
@@ -58,8 +59,45 @@ describe("RestartButton (0.68)", () => {
 
   it("does nothing while disabled", () => {
     const onClick = vi.fn();
-    render(<RestartButton onClick={onClick} disabled iconOnly />);
+    const onRunningChange = vi.fn();
+    render(<RestartButton onClick={onClick} onRunningChange={onRunningChange} disabled iconOnly />);
     fireEvent.click(screen.getByRole("button", { name: "Start again" }));
     expect(onClick).not.toHaveBeenCalled();
+    expect(onRunningChange).not.toHaveBeenCalled();
+  });
+
+  it("with onRunningChange, resets and then runs, from pause too (Staunlabor: it always starts)", () => {
+    for (const iconOnly of [false, true]) {
+      const calls: unknown[] = [];
+      const { unmount } = render(
+        <RestartButton
+          iconOnly={iconOnly}
+          onClick={() => calls.push("reset")}
+          onRunningChange={(running) => calls.push(running)}
+        />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Start again" }));
+      expect(calls).toEqual(["reset", true]);
+      unmount();
+    }
+  });
+
+  it("a paused animation plays from its start, beside Run/Pause", () => {
+    function Card() {
+      const [running, setRunning] = useState(false);
+      const [frame, setFrame] = useState(7);
+      return (
+        <>
+          <RunPauseButton running={running} started={frame > 0} onRunningChange={setRunning} />
+          <RestartButton onClick={() => setFrame(0)} onRunningChange={setRunning} />
+          <output>{frame}</output>
+        </>
+      );
+    }
+    render(<Card />);
+    expect(screen.getByRole("button", { name: "Run" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Start again" }));
+    expect(screen.getByRole("status")).toHaveTextContent("0");
+    expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument();
   });
 });
