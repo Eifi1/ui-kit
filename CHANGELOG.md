@@ -21,6 +21,23 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 (commit-and-tag-version); write the entry in the commit, not here.
 
 
+## [0.69.0](https://github.com/Eifi1/ui-kit/compare/v0.68.2...v0.69.0) (2026-12-04)
+
+### Added
+
+* **attach-button:** actions.open(tile), a way in opened from outside, e.g. on arrival ([cf37f6e](https://github.com/Eifi1/ui-kit/commit/cf37f6e76820e5bd0a4a42e8916f884399470a4a))
+* **attach:** name each hidden input with data-attach-input, so a test takes the one it means ([643036f](https://github.com/Eifi1/ui-kit/commit/643036f48b53b26ad5722740c8b847455f8e0a45))
+* **fields:** BesideField, a control level with the labelled fields beside it ([5f00286](https://github.com/Eifi1/ui-kit/commit/5f00286958ad83780e55a063785f02014d497d3c))
+* **file-dropzone:** browse={false} leaves the keyboard path to the body's own control ([1b181d1](https://github.com/Eifi1/ui-kit/commit/1b181d19caabed7dddce3f45e2fe53db43db1345))
+* **i18n:** createAppLanguages optionLabels, a code's own label in the menus' rows ([d9b0b44](https://github.com/Eifi1/ui-kit/commit/d9b0b4417a02edce028cc6615a6b2aee0e357364))
+* **vite:** languageFlagCountries(codes), the language sheet's flags from the kit's own table ([be1325d](https://github.com/Eifi1/ui-kit/commit/be1325d3822f95977b1b3893c30e71c664c6f59d))
+
+### Fixed
+
+* **attach:** mount the Photos input only where Photos is a tile; say when open() knows the camera ([1f8a418](https://github.com/Eifi1/ui-kit/commit/1f8a418a2e6cef5e2d8be8f7d66c7c51bed2b091))
+* **fields:** a field without a hint keeps its own height, its chevron on its middle ([cf1c5ed](https://github.com/Eifi1/ui-kit/commit/cf1c5eda938c7c8a5e76e3a99c1d46fbc8fa5ffb))
+* **fields:** LABEL_ABOVE_BOX is public, so a composed field's chevron stays on it at Large ([2aa76de](https://github.com/Eifi1/ui-kit/commit/2aa76dec3629950750f3369ba06c934884bfe9fc))
+
 ## [0.68.2](https://github.com/Eifi1/ui-kit/compare/v0.68.1...v0.68.2) (2026-12-04)
 
 ### Fixed
