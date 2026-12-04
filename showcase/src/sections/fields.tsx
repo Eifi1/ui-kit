@@ -23,6 +23,7 @@ import {
   FLOATING_INPUT_CLASS,
   FLOATING_LABEL_CLASS,
   FLOATING_LABEL_STATIC,
+  LABEL_ABOVE_BOX,
   ToggleGroup,
 } from "@eifi1/ui-kit";
 import { ConstList, Example, Note, Row, Stage, code } from "../lib/section";
@@ -717,8 +718,10 @@ export function Fields() {
                 <select> is labelable; FieldLabel next door is the same placement as
                 a <span>, for a trigger that is a <button> and therefore is not. */}
             {/* FIELD_BOX rather than a bare `relative`: the chevron centres on this box,
-                so it keeps its own height in a row that stretches its items (0.69). */}
-            <div className={cn(FIELD_BOX, "w-56 max-w-full")}>
+                so it keeps its own height in a row that stretches its items (0.69). And
+                LABEL_ABOVE_BOX: at Large the label stands above the field, and the box's
+                grid keeps the chevron in the field's row, not on label and field together. */}
+            <div className={cn(FIELD_BOX, LABEL_ABOVE_BOX, "w-56 max-w-full")}>
               <select
                 id={handRolledPickId}
                 className={cn(FIELD_BASE, FIELD_FLOATING_PAD, "appearance-none pe-9")}

@@ -370,6 +370,8 @@ export * from "./components/tabs";
 // The static label lives in field-parts since 0.23 (it is what the field anatomy there
 // draws, and field-parts must not import the controls).
 export { FieldLabel, FLOATING_LABEL_STATIC, FieldHint } from "./components/field-parts";
+// 0.69: the Large grid a composed field's box takes while its label stands above (showcase "composing your own").
+export { LABEL_ABOVE_BOX } from "./components/field-parts";
 export type { FieldLabelProps, FieldHintProps } from "./components/field-parts";
 // 0.55 (keksdose dev #638): a field's "suggested from" caption, as its `hint`, with a clear.
 export { FieldSuggestion, DEFAULT_FIELD_SUGGESTION_LABELS } from "./components/field-parts";

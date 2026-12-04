@@ -120,7 +120,10 @@ Nothing is removed or renamed.
   - Kurvenschmiede: `CHECKBOX_BESIDE_A_FIELD` in the shortcut dialog (on its 0.68.2 branch) becomes `<BesideField>`.
 - **`FIELD_BOX`** — the class behind the behaviour change above, public for a control composed from `FieldChevron`
   and the field constants: use it in place of a bare `relative` on the box the chevron or a clear × is positioned
-  against, when that box is what the row lays out. No app does this today.
+  against, when that box is what the row lays out. No app does this today. With it, **`LABEL_ABOVE_BOX`** is public
+  too, the Large grid such a box takes while its label stands above the field (`FLOATING_LABEL_STATIC`,
+  `FieldLabel`): without it a composed select's chevron centred on label and field together at Large, 11 px low in
+  the showcase's own specimen.
 
 ## Testing: the setup file imports the barrel late (keksdose)
 
