@@ -4,7 +4,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { CURRENCY_FLAG_COUNTRIES, firstWaveGuard, firstWaveProblems, flagSubset, kitManualChunks } from "../vite";
+import { KIT_LANGUAGES } from "../i18n/languages";
+import {
+  CURRENCY_FLAG_COUNTRIES,
+  firstWaveGuard,
+  firstWaveProblems,
+  flagSubset,
+  kitManualChunks,
+  languageFlagCountries,
+} from "../vite";
 
 /** `@eifi1/ui-kit/vite` (0.67, kit round A, A20). */
 
@@ -149,5 +157,23 @@ describe("the first wave", () => {
     writeFileSync(join(dir, "index.html"), html(["react-AbCdEf12"]));
     expect(() => guard.writeBundle!.call(context, { dir })).not.toThrow();
     expect(readFileSync(join(dir, "index.html"), "utf8")).toContain("react-");
+  });
+});
+
+describe("languageFlagCountries (0.69, keksdose)", () => {
+  it("names each offered language's flag, the switchers' own, once each and sorted", () => {
+    expect(languageFlagCountries(["de-CH", "en", "fr", "it"])).toEqual(["ch", "fr", "gb", "it"]);
+    expect(languageFlagCountries(["en", "en"])).toEqual(["gb"]);
+    expect(languageFlagCountries([])).toEqual([]);
+  });
+
+  it("is the flag every kit language flies in KIT_LANGUAGES", () => {
+    for (const language of KIT_LANGUAGES) expect(languageFlagCountries([language.code])).toEqual([language.flag]);
+    expect(languageFlagCountries(KIT_LANGUAGES.map((l) => l.code))).toHaveLength(KIT_LANGUAGES.length);
+  });
+
+  it("throws on a code the kit has no catalogue for, naming it", () => {
+    expect(() => languageFlagCountries(["de-CH", "de", "pt"])).toThrow(/"de", "pt" are not kit languages/);
+    expect(() => languageFlagCountries(["toString"])).toThrow(/"toString" is not a kit language/);
   });
 });

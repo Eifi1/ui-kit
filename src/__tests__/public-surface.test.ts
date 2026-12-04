@@ -662,7 +662,8 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.67 (kit round A, A20): the Node helpers for an app's vite.config.ts — `flagSubset`,
   // `CURRENCY_FLAG_COUNTRIES`, `kitManualChunks`, `KIT_VENDOR_CHUNKS`, `firstWaveGuard`,
   // `firstWaveProblems`.
-  ["@eifi1/ui-kit/vite", vitePlugins, 6],
+  // 0.69 (+1, keksdose): `languageFlagCountries`, the language sheet's flags from the kit's table.
+  ["@eifi1/ui-kit/vite", vitePlugins, 7],
   // 0.68 (kit round B, the explainers): `Tex`, `texNumber`, `Equation` and
   // `DEFAULT_EQUATION_LABELS` — formulas, with KaTeX an optional peer of this entry alone.
   ["@eifi1/ui-kit/math", math, 4],

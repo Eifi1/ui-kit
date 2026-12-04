@@ -125,12 +125,19 @@ entry preloads a chunk only lazy pages need:
 
 ```ts
 // vite.config.ts
-import { CURRENCY_FLAG_COUNTRIES, firstWaveGuard, flagSubset, kitManualChunks } from "@eifi1/ui-kit/vite";
+import {
+  CURRENCY_FLAG_COUNTRIES,
+  firstWaveGuard,
+  flagSubset,
+  kitManualChunks,
+  languageFlagCountries,
+} from "@eifi1/ui-kit/vite";
 
 plugins: [
   react(),
   flagSubset({ sheets: {
-    "virtual:flags-languages.css": { countries: ["ch", "fr", "gb", "it"], base: true },
+    // the kit's flag per offered code (0.69): ["ch", "fr", "gb", "it"]
+    "virtual:flags-languages.css": { countries: languageFlagCountries(["de-CH", "en", "fr", "it"]), base: true },
     "virtual:flags-currencies.css": { countries: CURRENCY_FLAG_COUNTRIES, atLeast: 20 },
   } }),
   firstWaveGuard(), // ["charts", "katex"] by default
