@@ -21,6 +21,12 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 (commit-and-tag-version); write the entry in the commit, not here.
 
 
+## [0.69.1](https://github.com/Eifi1/ui-kit/compare/v0.69.0...v0.69.1) (2026-12-04)
+
+### Fixed
+
+* **testing:** stubResizeObserver's resize gives the element its size, as recharts 3.11 measures it ([6289627](https://github.com/Eifi1/ui-kit/commit/62896275562efaf2570d9589ad65cdc8a51fd7f2))
+
 ## [0.69.0](https://github.com/Eifi1/ui-kit/compare/v0.68.2...v0.69.0) (2026-12-04)
 
 ### Added
