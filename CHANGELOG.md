@@ -21,6 +21,12 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 (commit-and-tag-version); write the entry in the commit, not here.
 
 
+## [0.69.2](https://github.com/Eifi1/ui-kit/compare/v0.69.1...v0.69.2) (2026-12-05)
+
+### Added
+
+* **play-controls:** RestartButton runs from the start with onRunningChange (Staunlabor) ([d777bda](https://github.com/Eifi1/ui-kit/commit/d777bda4399013eaced3d2081e7cc62608801708))
+
 ## [0.69.1](https://github.com/Eifi1/ui-kit/compare/v0.69.0...v0.69.1) (2026-12-04)
 
 ### Fixed
