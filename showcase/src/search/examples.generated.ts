@@ -764,6 +764,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "AppShellNavItem — field by field",
     "AppShell — every prop on a switch",
     "AppShell on the phone — eight entries",
+    "SideNav and NavDrawer — the sidebar without the shell",
     "AppShell — the contracts",
     "TopBarActionMenu — an account menu",
     "TopBarBrand — logo and name, the name hidden on a phone",

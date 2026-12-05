@@ -680,7 +680,7 @@ columns, strings and permissions (see the note at the top of `src/feedback/feedb
 
 <!-- BEGIN GENERATED: exports — node scripts/gen-export-inventory.mjs -->
 
-**2403 names from 412 modules** in the main barrel — 1085 values and 1318 types — and 463 more in 20 standalone entries. _Italic_ is a type-only export.
+**2413 names from 415 modules** in the main barrel — 1089 values and 1324 types — and 463 more in 20 standalone entries. _Italic_ is a type-only export.
 
 Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 `node scripts/gen-export-inventory.mjs`; the counts are pinned by
@@ -688,9 +688,9 @@ Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 
 | Entry point | Names |
 |---|---|
-| `@eifi1/ui-kit` | 2403 |
+| `@eifi1/ui-kit` | 2413 |
 | `@eifi1/ui-kit/chart` | 109 |
-| `@eifi1/ui-kit/shell` | 117 |
+| `@eifi1/ui-kit/shell` | 127 |
 | `@eifi1/ui-kit/data-table` | 57 |
 | `@eifi1/ui-kit/wizard` | 25 |
 | `@eifi1/ui-kit/tour` | 49 |
@@ -1003,6 +1003,9 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `shell/topbar-controls` | `LanguageMenu`, `ThemeToggle`, `TOPBAR_MENU_ITEM_CLASS`, `TOPBAR_TRIGGER_CLASS`, _`LanguageMenuTrigger`_, _`LanguageOption`_ |
 | `shell/top-bar` | `TopBar`, _`TopBarProps`_ |
 | `shell/app-shell` | `AppShell`, `DEFAULT_APP_SHELL_MORE_LABELS`, `DEFAULT_MOBILE_MAX_ITEMS`, _`AppShellMoreLabels`_, _`AppShellNavItem`_, _`AppShellProps`_, _`AppShellSidebarFooterItem`_, _`AppShellSubItem`_ |
+| `shell/side-nav` | `SideNav`, _`SideNavFrom`_, _`SideNavProps`_ |
+| `shell/nav-drawer` | `NavDrawer`, `NavDrawerButton`, _`NavDrawerButtonProps`_, _`NavDrawerProps`_ |
+| `shell/nav-match` | `navTargetMatches`, _`NavLocation`_, _`NavTarget`_ |
 | `shell/option-switcher-menu` | `OptionSwitcherMenu`, _`OptionSwitcherOption`_ |
 | `shell/topbar-action-menu` | `TopBarActionMenu`, _`TopBarMenuEntry`_, _`TopBarMenuHeader`_ |
 | `shell/top-bar-brand` | `TopBarBrand`, _`TopBarBrandProps`_ |

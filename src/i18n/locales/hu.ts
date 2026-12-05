@@ -564,6 +564,9 @@ export function uiKitLabelsHu(numberLocale = "hu-HU"): UiKitLabels {
       collapse: "Oldalsáv összecsukása",
       expand: "Oldalsáv kibontása",
       toggleGroup: (groupLabel) => `${groupLabel}: oldalak`,
+      navigation: "Navigáció",
+      openNavigation: "Navigáció megnyitása",
+      closeNavigation: "Navigáció bezárása",
     },
     topBar: {
       theme: "Téma váltása",

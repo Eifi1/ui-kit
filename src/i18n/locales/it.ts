@@ -574,6 +574,9 @@ export function uiKitLabelsIt(numberLocale = "it-IT"): UiKitLabels {
       collapse: "Comprimi barra laterale",
       expand: "Espandi barra laterale",
       toggleGroup: (groupLabel) => `${groupLabel}: pagine`,
+      navigation: "Navigazione",
+      openNavigation: "Apri la navigazione",
+      closeNavigation: "Chiudi la navigazione",
     },
     topBar: {
       theme: "Cambia tema",

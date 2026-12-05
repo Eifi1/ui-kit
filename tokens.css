@@ -1210,6 +1210,42 @@ body {
   }
 }
 
+/* NavDrawer (0.70): the panel slides in from the start edge — the left, the right under
+   `dir="rtl"` — and back out the same way on the overlay's exit timing
+   (`useCloseTransition`, 220ms). Under reduced motion it only fades in, and the exit is
+   never applied (the hook closes at once). */
+@keyframes drawer-in {
+  from {
+    translate: var(--drawer-from, -100%) 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes drawer-out {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: var(--drawer-from, -100%) 0;
+  }
+}
+[dir="rtl"] .animate-drawer,
+[dir="rtl"] .animate-drawer-out {
+  --drawer-from: 100%;
+}
+.animate-drawer {
+  animation: drawer-in 0.22s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.animate-drawer-out {
+  animation: drawer-out 0.22s cubic-bezier(1, 0, 0.68, 0.28) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-drawer {
+    animation: overlay-fade-in 0.01ms;
+  }
+}
+
 /* The phone's page row (AppShell `mobileSubNav`) rising out of the bottom bar. */
 @keyframes subnav-in {
   from {

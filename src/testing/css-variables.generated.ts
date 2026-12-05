@@ -3,27 +3,27 @@
 // fails while this is stale.
 
 /** Every custom property tokens.css declares, `@theme inline` names and `--app-nav-h`
- *  left out (98 names). */
+ *  left out (99 names). */
 export const KIT_NAMES =
   "--bg-active --bg-hover --bg-inverse --bg-page --bg-surface --bg-surface-2 --border " +
   "--border-strong --brand --brand-bg --brand-bg-hover --brand-contrast --brand-hover --brand-muted " +
   "--breakpoint-3xl --chart-1 --chart-2 --chart-3 --chart-4 --chart-5 --chart-6 --chart-7 --chart-8 " +
   "--chart-9 --chart-ink --chart-muted --danger --danger-bg --danger-border --danger-border-strong " +
-  "--danger-contrast --danger-hover --flyout-from --focus-ring-width --hue-blue --hue-blue-bg " +
-  "--hue-blue-border --hue-blue-contrast --hue-indigo --hue-indigo-bg --hue-indigo-border " +
-  "--hue-indigo-contrast --hue-orange --hue-orange-bg --hue-orange-border --hue-orange-contrast " +
-  "--hue-purple --hue-purple-bg --hue-purple-border --hue-purple-contrast --hue-teal --hue-teal-bg " +
-  "--hue-teal-border --hue-teal-contrast --info --info-bg --info-border --info-contrast --media-ink " +
-  "--media-scrim --media-scrim-hover --money-expense --money-expense-contrast --money-income " +
-  "--money-income-contrast --money-net --money-net-contrast --money-neutral " +
-  "--money-neutral-contrast --neutral --neutral-contrast --success --success-bg --success-border " +
-  "--success-contrast --text-caption --text-inverse --text-micro --text-muted --text-placeholder " +
-  "--text-primary --text-secondary --toast-action-bg --toast-action-fg --toast-danger-bg " +
-  "--toast-danger-border --toast-info-bg --toast-info-border --toast-success-bg " +
+  "--danger-contrast --danger-hover --drawer-from --flyout-from --focus-ring-width --hue-blue " +
+  "--hue-blue-bg --hue-blue-border --hue-blue-contrast --hue-indigo --hue-indigo-bg " +
+  "--hue-indigo-border --hue-indigo-contrast --hue-orange --hue-orange-bg --hue-orange-border " +
+  "--hue-orange-contrast --hue-purple --hue-purple-bg --hue-purple-border --hue-purple-contrast " +
+  "--hue-teal --hue-teal-bg --hue-teal-border --hue-teal-contrast --info --info-bg --info-border " +
+  "--info-contrast --media-ink --media-scrim --media-scrim-hover --money-expense " +
+  "--money-expense-contrast --money-income --money-income-contrast --money-net --money-net-contrast " +
+  "--money-neutral --money-neutral-contrast --neutral --neutral-contrast --success --success-bg " +
+  "--success-border --success-contrast --text-caption --text-inverse --text-micro --text-muted " +
+  "--text-placeholder --text-primary --text-secondary --toast-action-bg --toast-action-fg " +
+  "--toast-danger-bg --toast-danger-border --toast-info-bg --toast-info-border --toast-success-bg " +
   "--toast-success-border --toast-warning-bg --toast-warning-border --warning --warning-bg " +
   "--warning-border --warning-border-strong --warning-contrast --z-toast";
 
-/** The theme variables of Tailwind 4.3.4's `theme.css` (413 names). */
+/** The theme variables of Tailwind 4.3.5's `theme.css` (413 names). */
 export const TAILWIND_THEME_NAMES =
   "--animate-bounce --animate-ping --animate-pulse --animate-spin --aspect-video --blur-2xl " +
   "--blur-3xl --blur-lg --blur-md --blur-sm --blur-xl --blur-xs --breakpoint-2xl --breakpoint-lg " +

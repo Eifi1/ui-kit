@@ -453,7 +453,10 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.69 (+4, fields in a taller row): `FIELD_BOX` and `LABEL_ABOVE_BOX`, the box a composed
   // field's parts hang off (keksdose's sunk chevron); `BesideField` and `FIELD_FRAME_HEIGHT`, a
   // control level with the labelled fields beside it (Kurvenschmiede).
-  ["@eifi1/ui-kit", barrel, 1085],
+  // 0.70 (+4, Staunlabor's sidebar): `SideNav`, AppShell's sidebar on its own; `NavDrawer` and
+  // `NavDrawerButton`, the same entries below it; `navTargetMatches`, an entry's highlight with a
+  // query in `to` or an `isActive`.
+  ["@eifi1/ui-kit", barrel, 1089],
   // 0.8.0 series-chart marks (+5 here and in the barrel): `anchoredBand`,
   // `visibleSeries`, `seriesLegendEntries`, `axisExtent`, `defaultZoomAxes`.
   // 0.15.4: `resolveTooltipPlacement` (+1 here and in the barrel).
@@ -517,7 +520,8 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.66 (+2): `TopBarNav`, `DEFAULT_TOP_BAR_NAV_LABELS` (see the barrel).
   // 0.66.3 (+1): `TopBarSignIn` (see the barrel).
   // 0.67 (+1, kit round A, A18): `exactPath`, one page and none beneath it as a PathPattern.
-  ["@eifi1/ui-kit/shell", shell, 54],
+  // 0.70 (+4): `SideNav`, `NavDrawer`, `NavDrawerButton`, `navTargetMatches` (see the barrel).
+  ["@eifi1/ui-kit/shell", shell, 58],
   // 0.43.0 (+9): the tours page (see the barrel).
   // 0.43.0 (+3): `resetTourProgress`, `doneCount`, `earnedPoints` (build review, see the barrel).
   // 0.44.0 (+1): `completeTour` (§9.2, see the barrel).
