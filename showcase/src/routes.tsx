@@ -1611,6 +1611,9 @@ export const GROUPS: ShowcaseGroup[] = [
         icon: Layout,
         components: [
           "AppShell",
+          "SideNav",
+          "NavDrawer",
+          "NavDrawerButton",
           "TopBar",
           "TopBarBrand",
           "TopBarNav",

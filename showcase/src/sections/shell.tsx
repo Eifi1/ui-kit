@@ -278,14 +278,14 @@ export function ShellSection() {
               <span className={PROSE}>
                 (location) =&gt; boolean, in place of the match on `to` — for an entry the path cannot tell apart
                 (/exhibits beside /exhibits?topic=light). A `to` with a query matches when every parameter it names has
-                that value. Here and on a sub-item (0.70).
+                that value. Here and on a sub-item.
               </span>,
             ],
             [
               "count?",
               <span className={PROSE}>
                 A number after the label — sidebar, flyout, drawer and the phone&apos;s sheets; in the collapsed
-                sidebar&apos;s tooltip. Here and on a sub-item (0.70).
+                sidebar&apos;s tooltip. Here and on a sub-item.
               </span>,
             ],
             [
@@ -424,7 +424,8 @@ function SideNavExample() {
         {code("NavDrawerButton")} opens {code("NavDrawer")}: the same entries from the start edge, a modal dialog that
         Escape, Back, the scrim and a followed link close, and that closes itself once the window reaches {code("from")}
         . Narrow the window below 1024px to see the button and open it. An entry&apos;s {code("to")} may carry a query,
-        and {code("isActive")} decides where the path cannot; {code("count")} draws a number after the label.
+        and {code("isActive")} decides where the path cannot ({code("navTargetMatches")} is that rule, for an app that
+        marks something else by it); {code("count")} draws a number after the label.
       </Note>
     </div>
   );

@@ -323,7 +323,11 @@ const BUDGETS = [
   // 166,388 B (57,800 gzip) later in 0.66, +1.6 kB: the focus hand-over at a lock flip
   // (LockFrame's first lock, useLockFocusHandover in Button/IconButton/Chip) and HoverMenu's
   // tap guard, both found by the 0.66 browser probe.
-  { label: "the shell set", names: SHELL_SET, max: 167_000 },
+  // 169,026 B (58,533 gzip) in 0.70, +2.6 kB: AppShell's sidebar is SideNav now, with the
+  // `md`/`lg` class sets, the entries' `count`, and nav-match (a query in `to`, `isActive`,
+  // NavTargetLink) under every link of both navs; three English words for the drawer join the
+  // `appShell` namespace. NavDrawer itself stays out (measured: not in the shell set).
+  { label: "the shell set", names: SHELL_SET, max: 170_000 },
   // 0.63 (auth §12.9): what `@eifi1/ui-kit/accounts`' session costs an app, which creates the
   // client at once beside its axios instance — the kit's code only, zustand outside the count.
   // 12,115 B (4,702 gzip): the client 9.1 kB, the session refresh's flight 6.7 kB, the store
