@@ -23,6 +23,11 @@ have them.
   toolbar, `100vh` is the height with the toolbar hidden, so the sidebar ran past the shell (which is `h-dvh`) and
   the collapse toggle at its bottom sat under the toolbar. Desktop browsers have no difference between the two.
 
+- **The collapsed sidebar's links have a name (Kurvenschmiede).** Icon-only, an entry's link held a glyph and no text,
+  and its tooltip was not tied to it, so a screen reader announced "link" and nothing more; the entry's label (with its
+  `count`, "Exhibits (42)") is now its `aria-label` while collapsed. A test that finds a collapsed entry by role and
+  name now finds it.
+
 ## New
 
 ### `SideNav` (Staunlabor)

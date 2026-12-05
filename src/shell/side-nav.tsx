@@ -494,6 +494,10 @@ function SidebarNavItem({
       data-tour={item.dataTour}
       className={navLinkClass(collapsed, subActive)}
       aria-haspopup={hasSub ? "menu" : undefined}
+      // Icon-only, the link has no text of its own and the tooltip only describes it: the
+      // label (with its count) is its name, or a screen reader says "link" and nothing more
+      // (Kurvenschmiede's 0.70 shots, in every release before).
+      aria-label={collapsed ? withCount(item.label, item.count) : undefined}
       onClick={onNavigate}
     >
       <span className="relative shrink-0">

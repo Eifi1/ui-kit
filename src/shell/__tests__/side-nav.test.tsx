@@ -143,6 +143,10 @@ describe("SideNav", () => {
     // Icon-only: the label is gone from the link; the tooltip carries it, count included.
     const exhibits = document.querySelector('a[href="/exhibits"]') as HTMLElement;
     expect(exhibits.querySelector("[data-nav-count]")).toBeNull();
+    // Named by its label, count included: a glyph alone said "link" and nothing more.
+    expect(exhibits).toHaveAccessibleName("Exhibits (42)");
+    expect(document.querySelector('a[href="/atoms"]')).toHaveAccessibleName("Atoms");
+    expect(document.querySelector('a[href="/topics"]')).toHaveAccessibleName("Topics");
     fireEvent.focus(exhibits);
     expect(screen.getAllByText("Exhibits (42)").length).toBeGreaterThan(0);
     window.localStorage.removeItem("site.sidebar");
