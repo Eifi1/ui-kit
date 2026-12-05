@@ -22,9 +22,17 @@ export interface NavDrawerProps {
   /** Called to put it away: the ✕, the scrim, Escape, Back, a followed link, and the
    *  window growing to `from`. */
   onClose: () => void;
-  /** The entries — the same list the {@link SideNav} takes. Groups always list their pages
-   *  underneath here (the sidebar's `subNav="inline"`): a drawer has no room beside it. */
+  /** The entries — the same list the {@link SideNav} takes. A group lists its pages
+   *  underneath here, never in a flyout: a drawer has no room beside it. */
   nav: AppShellNavItem[];
+  /**
+   * How a group's pages show. `"open"` (default): every group's pages are listed, with no
+   * toggle, so any page is one tap from the drawer — Staunlabor's thirteen topics on a
+   * phone. `"accordion"`: the sidebar's `subNav="inline"` — the group of the current page
+   * open, the others folded behind a toggle, for a nav whose groups together are too long
+   * to list.
+   */
+  groups?: "open" | "accordion";
   /** The sidebar's bottom area as data, drawn as in the expanded sidebar. */
   footerItems?: AppShellSidebarFooterItem[];
   /** The router link for `footerItems`. Default: the provider's `linkComponent`, else
@@ -55,8 +63,8 @@ export interface NavDrawerProps {
 
 /**
  * The narrow screen's way to a {@link SideNav}'s entries (0.70, Staunlabor): a panel from
- * the start edge (the left; the right in RTL) over a scrim, with the same `nav`, its groups
- * listing their pages underneath and the current one open.
+ * the start edge (the left; the right in RTL) over a scrim, with the same `nav`, every
+ * group's pages listed underneath (or, `groups="accordion"`, the current group's).
  *
  * A modal dialog: focus stays inside it and goes back to the button on close; the page
  * under it does not scroll. The ✕, a tap on the scrim, Escape and Back put it away, and so
@@ -85,6 +93,7 @@ function NavDrawerPanel({
   title,
   closeLabel,
   toggleGroupLabel,
+  groups = "open",
   id,
   className,
   children,
@@ -171,6 +180,7 @@ function NavDrawerPanel({
                 openGroup={openGroup}
                 setOpenGroup={setOpenGroup}
                 onNavigate={onClose}
+                allOpen={groups === "open"}
               />
             </div>
           </nav>

@@ -47,9 +47,11 @@ at the bottom, and a toggle that collapses it to icons with tooltips, never at L
 Below `from`, the same entries from the start edge (the left; the right in RTL), over a scrim. A modal dialog named
 by its heading (`appShell.navigation`, "Navigation"): focus stays inside and goes back to the button, the page does
 not scroll under it. The ✕, the scrim, Escape and Back close it with a slide; a followed link (an entry, a footer
-entry, a link in `children` that changes the page) closes it at once, and so does the window reaching `from`. Groups
-always list their pages underneath. `children` is the app's own section under the entries: on a phone, the language
-and light / dark.
+entry, a link in `children` that changes the page) closes it at once, and so does the window reaching `from`. Every
+group lists its pages underneath, with no toggle, so a page is one tap away (`groups="open"`, the default);
+`groups="accordion"` is the sidebar's inline style instead, the current group open and the others folded, for a nav
+whose groups together are too long to list. `children` is the app's own section under the entries: on a phone, the
+language and light / dark.
 
 `NavDrawerButton` is the header's menu glyph ("Open navigation", `appShell.openNavigation`), `aria-expanded` from
 `open`, and gone from `from` up. Pass the drawer's `id` as `aria-controls`:

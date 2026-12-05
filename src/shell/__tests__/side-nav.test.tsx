@@ -190,9 +190,9 @@ describe("NavDrawer", () => {
     expect(dialog).toHaveAttribute("aria-modal", "true");
     expect(dialog).toHaveAttribute("id", "site-nav");
     expect(button).toHaveAttribute("aria-expanded", "true");
-    // The group of the current page is open, the page marked.
+    // Every group's pages listed, no toggle; the current page marked.
     expect(within(dialog).getByRole("link", { name: /Light/ })).toHaveAttribute("aria-current", "page");
-    expect(within(dialog).getByRole("button", { name: "Topics: pages" })).toHaveAttribute("aria-expanded", "true");
+    expect(within(dialog).queryByRole("button", { name: "Topics: pages" })).toBeNull();
     expect(within(dialog).getByRole("link", { name: "Random exhibit" })).toBeInTheDocument();
     expect(within(dialog).getByRole("button", { name: "Dark mode" })).toBeInTheDocument();
   });
@@ -200,12 +200,27 @@ describe("NavDrawer", () => {
   it("closes when one of its links is followed, and the page changes", () => {
     render(<DrawerHarness />);
     fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
-    const dialog = screen.getByRole("dialog");
-    // Off the group, its pages are folded away until the reader opens it.
-    fireEvent.click(within(dialog).getByRole("button", { name: "Topics: pages" }));
-    fireEvent.click(within(dialog).getByRole("link", { name: /Magnets/ }));
+    // Off the group its pages are listed all the same: one tap to a topic.
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("link", { name: /Magnets/ }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByTestId("where")).toHaveTextContent("/exhibits?topic=magnets");
+  });
+
+  it('`groups="accordion"` folds the groups the reader is not in behind their toggle', () => {
+    function Accordion() {
+      return (
+        <MemoryRouter initialEntries={["/atoms"]}>
+          <NavDrawer open onClose={() => {}} nav={NAV} groups="accordion" />
+        </MemoryRouter>
+      );
+    }
+    render(<Accordion />);
+    const dialog = screen.getByRole("dialog");
+    const toggle = within(dialog).getByRole("button", { name: "Topics: pages" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(within(dialog).queryByRole("link", { name: /Magnets/ })).toBeNull();
+    fireEvent.click(toggle);
+    expect(within(dialog).getByRole("link", { name: /Magnets/ })).toBeInTheDocument();
   });
 
   it("closes on a footer link too", () => {

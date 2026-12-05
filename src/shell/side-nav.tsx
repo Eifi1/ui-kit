@@ -234,6 +234,7 @@ export function NavEntries({
   openGroup,
   setOpenGroup,
   onNavigate,
+  allOpen = false,
 }: {
   nav: AppShellNavItem[];
   collapsed: boolean;
@@ -243,6 +244,8 @@ export function NavEntries({
   setOpenGroup: (to: string | null) => void;
   /** Called when one of the links is followed (the drawer closes on it). */
   onNavigate?: () => void;
+  /** Every group's pages listed, with no toggle (the drawer's `groups="open"`). */
+  allOpen?: boolean;
 }) {
   return (
     <>
@@ -256,6 +259,7 @@ export function NavEntries({
           openGroup={openGroup}
           setOpenGroup={setOpenGroup}
           onNavigate={onNavigate}
+          allOpen={allOpen}
         />
       ))}
     </>
@@ -451,6 +455,7 @@ function SidebarNavItem({
   openGroup,
   setOpenGroup,
   onNavigate,
+  allOpen = false,
 }: {
   item: AppShellNavItem;
   collapsed: boolean;
@@ -459,6 +464,7 @@ function SidebarNavItem({
   openGroup: string | null;
   setOpenGroup: (to: string | null) => void;
   onNavigate?: () => void;
+  allOpen?: boolean;
 }) {
   const hasSub = !!item.items?.length;
   const subActive = useSubItemActive(item);
@@ -477,6 +483,7 @@ function SidebarNavItem({
         open={openGroup === item.to}
         setOpenGroup={setOpenGroup}
         onNavigate={onNavigate}
+        allOpen={allOpen}
       />
     );
   }
@@ -536,6 +543,7 @@ function SidebarGroup({
   open,
   setOpenGroup,
   onNavigate,
+  allOpen,
 }: {
   item: AppShellNavItem;
   subActive: boolean;
@@ -545,6 +553,8 @@ function SidebarGroup({
   open: boolean;
   setOpenGroup: (to: string | null) => void;
   onNavigate?: () => void;
+  /** Listed open with no toggle: the drawer's `groups="open"`, where a page is one tap. */
+  allOpen: boolean;
 }) {
   const listId = useId();
   const location = useNavLocation();
@@ -558,7 +568,7 @@ function SidebarGroup({
   useEffect(() => {
     if (here) setOpenGroup(item.to);
   }, [here, item.to, setOpenGroup]);
-  const expanded = inline && open;
+  const expanded = allOpen || (inline && open);
 
   const link = (
     <NavTargetLink
@@ -583,7 +593,9 @@ function SidebarGroup({
 
   return (
     <div>
-      {inline ? (
+      {allOpen ? (
+        <div className="flex items-center gap-0.5">{link}</div>
+      ) : inline ? (
         <div className="flex items-center gap-0.5">
           {link}
           <button
