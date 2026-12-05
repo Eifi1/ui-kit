@@ -12,6 +12,11 @@ whose page scrolls the window and wants a sidebar does.
 Nothing is removed or renamed. AppShell renders its sidebar through the new `SideNav`; its props and markup stay
 the same.
 
+**Must change:** only an app that builds its own full `UiKitLabels`, or an `AppLanguages` by hand (a test double in
+place of `createAppLanguages`) whose `kitLabels(code)` returns one: it adds the three new `appShell` keys
+(`navigation`, `openNavigation`, `closeNavigation`, below). None of the four apps does; the catalogues the kit ships
+have them.
+
 ## Behaviour changes (no edit needed)
 
 - **AppShell's sidebar is `100dvh` tall less the top bar, where it was `100vh`.** On a tablet whose browser shows a
