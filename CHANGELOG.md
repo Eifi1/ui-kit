@@ -21,6 +21,18 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 (commit-and-tag-version); write the entry in the commit, not here.
 
 
+## [0.70.0](https://github.com/Eifi1/ui-kit/compare/v0.69.2...v0.70.0) (2026-12-05)
+
+### Added
+
+* **shell:** NavDrawer lists every group's pages, no toggle; groups="accordion" folds them ([ca36d57](https://github.com/Eifi1/ui-kit/commit/ca36d57da741cdc7150d4e6921f9af3f014e9c7d))
+* **shell:** SideNav and NavDrawer, AppShell's sidebar on its own (Staunlabor) ([041ad9c](https://github.com/Eifi1/ui-kit/commit/041ad9cbd7a586861e15f81a862584ddb6da137b))
+
+### Fixed
+
+* **shell:** NavDrawer's ✕ stays a glyph at Large, so the heading keeps the row ([675931b](https://github.com/Eifi1/ui-kit/commit/675931b66c339a8558bbe6577afeb96ab96963db))
+* **shell:** the collapsed sidebar's links are named by their label ([b6ecd29](https://github.com/Eifi1/ui-kit/commit/b6ecd29d5727cc8cf9957ac927afc7008f9db79c))
+
 ## [0.69.2](https://github.com/Eifi1/ui-kit/compare/v0.69.1...v0.69.2) (2026-12-05)
 
 ### Added
