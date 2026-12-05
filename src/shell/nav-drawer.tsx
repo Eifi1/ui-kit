@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { Menu, X } from "lucide-react";
 import { cn } from "../lib/cn";
 import { IconButton, type IconButtonProps } from "../components/icon-button";
+import { CompactControls } from "../components/field-parts";
 import { useBodyScrollLock } from "../hooks/use-body-scroll-lock";
 import { useBreakpoint } from "../hooks/use-breakpoint";
 import { useCloseTransition } from "../hooks/use-close-transition";
@@ -163,9 +164,15 @@ function NavDrawerPanel({
           <h2 id={headingId} className="min-w-0 flex-1 truncate-until-large text-base font-semibold text-primary">
             {title ?? labels.navigation}
           </h2>
-          <IconButton size="sm" tone="muted" label={closeLabel ?? labels.closeNavigation} onClick={requestClose}>
-            <X />
-          </IconButton>
+          {/* The ✕ stays a glyph at Large and Extra large, as the top bar's do: drawn as its
+              words ("Close navigation", 280 px at Extra large) it squeezed the heading to a
+              letter per line on a phone (Staunlabor's dev.2 shots). Its label stays its name
+              and tooltip. */}
+          <CompactControls>
+            <IconButton size="sm" tone="muted" label={closeLabel ?? labels.closeNavigation} onClick={requestClose}>
+              <X />
+            </IconButton>
+          </CompactControls>
         </div>
         {/* One scroll for everything under the heading: on a short phone at Extra large the
             app's own section is not pushed out of reach under a fixed list. */}

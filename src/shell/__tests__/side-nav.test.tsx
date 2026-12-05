@@ -7,6 +7,7 @@ import { NavDrawer, NavDrawerButton } from "../nav-drawer";
 import { navTargetMatches } from "../nav-match";
 import type { AppShellNavItem, AppShellSidebarFooterItem } from "../app-shell";
 import { setViewportWidth, stubViewportWidth } from "../../testing/viewport";
+import { applyTextSize } from "../../theme/text-size";
 
 /**
  * 0.70 (Staunlabor): the sidebar on its own, the drawer for the widths below it, and the
@@ -152,6 +153,17 @@ describe("SideNav", () => {
     window.localStorage.removeItem("site.sidebar");
   });
 
+  it("collapsed, the current entry keeps aria-current, `isActive` or not", () => {
+    window.localStorage.setItem("site.sidebar", "1");
+    const { unmount } = renderSideNav("/exhibits", { collapseStorageKey: "site.sidebar" });
+    expect(document.querySelector('a[href="/exhibits"]')).toHaveAttribute("aria-current", "page");
+    expect(current()).toHaveLength(1);
+    unmount();
+    renderSideNav("/atoms", { collapseStorageKey: "site.sidebar" });
+    expect(document.querySelector('a[href="/atoms"]')).toHaveAttribute("aria-current", "page");
+    window.localStorage.removeItem("site.sidebar");
+  });
+
   it("carries the footer entries", () => {
     renderSideNav("/atoms");
     expect(screen.getByRole("link", { name: "Random exhibit" })).toHaveAttribute("href", "/random");
@@ -254,6 +266,20 @@ describe("NavDrawer", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     act(() => setViewportWidth(1280));
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("keeps its ✕ a glyph at Extra large, so the heading keeps the row", () => {
+    act(() => applyTextSize("xlarge"));
+    try {
+      render(<DrawerHarness />);
+      fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
+      const close = within(screen.getByRole("dialog")).getByRole("button", { name: "Close navigation" });
+      // Drawn as its words at Large, the label would be the button's text.
+      expect(close).not.toHaveTextContent("Close navigation");
+    } finally {
+      act(() => applyTextSize("normal"));
+      document.documentElement.removeAttribute("data-text-size");
+    }
   });
 
   it("the button hides from `from` up", () => {
