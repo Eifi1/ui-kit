@@ -548,6 +548,9 @@ export function uiKitLabelsZh(numberLocale = "zh-CN"): UiKitLabels {
       collapse: "收起侧边栏",
       expand: "展开侧边栏",
       toggleGroup: (groupLabel) => `${groupLabel}：页面`,
+      navigation: "导航",
+      openNavigation: "打开导航",
+      closeNavigation: "关闭导航",
     },
     topBar: {
       theme: "切换主题",

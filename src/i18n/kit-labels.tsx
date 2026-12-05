@@ -294,6 +294,12 @@ export interface AppShellLabels {
   expand: string;
   /** Accessible name of an inline group's disclosure button (`subNav="inline"`). */
   toggleGroup: (groupLabel: string) => string;
+  /** 0.70: `NavDrawer`'s name and heading. */
+  navigation: string;
+  /** 0.70: `NavDrawerButton`'s name — it opens the drawer. */
+  openNavigation: string;
+  /** 0.70: the drawer's ✕. */
+  closeNavigation: string;
 }
 
 export interface TopBarLabels {

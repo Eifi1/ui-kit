@@ -569,6 +569,9 @@ export function uiKitLabelsEs(numberLocale = "es-ES"): UiKitLabels {
       collapse: "Contraer barra lateral",
       expand: "Expandir barra lateral",
       toggleGroup: (groupLabel) => `${groupLabel}: páginas`,
+      navigation: "Navegación",
+      openNavigation: "Abrir la navegación",
+      closeNavigation: "Cerrar la navegación",
     },
     topBar: {
       theme: "Cambiar de tema",

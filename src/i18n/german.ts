@@ -585,6 +585,9 @@ export function germanLabels(numberLocale: string): UiKitLabels {
       collapse: "Seitenleiste einklappen",
       expand: "Seitenleiste ausklappen",
       toggleGroup: (groupLabel) => `${groupLabel}: Seiten`,
+      navigation: "Navigation",
+      openNavigation: "Navigation öffnen",
+      closeNavigation: "Navigation schließen",
     },
     topBar: {
       theme: "Theme wechseln",

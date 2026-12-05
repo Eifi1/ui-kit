@@ -17,6 +17,15 @@ export {
   type AppShellMoreLabels,
   type AppShellProps,
 } from "./shell/app-shell";
+// 0.70 (Staunlabor): the sidebar on its own, for an app whose window scrolls and whose
+// header is its own; the drawer and its button for the widths below it; and the rule
+// that decides an entry's highlight (a query in `to`, an `isActive`).
+export { SideNav } from "./shell/side-nav";
+export type { SideNavProps, SideNavFrom } from "./shell/side-nav";
+export { NavDrawer, NavDrawerButton } from "./shell/nav-drawer";
+export type { NavDrawerProps, NavDrawerButtonProps } from "./shell/nav-drawer";
+export { navTargetMatches } from "./shell/nav-match";
+export type { NavLocation, NavTarget } from "./shell/nav-match";
 export * from "./shell/option-switcher-menu";
 export * from "./shell/topbar-action-menu";
 export * from "./shell/top-bar-brand";

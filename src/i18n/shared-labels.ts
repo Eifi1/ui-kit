@@ -99,6 +99,9 @@ export const DEFAULT_APP_SHELL_LABELS: AppShellLabels = {
   collapse: "Collapse sidebar",
   expand: "Expand sidebar",
   toggleGroup: (groupLabel) => `${groupLabel}: pages`,
+  navigation: "Navigation",
+  openNavigation: "Open navigation",
+  closeNavigation: "Close navigation",
 };
 
 export const DEFAULT_TOP_BAR_LABELS: TopBarLabels = {

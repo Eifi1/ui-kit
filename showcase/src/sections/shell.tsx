@@ -21,6 +21,12 @@ import {
   Upload,
   Wallet,
   Compass,
+  Dices,
+  FlaskConical,
+  Lightbulb,
+  Magnet,
+  Shapes,
+  Waves,
 } from "lucide-react";
 import {
   AppShell,
@@ -43,7 +49,16 @@ import type {
   OptionSwitcherOption,
   TopBarMenuEntry,
 } from "@eifi1/ui-kit";
-import { PageContents, PageContentsLayout, Switch, ToggleGroup, useScrollSpy } from "@eifi1/ui-kit";
+import {
+  NavDrawer,
+  NavDrawerButton,
+  PageContents,
+  PageContentsLayout,
+  SideNav,
+  Switch,
+  ToggleGroup,
+  useScrollSpy,
+} from "@eifi1/ui-kit";
 import { ConstList, Example, Note, OutTable, Row, NO_ROUTER, code, READOUT } from "../lib/section";
 import { useTheme } from "../stores";
 
@@ -259,6 +274,21 @@ export function ShellSection() {
               </span>,
             ],
             [
+              "isActive?",
+              <span className={PROSE}>
+                (location) =&gt; boolean, in place of the match on `to` — for an entry the path cannot tell apart
+                (/exhibits beside /exhibits?topic=light). A `to` with a query matches when every parameter it names has
+                that value. Here and on a sub-item (0.70).
+              </span>,
+            ],
+            [
+              "count?",
+              <span className={PROSE}>
+                A number after the label — sidebar, flyout, drawer and the phone&apos;s sheets; in the collapsed
+                sidebar&apos;s tooltip. Here and on a sub-item (0.70).
+              </span>,
+            ],
+            [
               "dataTour?",
               <span className={PROSE}>
                 data-tour on this item's link in BOTH navs, so a tour can spotlight one entry instead of matching by
@@ -291,10 +321,112 @@ export function ShellSection() {
         <PhoneNavExample />
       </Example>
 
+      <Example
+        label="SideNav and NavDrawer — the sidebar without the shell"
+        hint="For a site whose window scrolls under a header of its own: the sidebar from lg up, a drawer below it"
+      >
+        <SideNavExample />
+      </Example>
+
       <Example label="AppShell — the contracts" hint="The shell around this page, read live.">
         <AppShellNotes />
       </Example>
     </>
+  );
+}
+
+/** Staunlabor's shape (0.70): a list, a group of topics that are the list with a query,
+ *  counts, and a footer entry. "Exhibits" says itself when it is the page: `/exhibits`
+ *  also matches every topic's path. */
+const SITE_NAV: AppShellNavItem[] = [
+  {
+    to: "/exhibits",
+    label: "Exhibits",
+    icon: FlaskConical,
+    count: 31,
+    isActive: ({ pathname, search }) => pathname === "/exhibits" && !search.has("topic"),
+  },
+  {
+    to: "/topics",
+    label: "Topics",
+    icon: Shapes,
+    items: [
+      { to: "/exhibits?topic=light", label: "Light", icon: Lightbulb, count: 12 },
+      { to: "/exhibits?topic=magnets", label: "Magnets", icon: Magnet, count: 7 },
+      { to: "/exhibits?topic=waves", label: "Waves", icon: Waves, count: 12 },
+    ],
+  },
+];
+
+const SITE_FOOTER: AppShellSidebarFooterItem[] = [
+  { key: "random", to: "/exhibits/random", icon: Dices, label: "Random exhibit" },
+];
+
+function SiteDemoPage() {
+  const { pathname, search } = useLocation();
+  return (
+    <div className="space-y-2 p-4">
+      <p className="text-sm text-primary">
+        The page is <code className="font-mono text-brand">{pathname + search}</code>
+      </p>
+      <p className="text-xs text-secondary">
+        A topic is the list with a query; the sidebar marks the topic, not the list, and keeps the group open.
+      </p>
+    </div>
+  );
+}
+
+function SideNavExample() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="space-y-3">
+      <div className="h-[24rem] overflow-hidden rounded-md border border-subtle bg-page">
+        <UNSAFE_LocationContext.Provider value={NO_ROUTER}>
+          <MemoryRouter initialEntries={["/exhibits?topic=light"]}>
+            <div className="flex h-full flex-col">
+              <header className="flex min-h-14 items-center gap-2 border-b border-subtle bg-surface px-3">
+                <NavDrawerButton from="lg" open={open} aria-controls="demo-site-nav" onClick={() => setOpen(true)} />
+                <span className="text-sm font-semibold text-primary">Science museum</span>
+              </header>
+              <div className="flex min-h-0 flex-1">
+                {/* In the box the row is the height to fill; on a site, `stickyTop` is the
+                    header's height and the sidebar sticks under it while the window scrolls. */}
+                <SideNav
+                  nav={SITE_NAV}
+                  subNav="inline"
+                  footerItems={SITE_FOOTER}
+                  from="lg"
+                  stickyTop={false}
+                  collapseStorageKey={null}
+                />
+                <div className="min-w-0 flex-1 overflow-y-auto">
+                  <SiteDemoPage />
+                </div>
+              </div>
+            </div>
+            <NavDrawer
+              id="demo-site-nav"
+              from="lg"
+              open={open}
+              onClose={() => setOpen(false)}
+              nav={SITE_NAV}
+              footerItems={SITE_FOOTER}
+            >
+              <p className="text-xs text-secondary">The app&apos;s own content: language, light and dark.</p>
+            </NavDrawer>
+          </MemoryRouter>
+        </UNSAFE_LocationContext.Provider>
+      </div>
+      <Note>
+        {code("SideNav")} is AppShell&apos;s sidebar on its own: {code("from")} (md or lg) is where it shows,{" "}
+        {code("stickyTop")} the header&apos;s height as any CSS length ({code('"var(--site-header-h, 3.5rem)"')}), and{" "}
+        {code("collapseStorageKey")} the key the app lists on its privacy page. Below {code("from")} the header&apos;s{" "}
+        {code("NavDrawerButton")} opens {code("NavDrawer")}: the same entries from the start edge, a modal dialog that
+        Escape, Back, the scrim and a followed link close, and that closes itself once the window reaches {code("from")}
+        . Narrow the window below 1024px to see the button and open it. An entry&apos;s {code("to")} may carry a query,
+        and {code("isActive")} decides where the path cannot; {code("count")} draws a number after the label.
+      </Note>
+    </div>
   );
 }
 

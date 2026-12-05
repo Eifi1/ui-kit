@@ -1,46 +1,39 @@
-import {
-  Suspense,
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { Suspense, createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react";
-import { createPortal } from "react-dom";
-import { Link, NavLink, matchPath, useHref, useLocation } from "react-router";
-import { ChevronRight, MoreHorizontal, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { useHref } from "react-router";
+import { MoreHorizontal } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "../lib/cn";
 import { scrollIntoStrip, useStripFade } from "../lib/strip-fade";
-import { dirOf, type Direction } from "../lib/direction";
-import { readStored, writeStored } from "../lib/safe-storage";
-import { registerDeviceSetting } from "../lib/device-settings";
-import { Tooltip } from "../components/tooltip";
-import { externalRel, pickLinkRenderer } from "../components/text-link";
 import { DialogFrame } from "../components/dialog-frame";
 import { CompactControls } from "../components/field-parts";
 import { mergeRefs } from "../components/field-parts";
-import { useAnchoredRect } from "../hooks/use-anchored-rect";
-import { anchoredInline } from "../hooks/use-anchored-panel";
-import { useDismissLayer } from "../hooks/use-dismiss";
 import { useBreakpoint } from "../hooks/use-breakpoint";
 import { TEXT_SIZES, useTextSize } from "../theme/text-size";
 import type { TextSize } from "../theme/text-size";
-import { DEFAULT_APP_SHELL_LABELS, useKitLabels, useKitLink, type LabelOverride } from "../i18n/kit-labels";
-import type { KitLinkComponent, KitLinkProps } from "../i18n/kit-labels";
+import { useKitLabels, type LabelOverride } from "../i18n/kit-labels";
+import type { KitLinkComponent } from "../i18n/kit-labels";
 import { DEFAULT_APP_SHELL_MORE_LABELS } from "./app-shell-labels";
+import { SideNav } from "./side-nav";
+import { NavTargetLink, navTargetMatches, useNavLocation, useSubItemActive } from "./nav-match";
+import type { NavLocation, NavTarget } from "./nav-match";
 
 export interface AppShellSubItem {
+  /** The page. 0.70: may carry a query (`/exhibits?topic=light`), which then counts for
+   *  the highlight — see {@link navTargetMatches}. */
   to: string;
   label: string;
   icon: LucideIcon;
   /** Passed to NavLink's `end` (exact match). Defaults to true. */
   end?: boolean;
+  /** 0.70: whether this is the current page, in place of the match on `to` — for an
+   *  entry the path alone cannot tell (`/exhibits` beside `/exhibits?topic=light`). Its
+   *  answer sets the highlight and `aria-current`, and opens the group. */
+  isActive?: (location: NavLocation) => boolean;
+  /** 0.70: a number after the label — how many exhibits a topic holds. Drawn in the
+   *  sidebar, its flyout, the drawer and the phone's sheets; in the icon-only sidebar it
+   *  joins the tooltip ("Light (12)"). The phone bar and its page row leave it out. */
+  count?: number | null;
 }
 
 export interface AppShellNavItem {
@@ -83,6 +76,10 @@ export interface AppShellNavItem {
   icon: LucideIcon;
   /** Passed to NavLink's `end` (exact match). Defaults to true. */
   end?: boolean;
+  /** 0.70: as on {@link AppShellSubItem.isActive}. `to` may carry a query too. */
+  isActive?: (location: NavLocation) => boolean;
+  /** 0.70: as on {@link AppShellSubItem.count}. */
+  count?: number | null;
   /** Optional `data-tour` value rendered on this item's link (both the desktop
    *  sidebar and the mobile bottom bar), so a guided tour can spotlight ONE nav
    *  entry precisely instead of matching by href (feedback #338). */
@@ -553,25 +550,6 @@ export function AppShell({
   // An embedded shell sharing the default key would overwrite the outer app's sidebar
   // preference with its own — so it persists only when given a key of its own.
   const collapseStorageKey = collapseStorageKeyProp ?? (embedded ? null : "appLayout.sidebarCollapsed");
-  // The three props are per-shell overrides of the provider's `appShell`; one left
-  // undefined falls through to the provider rather than to English.
-  const labels = useKitLabels("appShell", DEFAULT_APP_SHELL_LABELS, {
-    collapse: collapseLabel,
-    expand: expandLabel,
-    toggleGroup: toggleGroupLabel,
-  });
-  // Through the guarded helpers, not `window.localStorage` directly. The read runs
-  // inside a `useState` initialiser — i.e. during render of the top-level shell — and
-  // `localStorage` THROWS where site data is blocked (Safari private browsing, a
-  // partitioned webview). Unguarded, that was not a lost sidebar preference: nothing
-  // in the application mounted at all.
-  const [collapsed, setCollapsed] = useState(
-    () => collapseStorageKey !== null && readStored(collapseStorageKey) === "1",
-  );
-  // The inline sidebar is an ACCORDION: one group open at a time, keyed by its `to`.
-  // Held here rather than per group so opening one can close the other — two lists
-  // open at once pushed every entry below them off a laptop screen.
-  const [openGroup, setOpenGroup] = useState<string | null>(null);
   // Publishes `--app-nav-h` for anything that has to sit on the bottom bar, and
   // `--app-subnav-h` for anything that has to clear the page row at the top. Elements in
   // state, not refs: the row comes and goes with the page's group, and each new one is
@@ -582,21 +560,6 @@ export function AppShell({
   const setRoot = useMemo(() => mergeRefs(rootRef, ref), [ref]);
   useHeightVar("--app-nav-h", navBox, rootRef, embedded);
   useHeightVar("--app-subnav-h", topRow, rootRef, embedded);
-  useEffect(() => {
-    if (collapseStorageKey !== null) writeStored(collapseStorageKey, collapsed ? "1" : "0");
-  }, [collapsed, collapseStorageKey]);
-  // Reset this device's settings (docs/settings-harmonization.md §11.4): the sidebar
-  // unfolds, live, and the effect above writes "0". An embedded shell without a key of
-  // its own stores nothing and joins nothing.
-  useEffect(() => {
-    if (collapseStorageKey === null) return;
-    return registerDeviceSetting({ key: collapseStorageKey, kind: "view", reset: () => setCollapsed(false) });
-  }, [collapseStorageKey]);
-  // §4: at Large and Extra large the sidebar never collapses to icons only — a glyph
-  // with its name in a tooltip is the very thing a reader who asked for bigger type
-  // cannot use. The persisted preference is left alone, so Normal gets it back, and the
-  // toggle goes while it could not do anything.
-  const iconOnly = collapsed && !large;
 
   return (
     // The caller's attributes go on the shell's own root, never on the `data-tour="nav"`
@@ -629,71 +592,20 @@ export function AppShell({
           <MobileSubNav nav={nav} layout={mobileSubNavLayout} placement="top" rowRef={setTopRow} />
         )}
         <div className="flex flex-1 min-h-0">
-          <aside
-            className={cn(
-              // `border-e`: the sidebar sits at the START, which is the right in RTL.
-              "hidden md:flex md:flex-col border-e border-subtle bg-surface transition-[width] duration-200 ease-out overflow-hidden",
-              // Embedded, the row it sits in is already the shell's height; the sticky
-              // offsets below are measured against the window's top bar.
-              embedded ? "md:self-stretch" : "md:sticky md:top-12 md:self-start md:h-[calc(100vh-3rem)]",
-              iconOnly ? "md:w-14" : "md:w-60",
-            )}
-          >
-            {/* The `<nav>` is flex-1 so it fills the sidebar's height (with empty
-                space below the items); the data-tour marker goes on the INNER,
-                fit-content wrapper so the guided-tour spotlight hugs the actual nav
-                items instead of the whole tall column (feedback #322). The marker
-                also tags the mobile bottom bar below; the tour targets
-                `[data-tour="nav"]` and resolves to whichever is visible (#313). */}
-            <nav className="flex-1 px-2 py-3 overflow-y-auto overflow-x-hidden">
-              <div data-tour="nav" className="space-y-1">
-                {nav.map((item) => (
-                  <SidebarNavItem
-                    key={item.to}
-                    item={item}
-                    collapsed={iconOnly}
-                    inline={subNav === "inline"}
-                    toggleGroupLabel={labels.toggleGroup}
-                    openGroup={openGroup}
-                    setOpenGroup={setOpenGroup}
-                  />
-                ))}
-              </div>
-            </nav>
-            {!!sidebarFooterItems?.length && (
-              <SidebarFooterItems items={sidebarFooterItems} collapsed={iconOnly} renderLink={renderLink} />
-            )}
-            {sidebarFooter?.(iconOnly)}
-            {/* No toggle at Large: the sidebar cannot collapse there (see `iconOnly`). */}
-            {!large && (
-              <div className="border-t border-subtle p-2">
-                {collapsed ? (
-                  <Tooltip label={labels.expand} side="end" portal className="block">
-                    <button
-                      type="button"
-                      onClick={() => setCollapsed(false)}
-                      aria-label={labels.expand}
-                      className="flex w-full items-center justify-center min-h-9 rounded-md text-muted hover:bg-hover hover:text-secondary"
-                    >
-                      <PanelLeftOpen className="size-4 shrink-0 rtl:-scale-x-100" />
-                    </button>
-                  </Tooltip>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setCollapsed(true)}
-                    aria-label={labels.collapse}
-                    className="flex w-full items-center gap-3 min-h-9 px-3 py-2 rounded-md text-sm text-muted hover:bg-hover hover:text-secondary"
-                  >
-                    <PanelLeftClose className="size-4 shrink-0 rtl:-scale-x-100" />
-                    {/* Never drawn at Large (the toggle is not), so the class matters at
-                        Normal only — the kit's one name for it all the same (round 0.34 T1). */}
-                    <span className="truncate-until-large">{labels.collapse}</span>
-                  </button>
-                )}
-              </div>
-            )}
-          </aside>
+          <SideNav
+            nav={nav}
+            subNav={subNav}
+            footerItems={sidebarFooterItems}
+            footer={sidebarFooter}
+            renderLink={renderLink}
+            collapseStorageKey={collapseStorageKey}
+            collapseLabel={collapseLabel}
+            expandLabel={expandLabel}
+            toggleGroupLabel={toggleGroupLabel}
+            // Embedded, the row it sits in is already the shell's height; the sticky
+            // offset is measured against the window's top bar, the kit's `h-12`.
+            stickyTop={embedded ? false : "3rem"}
+          />
 
           {/* Content column beside the sidebar. main grows to fill so the footer
               sits at the bottom — at the viewport edge when content is short,
@@ -797,139 +709,6 @@ export function AppShell({
   );
 }
 
-const routerLink: KitLinkComponent = ({ href, ...p }) => <Link to={href} {...p} />;
-const plainLink: KitLinkComponent = ({ children, ...p }) => <a {...p}>{children}</a>;
-
-const FOOTER_ICON_LINK =
-  "flex min-h-8 items-center justify-center rounded-md text-muted hover:bg-hover hover:text-secondary";
-
-/** A footer link's count as drawn: nothing for none, "99+" past 99. */
-function footerBadgeText(badge: number | null | undefined): string | null {
-  if (typeof badge !== "number" || !(badge > 0)) return null;
-  return badge > 99 ? "99+" : String(Math.floor(badge));
-}
-
-/** The count's pill — the solid "count" look of `Chip` (warning, the pending count's
- *  tone, as `FloatingActionGroup`'s badge), sized for the footer's small text. */
-const FOOTER_BADGE =
-  "inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-warning px-1 text-micro font-semibold leading-4 tabular-nums text-warning-contrast";
-
-/** Calls the link renderer as a component, so a router link's hooks are its own. */
-function RenderedLink({ render, ...props }: KitLinkProps & { render: KitLinkComponent }) {
-  return render(props);
-}
-
-/** The sidebar's bottom area, from {@link AppShellSidebarFooterItem}s. */
-function SidebarFooterItems({
-  items,
-  collapsed,
-  renderLink,
-}: {
-  items: AppShellSidebarFooterItem[];
-  collapsed: boolean;
-  renderLink?: KitLinkComponent;
-}) {
-  const kitLink = useKitLink();
-  const linkTo = (
-    to: string,
-    external: boolean | undefined,
-    referrer: boolean | undefined,
-    { children, ...props }: Omit<KitLinkProps, "href">,
-  ) => {
-    // The kit's one link rule (`pickLinkRenderer`): an external `to` or an in-page
-    // `#anchor` is a plain `<a>` even without `external`; only `external` opens a tab.
-    const InApp = pickLinkRenderer(renderLink, kitLink ?? routerLink, to) ?? plainLink;
-    return external ? (
-      <a href={to} target="_blank" rel={externalRel(referrer)} {...props}>
-        {children}
-      </a>
-    ) : (
-      <RenderedLink render={InApp} href={to} {...props}>
-        {children}
-      </RenderedLink>
-    );
-  };
-
-  return (
-    <div data-slot="sidebar-footer-items" className={cn("px-2 py-1", collapsed ? "space-y-1" : "space-y-1.5")}>
-      {items.map((item) => {
-        if (collapsed) {
-          const to = item.kind === "links" ? (item.to ?? item.links[0]?.to) : item.to;
-          if (!to) return null;
-          const target = item.kind === "links" ? item.links.find((l) => l.to === to) : item;
-          const external = target?.external;
-          const referrer = target?.referrer;
-          const count = item.kind === "links" ? null : footerBadgeText(item.badge);
-          const spoken = count === null || item.kind === "links" ? null : (item.badgeLabel ?? count);
-          return (
-            <Tooltip key={item.key} label={item.label} side="end" portal className="block">
-              {linkTo(to, external, referrer, {
-                "aria-label": spoken === null ? item.label : `${item.label}, ${spoken}`,
-                className: cn(FOOTER_ICON_LINK, count !== null && "relative"),
-                children: (
-                  <>
-                    <item.icon className="size-4" aria-hidden />
-                    {count !== null && (
-                      <span aria-hidden data-badge="" className={cn(FOOTER_BADGE, "absolute -top-0.5 end-0.5")}>
-                        {count}
-                      </span>
-                    )}
-                  </>
-                ),
-              })}
-            </Tooltip>
-          );
-        }
-        if (item.kind === "links") {
-          return (
-            <nav
-              key={item.key}
-              aria-label={item.label}
-              className="flex flex-wrap justify-center gap-x-3 gap-y-0.5 text-caption text-muted"
-            >
-              {item.links.map((l) => (
-                <span key={l.to}>
-                  {linkTo(l.to, l.external, l.referrer, {
-                    className: "rounded-sm hover:text-secondary hover:underline",
-                    children: l.label,
-                  })}
-                </span>
-              ))}
-            </nav>
-          );
-        }
-        const count = footerBadgeText(item.badge);
-        const link = linkTo(item.to, item.external, item.referrer, {
-          className: cn(FOOTER_ICON_LINK, "gap-1.5 text-xs font-medium"),
-          children: (
-            <>
-              <item.icon className="size-3.5 shrink-0" aria-hidden />
-              {/* Wraps from Large up (text size §10.17, round 0.34 T1): the link is
-                  `min-h-8`, so it grows a line rather than cut "Feedb…". */}
-              <span className="min-w-0 truncate-until-large">{item.text ?? item.label}</span>
-              {count !== null && (
-                <>
-                  <span aria-hidden data-badge="" className={FOOTER_BADGE}>
-                    {count}
-                  </span>
-                  <span className="sr-only">, {item.badgeLabel ?? count}</span>
-                </>
-              )}
-            </>
-          ),
-        });
-        return item.hint ? (
-          <Tooltip key={item.key} label={item.hint} side="top" portal className="block">
-            {link}
-          </Tooltip>
-        ) : (
-          <div key={item.key}>{link}</div>
-        );
-      })}
-    </div>
-  );
-}
-
 /**
  * A bar cell's look, shared by the entries and the More cell. The active page needs a
  * clear marker, not just a subtle text shade (feedback #327): brand-accent icon + label,
@@ -975,9 +754,8 @@ function MobileNavItem({ item }: { item: AppShellNavItem }) {
   const subActive = useSubItemActive(item);
   const label = useCellLabel(item);
   return (
-    <NavLink
-      to={item.to}
-      end={item.end ?? true}
+    <NavTargetLink
+      entry={item}
       data-tour={item.dataTour}
       className={({ isActive }) => mobileCellClass(isActive || subActive)}
     >
@@ -985,7 +763,7 @@ function MobileNavItem({ item }: { item: AppShellNavItem }) {
         <item.icon className="size-5" />
       </span>
       <MobileCellLabel>{label}</MobileCellLabel>
-    </NavLink>
+    </NavTargetLink>
   );
 }
 
@@ -1000,24 +778,23 @@ function useCellLabel(item: AppShellNavItem): string {
 
 /** A link in one of the phone's sheets — an entry (`level="entry"`) or a page under one. */
 function SheetLink({
-  to,
-  end,
+  entry,
   icon: Icon,
   label,
+  count,
   onClick,
   level,
 }: {
-  to: string;
-  end?: boolean;
+  entry: NavTarget;
   icon: LucideIcon;
   label: string;
+  count?: number | null;
   onClick: () => void;
   level: "entry" | "page";
 }) {
   return (
-    <NavLink
-      to={to}
-      end={end ?? true}
+    <NavTargetLink
+      entry={entry}
       onClick={onClick}
       className={({ isActive }) =>
         cn(
@@ -1034,7 +811,15 @@ function SheetLink({
     >
       <Icon aria-hidden className={level === "entry" ? "size-5 shrink-0" : "size-4 shrink-0 opacity-70"} />
       <span className="min-w-0 break-words leading-snug">{label}</span>
-    </NavLink>
+      {typeof count === "number" && Number.isFinite(count) && (
+        <>
+          {" "}
+          <span data-nav-count="" className="ms-auto shrink-0 ps-1 text-caption tabular-nums opacity-70">
+            {count}
+          </span>
+        </>
+      )}
+    </NavTargetLink>
   );
 }
 
@@ -1057,10 +842,10 @@ function MobileGroupCell({
   labels?: LabelOverride<AppShellMoreLabels>;
 }) {
   const labels: AppShellMoreLabels = useKitLabels("appShellMore", DEFAULT_APP_SHELL_MORE_LABELS, labelsProp);
-  const { pathname } = useLocation();
+  const location = useNavLocation();
   const [open, setOpen] = useState(false);
   const label = useCellLabel(item);
-  const active = entryIsCurrent(item, pathname);
+  const active = entryIsCurrent(item, location);
   const close = () => setOpen(false);
   const pages = item.items ?? [];
   const ownPageListed = pages.some((sub) => sub.to === item.to);
@@ -1090,19 +875,19 @@ function MobileGroupCell({
         <ul className="space-y-1">
           {!ownPageListed && (
             <li>
-              <SheetLink
-                to={item.to}
-                end={item.end}
-                icon={item.icon}
-                label={labels.overview}
-                onClick={close}
-                level="entry"
-              />
+              <SheetLink entry={item} icon={item.icon} label={labels.overview} onClick={close} level="entry" />
             </li>
           )}
           {pages.map((sub) => (
             <li key={sub.to}>
-              <SheetLink to={sub.to} end={sub.end} icon={sub.icon} label={sub.label} onClick={close} level="entry" />
+              <SheetLink
+                entry={sub}
+                icon={sub.icon}
+                label={sub.label}
+                count={sub.count}
+                onClick={close}
+                level="entry"
+              />
             </li>
           ))}
         </ul>
@@ -1112,11 +897,8 @@ function MobileGroupCell({
 }
 
 /** Whether the current route is `item`'s page or one of its pages. */
-function entryIsCurrent(item: AppShellNavItem, pathname: string): boolean {
-  return (
-    !!matchPath({ path: item.to, end: item.end ?? true }, pathname) ||
-    !!item.items?.some((sub) => matchPath({ path: sub.to, end: sub.end ?? true }, pathname))
-  );
+function entryIsCurrent(item: AppShellNavItem, location: NavLocation): boolean {
+  return navTargetMatches(item, location) || !!item.items?.some((sub) => navTargetMatches(sub, location));
 }
 
 /** A hidden entry's link, resolved as the router would write it (basename included). */
@@ -1160,9 +942,9 @@ function MobileMoreCell({
   labels?: LabelOverride<AppShellMoreLabels>;
 }) {
   const labels: AppShellMoreLabels = useKitLabels("appShellMore", DEFAULT_APP_SHELL_MORE_LABELS, labelsProp);
-  const { pathname } = useLocation();
+  const location = useNavLocation();
   const [open, setOpen] = useState(false);
-  const active = hidden.some((item) => entryIsCurrent(item, pathname));
+  const active = hidden.some((item) => entryIsCurrent(item, location));
   const close = () => setOpen(false);
   return (
     <div data-slot="app-shell-more" className="relative min-w-0">
@@ -1187,10 +969,10 @@ function MobileMoreCell({
           {hidden.map((item) => (
             <li key={item.to}>
               <SheetLink
-                to={item.to}
-                end={item.end}
+                entry={item}
                 icon={item.icon}
                 label={item.label}
+                count={item.count}
                 onClick={close}
                 level="entry"
               />
@@ -1199,10 +981,10 @@ function MobileMoreCell({
                   {item.items.map((sub) => (
                     <li key={sub.to}>
                       <SheetLink
-                        to={sub.to}
-                        end={sub.end}
+                        entry={sub}
                         icon={sub.icon}
                         label={sub.label}
+                        count={sub.count}
                         onClick={close}
                         level="page"
                       />
@@ -1250,7 +1032,7 @@ function MobileSubNav({
   /** The row's element, for `--app-subnav-h`: at the top only. */
   rowRef?: (node: HTMLElement | null) => void;
 }) {
-  const { pathname } = useLocation();
+  const location = useNavLocation();
   const scroll = layout === "scroll";
   const listRef = useRef<HTMLUListElement>(null);
   const fade = useStripFade(listRef);
@@ -1259,13 +1041,8 @@ function MobileSubNav({
     const list = listRef.current;
     const current = list?.querySelector<HTMLElement>('[aria-current="page"]');
     if (scroll && list && current) scrollIntoStrip(list, current);
-  }, [scroll, pathname]);
-  const group = nav.find(
-    (item) =>
-      !!item.items?.length &&
-      (matchPath({ path: item.to, end: item.end ?? true }, pathname) ||
-        item.items.some((sub) => matchPath({ path: sub.to, end: sub.end ?? true }, pathname))),
-  );
+  }, [scroll, location]);
+  const group = nav.find((item) => !!item.items?.length && entryIsCurrent(item, location));
 
   if (!group) return null;
   return (
@@ -1297,9 +1074,8 @@ function MobileSubNav({
       >
         {group.items!.map((sub) => (
           <li key={sub.to} className="shrink-0">
-            <NavLink
-              to={sub.to}
-              end={sub.end ?? true}
+            <NavTargetLink
+              entry={sub}
               className={({ isActive }) =>
                 cn(
                   "flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition-colors",
@@ -1311,375 +1087,10 @@ function MobileSubNav({
             >
               <sub.icon className="size-3.5 shrink-0" aria-hidden />
               {sub.label}
-            </NavLink>
+            </NavTargetLink>
           </li>
         ))}
       </ul>
     </nav>
-  );
-}
-
-/** `strong` is the current page; `trail` is the group that CONTAINS the current page
- *  while the page itself is shown elsewhere (the inline list below it). */
-const navLinkClass =
-  (collapsed: boolean, forceActive: boolean, trail = false) =>
-  ({ isActive }: { isActive: boolean }) =>
-    `flex items-center gap-3 min-h-9 ${collapsed ? "justify-center px-2" : "px-3"} py-2 rounded-md text-sm transition-colors duration-150 ${
-      isActive || (forceActive && !trail)
-        ? "bg-inverse text-inverse"
-        : forceActive
-          ? "font-medium text-primary hover:bg-hover"
-          : "text-secondary hover:bg-hover"
-    }`;
-
-/** Whether any of an entry's sub-items is the current route. NavLink only knows about
- *  its OWN `to`, so without this a group whose pages live at sibling paths
- *  (`/fields`, `/numbers`, …) lost its highlight the moment the reader left the one
- *  page the group linked to — the sidebar then marked nothing at all, and the only
- *  "you are here" left was inside a flyout that is closed unless hovered. */
-function useSubItemActive(item: AppShellNavItem): boolean {
-  const { pathname } = useLocation();
-  return !!item.items?.some((sub) => matchPath({ path: sub.to, end: sub.end ?? true }, pathname));
-}
-
-/** A single desktop sidebar entry. Plain link (with a tooltip when collapsed) —
- *  unless it has sub-items, in which case hovering/focusing opens a flyout, or (with
- *  `inline`) a disclosure lists them underneath. */
-function SidebarNavItem({
-  item,
-  collapsed,
-  inline,
-  toggleGroupLabel,
-  openGroup,
-  setOpenGroup,
-}: {
-  item: AppShellNavItem;
-  collapsed: boolean;
-  inline: boolean;
-  toggleGroupLabel: (groupLabel: string) => string;
-  openGroup: string | null;
-  setOpenGroup: (to: string | null) => void;
-}) {
-  const hasSub = !!item.items?.length;
-  const subActive = useSubItemActive(item);
-
-  // In the EXPANDED sidebar a group is one component in both styles, so switching
-  // between them is a transition of the same element (the page list folding away or
-  // unfolding) rather than one tree replaced by another. The icon-only sidebar keeps
-  // the plain flyout below: an indented list has no room there.
-  if (hasSub && !collapsed) {
-    return (
-      <SidebarGroup
-        item={item}
-        subActive={subActive}
-        inline={inline}
-        toggleGroupLabel={toggleGroupLabel}
-        open={openGroup === item.to}
-        setOpenGroup={setOpenGroup}
-      />
-    );
-  }
-
-  const link = (
-    <NavLink
-      to={item.to}
-      end={item.end ?? true}
-      data-tour={item.dataTour}
-      className={navLinkClass(collapsed, subActive)}
-      aria-haspopup={hasSub ? "menu" : undefined}
-    >
-      <span className="relative shrink-0">
-        <item.icon className="size-4" />
-      </span>
-      {/* Wraps rather than truncates: in the sidebar a label cut to "Checkbox, switch
-          & sl…" hides the one word that tells two pages apart, and there is height
-          to spare. (The phone bar clamps at two lines instead, since 0.32 §10.7.) */}
-      {!collapsed && <span className="min-w-0 flex-1 break-words leading-snug">{item.label}</span>}
-      {!collapsed && hasSub && <ChevronRight className="size-3.5 shrink-0 opacity-60 rtl:-scale-x-100" />}
-    </NavLink>
-  );
-
-  if (hasSub) return <SidebarFlyout item={item}>{link}</SidebarFlyout>;
-  return collapsed ? (
-    <Tooltip label={item.label} side="end" portal className="block">
-      {link}
-    </Tooltip>
-  ) : (
-    link
-  );
-}
-
-/**
- * An entry with sub-items in the expanded sidebar.
- *
- * - `inline`: the entry's own link (its overview page) plus a chevron button that
- *   shows or hides the sub-items indented beneath it. Two controls rather than one
- *   because they do two different things — a row that both navigated AND toggled
- *   would make "open the overview" and "peek at the pages" the same click.
- * - flyout: the link alone, with the sub-items in a panel beside the sidebar on
- *   hover/focus. The inline list is still rendered, folded shut, so that switching
- *   styles animates it rather than swapping it.
- *
- * THE FOLD is a `grid-template-rows` transition from `0fr` to `1fr` — the one way to
- * animate to a content-sized height without measuring it, so a translated label that
- * wraps to two lines unfolds exactly as far as it needs. `visibility` rides the same
- * transition so a shut list drops out of the accessibility tree only once it has
- * finished closing, and `inert` takes its links out of the tab order immediately.
- */
-function SidebarGroup({
-  item,
-  subActive,
-  inline,
-  toggleGroupLabel,
-  open,
-  setOpenGroup,
-}: {
-  item: AppShellNavItem;
-  subActive: boolean;
-  inline: boolean;
-  toggleGroupLabel: (groupLabel: string) => string;
-  /** Whether this is the sidebar's one open group (see AppShell's `openGroup`). */
-  open: boolean;
-  setOpenGroup: (to: string | null) => void;
-}) {
-  const listId = useId();
-  const { pathname } = useLocation();
-  const onOwnPage = !!matchPath({ path: item.to, end: item.end ?? true }, pathname);
-  // Opening follows the reader: arriving on this group's overview or one of its pages
-  // (by link, by the pager, by Back) opens it — and, the sidebar holding ONE open
-  // group, closes whichever was open before. Both folds run at once, so the eye sees
-  // one list hand over to the other. Run in an effect after mount, so the current
-  // group UNFOLDS into view on load rather than appearing already open.
-  const here = subActive || onOwnPage;
-  useEffect(() => {
-    if (here) setOpenGroup(item.to);
-  }, [here, item.to, setOpenGroup]);
-  const expanded = inline && open;
-
-  const link = (
-    <NavLink
-      to={item.to}
-      end={item.end ?? true}
-      data-tour={item.dataTour}
-      aria-haspopup={inline ? undefined : "menu"}
-      // `trail` (inline only): while a page of the group is current, the group row is
-      // the breadcrumb, not the destination — the page's own row below carries the
-      // strong marker, and two inverse rows would say "you are here" twice. In the
-      // flyout style the pages are out of sight, so the group row IS the marker.
-      className={(state) => cn(navLinkClass(false, subActive, inline)(state), "min-w-0 flex-1")}
-    >
-      <span className="relative shrink-0">
-        <item.icon className="size-4" />
-      </span>
-      <span className="min-w-0 flex-1 break-words leading-snug">{item.label}</span>
-      {!inline && <ChevronRight className="size-3.5 shrink-0 opacity-60 rtl:-scale-x-100" />}
-    </NavLink>
-  );
-
-  return (
-    <div>
-      {inline ? (
-        <div className="flex items-center gap-0.5">
-          {link}
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-controls={listId}
-            aria-label={toggleGroupLabel(item.label)}
-            onClick={() => setOpenGroup(open ? null : item.to)}
-            className="flex size-9 shrink-0 items-center justify-center rounded-md text-muted hover:bg-hover hover:text-secondary"
-          >
-            <ChevronRight
-              aria-hidden
-              className={cn(
-                "size-3.5 transition-transform duration-200 ease-out motion-reduce:transition-none rtl:-scale-x-100",
-                // Under dir="rtl" the chevron is MIRRORED first (scale applies before rotate), so
-                // it starts pointing left and a +90° turn would point it UP — hence −90° there.
-                open && "rotate-90 rtl:-rotate-90",
-              )}
-            />
-          </button>
-        </div>
-      ) : (
-        <SidebarFlyout item={item}>{link}</SidebarFlyout>
-      )}
-      <div
-        id={listId}
-        inert={!expanded}
-        className="grid transition-[grid-template-rows,visibility] duration-200 ease-out motion-reduce:transition-none"
-        style={{
-          gridTemplateRows: expanded ? "1fr" : "0fr",
-          visibility: expanded ? "visible" : "hidden",
-        }}
-      >
-        <div
-          className={cn(
-            "min-h-0 overflow-hidden transition-opacity duration-200 ease-out motion-reduce:transition-none",
-            expanded ? "opacity-100" : "opacity-0",
-          )}
-        >
-          {/* The rule and indent live on the list INSIDE the clipping box: margin or
-              padding on the element whose row is collapsing to 0fr would hold it open
-              by that much. */}
-          <ul className="ms-[1.3rem] mt-0.5 space-y-0.5 border-s border-subtle ps-2">
-            {item.items!.map((sub) => (
-              <li key={sub.to}>
-                <NavLink
-                  to={sub.to}
-                  end={sub.end ?? true}
-                  className={({ isActive }) =>
-                    cn(
-                      "flex min-h-8 items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm transition-colors",
-                      isActive ? "bg-inverse text-inverse" : "text-secondary hover:bg-hover",
-                    )
-                  }
-                >
-                  <sub.icon className="size-4 shrink-0 opacity-70" aria-hidden />
-                  <span className="min-w-0 break-words leading-snug">{sub.label}</span>
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// Only ONE sidebar flyout should be on screen at a time. Each open flyout parks its
-// "close now" here so the next item to open can dismiss it immediately, instead of
-// leaving the previous panel up for the 140ms travel delay while the cursor moves
-// down the nav list — which showed two panels at once.
-let activeFlyoutClose: (() => void) | null = null;
-
-/**
- * Wraps a nav item that has sub-items: on hover or keyboard focus it opens a
- * portalled flyout to the right of the sidebar (portalled so the sidebar's
- * `overflow-hidden` can't clip it) with the item's label as a header and each
- * sub-item as an icon + title link. A short close delay lets the cursor travel
- * from the item onto the panel; Escape / outside-move close it.
- */
-function SidebarFlyout({ item, children }: { item: AppShellNavItem; children: ReactNode }) {
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [open, setOpen] = useState(false);
-  // The flyout is portalled out of the subtree whose `dir` it inherited; read on open.
-  const [dir, setDir] = useState<Direction>("ltr");
-
-  // Anchor the flyout to the item's END edge — its right, or its left in RTL, where
-  // the sidebar sits on the right of the window — and keep it on the glass (Wave 2,
-  // DUP-7). Right to left it hangs by its `right`, which a fixed box measures from
-  // inside the scrollbar: `innerWidth` counted the bar and put the flyout a bar's width
-  // off its item. The hook re-measures on scroll/resize (the nav list can scroll); the
-  // panel's own width is measured once it is up, before paint.
-  const rect = useAnchoredRect(wrapperRef, open);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const [panelWidth, setPanelWidth] = useState(0);
-  const placed = rect !== null;
-  useLayoutEffect(() => {
-    if (open && placed) setPanelWidth(panelRef.current?.offsetWidth ?? 0);
-  }, [open, placed]);
-  const at = rect ? anchoredInline(rect, panelWidth, { dir, align: "after" }) : null;
-  const pos = rect && at ? { top: rect.top, ...(dir === "rtl" ? { right: at.right } : { left: at.left }) } : null;
-
-  const cancelClose = useCallback(() => {
-    if (closeTimer.current) {
-      clearTimeout(closeTimer.current);
-      closeTimer.current = null;
-    }
-  }, []);
-  // Stable identity: the coordinator above holds this so a sibling item can close
-  // THIS flyout without waiting out its travel delay.
-  const closeNow = useCallback(() => {
-    cancelClose();
-    setOpen(false);
-  }, [cancelClose]);
-  const openMenu = useCallback(() => {
-    cancelClose();
-    if (activeFlyoutClose && activeFlyoutClose !== closeNow) activeFlyoutClose();
-    activeFlyoutClose = closeNow;
-    setDir(dirOf(wrapperRef.current));
-    setOpen(true);
-  }, [cancelClose, closeNow]);
-  const scheduleClose = useCallback(() => {
-    cancelClose();
-    closeTimer.current = setTimeout(() => {
-      setOpen(false);
-      if (activeFlyoutClose === closeNow) activeFlyoutClose = null;
-    }, 140);
-  }, [cancelClose, closeNow]);
-
-  // Close on Escape while open — a layer on the kit's Escape stack (Wave 2, DUP-1).
-  useDismissLayer(open, () => setOpen(false));
-
-  useEffect(
-    () => () => {
-      cancelClose();
-      if (activeFlyoutClose === closeNow) activeFlyoutClose = null;
-    },
-    [cancelClose, closeNow],
-  );
-
-  return (
-    // Not a control: hover and focus-within on the nav link inside. Focus (the
-    // keyboard path) opens it exactly as hover does, Escape closes it.
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- hover/focus-within wrapper around a real link
-    <div
-      ref={wrapperRef}
-      className="relative"
-      onMouseEnter={openMenu}
-      onMouseLeave={scheduleClose}
-      onFocus={openMenu}
-      onBlur={scheduleClose}
-    >
-      {children}
-      {open &&
-        pos &&
-        createPortal(
-          // Keeps the flyout open while the pointer crosses into it; keyboard users
-          // reach it by focus, which the wrapper above already handles.
-          // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- pointer-only hover bridge
-          <div
-            ref={panelRef}
-            dir={dir}
-            style={{ position: "fixed", ...pos }}
-            className="z-40 ps-1"
-            onMouseEnter={cancelClose}
-            onMouseLeave={scheduleClose}
-          >
-            <div
-              role="menu"
-              aria-label={item.label}
-              className="animate-flyout min-w-52 overflow-hidden rounded-md border border-subtle bg-surface shadow-lg"
-            >
-              <div className="border-b border-subtle px-3 py-2 text-caption font-semibold uppercase tracking-wide text-muted">
-                {item.label}
-              </div>
-              <ul className="py-1">
-                {item.items!.map((sub) => (
-                  <li key={sub.to}>
-                    <NavLink
-                      to={sub.to}
-                      end={sub.end ?? true}
-                      role="menuitem"
-                      onClick={() => setOpen(false)}
-                      className={({ isActive }) =>
-                        cn(
-                          "flex items-center gap-2.5 px-3 py-2 text-sm",
-                          isActive ? "bg-active font-medium text-primary" : "text-secondary hover:bg-hover",
-                        )
-                      }
-                    >
-                      <sub.icon className="size-4 shrink-0 text-placeholder" />
-                      <span className="min-w-0 break-words leading-snug">{sub.label}</span>
-                    </NavLink>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>,
-          document.body,
-        )}
-    </div>
   );
 }
