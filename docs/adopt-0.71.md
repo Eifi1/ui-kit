@@ -107,7 +107,7 @@ page), back after "Reset this device's settings". New namespace `onboarding`.
 - **keksdose:** `confirmPassword={false}` and `languageField={null}` on its `RegisterForm`;
   `lastNameRequired={false}` there, on `CompleteNameDialog` and `ProfileSetting`, with
   `AuthDeps(last_name_required=False)` and `last_name_required = False` on its `UserResponse` subclass (and its
-  roster row); `FeedbackDeps.last_name_required` stays `True` until the accounts of migration 0114 are settled; its `shared/features/feature-catalog.ts` as a `defineFeatureCatalog`, its
+  roster row); `FeedbackDeps(last_name_required=False)` too (Marcel, 2026-12-06: the accounts of migration 0114 are a handful, nearly all his, so they need no settling first); its `shared/features/feature-catalog.ts` as a `defineFeatureCatalog`, its
   `useFeature` / `useFeatureSettings` / `FeatureGate` the kit's, the device store's level moved to the account
   (`FeatureColumns`, a migration setting existing accounts to `enhanced` and all three areas,
   `AuthDeps(feature_levels=…, feature_areas=…)`); its `setup-checklist.tsx` on `OnboardingChecklist`.
