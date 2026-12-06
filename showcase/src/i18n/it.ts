@@ -317,7 +317,7 @@ export const it: Dictionary = {
       title: "Riscontro e avanzamento",
       short: "Avanzamento",
       blurb:
-        "A che punto è un lavoro, che un contenuto sta arrivando, che qui non c’è nulla e che c’è qualcosa da leggere: barre di avanzamento e indicatori, skeleton, stati vuoti e banner.",
+        "A che punto è un lavoro, che un contenuto sta arrivando, che qui non c’è nulla e che c’è qualcosa da leggere: barre di avanzamento e indicatori, skeleton, stati vuoti, una lista dei primi passi e banner.",
     },
     "description-list": {
       title: "Elenco descrittivo e tabella",
@@ -480,7 +480,7 @@ export const it: Dictionary = {
       title: "Impostazioni",
       short: "Impostazioni",
       blurb:
-        "La pagina delle impostazioni e quella di amministrazione sulla stessa shell: la barra laterale su desktop, l’elenco con drill-down sul telefono, un gruppo per percorso, la ricerca e la scheda che un link mette in evidenza. Le righe delle impostazioni dell’account: tema, lingua, profilo, password, autenticazione a due fattori e cosa fa ogni scorrimento.",
+        "La pagina delle impostazioni e quella di amministrazione sulla stessa shell: la barra laterale su desktop, l’elenco con drill-down sul telefono, un gruppo per percorso, la ricerca e la scheda che un link mette in evidenza. Le righe delle impostazioni dell’account: tema, lingua, profilo, password, autenticazione a due fattori, cosa fa ogni scorrimento e quanto mostra l’app.",
     },
     wizard: {
       title: "Procedura guidata",

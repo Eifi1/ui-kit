@@ -323,7 +323,7 @@ export const fr: Dictionary = {
       title: "Retour et progression",
       short: "Progression",
       blurb:
-        "Où en est une tâche, qu’un contenu arrive, qu’il n’y a rien ici et que quelque chose mérite d’être lu\u00a0: barres de progression et jauges, squelettes, états vides et bannières.",
+        "Où en est une tâche, qu’un contenu arrive, qu’il n’y a rien ici et que quelque chose mérite d’être lu\u00a0: barres de progression et jauges, squelettes, états vides, une liste des premiers pas et bannières.",
     },
     "description-list": {
       title: "Liste de descriptions et tableau",
@@ -485,7 +485,7 @@ export const fr: Dictionary = {
       title: "Paramètres",
       short: "Paramètres",
       blurb:
-        "La page des paramètres et la page d’administration sur une même structure\u00a0: la barre latérale sur ordinateur, la liste à explorer en profondeur sur téléphone, un groupe par chemin, la recherche, et la carte qu’un lien met en évidence. Les lignes des paramètres du compte\u00a0: thème, langue, profil, mot de passe, authentification à deux facteurs et ce que fait chaque balayage.",
+        "La page des paramètres et la page d’administration sur une même structure\u00a0: la barre latérale sur ordinateur, la liste à explorer en profondeur sur téléphone, un groupe par chemin, la recherche, et la carte qu’un lien met en évidence. Les lignes des paramètres du compte\u00a0: thème, langue, profil, mot de passe, authentification à deux facteurs, ce que fait chaque balayage et ce que l’app affiche.",
     },
     wizard: {
       title: "Assistant",

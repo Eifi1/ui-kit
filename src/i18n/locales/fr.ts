@@ -2040,7 +2040,7 @@ export function uiKitLabelsFr(numberLocale = "fr-FR"): UiKitLabels {
       description: "Ce que l’application affiche. Ce qui contient déjà vos données reste visible.",
       level: "Niveau",
       areas: "Domaines",
-      areasHint: "Un domaine s’affiche à chaque niveau ; le niveau décide de son étendue.",
+      areasHint: "Un domaine s’affiche à chaque niveau ; le niveau décide de son étendue.",
       saveFailed: "Votre choix n’a pas pu être enregistré. Veuillez réessayer.",
       keywords: "simple avancé fonctionnalités niveau domaines",
     },

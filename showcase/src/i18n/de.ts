@@ -328,7 +328,7 @@ export const de: Dictionary = {
       title: "Rückmeldung & Fortschritt",
       short: "Rückmeldung",
       blurb:
-        "Wie weit eine Aufgabe ist, dass Inhalte unterwegs sind, dass hier nichts ist und dass etwas gelesen werden muss: Fortschrittsbalken und Messanzeigen, Platzhalter, Leerzustände und Banner.",
+        "Wie weit eine Aufgabe ist, dass Inhalte unterwegs sind, dass hier nichts ist und dass etwas gelesen werden muss: Fortschrittsbalken und Messanzeigen, Platzhalter, Leerzustände, eine Liste für die ersten Schritte und Banner.",
     },
     "description-list": {
       title: "Beschreibungsliste & Tabelle",
@@ -491,7 +491,7 @@ export const de: Dictionary = {
       title: "Einstellungen",
       short: "Einstellungen",
       blurb:
-        "Die Einstellungsseite und die Admin-Seite auf einem gemeinsamen Grundgerüst: die Seitenleiste auf dem Desktop, die Drilldown-Liste auf dem Smartphone, eine Gruppe pro Pfad, die Suche und die Karte, die ein Link hervorhebt. Die Zeilen der Kontoeinstellungen: Theme, Sprache, Profil, Passwort, Zwei-Faktor-Authentifizierung und welches Wischen was tut.",
+        "Die Einstellungsseite und die Admin-Seite auf einem gemeinsamen Grundgerüst: die Seitenleiste auf dem Desktop, die Drilldown-Liste auf dem Smartphone, eine Gruppe pro Pfad, die Suche und die Karte, die ein Link hervorhebt. Die Zeilen der Kontoeinstellungen: Theme, Sprache, Profil, Passwort, Zwei-Faktor-Authentifizierung, welches Wischen was tut und wie viel von der App sichtbar ist.",
     },
     wizard: {
       title: "Assistent",

@@ -590,4 +590,11 @@ export const KIT_LABEL_SAMPLES: Readonly<Record<string, readonly (readonly unkno
   // with a version as the changelog writes it.
   "whatsNew.title": [["1.4.0"]],
   "whatsNew.since": [["1.3.2"]],
+  // 0.71 (keksdose's setup checklist): how far along, from none to all.
+  "onboarding.progress": [
+    [0, 3],
+    [1, 3],
+    [3, 3],
+    [1240, 1240],
+  ],
 };
