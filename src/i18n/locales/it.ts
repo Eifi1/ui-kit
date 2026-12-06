@@ -2023,6 +2023,15 @@ export function uiKitLabelsIt(numberLocale = "it-IT"): UiKitLabels {
       saveFailed: "Non è stato possibile salvare la sua scelta. Riprovi.",
       keywords: "semplice avanzato funzionalità livello aree",
     },
+    // 0.71 — OnboardingChecklist (keksdose's setup checklist).
+    onboarding: {
+      title: "Primi passi",
+      progress: (done, total) => `${n(done)} di ${n(total)} fatt${done === 1 ? "o" : "i"}`,
+      start: "Inizia",
+      doneStep: "fatto",
+      openStep: "da fare",
+      dismiss: "Nascondi",
+    },
     // 0.61 — SwipeSetting: keksdose's `settings.swipe_*`, its Italian wording.
     swipeSetting: {
       title: "Gesti di scorrimento",

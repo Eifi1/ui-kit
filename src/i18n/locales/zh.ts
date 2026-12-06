@@ -1917,6 +1917,15 @@ export function uiKitLabelsZh(numberLocale = "zh-CN"): UiKitLabels {
       saveFailed: "无法保存您的选择。请重试。",
       keywords: "简单 增强 高级 功能 级别 领域",
     },
+    // 0.71 — OnboardingChecklist (keksdose's setup checklist).
+    onboarding: {
+      title: "入门",
+      progress: (done, total) => `已完成 ${n(done)}/${n(total)}`,
+      start: "开始",
+      doneStep: "已完成",
+      openStep: "待办",
+      dismiss: "隐藏",
+    },
     // 0.61 — SwipeSetting (keksdose's Settings → Interaction). Not reviewed by a native
     // speaker yet.
     swipeSetting: {

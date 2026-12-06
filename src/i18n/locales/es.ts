@@ -2002,6 +2002,15 @@ export function uiKitLabelsEs(numberLocale = "es-ES"): UiKitLabels {
       saveFailed: "No se ha podido guardar su elección. Inténtelo de nuevo.",
       keywords: "sencillo avanzado funciones nivel áreas",
     },
+    // 0.71 — OnboardingChecklist (keksdose's setup checklist).
+    onboarding: {
+      title: "Primeros pasos",
+      progress: (done, total) => `${n(done)} de ${n(total)} hecho${done === 1 ? "" : "s"}`,
+      start: "Empezar",
+      doneStep: "hecho",
+      openStep: "pendiente",
+      dismiss: "Ocultar",
+    },
     // 0.61 — SwipeSetting (keksdose's Settings → Interaction). Not reviewed by a native
     // speaker yet.
     swipeSetting: {

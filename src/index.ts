@@ -1306,6 +1306,13 @@ export type {
   FeatureLevelSettingLabels,
   FeatureChoiceText,
 } from "./features/feature-level-setting";
+// 0.71 (keksdose): "Getting started", the first steps ticked by the app's data.
+export { OnboardingChecklist, DEFAULT_ONBOARDING_CHECKLIST_LABELS } from "./features/onboarding-checklist";
+export type {
+  OnboardingChecklistProps,
+  OnboardingStep,
+  OnboardingChecklistLabels,
+} from "./features/onboarding-checklist";
 
 // ── notifications ────────────────────────────────────────────────────────────
 // 0.36.0 (docs/notifications-harmonization.md §4.2): the notification cards — the types

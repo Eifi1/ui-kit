@@ -2012,6 +2012,15 @@ export function uiKitLabelsHu(numberLocale = "hu-HU"): UiKitLabels {
       saveFailed: "A választását nem sikerült menteni. Kérjük, próbálja újra.",
       keywords: "egyszerű bővített funkciók szint területek",
     },
+    // 0.71 — OnboardingChecklist (keksdose's setup checklist).
+    onboarding: {
+      title: "Első lépések",
+      progress: (done, total) => `${n(done)}/${n(total)} kész`,
+      start: "Kezdés",
+      doneStep: "kész",
+      openStep: "teendő",
+      dismiss: "Elrejtés",
+    },
     // 0.61 — SwipeSetting (keksdose's Settings → Interaction). Not reviewed by a native
     // speaker yet.
     swipeSetting: {

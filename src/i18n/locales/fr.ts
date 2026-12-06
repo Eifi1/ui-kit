@@ -2044,6 +2044,15 @@ export function uiKitLabelsFr(numberLocale = "fr-FR"): UiKitLabels {
       saveFailed: "Votre choix n’a pas pu être enregistré. Veuillez réessayer.",
       keywords: "simple avancé fonctionnalités niveau domaines",
     },
+    // 0.71 — OnboardingChecklist (keksdose's setup checklist).
+    onboarding: {
+      title: "Premiers pas",
+      progress: (done, total) => `${n(done)} sur ${n(total)} terminé${done > 1 ? "s" : ""}`,
+      start: "Commencer",
+      doneStep: "terminé",
+      openStep: "à faire",
+      dismiss: "Masquer",
+    },
     // 0.61 — SwipeSetting: keksdose's `settings.swipe_*`, its French wording.
     swipeSetting: {
       title: "Gestes de balayage",

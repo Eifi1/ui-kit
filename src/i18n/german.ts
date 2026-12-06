@@ -2074,6 +2074,15 @@ export function germanLabels(numberLocale: string): UiKitLabels {
       saveFailed: "Ihre Wahl konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
       keywords: "einfach erweitert funktionen funktionsumfang stufe bereiche umfang",
     },
+    // 0.71 — OnboardingChecklist (keksdose's setup checklist).
+    onboarding: {
+      title: "Erste Schritte",
+      progress: (done, total) => `${n(done)} von ${n(total)} erledigt`,
+      start: "Los",
+      doneStep: "erledigt",
+      openStep: "offen",
+      dismiss: "Ausblenden",
+    },
     // 0.61 — SwipeSetting (keksdose's Settings → Interaction, `settings.swipe_*`, its de-CH
     // wording). The actions are named by `feedbackStatus` and `translationReview`.
     swipeSetting: {

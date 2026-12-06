@@ -459,7 +459,9 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.71 (+10, keksdose's "Simple / Enhanced"): `defineFeatureCatalog`, `resolveFeatureSettings`,
   // `levelReaches`, `featureOn`; `FeatureProvider`, `FeatureGate`, `useFeature`,
   // `useFeatureSettings`; `FeatureLevelSetting` and `DEFAULT_FEATURE_LEVEL_SETTING_LABELS`.
-  ["@eifi1/ui-kit", barrel, 1099],
+  // 0.71 (+2, keksdose's setup checklist): `OnboardingChecklist`,
+  // `DEFAULT_ONBOARDING_CHECKLIST_LABELS`.
+  ["@eifi1/ui-kit", barrel, 1101],
   // 0.8.0 series-chart marks (+5 here and in the barrel): `anchoredBand`,
   // `visibleSeries`, `seriesLegendEntries`, `axisExtent`, `defaultZoomAxes`.
   // 0.15.4: `resolveTooltipPlacement` (+1 here and in the barrel).
