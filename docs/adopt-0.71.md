@@ -1,0 +1,100 @@
+# Adopting `@eifi1/ui-kit` 0.71 and `eifi1-server-kit` 0.36
+
+ui-kit 0.71 and server-kit 0.36 carry keksdose's round "Simple / Enhanced + onboarding" (Marcel, 2026-12-06: all
+four parts into the kits): a sign-up with one password field, an optional last name per app, how much of an app
+shows (a feature level and opt-in areas on the account), and a getting-started checklist. Every part is opt-in: an
+app that changes nothing looks and behaves as on 0.70 and 0.35.1.
+
+## Must change (breaking)
+
+Nothing is removed or renamed.
+
+**Must change:** only an app that builds its own full `UiKitLabels` (or an `AppLanguages` by hand whose
+`kitLabels(code)` returns one) adds the two new namespaces, `featureLevel` and `onboarding` (below); and an app that
+writes an `AccountsClient` by hand (a test double in place of `createAccountsClient`) adds `lastNameRequired: true`.
+None of the four apps does either; the catalogues the kit ships have the namespaces.
+
+## New
+
+### One password field at sign-up (keksdose)
+
+`RegisterForm confirmPassword={false}` leaves "Repeat password" out; the password field's reveal toggle is the check.
+Default `true`. Weigh it: a password mistyped at sign-up is found at the next sign-in and costs a reset mail — and,
+under an app's end-to-end encryption, what was stored under the old one. `accountRoutes({ confirmPassword: false })`
+for the kit's sign-up page.
+
+`languageField={null}` already drew no language field (pinned by a test now): with `locale` bound to the header's
+language switch, the form sends that language.
+
+### An optional last name, per app (keksdose)
+
+Both sides say the same, or the form and the server disagree:
+
+- **server-kit:** `AuthDeps(last_name_required=False)`. The sign-up and `PATCH /auth/me` take `last_name: ""`;
+  `name_incomplete` asks only for a first name, so the name prompt does not come back after every sign-in; the
+  feedback's name for others (`first_name_of`) is the first name alone.
+- **ui-kit:** `lastNameRequired={false}` on `RegisterForm`, `CompleteNameDialog` and `ProfileSetting` — the field
+  reads "Last name (optional)", may be left empty or cleared, and Save waits for the first name alone ("Enter a first
+  name."). With the kit's account client, `createAccountsClient({ lastNameRequired: false })` carries it to the
+  sign-up page, `AccountProfileSection` and `AccountCompleteNamePrompt`.
+
+New optional label keys: `register.lastNameOptional`, `completeName.lastNameOptional`,
+`accountSettings.profile.lastNameOptional` and `.firstNameRequired`, in every catalogue.
+
+### The feature level and opt-in areas (keksdose's "Funktionsumfang")
+
+How much of an app shows: a closed catalogue of its features, each needing a **level** (ordered, `simple` before
+`enhanced`) and, for an opt-in part of the app, an **area** (keksdose's shopping, assets, tax). An area that is on
+shows at every level; its features' levels still decide how deep. **What holds data never disappears**: `usedWhen`
+turns a feature on whatever the settings say.
+
+```ts
+export const FEATURES = defineFeatureCatalog({
+  levels: ["simple", "enhanced"],
+  areas: ["shopping", "assets", "tax"],
+  defaultLevel: "simple",
+  features: {
+    "nav.rules": { level: "enhanced" },
+    "nav.prices": { level: "simple", area: "shopping" },
+    "reports.tab.investments": { level: "enhanced", area: "assets" },
+  },
+});
+export const useAppFeature: (id: FeatureIdOf<typeof FEATURES>, usedWhen?: boolean) => boolean = useFeature;
+```
+
+- `<FeatureProvider catalog level={me.feature_level} areas={me.feature_areas} onChange={(patch) => updateMe(patch)}>`:
+  `null` is "never chosen", read as the catalogue's defaults for a new account. A choice is in force at once, written
+  with `onChange` (`PATCH /auth/me {feature_level}` or `{feature_areas}`) and taken back if the write fails; the
+  account moving (the answer, another tab) wins over it. `AccountFeatureProvider` (`/accounts`) does this on the kit's
+  account client.
+- `useFeature(id, usedWhen?)`, `<FeatureGate id usedWhen fallback>`: whether a feature shows. Without a provider
+  everything shows. An id the catalogue does not list throws in development.
+- `useFeatureSettings()`: `{ level, areas, setLevel, setAreas, setArea, pending, catalog }` — for a hidden page's
+  "Turn on" button.
+- `FeatureLevelSetting`: the "Feature set" card, a card per level and one per area to tick, with the app's words
+  (`levels`, `areas`). New namespace `featureLevel`.
+- Pure: `featureOn`, `resolveFeatureSettings`, `levelReaches`.
+
+**server-kit 0.36:** the `FeatureColumns` mixin on the user model (`feature_level` String(16), `feature_areas` JSON,
+both nullable — the app's migration adds them, and may set existing accounts explicitly, as keksdose sets its
+accounts to `enhanced` with all three areas), and `AuthDeps(feature_levels=("simple", "enhanced"),
+feature_areas=("shopping", "assets", "tax"))`: `/auth/me` answers both, `PATCH /auth/me` takes them and refuses a
+level or an area outside the app's with a 422. An app without the knobs refuses both fields.
+
+### `OnboardingChecklist` (keksdose)
+
+"Getting started": the first steps, each `done` from the app's data (never a box ticked by hand), the next open one
+as the call to action — a path (a router link) or a function — "2 of 3 done", and the app's optional next things in
+`extras`. Gone once every step is done (`hideWhenDone`), or once "Hide" is pressed: kept on this device under
+`dismissStorageKey` (put the account's id in it for one card per account and device; list the key on the privacy
+page), back after "Reset this device's settings". New namespace `onboarding`.
+
+## Per app
+
+- **keksdose:** `confirmPassword={false}` and `languageField={null}` on its `RegisterForm`;
+  `lastNameRequired={false}` there, on `CompleteNameDialog` and `ProfileSetting`, with
+  `AuthDeps(last_name_required=False)`; its `shared/features/feature-catalog.ts` as a `defineFeatureCatalog`, its
+  `useFeature` / `useFeatureSettings` / `FeatureGate` the kit's, the device store's level moved to the account
+  (`FeatureColumns`, a migration setting existing accounts to `enhanced` and all three areas,
+  `AuthDeps(feature_levels=…, feature_areas=…)`); its `setup-checklist.tsx` on `OnboardingChecklist`.
+- **Kurvenschmiede, Staunlabor, kastlan:** nothing to change.
