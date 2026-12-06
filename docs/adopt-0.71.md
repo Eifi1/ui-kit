@@ -83,7 +83,10 @@ export const useAppFeature: (id: FeatureIdOf<typeof FEATURES>, usedWhen?: boolea
   "Turn on" button.
 - `FeatureLevelSetting`: the "Feature set" card, a card per level and one per area to tick, with the app's words
   (`levels`, `areas`). New namespace `featureLevel`.
-- Pure: `featureOn`, `resolveFeatureSettings`, `levelReaches`.
+- Pure: `featureOn`, `resolveFeatureSettings`, `levelReaches`. Their module imports nothing (no React, no client):
+  a lazily loaded chunk (keksdose's tour registry) takes the answer as data, `featureShown = (id) =>
+  featureOn(FEATURES, id, { level, areas })` computed where `useFeatureSettings()` is read, rather than importing a
+  hook module that drags the app's API graph into the chunk (keksdose, 2026-12-06).
 
 **server-kit 0.36:** the `FeatureColumns` mixin on the user model (`eifi1_server_kit.auth.sql`; `feature_level`
 String(16), `feature_areas` JSON, both nullable — the app's migration adds them, and may set existing accounts
