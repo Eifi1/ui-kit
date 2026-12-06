@@ -32,6 +32,9 @@ export interface FeatureLevelSettingProps<Level extends string = string, Area ex
   areas?: Readonly<Record<Area, FeatureChoiceText>>;
   /** The app's words for a failed write, in place of `saveFailed`. */
   describeError?: (error: unknown) => ReactNode | undefined;
+  /** Under the choices, inside the card: the app's own lines — keksdose's "What Simple
+   *  leaves out", a disclosure built from its catalogue. */
+  children?: ReactNode;
   labels?: LabelOverride<FeatureLevelSettingLabels>;
   className?: string;
 }
@@ -50,6 +53,7 @@ export function FeatureLevelSetting<Level extends string = string, Area extends 
   levels,
   areas,
   describeError,
+  children,
   labels: labelsProp,
   className,
 }: FeatureLevelSettingProps<Level, Area>) {
@@ -101,6 +105,7 @@ export function FeatureLevelSetting<Level extends string = string, Area extends 
           <p className="text-xs text-muted">{labels.areasHint}</p>
         </div>
       )}
+      {children}
       {hasContent(failure) && (
         <p role="alert" className="text-xs text-danger">
           {failure}

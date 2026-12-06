@@ -168,8 +168,27 @@ describe("FeatureLevelSetting (0.71)", () => {
     );
     // No `areas`: no areas group.
     expect(screen.queryByRole("group", { name: "Areas" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     await user.click(screen.getByRole("radio", { name: /Enhanced/ }));
     expect(await screen.findByRole("alert")).toHaveTextContent("The server is asleep.");
+  });
+
+  it("the app's own lines go inside the card, under the choices", () => {
+    const { container } = render(
+      <FeatureProvider catalog={FEATURES}>
+        <FeatureLevelSetting levels={{ simple: { label: "Simple" }, enhanced: { label: "Enhanced" } }}>
+          <details>
+            <summary>What Simple leaves out</summary>
+            <p>Rules, reports</p>
+          </details>
+        </FeatureLevelSetting>
+      </FeatureProvider>,
+    );
+    const card = container.querySelector("#features")!;
+    const summary = screen.getByText("What Simple leaves out");
+    expect(card).toContainElement(summary);
+    const level = screen.getByRole("group", { name: "Level" });
+    expect(level.compareDocumentPosition(summary) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("without onChange (signed out) a choice holds for the page's life", async () => {

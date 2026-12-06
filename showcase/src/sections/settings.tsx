@@ -710,7 +710,21 @@ function FeatureLevelRow() {
                 shopping: { label: "Shopping & prices", description: "Receipts, shops and what things cost." },
                 assets: { label: "Assets & net worth", description: "Depots, property and their worth." },
               }}
-            />
+            >
+              {/* The card's `children`: the app's own lines, here built from the catalogue. */}
+              <details className="text-sm">
+                <summary className="cursor-pointer text-muted">What Simple leaves out</summary>
+                <ul className="mt-1 list-disc pl-5 text-xs text-muted">
+                  {Object.entries(FEATURES.features)
+                    .filter(([, entry]) => entry.level !== "simple")
+                    .map(([id]) => (
+                      <li key={id}>
+                        <code>{id}</code>
+                      </li>
+                    ))}
+                </ul>
+              </details>
+            </FeatureLevelSetting>
           </SettingsHeadingLevel>
           <div className="space-y-3">
             <Switch label="The account has a depot" checked={hasDepot} onCheckedChange={setHasDepot} />

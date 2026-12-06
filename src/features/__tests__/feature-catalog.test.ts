@@ -6,6 +6,7 @@ import {
   levelReaches,
   resolveFeatureSettings,
   type FeatureCatalog,
+  type FeatureEntryOf,
   type FeatureIdOf,
 } from "../feature-catalog";
 
@@ -26,9 +27,37 @@ const FEATURES = defineFeatureCatalog({
 // The id type the app narrows its own hook with.
 const typed: FeatureIdOf<typeof FEATURES> = "nav.rules";
 
+// An entry carries the app's own fields, typed on the result (keksdose's `screen`, `labelKey`).
+const WITH_FIELDS = defineFeatureCatalog({
+  levels: ["simple", "enhanced"],
+  areas: ["shopping"],
+  defaultLevel: "simple",
+  features: {
+    "nav.rules": { level: "enhanced", screen: "rules", labelKey: "nav.rules" },
+    "nav.prices": { level: "simple", area: "shopping", screen: "prices", labelKey: "nav.prices" },
+  },
+});
+const ownField: string = WITH_FIELDS.features["nav.rules"].screen;
+const ownEntry: FeatureEntryOf<typeof WITH_FIELDS> = WITH_FIELDS.features["nav.prices"];
+
 describe("defineFeatureCatalog", () => {
   it("returns the catalogue it was given", () => {
     expect(FEATURES.features[typed]).toEqual({ level: "enhanced" });
+  });
+
+  it("keeps an entry's own fields, and still refuses a level it does not have", () => {
+    expect(ownField).toBe("rules");
+    expect(ownEntry.labelKey).toBe("nav.prices");
+    expect(featureOn(WITH_FIELDS, "nav.prices", { level: "simple", areas: ["shopping"] })).toBe(true);
+    expect(() =>
+      defineFeatureCatalog({
+        levels: ["simple"],
+        areas: [],
+        defaultLevel: "simple",
+        // @ts-expect-error -- "expert" is not one of the catalogue's levels.
+        features: { "nav.rules": { level: "expert", screen: "rules" } },
+      }),
+    ).toThrow(/not a level/);
   });
 
   it("refuses a catalogue that cannot work", () => {

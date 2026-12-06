@@ -17,7 +17,9 @@
  * chosen", which reads as the catalogue's defaults for a new account.
  */
 
-/** One feature: the level it needs, and the area it belongs to, if any. */
+/** One feature: the level it needs, and the area it belongs to, if any. An app's own fields
+ *  ride along (keksdose's `screen`, `labelKey`): {@link defineFeatureCatalog} keeps their
+ *  types. */
 export interface FeatureEntry<Level extends string = string, Area extends string = string> {
   level: Level;
   area?: Area;
@@ -28,13 +30,14 @@ export interface FeatureCatalog<
   Level extends string = string,
   Area extends string = string,
   Id extends string = string,
+  Entry extends FeatureEntry<Level, Area> = FeatureEntry<Level, Area>,
 > {
   /** The levels, the smallest first. */
   levels: readonly Level[];
   /** The opt-in areas, in the order the settings card lists them. `[]` for none. */
   areas: readonly Area[];
   /** Every feature by its id (`"nav.rules"`, `"reports.tab.investments"`). */
-  features: Readonly<Record<Id, FeatureEntry<NoInfer<Level>, NoInfer<Area>>>>;
+  features: Readonly<Record<Id, Entry>>;
   /** A new account's level, and the level of one that never chose: keksdose's `"simple"`. */
   defaultLevel: NoInfer<Level>;
   /** A new account's areas. Default none. */
@@ -56,16 +59,20 @@ export interface StoredFeatureSettings {
 }
 
 /** The level of a catalogue. */
-export type FeatureLevelOf<C> = C extends FeatureCatalog<infer Level, string, string> ? Level : never;
+export type FeatureLevelOf<C> = C extends { readonly levels: readonly (infer Level extends string)[] } ? Level : never;
 /** The areas of a catalogue. */
-export type FeatureAreaOf<C> = C extends FeatureCatalog<string, infer Area, string> ? Area : never;
+export type FeatureAreaOf<C> = C extends { readonly areas: readonly (infer Area extends string)[] } ? Area : never;
 /** The feature ids of a catalogue — for an app's own typed `useFeature`. */
-export type FeatureIdOf<C> = C extends FeatureCatalog<string, string, infer Id> ? Id : never;
+export type FeatureIdOf<C> = C extends { readonly features: infer Features } ? keyof Features & string : never;
+/** A catalogue's entry, with the app's own fields. */
+export type FeatureEntryOf<C> = C extends { readonly features: infer Features } ? Features[keyof Features] : never;
 
 /**
  * The app's catalogue, checked and typed: the ids, levels and areas are inferred from it,
  * so a feature naming a level or an area the catalogue does not have is a type error, and
- * {@link FeatureIdOf} gives the app its id type.
+ * {@link FeatureIdOf} gives the app its id type. An entry may carry the app's own fields
+ * (`{ level: "enhanced", screen: "rules", labelKey: "nav.rules" }`); they keep their types
+ * on the result ({@link FeatureEntryOf}).
  *
  * ```ts
  * export const FEATURES = defineFeatureCatalog({
@@ -83,9 +90,12 @@ export type FeatureIdOf<C> = C extends FeatureCatalog<string, string, infer Id> 
  * Throws on a catalogue that cannot work: no level, a default level or area it does not
  * list, a level or an area named twice.
  */
-export function defineFeatureCatalog<const Level extends string, const Area extends string, const Id extends string>(
-  catalog: FeatureCatalog<Level, Area, Id>,
-): FeatureCatalog<Level, Area, Id> {
+export function defineFeatureCatalog<
+  const Level extends string,
+  const Area extends string,
+  const Id extends string,
+  const Entry extends FeatureEntry<NoInfer<Level>, NoInfer<Area>> = FeatureEntry<Level, Area>,
+>(catalog: FeatureCatalog<Level, Area, Id, Entry>): FeatureCatalog<Level, Area, Id, Entry> {
   const fail = (why: string) => {
     throw new Error(`defineFeatureCatalog: ${why}`);
   };

@@ -72,17 +72,24 @@ export const FEATURES = defineFeatureCatalog({
 export const useAppFeature: (id: FeatureIdOf<typeof FEATURES>, usedWhen?: boolean) => boolean = useFeature;
 ```
 
+An entry may carry the app's own fields (keksdose's `screen`, `labelKey`): `{ level: "enhanced", screen: "rules" }`
+is accepted written inline too, and the fields keep their types on the result (`FeatureEntryOf<typeof FEATURES>`).
+
 - `<FeatureProvider catalog level={me.feature_level} areas={me.feature_areas} onChange={(patch) => updateMe(patch)}>`:
   `null` is "never chosen", read as the catalogue's defaults for a new account. A choice is in force at once, written
   with `onChange` (`PATCH /auth/me {feature_level}` or `{feature_areas}`) and taken back if the write fails; the
   account moving (the answer, another tab) wins over it. `AccountFeatureProvider` (`/accounts`) does this on the kit's
-  account client.
+  account client. An app whose demo may not write its account keeps the demo's choice in a store of the page and
+  hands the provider that store's `level`, `areas` and `onChange` (keksdose: a demo starts Enhanced with every area).
 - `useFeature(id, usedWhen?)`, `<FeatureGate id usedWhen fallback>`: whether a feature shows. Without a provider
   everything shows. An id the catalogue does not list throws in development.
 - `useFeatureSettings()`: `{ level, areas, setLevel, setAreas, setArea, pending, catalog }` — for a hidden page's
-  "Turn on" button.
+  "Turn on" button. It throws without a provider (as `FeatureLevelSetting` does, which reads it), where `useFeature`
+  shows everything: **the app's test wrapper renders its provider**, or a test with a plain `render()` of such a
+  component fails.
 - `FeatureLevelSetting`: the "Feature set" card, a card per level and one per area to tick, with the app's words
-  (`levels`, `areas`). New namespace `featureLevel`.
+  (`levels`, `areas`); its `children` go inside the card under the choices (keksdose's "What Simple leaves out",
+  built from the catalogue). New namespace `featureLevel`.
 - Pure: `featureOn`, `resolveFeatureSettings`, `levelReaches`. Their module imports nothing (no React, no client):
   a lazily loaded chunk (keksdose's tour registry) takes the answer as data, `featureShown = (id) =>
   featureOn(FEATURES, id, { level, areas })` computed where `useFeatureSettings()` is read, rather than importing a
