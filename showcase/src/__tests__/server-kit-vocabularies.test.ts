@@ -449,6 +449,8 @@ describe("server-kit's vocabularies, as this package writes them", () => {
           text_size: true,
           contrast: true,
           device_timezone: true,
+          feature_level: true,
+          feature_areas: true,
           is_demo: true,
         }),
         ["display_name", "name_incomplete", "is_demo"],
@@ -513,6 +515,8 @@ describe("server-kit's vocabularies, as this package writes them", () => {
           text_size: true,
           contrast: true,
           device_timezone: true,
+          feature_level: true,
+          feature_areas: true,
         }),
       );
     });

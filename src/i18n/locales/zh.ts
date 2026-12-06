@@ -1907,6 +1907,16 @@ export function uiKitLabelsZh(numberLocale = "zh-CN"): UiKitLabels {
       done: "此设备的设置已恢复为默认值。",
       keywords: "重置 默认 设备 恢复 外观 表格 布局",
     },
+    // 0.71 — FeatureLevelSetting.
+    featureLevel: {
+      title: "功能范围",
+      description: "应用显示多少内容。已包含您数据的部分始终可见。",
+      level: "级别",
+      areas: "领域",
+      areasHint: "领域在每个级别都会显示；级别决定显示多少。",
+      saveFailed: "无法保存您的选择。请重试。",
+      keywords: "简单 增强 高级 功能 级别 领域",
+    },
     // 0.61 — SwipeSetting (keksdose's Settings → Interaction). Not reviewed by a native
     // speaker yet.
     swipeSetting: {

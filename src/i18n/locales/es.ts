@@ -1992,6 +1992,16 @@ export function uiKitLabelsEs(numberLocale = "es-ES"): UiKitLabels {
       done: "Los ajustes de este dispositivo han vuelto a sus valores predeterminados.",
       keywords: "restablecer predeterminado valores dispositivo restaurar apariencia tablas diseño",
     },
+    // 0.71 — FeatureLevelSetting.
+    featureLevel: {
+      title: "Funciones",
+      description: "Cuánto muestra la aplicación. Lo que ya contiene sus datos sigue visible.",
+      level: "Nivel",
+      areas: "Áreas",
+      areasHint: "Un área se muestra en todos los niveles; el nivel decide cuánto de ella.",
+      saveFailed: "No se ha podido guardar su elección. Inténtelo de nuevo.",
+      keywords: "sencillo avanzado funciones nivel áreas",
+    },
     // 0.61 — SwipeSetting (keksdose's Settings → Interaction). Not reviewed by a native
     // speaker yet.
     swipeSetting: {

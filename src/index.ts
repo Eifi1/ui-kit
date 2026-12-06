@@ -1279,6 +1279,34 @@ export type {
   AccountAppearance,
 } from "./settings/use-account-appearance";
 
+// ── feature level and areas ──────────────────────────────────────────────────
+// 0.71 (keksdose's "Simple / Enhanced"): how much of an app shows — a catalogue of its
+// features by level and opt-in area, the provider on the account's stored choice, the
+// hooks and the gate, and the settings card. `AccountFeatureProvider` is in /accounts.
+export { defineFeatureCatalog, resolveFeatureSettings, levelReaches, featureOn } from "./features/feature-catalog";
+export type {
+  FeatureCatalog,
+  FeatureEntry,
+  FeatureSettings,
+  StoredFeatureSettings,
+  FeatureLevelOf,
+  FeatureAreaOf,
+  FeatureIdOf,
+} from "./features/feature-catalog";
+export { FeatureProvider, FeatureGate, useFeature, useFeatureSettings } from "./features/feature-provider";
+export type {
+  FeatureProviderProps,
+  FeatureGateProps,
+  FeaturePatch,
+  FeatureSettingsControl,
+} from "./features/feature-provider";
+export { FeatureLevelSetting, DEFAULT_FEATURE_LEVEL_SETTING_LABELS } from "./features/feature-level-setting";
+export type {
+  FeatureLevelSettingProps,
+  FeatureLevelSettingLabels,
+  FeatureChoiceText,
+} from "./features/feature-level-setting";
+
 // ── notifications ────────────────────────────────────────────────────────────
 // 0.36.0 (docs/notifications-harmonization.md §4.2): the notification cards — the types
 // the server answers (the kit keeps no list of its own), quiet hours with the zone picker,

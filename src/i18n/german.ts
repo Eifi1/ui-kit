@@ -2064,6 +2064,16 @@ export function germanLabels(numberLocale: string): UiKitLabels {
       done: "Die Einstellungen dieses Geräts sind auf die Standardwerte zurückgesetzt.",
       keywords: "zurücksetzen standard standardwerte gerät wiederherstellen darstellung tabellen layout",
     },
+    // 0.71 — FeatureLevelSetting (keksdose's "Funktionsumfang: Einfach / Erweitert").
+    featureLevel: {
+      title: "Funktionsumfang",
+      description: "Wie viel die App zeigt. Was schon Ihre Daten enthält, bleibt sichtbar.",
+      level: "Stufe",
+      areas: "Bereiche",
+      areasHint: "Ein Bereich zeigt sich auf jeder Stufe; die Stufe bestimmt, wie viel davon.",
+      saveFailed: "Ihre Wahl konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+      keywords: "einfach erweitert funktionen funktionsumfang stufe bereiche umfang",
+    },
     // 0.61 — SwipeSetting (keksdose's Settings → Interaction, `settings.swipe_*`, its de-CH
     // wording). The actions are named by `feedbackStatus` and `translationReview`.
     swipeSetting: {

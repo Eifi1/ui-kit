@@ -2013,6 +2013,16 @@ export function uiKitLabelsIt(numberLocale = "it-IT"): UiKitLabels {
       done: "Le impostazioni di questo dispositivo sono tornate ai valori predefiniti.",
       keywords: "ripristina predefiniti dispositivo reimposta aspetto tabelle layout",
     },
+    // 0.71 — FeatureLevelSetting.
+    featureLevel: {
+      title: "Funzionalità",
+      description: "Quanto mostra l’app. Ciò che contiene già i suoi dati resta visibile.",
+      level: "Livello",
+      areas: "Aree",
+      areasHint: "Un’area si vede a ogni livello; il livello decide quanto.",
+      saveFailed: "Non è stato possibile salvare la sua scelta. Riprovi.",
+      keywords: "semplice avanzato funzionalità livello aree",
+    },
     // 0.61 — SwipeSetting: keksdose's `settings.swipe_*`, its Italian wording.
     swipeSetting: {
       title: "Gesti di scorrimento",

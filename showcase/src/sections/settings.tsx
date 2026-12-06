@@ -6,7 +6,11 @@ import { useEffect, useState } from "react";
 import {
   Button,
   createSwipeSettingsStore,
+  defineFeatureCatalog,
   DeviceResetSetting,
+  FeatureGate,
+  FeatureLevelSetting,
+  FeatureProvider,
   deviceSettings,
   FEEDBACK_SWIPE_SURFACE,
   LanguageSetting,
@@ -20,6 +24,8 @@ import {
   ThemeSetting,
   TRANSLATION_REVIEW_SWIPE_SURFACE,
   TwoFactorSetting,
+  useFeature,
+  useFeatureSettings,
   writeStored,
 } from "@eifi1/ui-kit";
 import type { DeviceSetting, PasswordSettingLabels, ProfileSettingLabels, TwoFactorSettingLabels } from "@eifi1/ui-kit";
@@ -635,6 +641,100 @@ function SwipeSettingRow() {
   );
 }
 
+/**
+ * An app's feature catalogue, keksdose's shape: two levels, opt-in areas, and features
+ * that need one, the other or both.
+ */
+const FEATURES = defineFeatureCatalog({
+  levels: ["simple", "enhanced"],
+  areas: ["shopping", "assets"],
+  defaultLevel: "simple",
+  features: {
+    "nav.budget": { level: "simple" },
+    "nav.rules": { level: "enhanced" },
+    "nav.prices": { level: "simple", area: "shopping" },
+    "prices.history": { level: "enhanced", area: "shopping" },
+    "nav.depots": { level: "enhanced", area: "assets" },
+  },
+});
+
+function FeatureNav({ hasDepot }: { hasDepot: boolean }) {
+  const { level, areas } = useFeatureSettings();
+  const rows: Array<[string, boolean]> = [
+    ['useFeature("nav.budget")', useFeature("nav.budget")],
+    ['useFeature("nav.rules")', useFeature("nav.rules")],
+    ['useFeature("nav.prices")', useFeature("nav.prices")],
+    ['useFeature("prices.history")', useFeature("prices.history")],
+    [`useFeature("nav.depots", ${hasDepot})`, useFeature("nav.depots", hasDepot)],
+  ];
+  return (
+    <OutTable
+      rows={[
+        ["level", level],
+        ["areas", areas.length ? `[${areas.join(", ")}]` : "[]"],
+        ...rows.map(([call, on]): [string, string] => [call, on ? "shows" : "hidden"]),
+      ]}
+    />
+  );
+}
+
+function FeatureLevelRow() {
+  // The account's stored values, as `/auth/me` would answer them: never chosen at first.
+  const [me, setMe] = useState<{ level: string | null; areas: string[] | null }>({ level: null, areas: null });
+  const [hasDepot, setHasDepot] = useState(false);
+  return (
+    <Example
+      label="FeatureLevelSetting — how much of the app shows"
+      hint="a level and opt-in areas on the account; what holds data never disappears"
+    >
+      <FeatureProvider
+        catalog={FEATURES}
+        level={me.level}
+        areas={me.areas}
+        onChange={async (patch) => {
+          await beat(BEAT_MS);
+          setMe((current) => ({
+            level: "feature_level" in patch ? patch.feature_level : current.level,
+            areas: "feature_areas" in patch ? patch.feature_areas : current.areas,
+          }));
+        }}
+      >
+        <div className="grid max-w-4xl gap-4 lg:grid-cols-2">
+          <SettingsHeadingLevel level="h4">
+            <FeatureLevelSetting
+              levels={{
+                simple: { label: "Simple", description: "Accounts, transactions and the budget." },
+                enhanced: { label: "Enhanced", description: "Rules, reports, flags and more fields." },
+              }}
+              areas={{
+                shopping: { label: "Shopping & prices", description: "Receipts, shops and what things cost." },
+                assets: { label: "Assets & net worth", description: "Depots, property and their worth." },
+              }}
+            />
+          </SettingsHeadingLevel>
+          <div className="space-y-3">
+            <Switch label="The account has a depot" checked={hasDepot} onCheckedChange={setHasDepot} />
+            <FeatureNav hasDepot={hasDepot} />
+            <FeatureGate id="nav.rules" fallback={<p className="text-xs text-muted">Rules: hidden at Simple.</p>}>
+              <p className="text-xs">Rules: a page of the Enhanced level.</p>
+            </FeatureGate>
+          </div>
+        </div>
+      </FeatureProvider>
+      <Note>
+        {"`defineFeatureCatalog` lists the app's features, each with the level it needs and, for an opt-in part of " +
+          "the app, its area. `FeatureProvider` takes the account's stored `feature_level` and `feature_areas` " +
+          "(server-kit's `FeatureColumns`; never chosen reads as the catalogue's defaults) and writes a choice with " +
+          "`onChange` — `PATCH /auth/me`, in force at once and taken back if the write fails. `useFeature(id, " +
+          "usedWhen)` and `FeatureGate` answer whether a feature shows: its level reached and its area on, or " +
+          "`usedWhen`, so a depot the account already has never disappears. An area shows at every level; the level " +
+          "decides how much of it. With the kit's account client, `AccountFeatureProvider` (/accounts) reads and " +
+          "writes the session for you."}
+      </Note>
+    </Example>
+  );
+}
+
 export function Settings() {
   return (
     <>
@@ -646,6 +746,7 @@ export function Settings() {
       <PasswordRow />
       <TwoFactorRow />
       <SwipeSettingRow />
+      <FeatureLevelRow />
       <DeviceResetRow />
     </>
   );

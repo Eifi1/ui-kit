@@ -2002,6 +2002,16 @@ export function uiKitLabelsHu(numberLocale = "hu-HU"): UiKitLabels {
       done: "Az eszköz beállításai visszaálltak az alapértékekre.",
       keywords: "visszaállítás alapértelmezett alapérték eszköz helyreállítás megjelenés táblázatok elrendezés",
     },
+    // 0.71 — FeatureLevelSetting.
+    featureLevel: {
+      title: "Funkciók köre",
+      description: "Mennyit mutat az alkalmazás. Ami már az Ön adatait tartalmazza, látható marad.",
+      level: "Szint",
+      areas: "Területek",
+      areasHint: "Egy terület minden szinten látszik; a szint dönti el, mennyi belőle.",
+      saveFailed: "A választását nem sikerült menteni. Kérjük, próbálja újra.",
+      keywords: "egyszerű bővített funkciók szint területek",
+    },
     // 0.61 — SwipeSetting (keksdose's Settings → Interaction). Not reviewed by a native
     // speaker yet.
     swipeSetting: {

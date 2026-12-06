@@ -106,6 +106,7 @@ import type { PlanChangeLabels } from "../admin/plan-change";
 import type { AppearanceLabels } from "../components/appearance-labels";
 import type { DeviceResetLabels } from "../settings/device-reset-setting";
 import type { SwipeSettingLabels } from "../settings/swipe-setting";
+import type { FeatureLevelSettingLabels } from "../features/feature-level-setting-labels";
 import type { RowActionsLabels } from "../components/row-actions";
 import type { AppShellMoreLabels } from "../shell/app-shell";
 import type { AccountStateLabels } from "../components/account-chips";
@@ -505,6 +506,9 @@ export interface UiKitLabels {
    *  Interaction, now every app's). Its actions are named by `feedbackStatus` and
    *  `translationReview`, as the swipe panels name them. */
   swipeSetting: SwipeSettingLabels;
+  /** 0.71: `FeatureLevelSetting`, the level and the opt-in areas (keksdose's
+   *  "Funktionsumfang"). The levels' and areas' names are the app's. */
+  featureLevel: FeatureLevelSettingLabels;
   /** 0.32.0: a row's actions folded into a "⋯" menu at Large (text size §10.8). */
   rowActions: RowActionsLabels;
   /** 0.32.0: the phone bar's "More" cell and sheet (text size §10.7). */
