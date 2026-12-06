@@ -1152,6 +1152,7 @@ export function uiKitLabelsIt(numberLocale = "it-IT"): UiKitLabels {
     register: {
       firstName: "Nome",
       lastName: "Cognome",
+      lastNameOptional: "Cognome (facoltativo)", // 0.71: RegisterForm lastNameRequired={false} (keksdose).
       email: "Email",
       emailTagUse: (address) => `Usa ${address}`,
       emailTagHint:

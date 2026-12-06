@@ -1170,6 +1170,7 @@ export function germanLabels(numberLocale: string): UiKitLabels {
     register: {
       firstName: "Vorname",
       lastName: "Nachname",
+      lastNameOptional: "Nachname (optional)", // 0.71: RegisterForm lastNameRequired={false} (keksdose).
       email: "E-Mail",
       emailTagUse: (address) => `${address} verwenden`,
       emailTagHint:

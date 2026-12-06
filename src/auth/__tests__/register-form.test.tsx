@@ -241,6 +241,17 @@ describe("RegisterForm — slots and language", () => {
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ locale: "fr" }));
   });
 
+  it("languageField={null} draws no language field at all; the submitted locale is the prop's", async () => {
+    // keksdose's sign-up has its language switch in the page's header (0.71 round).
+    const { user, onSubmit } = setup({ locale: "de-CH", languageField: null });
+    expect(screen.queryByLabelText("Language")).not.toBeInTheDocument();
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    await fillIn(user);
+    await user.click(termsBox());
+    await user.click(submitButton());
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ locale: "de-CH" }));
+  });
+
   it("0.58: hands the operator to the terms box, whose minAge it then says", () => {
     const operator = {
       name: "Example Operator",
@@ -312,5 +323,56 @@ describe("RegisterForm — refusals", () => {
       { labels: { rateLimited: (seconds) => `Slow down: ${seconds} s.` } },
     );
     expect(await screen.findByRole("alert")).toHaveTextContent("Slow down: 120 s.");
+  });
+});
+
+describe("RegisterForm — 0.71: confirmPassword and lastNameRequired (keksdose)", () => {
+  it("confirmPassword={false}: no second field, and one valid password is enough", async () => {
+    const { user, onSubmit } = setup({ confirmPassword: false });
+    expect(screen.queryByLabelText("Repeat password")).not.toBeInTheDocument();
+    await fill(user, screen.getByLabelText("First name"), "Ada");
+    await fill(user, screen.getByLabelText("Last name"), "Example");
+    await fill(user, screen.getByLabelText("Email"), "ada@example.com");
+    await fill(user, screen.getByLabelText("Password"), "short");
+    await user.click(termsBox());
+    expect(submitButton()).toBeDisabled();
+    await user.clear(screen.getByLabelText("Password"));
+    await fill(user, screen.getByLabelText("Password"), "a good password");
+    expect(submitButton()).toBeEnabled();
+    await user.click(submitButton());
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ password: "a good password" }));
+  });
+
+  it('lastNameRequired={false}: labelled optional, not required, and an empty one is sent as ""', async () => {
+    const { user, onSubmit } = setup({ lastNameRequired: false });
+    expect(screen.queryByLabelText("Last name")).not.toBeInTheDocument();
+    const last = screen.getByLabelText("Last name (optional)");
+    expect(last).not.toBeRequired();
+    expect(last).toHaveAttribute("maxlength", "120");
+    await fill(user, screen.getByLabelText("First name"), "Ada");
+    await fill(user, last, "   ");
+    await fill(user, screen.getByLabelText("Email"), "ada@example.com");
+    await fill(user, screen.getByLabelText("Password"), "a good password");
+    await fill(user, screen.getByLabelText("Repeat password"), "a good password");
+    await user.click(termsBox());
+    expect(submitButton()).toBeEnabled();
+    await user.click(submitButton());
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ firstName: "Ada", lastName: "" }));
+  });
+
+  it("the first name stays required with an optional last name", async () => {
+    const { user } = setup({ lastNameRequired: false, confirmPassword: false });
+    await fill(user, screen.getByLabelText("Last name (optional)"), "Example");
+    await fill(user, screen.getByLabelText("Email"), "ada@example.com");
+    await fill(user, screen.getByLabelText("Password"), "a good password");
+    await user.click(termsBox());
+    expect(submitButton()).toBeDisabled();
+    expect(screen.getByLabelText("First name")).toBeRequired();
+  });
+
+  it("the defaults are unchanged: both password fields and a required last name", () => {
+    setup();
+    expect(screen.getByLabelText("Repeat password")).toBeInTheDocument();
+    expect(screen.getByLabelText("Last name")).toBeRequired();
   });
 });

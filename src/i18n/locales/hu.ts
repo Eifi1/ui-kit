@@ -1145,6 +1145,7 @@ export function uiKitLabelsHu(numberLocale = "hu-HU"): UiKitLabels {
     register: {
       firstName: "Keresztnév",
       lastName: "Vezetéknév",
+      lastNameOptional: "Vezetéknév (nem kötelező)", // 0.71: RegisterForm lastNameRequired={false} (keksdose).
       email: "E-mail",
       // The address before a noun, uninflected, as `${name} törlése` in `passkeys`.
       emailTagUse: (address) => `${address} használata`,

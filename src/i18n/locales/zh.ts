@@ -1110,6 +1110,7 @@ export function uiKitLabelsZh(numberLocale = "zh-CN"): UiKitLabels {
     register: {
       firstName: "名字",
       lastName: "姓氏",
+      lastNameOptional: "姓氏（可选）", // 0.71: RegisterForm lastNameRequired={false} (keksdose).
       email: "电子邮箱",
       emailTagUse: (address) => `使用 ${address}`,
       emailTagHint:

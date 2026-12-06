@@ -25,7 +25,7 @@ import { DEFAULT_REGISTER_LABELS } from "./register-form-labels";
 export interface RegisterValues {
   /** Trimmed, 1–120 characters. */
   firstName: string;
-  /** Trimmed, 1–120 characters. */
+  /** Trimmed, 1–120 characters; with `lastNameRequired={false}` it may be `""` (0.71). */
   lastName: string;
   /** Trimmed. Lower-casing is the server's (§3.1); a tag is never stripped (§4.5). */
   email: string;
@@ -43,6 +43,9 @@ export interface RegisterValues {
 export interface RegisterLabels {
   firstName: string;
   lastName: string;
+  /** 0.71: the last name's label with `lastNameRequired={false}` — "Last name
+   *  (optional)". OPTIONAL, as every key added to a shipped interface. */
+  lastNameOptional?: string;
   email: string;
   /** The address-tag button (§4.5), given the exact address it would use — and, with an
    *  invitation, the button back to the invited address. */
@@ -148,6 +151,20 @@ export interface RegisterFormProps extends Omit<ComponentPropsWithRef<"div">, "o
   /** Whether the app fields are filled in as required — kastlan's Company without an
    *  invitation. The submit waits for it. Default `true`. */
   appFieldsComplete?: boolean;
+  /**
+   * 0.71 (keksdose): `false` leaves "Confirm password" out; the password field's reveal
+   * toggle is the check. Default `true`. Weigh it: a password mistyped at sign-up is
+   * found at the next sign-in and costs a reset mail — and, under an app's end-to-end
+   * encryption, what was stored under the old one.
+   */
+  confirmPassword?: boolean;
+  /**
+   * 0.71 (keksdose): `false` makes the last name optional — labelled "Last name
+   * (optional)", submitted as `""` when left empty. Default `true`. Pair it with
+   * server-kit 0.36's `AuthDeps(last_name_required=False)`, which accepts the empty name
+   * and keeps `name_incomplete` from asking for it after every sign-in.
+   */
+  lastNameRequired?: boolean;
   /** The terms checkbox's links. Default `/terms` and `/privacy`. */
   termsHref?: string;
   privacyHref?: string;
@@ -188,8 +205,9 @@ type Busy = "sending" | "done" | null;
  * app's, as are the role and the associations, which never come from the form (§4.3).
  *
  * **The submit waits for a complete form**: both names (1–120 characters after
- * trimming), a plausible address, a password of at least 8 characters and at most 72
- * bytes, the same password again, the terms ticked, and `appFieldsComplete`. Nothing
+ * trimming; the last may be empty with `lastNameRequired={false}`), a plausible address,
+ * a password of at least 8 characters and at most 72 bytes, the same password again
+ * (unless `confirmPassword={false}`), the terms ticked, and `appFieldsComplete`. Nothing
  * else is a rule — the strength checklist is advice (keksdose #124), and the kit adds
  * none of its own (§8). So there is never a failed attempt for a missing field, and no
  * field error to show for one.
@@ -225,6 +243,8 @@ export function RegisterForm({
   appFields,
   afterFields,
   appFieldsComplete = true,
+  confirmPassword = true,
+  lastNameRequired = true,
   termsHref,
   privacyHref,
   operator,
@@ -274,9 +294,10 @@ export function RegisterForm({
   const backToInvited = invitedEmail !== undefined && email.trim() !== invitedEmail.trim() ? invitedEmail.trim() : null;
   const canSubmit =
     personNameOk(firstName) &&
-    personNameOk(lastName) &&
+    (lastNameRequired ? personNameOk(lastName) : lastName.trim().length <= PERSON_NAME_MAX_LENGTH) &&
     emailParts(email) !== null &&
-    newPasswordProblem(password, confirm) === null &&
+    // Without the second field the password is its own confirmation.
+    newPasswordProblem(password, confirmPassword ? confirm : password) === null &&
     accepted &&
     appFieldsComplete;
 
@@ -348,12 +369,14 @@ export function RegisterForm({
           <Input
             name="family-name"
             autoComplete="family-name"
-            label={labels.lastName}
+            label={
+              lastNameRequired ? labels.lastName : (labels.lastNameOptional ?? DEFAULT_REGISTER_LABELS.lastNameOptional)
+            }
             value={lastName}
             onChange={(e) => setLastName(e.target.value)}
             maxLength={PERSON_NAME_MAX_LENGTH}
             readOnly={working}
-            required
+            required={lastNameRequired}
           />
         </div>
 
@@ -415,6 +438,7 @@ export function RegisterForm({
           onPasswordChange={setPassword}
           onConfirmChange={setConfirm}
           busy={working}
+          confirmField={confirmPassword}
           text={{ password: labels.password, confirm: labels.confirmPassword, mismatch: labels.passwordMismatch }}
         />
 
