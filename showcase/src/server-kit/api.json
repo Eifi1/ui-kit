@@ -1,12 +1,12 @@
 {
   "format": "eifi1-server-kit-api",
   "version": 1,
-  "kit_version": "0.34.0",
+  "kit_version": "0.35.1",
   "modules": [
     {
       "name": "eifi1_server_kit.auth",
       "summary": "Sign-in, sign-up and the account, as code (``docs/auth-harmonization.md`` §8 in ``Eifi1/ui-kit``).",
-      "doc": "Sign-in, sign-up and the account, as code (``docs/auth-harmonization.md`` §8 in ``Eifi1/ui-kit``).\n\nLayer 1, like the rest of the kit: pure functions, Pydantic models and small classes —\nno database, no app ``User``, no routes, and no JWT signing (each app keeps its JWT\nlibrary; :mod:`~eifi1_server_kit.auth.tokens` builds and checks the claims). keksdose is\nthe reference, cited ``file`` per rule.\n\n* :mod:`~eifi1_server_kit.auth.accounts` — the address and its tag, invitations, the\n  registration gate, names, erasure identifiers;\n* :mod:`~eifi1_server_kit.auth.tokens` — one-time tokens (reset, verification,\n  invitation, email change), the session's claims, and what a refresh answers;\n* :mod:`~eifi1_server_kit.auth.limits` — :class:`AuthLimiters`, with the per-address\n  delay that never locks out;\n* :mod:`~eifi1_server_kit.auth.passwords` — :func:`absent_account_check`, the dummy hash an\n  address with no account is checked against, so it costs what one with an account costs;\n* :mod:`~eifi1_server_kit.auth.totp` — the second factor's code: the time step it matches\n  (:func:`totp_matched_step`), the replay rule, a step accepted once\n  (:func:`totp_step_accepted`), and one 2FA challenge for one sign-in\n  (:func:`two_factor_challenge_claims`, :func:`two_factor_challenge_is_spent`); since 0.32 a\n  new secret (:func:`new_totp_secret`), its ``otpauth://`` URI (:func:`totp_uri`) and the code\n  an authenticator shows (:func:`totp_code`, for tests);\n* :mod:`~eifi1_server_kit.auth.sessions` — a session's life on the server (0.27):\n  :class:`SessionPolicy`, a shared computer's short session (:func:`session_expired`,\n  :func:`refresh_lifetime`, :func:`access_lifetime`, :func:`session_expires_at`);\n* :mod:`~eifi1_server_kit.auth.schemas` — the wire shapes, with the account's text size\n  and contrast (``docs/text-size-harmonization.md`` §6);\n* :mod:`~eifi1_server_kit.auth.errors` — :class:`AuthError` and its codes;\n* :mod:`~eifi1_server_kit.auth.events` — :class:`AuthEvent`, the flows whose decisions the\n  account service tells ``AuthHooks.observe`` (0.32), so an app counts its sign-in funnel.",
+      "doc": "Sign-in, sign-up and the account, as code (``docs/auth-harmonization.md`` §8 in ``Eifi1/ui-kit``).\n\nLayer 1, like the rest of the kit: pure functions, Pydantic models and small classes —\nno database, no app ``User``, no routes, and no JWT signing (each app keeps its JWT\nlibrary; :mod:`~eifi1_server_kit.auth.tokens` builds and checks the claims). keksdose is\nthe reference, cited ``file`` per rule.\n\n* :mod:`~eifi1_server_kit.auth.accounts` — the address and its tag, invitations, the\n  registration gate, names, erasure identifiers;\n* :mod:`~eifi1_server_kit.auth.tokens` — one-time tokens (reset, verification,\n  invitation, email change), the session's claims, and what a refresh answers;\n* :mod:`~eifi1_server_kit.auth.limits` — :class:`AuthLimiters`, with the per-address\n  delay that never locks out;\n* :mod:`~eifi1_server_kit.auth.passwords` — :func:`absent_account_check`, the dummy hash an\n  address with no account is checked against, so it costs what one with an account costs;\n* :mod:`~eifi1_server_kit.auth.totp` — the second factor's code: the time step it matches\n  (:func:`totp_matched_step`), the replay rule, a step accepted once\n  (:func:`totp_step_accepted`), and one 2FA challenge for one sign-in\n  (:func:`two_factor_challenge_claims`, :func:`two_factor_challenge_is_spent`); since 0.32 a\n  new secret (:func:`new_totp_secret`), its ``otpauth://`` URI (:func:`totp_uri`) and the code\n  an authenticator shows (:func:`totp_code`, for tests);\n* :mod:`~eifi1_server_kit.auth.sessions` — a session's life on the server (0.27):\n  :class:`SessionPolicy`, a shared computer's short session (:func:`session_expired`,\n  :func:`refresh_lifetime`, :func:`access_lifetime`, :func:`session_expires_at`);\n* :mod:`~eifi1_server_kit.auth.schemas` — the wire shapes, with the account's text size\n  and contrast (``docs/text-size-harmonization.md`` §6), and (0.36, keksdose's) its feature\n  level and areas and the ``last_name_required`` knob, for an app where one name is enough;\n* :mod:`~eifi1_server_kit.auth.errors` — :class:`AuthError` and its codes;\n* :mod:`~eifi1_server_kit.auth.events` — :class:`AuthEvent`, the flows whose decisions the\n  account service tells ``AuthHooks.observe`` (0.32), so an app counts its sign-in funnel.",
       "contract": {
         "doc": "docs/auth-harmonization.md",
         "section": "§8",
@@ -263,8 +263,8 @@
         {
           "name": "PROFILE_NOT_NULLABLE",
           "kind": "constant",
-          "signature": "PROFILE_NOT_NULLABLE: tuple[str, ...] = (\n    \"first_name\",\n    \"last_name\",\n    \"locale\",\n    \"text_size\",\n    \"contrast\",\n    \"device_timezone\",\n)",
-          "doc": "The fields of :class:`ProfileUpdate` that a PATCH may leave out but never null. The\ntext size and the contrast are among them (text-size §10.6): their ``null`` means only\n\"never chosen\", which a person cannot choose — \"System\" is a value of its own."
+          "signature": "PROFILE_NOT_NULLABLE: tuple[str, ...] = (\n    \"first_name\",\n    \"last_name\",\n    \"locale\",\n    \"text_size\",\n    \"contrast\",\n    \"device_timezone\",\n    \"feature_level\",\n    \"feature_areas\",\n)",
+          "doc": "The fields of :class:`ProfileUpdate` that a PATCH may leave out but never null. The\ntext size and the contrast are among them (text-size §10.6): their ``null`` means only\n\"never chosen\", which a person cannot choose — \"System\" is a value of its own. So are the\nfeature level and areas (0.36): ``[]`` is \"no area\", and \"never chosen\" is no choice."
         },
         {
           "name": "PROFILE_ZONE_FIELDS",
@@ -1236,7 +1236,7 @@
           "name": "ProfileUpdate",
           "kind": "model",
           "signature": "class ProfileUpdate(BaseModel)",
-          "doc": "``PATCH /auth/me {first_name?, last_name?, locale?, text_size?, contrast?,\ndevice_timezone?}`` (§6.1;\nKurvenschmiede ``ProfileUpdate``; ``docs/text-size-harmonization.md`` §6, §10.6).\n\nEvery field optional, so the language picker writes the locale alone, and the text-size\nand contrast cards write theirs alone (a pick writes the device and the account). Unknown fields\nare refused (``extra=\"forbid\"``): the obvious next field somebody sends is ``role``\nor ``email``, and a schema that silently ignored it would read as having accepted it.\nAn explicit ``null`` is refused too — a name cannot be cleared, and\n``model_dump(exclude_unset=True)`` would otherwise carry it onto a NOT NULL column.\nWrite it with :func:`~eifi1_server_kit.settings.apply_patch` and\n:data:`PROFILE_NOT_NULLABLE` (settings §6.1).\n\n**The locale, from the app's languages** (settings §6.2): set :attr:`offered_locales`\nin a subclass — or build the class with\n:func:`~eifi1_server_kit.settings.profile_update_model` — and the locale goes through\n:func:`~eifi1_server_kit.settings.canonical_locale`: ``de_ch`` is stored as ``de-CH``,\n``de`` as the offered German, and a language the app doesn't offer is a 422. Unset,\nonly the tag's shape is checked, as before.\n\n**The zone** (notifications §10.3, 0.16; amended 2026-10-20, Marcel: automatic only):\n``device_timezone``, the device's report (never ``null``), an IANA name ``zoneinfo``\nknows; one it doesn't know (a browser's tzdata newer than the server's), or any value\nthat isn't a name, is **dropped** — left unset, never written — as\n:class:`RegisterRequest` drops it (0.17.0; ``null`` stays a 422). There is no pick: a ``timezone`` field — only a stale ≤0.45 bundle's\npicker still sends one — is **a 422 from 0.18** as any unknown field is (ignored in 0.16\nand 0.17). A demo's zone is ignored, as\nits locale and appearance are in Kurvenschmiede::\n\n    apply_patch(user, body, not_nullable=PROFILE_NOT_NULLABLE, skip=PROFILE_ZONE_FIELDS)\n    apply_zone_update(user, body, is_demo=user.is_demo)",
+          "doc": "``PATCH /auth/me {first_name?, last_name?, locale?, text_size?, contrast?,\ndevice_timezone?, feature_level?, feature_areas?}`` (§6.1;\nKurvenschmiede ``ProfileUpdate``; ``docs/text-size-harmonization.md`` §6, §10.6).\n\nEvery field optional, so the language picker writes the locale alone, and the text-size\nand contrast cards write theirs alone (a pick writes the device and the account). Unknown fields\nare refused (``extra=\"forbid\"``): the obvious next field somebody sends is ``role``\nor ``email``, and a schema that silently ignored it would read as having accepted it.\nAn explicit ``null`` is refused too — a name cannot be cleared, and\n``model_dump(exclude_unset=True)`` would otherwise carry it onto a NOT NULL column.\nWrite it with :func:`~eifi1_server_kit.settings.apply_patch` and\n:data:`PROFILE_NOT_NULLABLE` (settings §6.1).\n\n**The locale, from the app's languages** (settings §6.2): set :attr:`offered_locales`\nin a subclass — or build the class with\n:func:`~eifi1_server_kit.settings.profile_update_model` — and the locale goes through\n:func:`~eifi1_server_kit.settings.canonical_locale`: ``de_ch`` is stored as ``de-CH``,\n``de`` as the offered German, and a language the app doesn't offer is a 422. Unset,\nonly the tag's shape is checked, as before.\n\n**The zone** (notifications §10.3, 0.16; amended 2026-10-20, Marcel: automatic only):\n``device_timezone``, the device's report (never ``null``), an IANA name ``zoneinfo``\nknows; one it doesn't know (a browser's tzdata newer than the server's), or any value\nthat isn't a name, is **dropped** — left unset, never written — as\n:class:`RegisterRequest` drops it (0.17.0; ``null`` stays a 422). There is no pick: a ``timezone`` field — only a stale ≤0.45 bundle's\npicker still sends one — is **a 422 from 0.18** as any unknown field is (ignored in 0.16\nand 0.17). A demo's zone is ignored, as\nits locale and appearance are in Kurvenschmiede::\n\n    apply_patch(user, body, not_nullable=PROFILE_NOT_NULLABLE, skip=PROFILE_ZONE_FIELDS)\n    apply_zone_update(user, body, is_demo=user.is_demo)\n\n**One name may be enough** (0.36, keksdose): with ``last_name_required = False``\n(``AuthDeps.last_name_required``) ``last_name`` may be ``\"\"``, which clears it; left\n``True``, ``\"\"`` is 0.35's ``string_too_short``.\n\n**The feature level and areas** (0.36, keksdose's Simple / Enhanced and its opt-in areas):\nthe vocabulary is the app's, set as :attr:`feature_levels` and :attr:`feature_area_ids`\n(``AuthDeps.feature_levels`` and ``feature_areas`` set them on the router's body).\n``feature_level`` is one of the levels, ``feature_areas`` a list of the areas, each once,\nstored in the app's order (``[]`` opts out of every area); anything else is a 422, as is\n``null``. While a knob is ``None`` the app keeps no such column: sending the field at all\nis a 422, and the JSON schema leaves it out, as 0.35's did.",
           "fields": [
             {
               "name": "first_name",
@@ -1246,9 +1246,9 @@
             },
             {
               "name": "last_name",
-              "type": "PersonName | None",
+              "type": "_LastName | None",
               "default": "None",
-              "doc": ""
+              "doc": "``\"\"`` clears it where ``last_name_required`` is ``False``."
             },
             {
               "name": "locale",
@@ -1275,10 +1275,40 @@
               "doc": "The device's zone, reported at app start when it differs from the stored one; a\nreport, so ``null`` is refused, and one this server doesn't know is dropped (left\nunset, 0.17.0). Write it with :func:`apply_zone_update`, which ignores a demo's."
             },
             {
+              "name": "feature_level",
+              "type": "str | None",
+              "default": "None",
+              "doc": "One of :attr:`feature_levels`; left out keeps the account's, ``null`` is refused."
+            },
+            {
+              "name": "feature_areas",
+              "type": "list[str] | None",
+              "default": "None",
+              "doc": "Some of :attr:`feature_area_ids`, each once; left out keeps the account's, ``null`` is\nrefused."
+            },
+            {
               "name": "offered_locales",
               "type": "ClassVar[Sequence[str] | None]",
               "default": "None",
               "doc": "The app's languages in its menu's order (``(\"de-CH\", \"en\", \"fr\", \"it\")``); ``None``\nchecks the tag's shape only (:data:`LOCALE_PATTERN`)."
+            },
+            {
+              "name": "last_name_required",
+              "type": "ClassVar[bool]",
+              "default": "True",
+              "doc": "Whether a person must give a last name (0.36, :class:`RegisterRequest`'s knob)."
+            },
+            {
+              "name": "feature_levels",
+              "type": "ClassVar[Sequence[str] | None]",
+              "default": "None",
+              "doc": "The app's feature levels (0.36, keksdose's ``(\"simple\", \"enhanced\")``); ``None``: the\napp has none, and ``feature_level`` is refused."
+            },
+            {
+              "name": "feature_area_ids",
+              "type": "ClassVar[Sequence[str] | None]",
+              "default": "None",
+              "doc": "The app's opt-in areas (0.36, keksdose's ``(\"shopping\", \"assets\", \"tax\")``), in its\norder; ``None``: the app has none, and ``feature_areas`` is refused."
             }
           ]
         },
@@ -1300,7 +1330,7 @@
           "name": "RegisterRequest",
           "kind": "model",
           "signature": "class RegisterRequest(SharedDeviceChoice)",
-          "doc": "``POST /auth/register`` (§4.2; keksdose ``UserCreate``).\n\n``{email, password, first_name, last_name, locale, invite_token?}`` plus the app's\nfields in its subclass (kastlan's company, keksdose's currency). Unknown fields are\nrefused: a role or a company id sent by a client is a 422, not silently dropped —\nthey come from the invitation or the app's default, never from the form (§4.3).\n``shared_device`` (0.27, :class:`SharedDeviceChoice`): a new account made on a computer\nmarked as shared gets the same short session as a sign-in there.",
+          "doc": "``POST /auth/register`` (§4.2; keksdose ``UserCreate``).\n\n``{email, password, first_name, last_name, locale, invite_token?}`` plus the app's\nfields in its subclass (kastlan's company, keksdose's currency). Unknown fields are\nrefused: a role or a company id sent by a client is a 422, not silently dropped —\nthey come from the invitation or the app's default, never from the form (§4.3).\n``shared_device`` (0.27, :class:`SharedDeviceChoice`): a new account made on a computer\nmarked as shared gets the same short session as a sign-in there.\n\n**One name may be enough** (0.36, keksdose): with ``last_name_required = False`` (set by\n``AuthDeps.last_name_required``) ``last_name`` may be ``\"\"`` — still sent, as the kit's\nform sends it, still trimmed and at most 120 characters. Left ``True``, an empty one is\n0.35's ``string_too_short``.",
           "fields": [
             {
               "name": "shared_device",
@@ -1328,9 +1358,9 @@
             },
             {
               "name": "last_name",
-              "type": "PersonName",
+              "type": "_LastName",
               "default": null,
-              "doc": ""
+              "doc": "Required as a key; ``\"\"`` only where ``last_name_required`` is ``False``."
             },
             {
               "name": "locale",
@@ -1355,6 +1385,12 @@
               "type": "ClassVar[Sequence[str] | None]",
               "default": "None",
               "doc": "The app's languages (0.30, ``AuthDeps.offered_locales`` sets it on the router's body);\n``None`` checks the tag's shape only, as before. :class:`ProfileUpdate`'s knob."
+            },
+            {
+              "name": "last_name_required",
+              "type": "ClassVar[bool]",
+              "default": "True",
+              "doc": "Whether a person must give a last name (0.36, ``AuthDeps.last_name_required`` sets it\non the router's body). ``False``: ``\"\"`` is one name, given on purpose."
             }
           ]
         },
@@ -1766,7 +1802,7 @@
               "name": "last_name",
               "type": "str",
               "default": null,
-              "doc": "May be ``\"\"`` on a migrated account until the name is completed (§3.3)."
+              "doc": "May be ``\"\"`` on a migrated account until the name is completed (§3.3), and for good\nwhere the app lets a person give one name (``last_name_required``, 0.36)."
             },
             {
               "name": "locale",
@@ -1827,6 +1863,24 @@
               "type": "str | None",
               "default": "None",
               "doc": "The zone the device last used reported (notifications §10.3, 0.16), an IANA name;\nthe client reports its own when it differs. It IS the account's zone — automatic\nonly (amended 2026-10-20), ``None`` = the app's (``effective_zone``)."
+            },
+            {
+              "name": "feature_level",
+              "type": "str | None",
+              "default": "None",
+              "doc": "The account's feature level (0.36, keksdose's ``simple`` or ``enhanced``): the app's\nword, the kit's only the mechanism. ``None`` = never chosen, so the client uses the\napp's default for a new account, as with ``text_size``. The app's column\n(:class:`~eifi1_server_kit.auth.sql.FeatureColumns`), read through ``from_attributes``;\nan app without it answers ``None``."
+            },
+            {
+              "name": "feature_areas",
+              "type": "list[str] | None",
+              "default": "None",
+              "doc": "The areas the account opted into (0.36, keksdose's ``shopping``, ``assets``, ``tax``), in\nthe app's order; ``[]`` is none, ``None`` never chosen. Read as ``feature_level`` is."
+            },
+            {
+              "name": "last_name_required",
+              "type": "ClassVar[bool]",
+              "default": "True",
+              "doc": "Whether an empty last name makes the name incomplete (0.36): ``False`` for an app that\nlets a person give one name, whose ``name_incomplete`` then asks for a first name only.\nSet in the app's subclass as ``AuthDeps.last_name_required`` says; the routers check\n``me_model`` and the roster's row against it when built."
             }
           ],
           "methods": [
@@ -1865,7 +1919,7 @@
               "name": "last_name",
               "type": "str",
               "default": null,
-              "doc": "May be ``\"\"`` on a migrated account until the name is completed (§3.3)."
+              "doc": "May be ``\"\"`` on a migrated account until the name is completed (§3.3), and for good\nwhere the app lets a person give one name (``last_name_required``, 0.36)."
             },
             {
               "name": "locale",
@@ -1926,6 +1980,24 @@
               "type": "str | None",
               "default": "None",
               "doc": "The zone the device last used reported (notifications §10.3, 0.16), an IANA name;\nthe client reports its own when it differs. It IS the account's zone — automatic\nonly (amended 2026-10-20), ``None`` = the app's (``effective_zone``)."
+            },
+            {
+              "name": "feature_level",
+              "type": "str | None",
+              "default": "None",
+              "doc": "The account's feature level (0.36, keksdose's ``simple`` or ``enhanced``): the app's\nword, the kit's only the mechanism. ``None`` = never chosen, so the client uses the\napp's default for a new account, as with ``text_size``. The app's column\n(:class:`~eifi1_server_kit.auth.sql.FeatureColumns`), read through ``from_attributes``;\nan app without it answers ``None``."
+            },
+            {
+              "name": "feature_areas",
+              "type": "list[str] | None",
+              "default": "None",
+              "doc": "The areas the account opted into (0.36, keksdose's ``shopping``, ``assets``, ``tax``), in\nthe app's order; ``[]`` is none, ``None`` never chosen. Read as ``feature_level`` is."
+            },
+            {
+              "name": "last_name_required",
+              "type": "ClassVar[bool]",
+              "default": "True",
+              "doc": "Whether an empty last name makes the name incomplete (0.36): ``False`` for an app that\nlets a person give one name, whose ``name_incomplete`` then asks for a first name only.\nSet in the app's subclass as ``AuthDeps.last_name_required`` says; the routers check\n``me_model`` and the roster's row against it when built."
             }
           ],
           "methods": [
@@ -1937,7 +2009,7 @@
             {
               "name": "name_incomplete",
               "signature": "@computed_field @property name_incomplete -> bool",
-              "doc": "Either part empty — the app shows ``CompleteNameDialog`` after sign-in (§3.3)."
+              "doc": "Either part empty — the app shows ``CompleteNameDialog`` after sign-in (§3.3); only\nthe first where the app lets a person give one name (``last_name_required``, 0.36)."
             }
           ]
         },
@@ -2017,13 +2089,13 @@
           "name": "erasure_identifiers",
           "kind": "function",
           "signature": "erasure_identifiers(email: str | None, first: str | None, last: str | None, old_display_name: str | None = None, extra: Iterable[str] = ()) -> list[str]",
-          "doc": "A person's own strings, for :func:`eifi1_server_kit.feedback.anonymise_feedback`'s\n``identifiers`` (§8, §10.6).\n\nThe email, the old ``display_name`` (what a stamp written before the switch holds),\nand the full name in every order :func:`full_name` writes it — \"First Last\",\n\"Last First\", and zh's \"LastFirst\" — because the feedback stamp is frozen in its\nAUTHOR's language. **Never a bare first or last name**: redacting \"Mai\" or \"Bank\"\non its own would shred a report that mentions the month or the bank. With a part\nmissing, the full-name forms are left out; the old display name covers a migrated\naccount.\n\nDe-duplicated case-insensitively and ordered LONGEST FIRST, because\n:func:`~eifi1_server_kit.feedback.scrub_text` replaces needles one after another: an\nold display name \"Ada Lovelace\" replaced before \"Ada Lovelace-Byron\" would leave\n\"[erased]-Byron\" behind.\n\n``extra`` (0.32): the app's own strings for the person (keksdose's whole name from\nbefore its first/last split), under the same rules; never a bare first or last name\nthere either."
+          "doc": "A person's own strings, for :func:`eifi1_server_kit.feedback.anonymise_feedback`'s\n``identifiers`` (§8, §10.6).\n\nThe email, the old ``display_name`` (what a stamp written before the switch holds),\nand the full name in every order :func:`full_name` writes it — \"First Last\",\n\"Last First\", and zh's \"LastFirst\" — because the feedback stamp is frozen in its\nAUTHOR's language. **Never a bare first or last name**: redacting \"Mai\" or \"Bank\"\non its own would shred a report that mentions the month or the bank. With a part\nmissing, the full-name forms are left out; the old display name covers a migrated\naccount. A person who gave one name (0.36, ``last_name_required=False``) has no full-name\nform either: that one name is a bare first name, and the rule leaves it.\n\nDe-duplicated case-insensitively and ordered LONGEST FIRST, because\n:func:`~eifi1_server_kit.feedback.scrub_text` replaces needles one after another: an\nold display name \"Ada Lovelace\" replaced before \"Ada Lovelace-Byron\" would leave\n\"[erased]-Byron\" behind.\n\n``extra`` (0.32): the app's own strings for the person (keksdose's whole name from\nbefore its first/last split), under the same rules; never a bare first or last name\nthere either."
         },
         {
           "name": "first_name_of",
           "kind": "function",
-          "signature": "first_name_of(first: str | None, last: str | None) -> str | None",
-          "doc": "The name other people see (feedback §9.5): ``first`` trimmed when ``last`` is not\nblank, otherwise ``None``.\n\n**No first-word guessing**: \"王小明\", \"Dr. Anna Muster\" and \"Muster, Anna\" all break it.\nAn account whose old display name moved whole into ``first_name`` (keksdose 0114,\nKurvenschmiede) is :func:`name_incomplete` and shows no name until it completes it;\n``None`` is drawn as \"A user\", the same as an erased author."
+          "signature": "first_name_of(first: str | None, last: str | None, *, last_name_required: bool = True) -> str | None",
+          "doc": "The name other people see (feedback §9.5): ``first`` trimmed when ``last`` is not\nblank, otherwise ``None``.\n\n**No first-word guessing**: \"王小明\", \"Dr. Anna Muster\" and \"Muster, Anna\" all break it.\nAn account whose old display name moved whole into ``first_name`` (keksdose 0114,\nKurvenschmiede) is :func:`name_incomplete` and shows no name until it completes it;\n``None`` is drawn as \"A user\", the same as an erased author. That is why a blank last\nname hides the first: it is the only mark such an account carries.\n\n``last_name_required=False`` (0.36): the app lets a person give one name, so a blank last\nname is a choice and the trimmed first name is shown; ``None`` only for a blank first\nname. The mark is gone with it: the kit can no longer tell one given name from a whole old\ndisplay name, and an app whose own migration moved display names into ``first_name``\n(keksdose 0114) shows each one still unsettled, whole, to others. Such an app keeps the\nfeedback's knob (``FeedbackDeps.last_name_required``, its own and ``True`` by default)\nuntil its migration has settled those accounts — completed, split by hand, or the old\nname cleared — or its ``PeopleLookup`` answers no first name for one still unsettled.\nAn app that never moved a display name has no such account to fear."
         },
         {
           "name": "full_name",
@@ -2064,8 +2136,8 @@
         {
           "name": "name_incomplete",
           "kind": "function",
-          "signature": "name_incomplete(first: str | None, last: str | None, *, is_demo: bool = False) -> bool",
-          "doc": "``/auth/me``'s ``name_incomplete`` (§3.3): either part empty after trimming.\n\nA demo session never counts as incomplete (keksdose's anonymous demo has nobody to\nask), so ``is_demo=True`` is always ``False``."
+          "signature": "name_incomplete(first: str | None, last: str | None, *, is_demo: bool = False, last_name_required: bool = True) -> bool",
+          "doc": "``/auth/me``'s ``name_incomplete`` (§3.3): either part empty after trimming.\n\nA demo session never counts as incomplete (keksdose's anonymous demo has nobody to\nask), so ``is_demo=True`` is always ``False``.\n\n``last_name_required=False`` (0.36, keksdose's Simple/Enhanced round): the app lets a\nperson give one name, so only an empty first name is incomplete, and the kit's name\nprompt no longer comes back after every sign-in for somebody who gave one name on\npurpose. The app's choice, ``AuthDeps.last_name_required``; the schemas read it from\ntheir ``last_name_required`` knob."
         },
         {
           "name": "new_backup_codes",
@@ -2203,14 +2275,14 @@
         {
           "name": "ACCOUNT_FIELDS",
           "kind": "constant",
-          "signature": "ACCOUNT_FIELDS: frozenset[str] = frozenset(\n    {\n        \"email\",\n        \"password_hash\",\n        \"first_name\",\n        \"last_name\",\n        \"locale\",\n        \"role\",\n        \"is_active\",\n        \"email_verified_at\",\n        \"last_login_at\",\n        \"password_change_required_at\",\n        \"deletion_requested_at\",\n        \"deletion_scheduled_at\",\n        \"text_size\",\n        \"contrast\",\n        \"device_timezone\",\n        \"translation_review_locales\",\n        \"translation_review_areas\",\n        \"sessions_invalid_before\",\n    }\n)",
+          "signature": "ACCOUNT_FIELDS: frozenset[str] = frozenset(\n    {\n        \"email\",\n        \"password_hash\",\n        \"first_name\",\n        \"last_name\",\n        \"locale\",\n        \"role\",\n        \"is_active\",\n        \"email_verified_at\",\n        \"last_login_at\",\n        \"password_change_required_at\",\n        \"deletion_requested_at\",\n        \"deletion_scheduled_at\",\n        \"text_size\",\n        \"contrast\",\n        \"device_timezone\",\n        \"translation_review_locales\",\n        \"translation_review_areas\",\n        \"sessions_invalid_before\",\n        \"feature_level\",\n        \"feature_areas\",\n    }\n)",
           "doc": "The members :meth:`UserStore.apply` may change, as named on :class:`AccountRow`."
         },
         {
           "name": "OPTIONAL_ACCOUNT_FIELDS",
           "kind": "constant",
-          "signature": "OPTIONAL_ACCOUNT_FIELDS: Mapping[str, object] = {\"is_demo\": False, \"sessions_invalid_before\": None}",
-          "doc": "The members an app may leave out, with what the kit reads instead."
+          "signature": "OPTIONAL_ACCOUNT_FIELDS: Mapping[str, object] = {\n    \"is_demo\": False,\n    \"sessions_invalid_before\": None,\n    \"feature_level\": None,\n    \"feature_areas\": None,\n}",
+          "doc": "The members an app may leave out, with what the kit reads instead. ``is_demo`` is never\nwritten through the port; ``sessions_invalid_before`` is ignored by a store whose rows lack\nit; the feature level and areas (0.36) are written only where the app offers them."
         },
         {
           "name": "UNCHANGED",
@@ -2222,7 +2294,7 @@
           "name": "AccountRow",
           "kind": "protocol",
           "signature": "class AccountRow(Protocol)",
-          "doc": "An account as the kit reads it (§12.3): read-only members; every write goes through\n:meth:`UserStore.apply`.\n\nTwo members are optional and read with a default, so an app without them leaves them\nout (:data:`OPTIONAL_ACCOUNT_FIELDS`): ``is_demo`` (False: Staunlabor has no demo) and\n``sessions_invalid_before`` (None: the ``iat`` cut-off keksdose and Kurvenschmiede keep\nuntil every token carries a ``sid``; a new app ends sessions through the rows only).",
+          "doc": "An account as the kit reads it (§12.3): read-only members; every write goes through\n:meth:`UserStore.apply`.\n\nSome members are optional and read with a default, so an app without them leaves them\nout (:data:`OPTIONAL_ACCOUNT_FIELDS`): ``is_demo`` (False: Staunlabor has no demo),\n``sessions_invalid_before`` (None: the ``iat`` cut-off keksdose and Kurvenschmiede keep\nuntil every token carries a ``sid``; a new app ends sessions through the rows only), and\n(0.36) ``feature_level`` and ``feature_areas`` (None: never chosen; keksdose's Simple /\nEnhanced and its opt-in areas, ``auth.sql.FeatureColumns``). The kit writes the two only\nfor an app that offers them (``AuthDeps.feature_levels`` / ``feature_areas``), so a store\nwhose rows lack them never sees them.",
           "methods": [
             {
               "name": "id",
@@ -3152,7 +3224,7 @@
             {
               "name": "apply",
               "signature": "async apply(row: UserT, changes: Mapping[str, Any]) -> UserT",
-              "doc": "Assign and flush. A key outside :data:`ACCOUNT_FIELDS` raises\n:class:`ValueError`, never drops silently; an app without the ``iat`` cut-off\nignores ``sessions_invalid_before``."
+              "doc": "Assign and flush. A key outside :data:`ACCOUNT_FIELDS` raises\n:class:`ValueError`, never drops silently; an app without the ``iat`` cut-off\nignores ``sessions_invalid_before``. ``feature_level`` and ``feature_areas`` (0.36)\ncome only to a store whose rows have them; ``feature_areas`` as a list."
             },
             {
               "name": "delete",
@@ -3477,7 +3549,7 @@
             {
               "name": "update_profile",
               "signature": "async update_profile(user: UserT, body: ProfileUpdate) -> UserT",
-              "doc": "``PATCH /auth/me`` (§6.1): the fields the body sent. A demo's pick of language,\ntext size, contrast and zone stays on its device (Kurvenschmiede): only its name\nis written. An app's own profile fields are its own route."
+              "doc": "``PATCH /auth/me`` (§6.1): the fields the body sent. A demo's pick of language,\ntext size, contrast and zone stays on its device (Kurvenschmiede): only its name\nis written. An app's own profile fields are its own route.\n\nThe feature level and areas (0.36, keksdose's) are written for a demo too: they are\nnot a device's pick the client keeps beside the account, but what ``/auth/me``\nanswers the app's shell from, so a demo that could not write them could never look\nat Enhanced — which is what a demo is for — and the demo account is erased at its\nend with them. The body carries them only where the app offers them\n(``ProfileUpdate.feature_levels``, ``feature_area_ids``), so a store whose rows lack\nthe columns never sees them."
             },
             {
               "name": "change_password",
@@ -3597,7 +3669,7 @@
             {
               "name": "export",
               "signature": "async export(user: UserT) -> dict[str, Any]",
-              "doc": "``GET /auth/me/export`` (user-admin §6.5): the kit's envelope, the account as the\nkit knows it — the profile, the role, the dates, the sessions as device and dates,\nthe passkeys as name and dates, never a secret — and the app's ``data``."
+              "doc": "``GET /auth/me/export`` (user-admin §6.5): the kit's envelope, the account as the\nkit knows it — the profile, the role, the dates, the sessions as device and dates,\nthe passkeys as name and dates, never a secret — and the app's ``data``. The feature\nlevel and areas (0.36) where the account has them: an app without the columns\nexports as in 0.35."
             },
             {
               "name": "begin_passkey_registration",
@@ -4193,21 +4265,21 @@
             },
             {
               "name": "me_model",
-              "type": "type[UserResponse]",
+              "type": "type[BaseModel]",
               "default": "<class 'eifi1_server_kit.auth.schemas.UserResponse'>",
-              "doc": ""
+              "doc": "The account as ``/auth/me`` and every session answer carry it: the kit's\n``UserResponse`` subclass, or a model the app writes out (0.34.1: any ``BaseModel``, as\n``token_model`` and ``challenge_model``: Kurvenschmiede's, for its frontend's mirror test).\nIts ``last_name_required`` must be ``AuthDeps.last_name_required`` (0.36), or the router\nrefuses it when built; a model the app writes out, without the knob, answers\n``name_incomplete`` its own way."
             },
             {
               "name": "token_model",
-              "type": "type[TokenResponse[Any]] | None",
+              "type": "type[BaseModel] | None",
               "default": "None",
-              "doc": "``None``: ``TokenResponse[me_model]``; an app whose ``password_changing`` answers\nextras declares them in its subclass."
+              "doc": "``None``: ``TokenResponse[me_model]``; an app whose ``password_changing`` answers\nextras declares them in its subclass. Without ``access_token``, ``refresh_token`` or\n``user``, which every session answer writes, a :class:`TypeError` when built. Its\n``user`` model's ``last_name_required`` must be ``AuthDeps.last_name_required`` (0.36),\nas ``me_model``'s must."
             },
             {
               "name": "challenge_model",
-              "type": "type[PasswordChangeChallenge]",
+              "type": "type[BaseModel]",
               "default": "<class 'eifi1_server_kit.auth.schemas.PasswordChangeChallenge'>",
-              "doc": ""
+              "doc": "The forced change's challenge: without ``challenge_token`` or the\n``requires_password_change`` a client narrows ``/auth/login``'s answer on, a\n:class:`TypeError` when built."
             },
             {
               "name": "reset_state_model",
@@ -4256,6 +4328,24 @@
               "type": "tuple[str, ...] | None",
               "default": "None",
               "doc": "The app's languages (0.30): the sign-up's, the invitation's and the profile's locale is\none of them, one refusal for the three (the field's 422, as ``ProfileUpdate`` answers\nit), ``de_ch`` stored as ``de-CH``. ``None``: the tag's shape only, as in 0.29. A body\nmodel whose own ``offered_locales`` disagrees is refused when the router is built."
+            },
+            {
+              "name": "last_name_required",
+              "type": "bool",
+              "default": "True",
+              "doc": "Whether a person must give a last name (0.36, keksdose's Simple/Enhanced round):\n``False`` lets the sign-up and the profile take ``\"\"`` — set on ``register_model`` and\n``profile_model`` as ``offered_locales`` is — and makes ``name_incomplete`` ask for a\nfirst name only: the answers about a person (``me_model``, ``token_model``'s ``user``,\n``user_admin_router``'s ``row_model``) must say the same themselves, a subclass of the\nkit's with ``last_name_required = False``, or the router refuses them when built. They\nare not derived as the bodies are: the demo's start answers the same ``me_model``, an\napp's own routes its user, and a class of the same name beside the original would rename\nboth in the OpenAPI (``…__UserResponse__1``, ``…__2``). ``True``: as in 0.35, and a\nmodel of the app's that says ``False`` is refused, so the sign-up never takes one name\nthat the prompt then asks to complete."
+            },
+            {
+              "name": "feature_levels",
+              "type": "tuple[str, ...] | None",
+              "default": "None",
+              "doc": "The app's feature levels (0.36, keksdose's ``(\"simple\", \"enhanced\")``): ``PATCH /auth/me``\ntakes ``feature_level`` as one of them, set on ``profile_model`` as ``offered_locales``\nis. ``None``: the app keeps no feature level, and the field is a 422."
+            },
+            {
+              "name": "feature_areas",
+              "type": "tuple[str, ...] | None",
+              "default": "None",
+              "doc": "The app's opt-in areas (0.36, keksdose's ``(\"shopping\", \"assets\", \"tax\")``), in its order:\n``feature_areas`` is a list of them, set on ``profile_model`` as ``feature_area_ids``.\n``None``: the app keeps no areas, and the field is a 422."
             },
             {
               "name": "mail_texts",
@@ -4347,7 +4437,7 @@
           "name": "auth_router",
           "kind": "function",
           "signature": "auth_router(deps: AuthDeps, *, prefix: str = '/auth', tags: Sequence[str] = ('auth',)) -> APIRouter",
-          "doc": "The account routes (§12.1), on ``DeferredRouter(prefix=prefix, tags=tags)``: sign-up and\nsign-in with its forced change, the refresh, the sessions, ``/me`` and its settings\n(password, address, deletion, export), the mailed links (verification, reset,\ninvitations), with ``deps.passkeys`` the passkey routes, and with ``deps.two_factor`` the\ntwo-factor routes (0.32). ``/sessions/current`` comes before ``/sessions/{session_id}``.\nRaises :class:`ValueError` for a ``passkeys`` without a ``relying_party``, a ``two_factor``\nwithout a ``secret_seal`` (or the reverse of either), and for an app mail table the kit\ncannot fill."
+          "doc": "The account routes (§12.1), on ``DeferredRouter(prefix=prefix, tags=tags)``: sign-up and\nsign-in with its forced change, the refresh, the sessions, ``/me`` and its settings\n(password, address, deletion, export), the mailed links (verification, reset,\ninvitations), with ``deps.passkeys`` the passkey routes, and with ``deps.two_factor`` the\ntwo-factor routes (0.32). ``/sessions/current`` comes before ``/sessions/{session_id}``.\nRaises :class:`ValueError` for a ``passkeys`` without a ``relying_party``, a ``two_factor``\nwithout a ``secret_seal`` (or the reverse of either), for an app mail table the kit\ncannot fill, and for a body or an answer of the app's whose knob disagrees with\n``AuthDeps`` (``offered_locales``; 0.36: ``last_name_required``, ``feature_levels``,\n``feature_areas``)."
         },
         {
           "name": "current_user",
@@ -4870,7 +4960,7 @@
     {
       "name": "eifi1_server_kit.auth.sql",
       "summary": "The account tables as SQLAlchemy declarative mixins, the ``sql`` extra (``docs/auth-harmonization.md`` §12.3 in ``Eifi1/ui-kit``, decision C of 2026-11-13).",
-      "doc": "The account tables as SQLAlchemy declarative mixins, the ``sql`` extra\n(``docs/auth-harmonization.md`` §12.3 in ``Eifi1/ui-kit``, decision C of 2026-11-13).\n\nLayer 2's ports read rows through protocols, so an app may keep tables of its own. For the\ncommon case (one role per account, the global admin scope) these mixins ARE the tables: the\napp subclasses each on its own declarative base, names the table, adds what is its own (a\ncolumn, an index, a relationship) and writes its own Alembic migration. Without them every\napp writes the same nine tables again, and the copies drift the way the routes did (§12.2).\n\n* :class:`AccountColumns`: the account row; two optional columns beside it,\n  :class:`DemoAccountColumn` for an app with a demo and :class:`SessionCutoffColumn` for one\n  that still ends sessions by an ``iat`` cut-off. A new app needs neither: \"end every\n  session\" ends every :class:`SessionColumns` row (§12.5).\n* :class:`SessionColumns`: a signed-in session, server-kit 0.27's row (``sid``, the shared\n  device and its :func:`~eifi1_server_kit.auth.session_expires_at`).\n* :class:`OneTimeTokenColumns`: the reset, verification and address-change links, one row\n  per account and :class:`~eifi1_server_kit.auth.tokens.OneTimeTokenKind`.\n* :class:`InvitationColumns`: invitations; ``scope`` is the app's (a company, a team, a\n  budget) and opaque to the kit.\n* :class:`PasskeyColumns` and :class:`SpentChallengeColumns`: WebAuthn credentials, and the\n  challenges already answered, so that each is accepted once.\n* :class:`TwoFactorColumns` (0.32): the second factor's four columns on the account row,\n  keksdose's ``users.totp_*``, for an app with two-factor sign-in.\n* :class:`AdminActionColumns`: the activity log, the fields\n  :func:`~eifi1_server_kit.user_admin.admin_action_record` returns, plus ``scope``.\n\n0.30 adds no table and no column: :class:`SqlRosterStore` (the admin's user list, the\noverview's counts and the erasure job's candidates, :mod:`eifi1_server_kit.user_admin.ports`)\nreads the account table as it is, and :meth:`SqlInvitationStore.forget_accepted` deletes rows\nof the invitations table as it is.\n\n**The stores** implement :mod:`~eifi1_server_kit.auth.ports` over models built from these\nmixins, on the request's ``AsyncSession``: :class:`SqlUserStore`, :class:`SqlSessionStore`,\n:class:`SqlOneTimeTokenStore`, :class:`SqlInvitationStore`, :class:`SqlPasskeyStore`,\nthe second factor's :class:`SqlTwoFactorStore` (0.32), :class:`SqlAdminActionLog`, and\n:class:`SqlAfterCommit` for the work that waits for the commit; and since 0.30\n:class:`SqlRosterStore`. Every write flushes and none commits, but :meth:`SqlAfterCommit.commit_now`, the one\nplace the port allows it. A store sets only mapped attributes: a value for a column the\nmodel lacks (a kastlan ``company_id`` on a log without one) is a :class:`ValueError`, never\na plain attribute the flush silently leaves out.\n\n**What this does not do.** It names no table (the app's ``__tablename__``), picks no base,\nseals no column (an app that encrypts one overrides that attribute with its own type), and\ncreates no schema: ``create_all`` is for tests, the migrations are the app's.\n\n**The account table's name.** Every column that points at an account builds its foreign key\nfrom ``__accounts_table__`` (default ``\"users\"``). An app whose table is called otherwise sets\nit on each subclass, or once on a mixin of its own placed before these.\n\n**Constraints are unnamed**, so the app's ``MetaData(naming_convention=…)`` names them as it\nnames its own, and its migrations and its models agree. A subclass that needs table arguments\nof its own adds them to the mixin's: ``__table_args__ = (*OneTimeTokenColumns.table_args(), …)``.\n\nNeeds the ``sql`` extra (``eifi1-server-kit[sql]``).",
+      "doc": "The account tables as SQLAlchemy declarative mixins, the ``sql`` extra\n(``docs/auth-harmonization.md`` §12.3 in ``Eifi1/ui-kit``, decision C of 2026-11-13).\n\nLayer 2's ports read rows through protocols, so an app may keep tables of its own. For the\ncommon case (one role per account, the global admin scope) these mixins ARE the tables: the\napp subclasses each on its own declarative base, names the table, adds what is its own (a\ncolumn, an index, a relationship) and writes its own Alembic migration. Without them every\napp writes the same nine tables again, and the copies drift the way the routes did (§12.2).\n\n* :class:`AccountColumns`: the account row; optional columns beside it,\n  :class:`DemoAccountColumn` for an app with a demo and :class:`SessionCutoffColumn` for one\n  that still ends sessions by an ``iat`` cut-off. A new app needs neither: \"end every\n  session\" ends every :class:`SessionColumns` row (§12.5). And :class:`FeatureColumns`\n  (0.36) for an app with a feature level and opt-in areas (keksdose's Simple / Enhanced).\n* :class:`SessionColumns`: a signed-in session, server-kit 0.27's row (``sid``, the shared\n  device and its :func:`~eifi1_server_kit.auth.session_expires_at`).\n* :class:`OneTimeTokenColumns`: the reset, verification and address-change links, one row\n  per account and :class:`~eifi1_server_kit.auth.tokens.OneTimeTokenKind`.\n* :class:`InvitationColumns`: invitations; ``scope`` is the app's (a company, a team, a\n  budget) and opaque to the kit.\n* :class:`PasskeyColumns` and :class:`SpentChallengeColumns`: WebAuthn credentials, and the\n  challenges already answered, so that each is accepted once.\n* :class:`TwoFactorColumns` (0.32): the second factor's four columns on the account row,\n  keksdose's ``users.totp_*``, for an app with two-factor sign-in.\n* :class:`AdminActionColumns`: the activity log, the fields\n  :func:`~eifi1_server_kit.user_admin.admin_action_record` returns, plus ``scope``.\n\n0.30 adds no table and no column: :class:`SqlRosterStore` (the admin's user list, the\noverview's counts and the erasure job's candidates, :mod:`eifi1_server_kit.user_admin.ports`)\nreads the account table as it is, and :meth:`SqlInvitationStore.forget_accepted` deletes rows\nof the invitations table as it is.\n\n**The stores** implement :mod:`~eifi1_server_kit.auth.ports` over models built from these\nmixins, on the request's ``AsyncSession``: :class:`SqlUserStore`, :class:`SqlSessionStore`,\n:class:`SqlOneTimeTokenStore`, :class:`SqlInvitationStore`, :class:`SqlPasskeyStore`,\nthe second factor's :class:`SqlTwoFactorStore` (0.32), :class:`SqlAdminActionLog`, and\n:class:`SqlAfterCommit` for the work that waits for the commit; and since 0.30\n:class:`SqlRosterStore`. Every write flushes and none commits, but :meth:`SqlAfterCommit.commit_now`, the one\nplace the port allows it. A store sets only mapped attributes: a value for a column the\nmodel lacks (a kastlan ``company_id`` on a log without one) is a :class:`ValueError`, never\na plain attribute the flush silently leaves out.\n\n**What this does not do.** It names no table (the app's ``__tablename__``), picks no base,\nseals no column (an app that encrypts one overrides that attribute with its own type), and\ncreates no schema: ``create_all`` is for tests, the migrations are the app's.\n\n**The account table's name.** Every column that points at an account builds its foreign key\nfrom ``__accounts_table__`` (default ``\"users\"``). An app whose table is called otherwise sets\nit on each subclass, or once on a mixin of its own placed before these.\n\n**Constraints are unnamed**, so the app's ``MetaData(naming_convention=…)`` names them as it\nnames its own, and its migrations and its models agree. A subclass that needs table arguments\nof its own adds them to the mixin's: ``__table_args__ = (*OneTimeTokenColumns.table_args(), …)``.\n\nNeeds the ``sql`` extra (``eifi1-server-kit[sql]``).",
       "contract": {
         "doc": "docs/auth-harmonization.md",
         "section": "§12",
@@ -4966,6 +5056,12 @@
           "kind": "class",
           "signature": "class DemoAccountColumn",
           "doc": "``is_demo``, for an app with a demo session: the demo's accounts are never people\n(``AccountRow``'s optional attribute; without the column it reads ``False``)."
+        },
+        {
+          "name": "FeatureColumns",
+          "kind": "class",
+          "signature": "class FeatureColumns",
+          "doc": "``feature_level`` and ``feature_areas`` (0.36, keksdose's Simple / Enhanced round), for\nan app whose accounts choose how much of it they see: the level (keksdose's ``simple`` or\n``enhanced``) and the opt-in areas (``shopping``, ``assets``, ``tax``). The words are the\napp's (``AuthDeps.feature_levels``, ``feature_areas``); the kit stores and answers them.\n\n``NULL`` is \"never chosen\" for both, as ``text_size`` and ``contrast`` have it: the client\nthen uses the app's default for a new account. An app's migration may set its existing\naccounts explicitly, so that somebody who was there before the levels keeps what they knew.\n``feature_areas`` is a JSON list in the app's order, ``[]`` for none; JSONB on PostgreSQL.\nWithout the mixin, ``AccountRow`` reads both as ``None``."
         },
         {
           "name": "InvitationColumns",
@@ -6304,7 +6400,7 @@
               "name": "last_name",
               "type": "str",
               "default": null,
-              "doc": "May be ``\"\"`` on a migrated account until the name is completed (§3.3)."
+              "doc": "May be ``\"\"`` on a migrated account until the name is completed (§3.3), and for good\nwhere the app lets a person give one name (``last_name_required``, 0.36)."
             },
             {
               "name": "locale",
@@ -6367,6 +6463,18 @@
               "doc": "Never read, never answered, not in the schema (0.17.0): where the person's device last\nwas is no roster's (:class:`AdminUserRow`)."
             },
             {
+              "name": "feature_level",
+              "type": "str | None",
+              "default": "None",
+              "doc": "The account's feature level (0.36, keksdose's ``simple`` or ``enhanced``): the app's\nword, the kit's only the mechanism. ``None`` = never chosen, so the client uses the\napp's default for a new account, as with ``text_size``. The app's column\n(:class:`~eifi1_server_kit.auth.sql.FeatureColumns`), read through ``from_attributes``;\nan app without it answers ``None``."
+            },
+            {
+              "name": "feature_areas",
+              "type": "list[str] | None",
+              "default": "None",
+              "doc": "The areas the account opted into (0.36, keksdose's ``shopping``, ``assets``, ``tax``), in\nthe app's order; ``[]`` is none, ``None`` never chosen. Read as ``feature_level`` is."
+            },
+            {
               "name": "last_login_at",
               "type": "datetime | None",
               "default": "None",
@@ -6407,6 +6515,12 @@
               "type": "dict[str, Any]",
               "default": "dict()",
               "doc": ""
+            },
+            {
+              "name": "last_name_required",
+              "type": "ClassVar[bool]",
+              "default": "True",
+              "doc": "Whether an empty last name makes the name incomplete (0.36): ``False`` for an app that\nlets a person give one name, whose ``name_incomplete`` then asks for a first name only.\nSet in the app's subclass as ``AuthDeps.last_name_required`` says; the routers check\n``me_model`` and the roster's row against it when built."
             }
           ]
         },
@@ -6438,7 +6552,7 @@
               "name": "last_name",
               "type": "str",
               "default": null,
-              "doc": "May be ``\"\"`` on a migrated account until the name is completed (§3.3)."
+              "doc": "May be ``\"\"`` on a migrated account until the name is completed (§3.3), and for good\nwhere the app lets a person give one name (``last_name_required``, 0.36)."
             },
             {
               "name": "locale",
@@ -6501,6 +6615,18 @@
               "doc": "Never read, never answered, not in the schema (0.17.0): where the person's device last\nwas is no roster's (:class:`AdminUserRow`)."
             },
             {
+              "name": "feature_level",
+              "type": "str | None",
+              "default": "None",
+              "doc": "The account's feature level (0.36, keksdose's ``simple`` or ``enhanced``): the app's\nword, the kit's only the mechanism. ``None`` = never chosen, so the client uses the\napp's default for a new account, as with ``text_size``. The app's column\n(:class:`~eifi1_server_kit.auth.sql.FeatureColumns`), read through ``from_attributes``;\nan app without it answers ``None``."
+            },
+            {
+              "name": "feature_areas",
+              "type": "list[str] | None",
+              "default": "None",
+              "doc": "The areas the account opted into (0.36, keksdose's ``shopping``, ``assets``, ``tax``), in\nthe app's order; ``[]`` is none, ``None`` never chosen. Read as ``feature_level`` is."
+            },
+            {
               "name": "last_login_at",
               "type": "datetime | None",
               "default": "None",
@@ -6541,13 +6667,19 @@
               "type": "dict[str, Any]",
               "default": "dict()",
               "doc": ""
+            },
+            {
+              "name": "last_name_required",
+              "type": "ClassVar[bool]",
+              "default": "True",
+              "doc": "Whether an empty last name makes the name incomplete (0.36): ``False`` for an app that\nlets a person give one name, whose ``name_incomplete`` then asks for a first name only.\nSet in the app's subclass as ``AuthDeps.last_name_required`` says; the routers check\n``me_model`` and the roster's row against it when built."
             }
           ],
           "methods": [
             {
               "name": "name_incomplete",
               "signature": "@computed_field @property name_incomplete -> bool",
-              "doc": "Either part empty — the app shows ``CompleteNameDialog`` after sign-in (§3.3)."
+              "doc": "Either part empty — the app shows ``CompleteNameDialog`` after sign-in (§3.3); only\nthe first where the app lets a person give one name (``last_name_required``, 0.36)."
             }
           ]
         },
@@ -8046,7 +8178,7 @@
               "name": "row_model",
               "type": "type[AdminUserRowBase]",
               "default": "<class 'eifi1_server_kit.user_admin.schemas.AdminUserRow'>",
-              "doc": "The roster's row: an :class:`AdminUserRow` subclass, or (0.32) an\n:class:`AdminUserRowBase` one, which answers no ``display_name`` (auth §3.2)."
+              "doc": "The roster's row: an :class:`AdminUserRow` subclass, or (0.32) an\n:class:`AdminUserRowBase` one, which answers no ``display_name`` (auth §3.2). Its\n``last_name_required`` must be ``auth.last_name_required`` (0.36), as ``me_model``'s must,\nor the router refuses it when built."
             },
             {
               "name": "action_row_model",
@@ -8114,7 +8246,7 @@
           "name": "user_admin_router",
           "kind": "function",
           "signature": "user_admin_router(deps: UserAdminDeps, *, prefix: str = '/admin', tags: Sequence[str] = ('admin',)) -> APIRouter",
-          "doc": "The admin's routes (§12.1), every one behind the guard, on\n``DeferredRouter(prefix=prefix, tags=tags)``:\n\n* ``GET /users`` — the roster (``UserListResponse[row_model]``; its ``summary`` typed as\n  ``summary_model`` and its query widened by ``roster_query_model``, where the app has\n  them);\n* ``POST /users/{user_id}/active``, ``POST /users/{user_id}/role`` (or ``PUT …/roles``\n  with ``role_sets``), ``POST`` and ``DELETE /users/{user_id}/password-change`` — each\n  answers the account's row;\n* ``POST /users/{user_id}/mail`` → ``MailResult``;\n* ``PUT /users/{user_id}/reviewer`` → ``ReviewerResult``, with ``policy.review_locales``;\n* ``POST /users/{user_id}/erase`` → ``erasure_result_model``, where an operator erases\n  (``deletion_mode`` ``operator``; where a job does, the route is not there);\n* ``GET /actions`` → ``AdminActionPage[action_row_model]``, ``GET /attention`` →\n  ``attention_model``, ``GET /mail`` → ``MailBackendInfo``, ``POST /mail/test`` →\n  ``MailTestResult``.\n\nRaises :class:`ValueError` for a policy naming a role the app does not have, for the\nglobal scope without a roster, for a ``summary_model`` without ``active_admins`` and for a\n``roster_query_model`` naming one of the kit's roster parameters."
+          "doc": "The admin's routes (§12.1), every one behind the guard, on\n``DeferredRouter(prefix=prefix, tags=tags)``:\n\n* ``GET /users`` — the roster (``UserListResponse[row_model]``; its ``summary`` typed as\n  ``summary_model`` and its query widened by ``roster_query_model``, where the app has\n  them);\n* ``POST /users/{user_id}/active``, ``POST /users/{user_id}/role`` (or ``PUT …/roles``\n  with ``role_sets``), ``POST`` and ``DELETE /users/{user_id}/password-change`` — each\n  answers the account's row;\n* ``POST /users/{user_id}/mail`` → ``MailResult``;\n* ``PUT /users/{user_id}/reviewer`` → ``ReviewerResult``, with ``policy.review_locales``;\n* ``POST /users/{user_id}/erase`` → ``erasure_result_model``, where an operator erases\n  (``deletion_mode`` ``operator``; where a job does, the route is not there);\n* ``GET /actions`` → ``AdminActionPage[action_row_model]``, ``GET /attention`` →\n  ``attention_model``, ``GET /mail`` → ``MailBackendInfo``, ``POST /mail/test`` →\n  ``MailTestResult``.\n\nRaises :class:`ValueError` for a policy naming a role the app does not have, for the\nglobal scope without a roster, for a ``summary_model`` without ``active_admins``, for a\n``roster_query_model`` naming one of the kit's roster parameters and (0.36) for a\n``row_model`` whose ``last_name_required`` disagrees with ``auth.last_name_required``."
         }
       ]
     },
@@ -9311,6 +9443,18 @@
           "doc": "An env template's \"replace me\" value, anywhere in it and without case (keksdose\n``infrastructure/settings.py:30-43``): ``CHANGE_ME_…`` in its ``deploy/.env.prod.example``,\n``change-me-…`` in its ``backend/.env.example`` and in kastlan's ``.env.example``,\n``changeme``. Searched, not matched at the start as keksdose's prefix is, so the code\ndefaults that END with it (keksdose's ``dev-secret-change-me``) need no list of their own.\nA pattern rather than a list, so a template line added later is caught without anyone\nkeeping a set in step; a random secret holds it by chance about never."
         },
         {
+          "name": "BlankUrl",
+          "kind": "constant",
+          "signature": "type BlankUrl = Literal[\"deployed\", \"local\"]",
+          "doc": ":func:`is_deployed`'s ``blank_url``: what an empty ``app_base_url`` is."
+        },
+        {
+          "name": "LocalOrigins",
+          "kind": "constant",
+          "signature": "type LocalOrigins = Literal[\"private_network\", \"this_machine\"]",
+          "doc": ":func:`is_deployed`'s ``local_origins``: which origins are a laptop."
+        },
+        {
           "name": "PatchNullError",
           "kind": "class",
           "signature": "class PatchNullError(ValueError)",
@@ -9363,8 +9507,8 @@
         {
           "name": "is_deployed",
           "kind": "function",
-          "signature": "is_deployed(app_base_url: str, *, environ: Mapping[str, str] | None = None) -> bool",
-          "doc": "Is this instance a deployment — served from an origin the internet can reach, or run by\nCloud Run? (Staunlabor's ``Settings.deployed``, 0.33)::\n\n    deployed = is_deployed(settings.app_base_url) or settings.deployment is Deployment.PRODUCTION\n\n* **Cloud Run** — :data:`CLOUD_RUN_VARIABLES` in ``environ`` (the process's own unless\n  given): a service or a job there is a deployment, whatever its URL;\n* **the origin** — not :func:`~eifi1_server_kit.dev_switch.origin_is_local`: a public host,\n  and anything unreadable. ``localhost``, a ``.local`` or ``.test`` name, a private\n  address (a phone on the desk opening the dev server over the LAN) and, since 0.34, a\n  machine's name without a dot (``http://bench-laptop:5175``) are a laptop.\n\nBoth signals fail towards \"deployed\", so an instance that forgot a variable is still\ntreated as the one the internet reaches. An app with an explicit signal of its own\n(Kurvenschmiede's ``KURVENSCHMIEDE_DEPLOYMENT``, kastlan's ``environment``) ORs it in: a\ndeployment by either is one. Never the environment's name alone: those default to\n\"development\", and a deployment that forgot it would boot with a forgeable key."
+          "signature": "is_deployed(app_base_url: str, *, environ: Mapping[str, str] | None = None, local_origins: LocalOrigins = 'private_network', blank_url: BlankUrl = 'deployed') -> bool",
+          "doc": "Is this instance a deployment — served from an origin the internet can reach, or run by\nCloud Run? (Staunlabor's ``Settings.deployed``, 0.33)::\n\n    deployed = is_deployed(settings.app_base_url) or settings.deployment is Deployment.PRODUCTION\n\n* **Cloud Run** — :data:`CLOUD_RUN_VARIABLES` in ``environ`` (the process's own unless\n  given): a service or a job there is a deployment, whatever its URL;\n* **the origin** — not a laptop's: a public host, and anything unreadable. Which origins\n  are a laptop is ``local_origins`` (0.35):\n\n  * ``\"private_network\"`` (the default) —\n    :func:`~eifi1_server_kit.dev_switch.origin_is_local`: ``localhost``, a ``.local`` or\n    ``.test`` name, a private address (a phone on the desk opening the dev server over the\n    LAN) and, since 0.34, a machine's name without a dot (``http://bench-laptop:5175``);\n  * ``\"this_machine\"`` (keksdose's ``app_base_url_is_remote``) — only what nothing but this\n    machine reaches: ``localhost`` and a name under ``.localhost``, a loopback address\n    (``127.0.0.1``, ``::1``), ``0.0.0.0`` and ``::``. A private address, a ``.local`` name\n    and a dotless machine name are a deployment: a self-install on a server at home is one\n    nobody watches, so its placeholder secret is refused, not warned about. Wider than\n    keksdose's exact four (``localhost``, ``127.0.0.1``, ``0.0.0.0``, ``::1``): a\n    ``.localhost`` name (RFC 6761), any other loopback address and ``::`` are a laptop here,\n    reached from this machine alone like those four, so a placeholder secret there is no\n    more exposed than on ``localhost``.\n\n* **an empty URL** — ``blank_url`` (0.35): ``\"deployed\"`` (the default; the doubt is a\n  deployment) or ``\"local\"`` (keksdose's: an ``app_base_url`` set to nothing is a laptop).\n  Only a blank value: one that is set and unreadable (``keksdose.app`` without its scheme)\n  is a deployment either way, where keksdose's own reading called it a laptop.\n\nBoth signals fail towards \"deployed\", so an instance that forgot a variable is still\ntreated as the one the internet reaches. An app with an explicit signal of its own\n(Kurvenschmiede's ``KURVENSCHMIEDE_DEPLOYMENT``, kastlan's ``environment``) ORs it in: a\ndeployment by either is one. Never the environment's name alone: those default to\n\"development\", and a deployment that forgot it would boot with a forgeable key. keksdose's\nreading, with Cloud Run's variables besides and this machine's wider set above::\n\n    deployed = is_deployed(settings.app_base_url, local_origins=\"this_machine\", blank_url=\"local\")"
         },
         {
           "name": "parse_accept_language",
@@ -9756,7 +9900,7 @@
     {
       "name": "eifi1_server_kit.demo.router",
       "summary": "``POST /auth/demo-session`` as a router factory (0.34): start a demo (landing-demo §5.1).",
-      "doc": "``POST /auth/demo-session`` as a router factory (0.34): start a demo (landing-demo §5.1).\n\nRound B of the kit inventory, behind the ``fastapi`` extra (``eifi1-server-kit[fastapi]``).\nkeksdose's and kastlan's ``auth_router.demo_session`` and Kurvenschmiede's ``demo_router`` were the\nsame route: the kit's :class:`~eifi1_server_kit.demo.DemoGate` in §5.1's order, the mint, one\nsession on the account layer that ends with the account (``AccountService.start_session``), and the\ntoken back — no refresh token: a throwaway account gets no second credential (§5.3)::\n\n    router = demo_session_router(DemoSessionDeps(\n        accounts=demo_accounts,           # SqlDemoAccounts on the request's session\n        locale=language_of,               # the visitor's language as the account stores it\n        client_address=caller_address(get_settings, edge_header=\"x-app-edge\"),\n        token_model=TokenResponse[MyUserResponse], me_model=MyUserResponse,\n    ))\n    mount(app, router, prefix=\"/api/v1\")\n    app.state.demo_gate = DemoGate(get_settings())\n    install_account_layer(app, auth_deps)  # the session is started on the app's account layer\n\n``201`` with the app's token model (``refresh_token`` ``null``, ``expires_at`` the account's end);\nthe gate's refusals are its :class:`~eifi1_server_kit.demo.DemoError` (404 ``demo_disabled``, 429\n``demo_rate_limited`` with ``Retry-After``, 429 ``demo_capacity``, 503 ``demo_not_ready``). The\ncaller's address is the window's key: counted from the right of ``X-Forwarded-For``\n(:func:`~eifi1_server_kit.limiter.caller_address`), or a script is a fresh window per request.\n\nNo ``from __future__ import annotations`` here, on purpose: the parameters' types are the\nfactory's locals, which FastAPI cannot resolve from a string.",
+      "doc": "``POST /auth/demo-session`` as a router factory (0.34): start a demo (landing-demo §5.1).\n\nRound B of the kit inventory, behind the ``fastapi`` extra (``eifi1-server-kit[fastapi]``).\nkeksdose's and kastlan's ``auth_router.demo_session`` and Kurvenschmiede's ``demo_router`` were the\nsame route: the kit's :class:`~eifi1_server_kit.demo.DemoGate` in §5.1's order, the mint, one\nsession on the account layer that ends with the account (``AccountService.start_session``), and the\ntoken back — no refresh token: a throwaway account gets no second credential (§5.3)::\n\n    router = demo_session_router(DemoSessionDeps(\n        accounts=demo_accounts,           # SqlDemoAccounts on the request's session\n        locale=language_of,               # the visitor's language as the account stores it\n        client_address=caller_address(get_settings, edge_header=\"x-app-edge\"),\n        token_model=TokenResponse[MyUserResponse], me_model=MyUserResponse,\n    ))\n    mount(app, router, prefix=\"/api/v1\")\n    app.state.demo_gate = DemoGate(get_settings())\n    install_account_layer(app, auth_deps)  # the session is started on the app's account layer\n\n``201`` with the app's token model (``refresh_token`` ``null``, ``expires_at`` the account's end) —\nany pydantic model with the answer's fields, the kit's ``TokenResponse[...]`` or one the app writes\nout (Kurvenschmiede's, for its frontend's mirror test), as ``me_model`` is any for the ``user`` in it;\nthe gate's refusals are its :class:`~eifi1_server_kit.demo.DemoError` (404 ``demo_disabled``, 429\n``demo_rate_limited`` with ``Retry-After``, 429 ``demo_capacity``, 503 ``demo_not_ready``). The\ncaller's address is the window's key: counted from the right of ``X-Forwarded-For``\n(:func:`~eifi1_server_kit.limiter.caller_address`), or a script is a fresh window per request.\n\nNo ``from __future__ import annotations`` here, on purpose: the parameters' types are the\nfactory's locals, which FastAPI cannot resolve from a string.",
       "contract": {
         "doc": "docs/landing-demo-harmonization.md",
         "section": "§5",
@@ -9815,15 +9959,15 @@
             },
             {
               "name": "token_model",
-              "type": "type[TokenResponse[Any]]",
+              "type": "type[BaseModel]",
               "default": "<class 'eifi1_server_kit.auth.schemas.TokenResponse'>",
-              "doc": "The answer: the app's ``TokenResponse[...]``, as its account routes answer a session."
+              "doc": "The answer: the app's ``TokenResponse[...]``, as its account routes answer a session, or\nits own model with the same fields (0.34.1: any ``BaseModel``, so a model the app writes\nout type-checks; one without ``access_token``, ``refresh_token``, ``user`` or\n``expires_at`` is a :class:`TypeError` when the router is built)."
             },
             {
               "name": "me_model",
-              "type": "type[UserResponse]",
+              "type": "type[BaseModel]",
               "default": "<class 'eifi1_server_kit.auth.schemas.UserResponse'>",
-              "doc": "The ``user`` in it: the app's ``UserResponse``, as ``AuthDeps.me_model``."
+              "doc": "The ``user`` in it: the app's ``UserResponse``, as ``AuthDeps.me_model``, or its own model\n(0.34.1: any ``BaseModel``), read from the account row."
             },
             {
               "name": "started",
@@ -9863,7 +10007,7 @@
           "name": "demo_session_router",
           "kind": "function",
           "signature": "demo_session_router(deps: DemoSessionDeps, *, prefix: str = '/auth', tags: tuple[str, ...] = ('auth',)) -> APIRouter",
-          "doc": "``POST /demo-session`` on ``DeferredRouter(prefix=prefix, tags=tags)``."
+          "doc": "``POST /demo-session`` on ``DeferredRouter(prefix=prefix, tags=tags)``; a\n:class:`TypeError` for a ``token_model`` without the answer's fields."
         }
       ]
     },
@@ -14486,7 +14630,7 @@
     {
       "name": "eifi1_server_kit.legal.sql",
       "summary": "The legal change's record as a SQLAlchemy declarative mixin, and the store over it — the ``sql`` extra.",
-      "doc": "The legal change's record as a SQLAlchemy declarative mixin, and the store over it — the ``sql`` extra.\n\nkeksdose's, Kurvenschmiede's and kastlan's ``legal_change_mails`` (0.34, round B of the kit\ninventory; KD ``domain/models/legal_change_mail.py``, KS and KA ``domain/models/legal_change.py``):\none row per (change, account), written right after the transport took that account's mail and\nkept as the proof the notice the terms promise went out.\n\n* :class:`LegalChangeMailColumns` — ``change_key`` ``VARCHAR(40)``\n  (:attr:`~eifi1_server_kit.legal.LegalChange.key`, ``terms:2026-12-15``) and ``user_id`` (a\n  ``CASCADE`` foreign key to the accounts, indexed: an erased account is owed nothing), the\n  primary key in that order, and ``sent_at`` (the database's ``now()`` too, for a raw insert).\n  Kurvenschmiede's table to the column; keksdose's ``change_key`` is ``VARCHAR(32)`` and\n  kastlan's ``user_id`` has no index of its own, so each either overrides the one attribute in\n  its model or lets its next migration widen the column or add the index.\n* :class:`SqlLegalChangeMails` — :class:`~eifi1_server_kit.legal.service.LegalChangeMailStore`\n  over the app's model and its account model: the recipients (active, never a demo, with an\n  address, no deletion pending — the columns the account model has), the ids mailed, the record\n  (``INSERT … ON CONFLICT DO NOTHING``, then **commit**: the one commit, the send's own rule),\n  and the progress in one statement (keksdose's).\n\n**The account table's name** comes from ``__accounts_table__`` (default ``\"users\"``), as in\n:mod:`~eifi1_server_kit.auth.sql`. No RLS: the rows are the install's, as keksdose's comment\nhas it, and only the send reads and writes them.\n\nNeeds the ``sql`` extra (``eifi1-server-kit[sql]``).",
+      "doc": "The legal change's record as a SQLAlchemy declarative mixin, and the store over it — the ``sql`` extra.\n\nkeksdose's, Kurvenschmiede's and kastlan's ``legal_change_mails`` (0.34, round B of the kit\ninventory; KD ``domain/models/legal_change_mail.py``, KS and KA ``domain/models/legal_change.py``):\none row per (change, account), written right after the transport took that account's mail and\nkept as the proof the notice the terms promise went out.\n\n* :class:`LegalChangeMailColumns` — ``change_key`` ``VARCHAR(40)``\n  (:attr:`~eifi1_server_kit.legal.LegalChange.key`, ``terms:2026-12-15``) and ``user_id`` (a\n  ``CASCADE`` foreign key to the accounts, indexed: an erased account is owed nothing), the\n  primary key in that order, and ``sent_at`` (the application's ``utc_now``, which the store\n  always writes itself: no default in the database since 0.34.1, so an app that decides every\n  default in its model — Kurvenschmiede's migration ``0025`` — needs no migration and no\n  override). Kurvenschmiede's table to the column; keksdose's ``change_key`` is\n  ``VARCHAR(32)`` and kastlan's ``user_id`` has no index of its own, so each either overrides\n  the one attribute in its model or lets its next migration widen the column or add the\n  index. Their ``DEFAULT now()``, written by their own migrations, may stay: neither compares\n  server defaults, and nothing of the kit's reads it.\n* :class:`SqlLegalChangeMails` — :class:`~eifi1_server_kit.legal.service.LegalChangeMailStore`\n  over the app's model and its account model: the recipients (active, never a demo, with an\n  address, no deletion pending — the columns the account model has), the ids mailed, the record\n  (``INSERT … ON CONFLICT DO NOTHING``, then **commit**: the one commit, the send's own rule),\n  and the progress in one statement (keksdose's).\n\n**The account table's name** comes from ``__accounts_table__`` (default ``\"users\"``), as in\n:mod:`~eifi1_server_kit.auth.sql`. No RLS: the rows are the install's, as keksdose's comment\nhas it, and only the send reads and writes them.\n\nNeeds the ``sql`` extra (``eifi1-server-kit[sql]``).",
       "contract": {
         "doc": "docs/legal-harmonization.md",
         "section": "§2",
@@ -16269,7 +16413,7 @@
     {
       "name": "eifi1_server_kit.notifications.settings_router",
       "summary": "The notification settings and the one-click unsubscribe as one router factory (0.34).",
-      "doc": "The notification settings and the one-click unsubscribe as one router factory (0.34).\n\nRound B of the kit inventory, behind the ``fastapi`` extra (``eifi1-server-kit[fastapi]``).\nkeksdose (``adapters/api/notifications_router.py``), Kurvenschmiede (its\n``notifications_router.py``) and kastlan (``notification_settings_router.py``) wrote the same four\nroutes (notifications §3.2, §3.6, §3.8)::\n\n    router = notification_settings_router(NotificationSettingsDeps(\n        store=switch_store,                     # SqlNotificationSwitchStore on the request's session\n        current_user_id=current_user_id,\n        types=account_types,                    # the account's registry: TYPES.receivable(...)\n        body=NotificationSettingsPatch,         # the app's NotificationSettingsUpdate, registry set\n        secret=lambda: get_settings().unsubscribe_secret,\n        guards=(not_in_the_demo(\"notification settings\"),),\n        client_address=caller_address(get_settings, edge_header=\"x-app-edge\"),\n    ))\n    mount(app, router, prefix=\"/api/v1\")\n    install_contract_error_handlers(app)\n\n* ``GET /notifications/settings`` → every type the account can receive, each switch as it applies\n  (``response``, :class:`~eifi1_server_kit.notifications.NotificationSettingsResponse` or the\n  app's with its knobs);\n* ``PATCH /notifications/settings`` → the settings rule (§6.1): a type or a switch left out\n  keeps, ``null`` resets it, ``types: null`` (and ``digest_cadence: null`` where the body has\n  it) a 422 before anything is written; the answer is the whole resource. An app with knobs of\n  its own beside ``types`` (keksdose's quiet hours, digest and threshold) passes ``knobs``, the\n  dependency answering a :class:`NotificationKnobStore`, and its ``body`` and ``response``;\n* ``POST /notifications/unsubscribe/{token}`` and ``…/{token}/all`` → :class:`~.switches.Unsubscribed`.\n  **No account and no cookie**: the signed token is the whole request — RFC 8058's one-click\n  POST comes cold from a mail client, and the signed-out ``/unsubscribe`` page's two buttons\n  call the same. A valid token is a 200 whatever it changed; a bad one, or no secret, 400\n  ``unsubscribe_invalid``. **No GET**: a link scanner fetches every URL in a mail. Limited per\n  caller (``unsubscribe_limit``, keksdose's 20 a minute), like every public door; the window is\n  this router's, so a test's fresh app starts with an empty one.\n\n``guards`` run first on the two settings routes (the demo refusal: Kurvenschmiede refuses a demo\nthe GET too; the CSRF check); ``unsubscribe_guards`` on the two public ones. The account is the\nsession's own; the kit never commits.\n\nNo ``from __future__ import annotations`` here, on purpose: the parameters'\n``Depends(deps.store)`` and the body's type name the factory's locals, which FastAPI cannot\nresolve from a string.",
+      "doc": "The notification settings and the one-click unsubscribe as one router factory (0.34).\n\nRound B of the kit inventory, behind the ``fastapi`` extra (``eifi1-server-kit[fastapi]``).\nkeksdose (``adapters/api/notifications_router.py``), Kurvenschmiede (its\n``notifications_router.py``) and kastlan (``notification_settings_router.py``) wrote the same four\nroutes (notifications §3.2, §3.6, §3.8)::\n\n    router = notification_settings_router(NotificationSettingsDeps(\n        store=switch_store,                     # SqlNotificationSwitchStore on the request's session\n        current_user_id=current_user_id,\n        types=account_types,                    # the account's registry: TYPES.receivable(...)\n        body=NotificationSettingsPatch,         # the app's NotificationSettingsUpdate, registry set\n        secret=lambda: get_settings().unsubscribe_secret,\n        guards=(not_in_the_demo(\"notification settings\"),),\n        client_address=caller_address(get_settings, edge_header=\"x-app-edge\"),\n    ))\n    mount(app, router, prefix=\"/api/v1\")\n    install_contract_error_handlers(app)\n\n* ``GET /notifications/settings`` → every type the account can receive, each switch as it applies\n  (``response``, :class:`~eifi1_server_kit.notifications.NotificationSettingsResponse` or the\n  app's with its knobs);\n* ``PATCH /notifications/settings`` → the settings rule (§6.1): a type or a switch left out\n  keeps, ``null`` resets it, ``types: null`` (and ``digest_cadence: null`` where the body has\n  it) a 422 before anything is written; the answer is the whole resource. An app with knobs of\n  its own beside ``types`` (keksdose's quiet hours, digest and threshold) passes ``knobs``, the\n  dependency answering a :class:`NotificationKnobStore`, and its ``body`` and ``response``;\n* ``POST /notifications/unsubscribe/{token}`` and ``…/{token}/all`` → :class:`~.switches.Unsubscribed`.\n  **No account and no cookie**: the signed token is the whole request — RFC 8058's one-click\n  POST comes cold from a mail client, and the signed-out ``/unsubscribe`` page's two buttons\n  call the same. A valid token is a 200 whatever it changed; a bad one, or no secret, 400\n  ``unsubscribe_invalid``. **No GET**: a link scanner fetches every URL in a mail. Limited per\n  caller, like every public door: a full window is the kit's 429, ``{\"detail\": …}`` naming the\n  wait and a ``Retry-After`` (:func:`~eifi1_server_kit.limiter.charge`).\n\n**Whose window** (0.34.1): the app's, where it passes ``unsubscribe_window`` — read per request,\nso it lives with the app's other limits and its test seam empties it with them::\n\n    unsubscribe_window=lambda request: request.app.state.auth_limiters.unsubscribe,\n\nWithout it, the router's own (``unsubscribe_limit``, keksdose's 20 a minute): one per router,\nso per process for an app that builds its routers at import, and no test can empty it.\n\n``guards`` run first on the two settings routes (the demo refusal: Kurvenschmiede refuses a demo\nthe GET too; the CSRF check); ``unsubscribe_guards`` on the two public ones. The account is the\nsession's own; the kit never commits.\n\nNo ``from __future__ import annotations`` here, on purpose: the parameters'\n``Depends(deps.store)`` and the body's type name the factory's locals, which FastAPI cannot\nresolve from a string.",
       "contract": {
         "doc": "docs/notifications-harmonization.md",
         "section": "§3.2, §3.6, §3.8",
@@ -16387,7 +16531,19 @@
               "name": "unsubscribe_limit",
               "type": "Budget | None",
               "default": "Budget(max_hits=20, window_seconds=60)",
-              "doc": "The window on each caller's unsubscribes; ``None`` turns it off."
+              "doc": "The router's own window on each caller's unsubscribes, built with the router; ``None``\nturns it off. Not read when ``unsubscribe_window`` is given."
+            },
+            {
+              "name": "unsubscribe_window",
+              "type": "Callable[[Request], SlidingWindowRateLimiter | None] | None",
+              "default": "None",
+              "doc": "The app's window on each caller's unsubscribes, read per request (0.34.1): one it built\nwith its other limits, on ``app.state``, so its test seam empties it with them —\n``lambda request: request.app.state.auth_limiters.unsubscribe``. An answer of ``None``\ncharges nothing. ``None`` here: the router's own, from ``unsubscribe_limit``."
+            },
+            {
+              "name": "unsubscribe_throttled",
+              "type": "str | Callable[[int], str]",
+              "default": "<function _throttled>",
+              "doc": "The 429's sentence, or a function of the seconds ``Retry-After`` says (0.34.1): the kit's\nnames the wait."
             },
             {
               "name": "client_address",
@@ -18363,11 +18519,11 @@
           "name": "FeedbackService",
           "kind": "class",
           "signature": "class FeedbackService[RowT: FeedbackRow]",
-          "doc": "The contract's flows over the app's repository (§2.4, §2.10, §2.15).\n\n``policy`` is the app's attachment URL shape; ``foreign_row`` what a non-admin gets on\nanother person's row — ``\"forbidden\"`` lets :func:`~eifi1_server_kit.feedback.plan_update`'s\n403 speak (keksdose, kastlan), ``\"not_found\"`` answers 404 before it (Kurvenschmiede);\n``now`` stamps ``resolved_at`` and a crash's ``seen_at``.\n\nThe demo refusal and the inbox's admin check are here too, for a caller without the\nrouter (§2.8); over HTTP the app's own guards answer first.\n\nPublic feedback (0.11, §9.14), every part optional: ``replies``, ``comments``,\n``votes`` and ``people`` are the app's stores on the request's session;\n``public_viewer`` is the app's predicate on the viewer (``None``: no public parts —\nkastlan); ``public_search`` whether ``q`` may search the title (False for an app that\nseals its titles; none does since Kurvenschmiede's migration 0059 unsealed its\nfeedback). With ``public_viewer`` set, ``comments``, ``votes`` and\n``people`` are required and the repository must implement\n:class:`~eifi1_server_kit.feedback.PublicFeedbackRepository` (:class:`ValueError`).\n\n``alerts`` (0.16, feedback §11) is the app's :class:`~eifi1_server_kit.feedback.FeedbackAlerts`:\ntold after a new report, a new crash row and a rework that lands OPEN. ``None`` tells\nnobody — a loop's service (Kurvenschmiede's ``feedback_loop``) is built without it.",
+          "doc": "The contract's flows over the app's repository (§2.4, §2.10, §2.15).\n\n``policy`` is the app's attachment URL shape; ``foreign_row`` what a non-admin gets on\nanother person's row — ``\"forbidden\"`` lets :func:`~eifi1_server_kit.feedback.plan_update`'s\n403 speak (keksdose, kastlan), ``\"not_found\"`` answers 404 before it (Kurvenschmiede);\n``now`` stamps ``resolved_at`` and a crash's ``seen_at``.\n\nThe demo refusal and the inbox's admin check are here too, for a caller without the\nrouter (§2.8); over HTTP the app's own guards answer first.\n\nPublic feedback (0.11, §9.14), every part optional: ``replies``, ``comments``,\n``votes`` and ``people`` are the app's stores on the request's session;\n``public_viewer`` is the app's predicate on the viewer (``None``: no public parts —\nkastlan); ``public_search`` whether ``q`` may search the title (False for an app that\nseals its titles; none does since Kurvenschmiede's migration 0059 unsealed its\nfeedback). With ``public_viewer`` set, ``comments``, ``votes`` and\n``people`` are required and the repository must implement\n:class:`~eifi1_server_kit.feedback.PublicFeedbackRepository` (:class:`ValueError`).\n\n``alerts`` (0.16, feedback §11) is the app's :class:`~eifi1_server_kit.feedback.FeedbackAlerts`:\ntold after a new report, a new crash row and a rework that lands OPEN. ``None`` tells\nnobody — a loop's service (Kurvenschmiede's ``feedback_loop``) is built without it.\n\n``last_name_required`` (0.36, keksdose's round) is the first name others see\n(:func:`~eifi1_server_kit.auth.first_name_of`, §9.5): ``True``, as before, shows none\nwhile the last name is blank; ``False`` shows the first name of a person who gave one\nname. The feedback's own choice, not the account router's: an app whose migration moved\nold display names into ``first_name`` keeps it ``True`` until those accounts are settled,\nor each still unsettled shows its old display name whole.",
           "methods": [
             {
               "name": "__init__",
-              "signature": "__init__(repository: FeedbackRepository[RowT], *, policy: AttachmentUrlPolicy, foreign_row: Literal['forbidden', 'not_found'] = 'forbidden', now: Clock = utc_now, replies: FeedbackReplyStore[Any] | None = None, comments: FeedbackCommentStore[Any] | None = None, votes: FeedbackVoteStore | None = None, people: PeopleLookup | None = None, public_viewer: Callable[[FeedbackActor], bool] | None = None, public_search: bool = True, alerts: FeedbackAlerts | None = None) -> None",
+              "signature": "__init__(repository: FeedbackRepository[RowT], *, policy: AttachmentUrlPolicy, foreign_row: Literal['forbidden', 'not_found'] = 'forbidden', now: Clock = utc_now, replies: FeedbackReplyStore[Any] | None = None, comments: FeedbackCommentStore[Any] | None = None, votes: FeedbackVoteStore | None = None, people: PeopleLookup | None = None, public_viewer: Callable[[FeedbackActor], bool] | None = None, public_search: bool = True, alerts: FeedbackAlerts | None = None, last_name_required: bool = True) -> None",
               "doc": ""
             },
             {
@@ -19528,6 +19684,12 @@
               "type": "Callable[..., Any] | None",
               "default": "None",
               "doc": "The app's dependency answering its :class:`~eifi1_server_kit.feedback.FeedbackAlerts`\n(0.16, feedback §11): the admins told of a new report, a new crash and a rework.\n``None`` tells nobody."
+            },
+            {
+              "name": "last_name_required",
+              "type": "bool",
+              "default": "True",
+              "doc": "The first name others see (0.36, §9.5; ``FeedbackService.last_name_required``): ``True``\nshows none while the last name is blank, as before; ``False``, for an app that lets a\nperson give one name, shows it. Its own choice beside ``AuthDeps.last_name_required``:\nan app with old display names moved into ``first_name`` keeps it ``True`` until they\nare settled."
             }
           ]
         },
@@ -21316,7 +21478,7 @@
           "name": "contract_error_response",
           "kind": "function",
           "signature": "async contract_error_response(_request: Request, exc: Exception) -> Response",
-          "doc": "``{\"detail\": str(exc)}`` at the refusal's own ``status_code`` — the handler\n:func:`install_contract_error_handlers` registers, for an app that registers it itself.\n\nA refusal with a ``code`` (:class:`~eifi1_server_kit.auth.AuthError`,\n:class:`~eifi1_server_kit.user_admin.AccountError`,\n:class:`~eifi1_server_kit.settings.PatchNullError`) adds it: ``{\"detail\": …, \"code\":\n…}``, and then its ``extra`` fields beside them — never in place of them. Those without\na code answer exactly as before. A refusal's ``headers`` mapping goes on the answer\n(:class:`~eifi1_server_kit.demo.DemoError`'s and\n:class:`~eifi1_server_kit.limiter.ThrottledError`'s ``Retry-After``), as an\n``HTTPException``'s would."
+          "doc": "``{\"detail\": str(exc)}`` at the refusal's own ``status_code`` — the handler\n:func:`install_contract_error_handlers` registers, for an app that registers it itself.\n\nA refusal with a ``code`` (:class:`~eifi1_server_kit.auth.AuthError`,\n:class:`~eifi1_server_kit.user_admin.AccountError`,\n:class:`~eifi1_server_kit.settings.PatchNullError`) adds it: ``{\"detail\": …, \"code\":\n…}``, and then its ``extra`` fields beside them — never in place of them. Those without\na code answer exactly as before, and so does one whose ``coded`` is false (0.35: the\nassistant's ``coded_refusals=False``). A refusal's ``headers`` mapping goes on the answer\n(:class:`~eifi1_server_kit.demo.DemoError`'s and\n:class:`~eifi1_server_kit.limiter.ThrottledError`'s ``Retry-After``), as an\n``HTTPException``'s would."
         },
         {
           "name": "install_contract_error_handlers",
@@ -23361,7 +23523,7 @@
         {
           "name": "shared_dependency_analysis",
           "kind": "function",
-          "signature": "@contextmanager shared_dependency_analysis() -> Iterator[None]",
+          "signature": "@contextmanager shared_dependency_analysis() -> Generator[None]",
           "doc": "Analyse each sub-dependency once while the app's routes are built::\n\n    def create_app() -> FastAPI:\n        app = FastAPI(dependencies=[...])\n        with shared_dependency_analysis():\n            mount(app, health_router, prefix=\"/api/v1\")\n            ...\n        return app\n\nFastAPI analyses a route's dependencies afresh for every route, recursively, so the\nsession, the user and the budget's access below most of an app's routes are analysed\nhundreds of times over. Inside this block a sub-dependency met again under the same terms\ngets the analysis made the first time.\n\nThe terms are everything ``get_dependant`` reads: the callable, the name it has in its\nparent, the OAuth scopes around it, its cache and scope settings, and which parameters the\nroute's PATH names (a parameter of the dependency is a path parameter on one route and a\nquery parameter on another). The analysis remembers the path of the route it was made for;\nFastAPI reads that only to re-analyse an override in ``dependency_overrides``, which needs\nnothing but the path's parameter names, the same for every route sharing the entry.\n\nOnly the sub-dependencies: a route's own analysis goes through ``fastapi.routing``'s own\nreference and stays fresh, because ``APIRoute`` puts the route's dependencies into it.\nOutside the block FastAPI's own function is back, so a test's ``dependency_overrides``,\nanalysed per request, are never kept. A FastAPI whose ``get_dependant`` takes other\nparameters than :data:`GET_DEPENDANT_PARAMETERS` is left alone: the block does nothing."
         }
       ]
@@ -23369,7 +23531,7 @@
     {
       "name": "eifi1_server_kit.database",
       "summary": "The app's database, the ``sql`` extra (0.33): the settings, the engine, the sessions and the unit of work every app wrote for itself.",
-      "doc": "The app's database, the ``sql`` extra (0.33): the settings, the engine, the sessions and the\nunit of work every app wrote for itself.\n\nRound A of the kit inventory (A2): Staunlabor's ``Database`` and ``request_session``,\nkeksdose's ``commit_boundary``, ``background_session`` and ``release_for_long_wait``,\nKurvenschmiede's ``ensure_reachable``, kastlan's engine — one engine and one unit of work,\nwritten once:\n\n* :class:`DatabaseSettings` — ``database_url`` and the small shared pool, for the app's\n  settings to inherit;\n* :class:`Database` — the engine and its sessions, one per app on ``app.state.database``;\n  :meth:`Database.unit_of_work`, :meth:`Database.ensure_reachable`;\n* :func:`unit_of_work` — commit on a clean end, roll back on a raise;\n* :func:`background_session` and :func:`release_for_long_wait` — a job's one connection, and\n  letting it go during a long wait;\n* :func:`create_database_engine` — the engine alone;\n* :func:`owe` and :func:`owe_on_rollback` (``database.after_commit``) — work owed once the\n  transaction commits, or once it does not, correct across savepoints; :func:`owe_before_commit`\n  (0.34) the step that asks the database last, at the outermost commit only.\n\nThe request's session as FastAPI dependencies, function-scoped, is\n:mod:`eifi1_server_kit.database.dependencies` (the ``fastapi`` extra too); the schema-drift\ncheck at boot, advisory or refusing, :mod:`eifi1_server_kit.database.schema` (the app's Alembic,\nread lazily); the app's tests on PostgreSQL, :mod:`eifi1_server_kit.database.testing` (a pytest\nplugin). The kit's stores flush and never commit: the commit is the unit of work's.",
+      "doc": "The app's database, the ``sql`` extra (0.33): the settings, the engine, the sessions and the\nunit of work every app wrote for itself.\n\nRound A of the kit inventory (A2): Staunlabor's ``Database`` and ``request_session``,\nkeksdose's ``commit_boundary``, ``background_session`` and ``release_for_long_wait``,\nKurvenschmiede's ``ensure_reachable``, kastlan's engine — one engine and one unit of work,\nwritten once:\n\n* :class:`DatabaseSettings` — ``database_url`` and the small shared pool, for the app's\n  settings to inherit;\n* :class:`Database` — the engine and its sessions, one per app on ``app.state.database``;\n  :meth:`Database.unit_of_work`, :meth:`Database.ensure_reachable`;\n* :func:`unit_of_work` — commit on a clean end, roll back on a raise;\n* :func:`background_session` and :func:`release_for_long_wait` — a job's one connection (on the\n  app's own engine function, 0.35), and letting it go during a long wait;\n* :func:`create_database_engine` — the engine alone;\n* :func:`owe` and :func:`owe_on_rollback` (``database.after_commit``) — work owed once the\n  transaction commits, or once it does not, correct across savepoints; :func:`owe_before_commit`\n  (0.34) the step that asks the database last, at the outermost commit only.\n\nThe request's session as FastAPI dependencies, function-scoped, is\n:mod:`eifi1_server_kit.database.dependencies` (the ``fastapi`` extra too); the schema-drift\ncheck at boot, advisory or refusing, :mod:`eifi1_server_kit.database.schema` (the app's Alembic,\nread lazily); the app's tests on PostgreSQL, :mod:`eifi1_server_kit.database.testing` (a pytest\nplugin). The kit's stores flush and never commit: the commit is the unit of work's.",
       "members": [
         {
           "name": "Database",
@@ -23384,7 +23546,7 @@
             },
             {
               "name": "unit_of_work",
-              "signature": "@asynccontextmanager async unit_of_work() -> AsyncIterator[AsyncSession]",
+              "signature": "@asynccontextmanager async unit_of_work() -> AsyncGenerator[AsyncSession]",
               "doc": "A session of its own, committed when the block ends cleanly and rolled back when it\nraises (:func:`unit_of_work`), closed either way — the request's, and a job's that\ncommits once::\n\n    async with database.unit_of_work() as session:\n        await prune_account_rows(before=cutoff, sessions=SqlSessionStore(session, UserSession), …)"
             },
             {
@@ -23452,8 +23614,8 @@
         {
           "name": "background_session",
           "kind": "function",
-          "signature": "@asynccontextmanager async background_session(settings: DatabaseSettings, *, hide_parameters: bool, **engine_options: Any) -> AsyncIterator[AsyncSession]",
-          "doc": "A session for a background job outside a request, on a SHORT-LIVED engine of its own\nwith exactly one connection, disposed when the block ends (keksdose's)::\n\n    async with background_session(settings, hide_parameters=deployed) as session:\n        for row in await due_rows(session):\n            ...\n            await session.commit()  # per item: the job's own policy\n\nNever the app's long-lived engine: a job started from a scheduler or a request's\nbackground task holds its own connection for as long as it runs, outside the app's pool,\nand gives it back when it ends. Lifecycle only — the commit, rollback and failure policy is\nthe job's (some commit per item, some never, some swallow a failing item); wrap the block\nin :func:`unit_of_work` for one commit at the end. :func:`release_for_long_wait` lets the\none connection go during a long wait."
+          "signature": "background_session(settings: DatabaseSettings | None = None, *, hide_parameters: bool | None = None, engine_factory: Callable[[], AsyncEngine] | None = None, prepare: Callable[[AsyncSession], Awaitable[object]] | None = None, **engine_options: Any) -> AbstractAsyncContextManager[AsyncSession]",
+          "doc": "A session for a background job outside a request, on a SHORT-LIVED engine of its own\nwith exactly one connection, disposed when the block ends (keksdose's)::\n\n    async with background_session(settings, hide_parameters=deployed) as session:\n        for row in await due_rows(session):\n            ...\n            await session.commit()  # per item: the job's own policy\n\nNever the app's long-lived engine: a job started from a scheduler or a request's\nbackground task holds its own connection for as long as it runs, outside the app's pool,\nand gives it back when it ends. Lifecycle only — the commit, rollback and failure policy is\nthe job's (some commit per item, some never, some swallow a failing item); wrap the block\nin :func:`unit_of_work` for one commit at the end. :func:`release_for_long_wait` lets the\none connection go during a long wait.\n\n**The app's own engine** (0.35, keksdose's): ``engine_factory`` in place of the settings\nbuilds the job's engine the way the app builds every engine — its SQLite PRAGMAs, its Cloud\nSQL socket, its own ``hide_parameters`` rule, and the guard its tests put on that one\nfunction (read when the job starts, so a test's patch holds). The block still disposes it,\nand :func:`release_for_long_wait` still lets its connection go::\n\n    background_session(engine_factory=lambda: create_engine(job=True), prepare=enable_bypass_rls)\n\n``prepare`` runs on the new session before the block does (keksdose's cross-tenant\n``enable_bypass_rls``, which re-arms itself on every later transaction)."
         },
         {
           "name": "create_database_engine",
@@ -23488,7 +23650,7 @@
         {
           "name": "unit_of_work",
           "kind": "function",
-          "signature": "@asynccontextmanager async unit_of_work(session: AsyncSession) -> AsyncIterator[AsyncSession]",
+          "signature": "@asynccontextmanager async unit_of_work(session: AsyncSession) -> AsyncGenerator[AsyncSession]",
           "doc": "Commit ``session`` when the block ends cleanly, roll it back when it raises::\n\n    async with database.sessions() as session, unit_of_work(session):\n        await erase_one(session, user_id)\n\nThe structural guard against silent data loss: a writer that flushes but forgets to commit\nstill persists, and a failure halfway never leaves a half-written transaction. A writer may\nstill commit inside the block (before handing work to a task that reads on its own\nsession); the commit here then has nothing left to do. A commit that fails raises out of\nthe block, as the failure it is. Work owed after the commit\n(:func:`~eifi1_server_kit.database.owe`) goes out from that commit; a rollback drops it."
         }
       ]
@@ -23496,7 +23658,7 @@
     {
       "name": "eifi1_server_kit.database.dependencies",
       "summary": "The request's session as FastAPI dependencies: committed with the route, before the answer.",
-      "doc": "The request's session as FastAPI dependencies: committed with the route, before the answer.\n\nThe unit of work of every app (Staunlabor ``staunlabor/database.py`` ``request_session``,\nkeksdose ``infrastructure/dependencies.py`` ``commit_boundary``, Kurvenschmiede\n``infrastructure/database.py`` ``get_db_session``): one session per request, committed when\nthe route returned and rolled back when it raised. **It must be FUNCTION-scoped**, and that is\nthe point of shipping it: a ``yield`` dependency's default scope (``\"request\"``) ends AFTER the\nresponse has been sent, so a commit that fails there comes too late — the client was already\ntold 201 for a row that is not there, and Starlette answers \"Caught handled exception, but\nresponse already started\" instead of the app's handler (keksdose met it; Kurvenschmiede's\n``get_db_session`` still commits there). Function-scoped, the commit ends with the route, and\nits failure is the answer's 500.\n\nTwo ways to use it, one per app:\n\n* :data:`RequestSession` (Staunlabor's): the routes that need the database ask for the\n  session, and it commits with them. A dependency that depends on it is function-scoped too.\n* :func:`db_session` and :func:`commit_boundary` (keksdose's): the session's LIFETIME as an\n  ordinary request-scoped dependency, which the app's other dependencies may share, and the\n  boundary on its own, function-scoped, for the whole app —\n  ``FastAPI(dependencies=[Depends(commit_boundary, scope=\"function\")])``. Every route then\n  commits the session it used, and one that used none opens one that never connects.\n\nBoth read the app's :class:`~eifi1_server_kit.database.Database` from ``app.state.database``.\nThe ``fastapi`` extra, and a FastAPI whose ``Depends`` takes ``scope=`` (every app's does).\n\nNo ``from __future__ import annotations``: FastAPI reads these signatures.",
+      "doc": "The request's session as FastAPI dependencies: committed with the route, before the answer.\n\nThe unit of work of every app (Staunlabor ``staunlabor/database.py`` ``request_session``,\nkeksdose ``infrastructure/dependencies.py`` ``commit_boundary``, Kurvenschmiede\n``infrastructure/database.py`` ``get_db_session``): one session per request, committed when\nthe route returned and rolled back when it raised. **It must be FUNCTION-scoped**, and that is\nthe point of shipping it: a ``yield`` dependency's default scope (``\"request\"``) ends AFTER the\nresponse has been sent, so a commit that fails there comes too late — the client was already\ntold 201 for a row that is not there, and Starlette answers \"Caught handled exception, but\nresponse already started\" instead of the app's handler (keksdose met it; Kurvenschmiede's\n``get_db_session`` still commits there). Function-scoped, the commit ends with the route, and\nits failure is the answer's 500.\n\nTwo ways to use it, one per app:\n\n* :data:`RequestSession` (Staunlabor's): the routes that need the database ask for the\n  session, and it commits with them. A dependency that depends on it is function-scoped too.\n* :func:`db_session` and :func:`commit_boundary` (keksdose's): the session's LIFETIME as an\n  ordinary request-scoped dependency, which the app's other dependencies may share, and the\n  boundary on its own, function-scoped, for the whole app —\n  ``FastAPI(dependencies=[Depends(commit_boundary, scope=\"function\")])``. Every route then\n  commits the session it used, and one that used none opens one that never connects.\n\nBoth read the app's :class:`~eifi1_server_kit.database.Database` from ``app.state.database``.\nAn app whose session factory lives elsewhere — keksdose's, module-level, built on first use and\nrebound by its tests per test — builds the same dependencies over its own factory with\n:func:`session_dependencies` (0.35). The ``fastapi`` extra, and a FastAPI whose ``Depends`` takes\n``scope=`` (every app's does).\n\nNo ``from __future__ import annotations``: FastAPI reads these signatures.",
       "members": [
         {
           "name": "DATABASE_STATE",
@@ -23516,6 +23678,38 @@
           "kind": "constant",
           "signature": "RequestSession = Annotated[AsyncSession, request_session]",
           "doc": "The parameter type of a route or a dependency that works on the request's session."
+        },
+        {
+          "name": "SessionDependencies",
+          "kind": "class",
+          "signature": "@dataclass(frozen=True, slots=True) class SessionDependencies",
+          "doc": "The request's session dependencies over an app's own session factory\n(:func:`session_dependencies`): the module's, each the same, for an app without\n``app.state.database``.",
+          "fields": [
+            {
+              "name": "db_session",
+              "type": "Callable[[], AsyncIterator[AsyncSession]]",
+              "default": null,
+              "doc": "The session's LIFETIME, request-scoped (:func:`db_session`'s): ``Depends(deps.db_session)``."
+            },
+            {
+              "name": "commit_boundary",
+              "type": "Callable[..., AsyncIterator[None]]",
+              "default": null,
+              "doc": "The app-wide boundary, function-scoped (:func:`commit_boundary`'s):\n``FastAPI(dependencies=[Depends(deps.commit_boundary, scope=\"function\")])``."
+            },
+            {
+              "name": "request_unit_of_work",
+              "type": "Callable[[], AsyncIterator[AsyncSession]]",
+              "default": null,
+              "doc": "A session of its own, committed with the route (:func:`request_unit_of_work`'s)."
+            },
+            {
+              "name": "request_session",
+              "type": "Any",
+              "default": null,
+              "doc": "``Depends(request_unit_of_work, scope=\"function\")`` (:data:`request_session`'s)."
+            }
+          ]
         },
         {
           "name": "commit_boundary",
@@ -23546,6 +23740,12 @@
           "kind": "function",
           "signature": "async request_unit_of_work(request: Request) -> AsyncIterator[AsyncSession]",
           "doc": "The request's session, committed when the route returned and rolled back when it raised:\nthe dependency behind :data:`request_session`. Function-scoped only through it."
+        },
+        {
+          "name": "session_dependencies",
+          "kind": "function",
+          "signature": "session_dependencies(sessions: Callable[[], async_sessionmaker[AsyncSession]]) -> SessionDependencies",
+          "doc": "The request's session as FastAPI dependencies over the app's OWN session factory, read on\nevery request — for an app that keeps no :class:`~eifi1_server_kit.database.Database` on\n``app.state`` (keksdose's module-level factory, built on first use and rebound by its\n``client`` fixture per test while one app serves the whole run)::\n\n    _deps = session_dependencies(_get_session_factory)  # module-level: one per app\n    get_db_session = _deps.db_session\n    app = FastAPI(dependencies=[Depends(_deps.commit_boundary, scope=\"function\")])\n\nThe same unit of work as the module's: the lifetime request-scoped, the commit\nfunction-scoped, so a failing commit is the answer's 500. Build it ONCE: FastAPI shares a\ndependency between a route and the dependencies it uses by the function itself, so a second\ncall's ``db_session`` would be a second session."
         }
       ]
     },
@@ -23700,13 +23900,13 @@
               "name": "status",
               "type": "str",
               "default": "'ok'",
-              "doc": ""
+              "doc": "Always ``\"ok\"``: a process that answers is up. Required in the document (0.35, keksdose's\n``status: str``), so a client's type has it; ``HealthResponse(version=…)`` still builds."
             },
             {
               "name": "version",
               "type": "str",
               "default": null,
-              "doc": ""
+              "doc": "The running version."
             }
           ]
         },
@@ -23759,27 +23959,48 @@
     {
       "name": "eifi1_server_kit.version.router",
       "summary": "``GET /health`` and ``GET /version`` as router factories: ``health_router``, ``version_router``.",
-      "doc": "``GET /health`` and ``GET /version`` as router factories: ``health_router``, ``version_router``.\n\nRound A of the kit inventory (A9), behind the ``fastapi`` extra (``eifi1-server-kit[fastapi]``):\nkeksdose ``adapters/api/health_router.py`` and ``version_router.py``, Kurvenschmiede\n``adapters/api/health_router.py``, Staunlabor's and kastlan's in ``main.py`` — the same two\nanswers four times::\n\n    app.include_router(health_router(version=__version__), prefix=\"/api/v1\")\n    app.include_router(version_router(version=__version__, changelog=ROOT / \"CHANGELOG.md\"), prefix=\"/api/v1\")\n\n* ``GET /health`` → :class:`~eifi1_server_kit.version.HealthResponse` ``{status: \"ok\", version}``:\n  the process answers, with no database and no account, so a probe costs nothing.\n* ``GET /version?include_changelog=true`` → :class:`~eifi1_server_kit.version.VersionResponse`\n  (keksdose's): the running version, its day, and every release of the changelog, parsed.\n  ``include_changelog=false`` leaves the list empty — the shell's version string needs 20 bytes,\n  not keksdose's 62,700 of release history — and the shape stays the same.\n\nThe changelog is read once, at the first request that asks for it, and kept for the router's\nlife; a missing file is an empty list. Both routes are public and in the OpenAPI schema.\n\nNo ``from __future__ import annotations`` here: FastAPI reads the routes' signatures.",
+      "doc": "``GET /health`` and ``GET /version`` as router factories: ``health_router``, ``version_router``.\n\nRound A of the kit inventory (A9), behind the ``fastapi`` extra (``eifi1-server-kit[fastapi]``):\nkeksdose ``adapters/api/health_router.py`` and ``version_router.py``, Kurvenschmiede\n``adapters/api/health_router.py``, Staunlabor's and kastlan's in ``main.py`` — the same two\nanswers four times::\n\n    app.include_router(health_router(version=__version__), prefix=\"/api/v1\")\n    app.include_router(version_router(version=__version__, changelog=ROOT / \"CHANGELOG.md\"), prefix=\"/api/v1\")\n\n* ``GET /health`` → :class:`~eifi1_server_kit.version.HealthResponse` ``{status: \"ok\", version}``:\n  the process answers, with no database and no account, so a probe costs nothing.\n* ``GET /version?include_changelog=true`` → :class:`~eifi1_server_kit.version.VersionResponse`\n  (keksdose's): the running version, its day, and every release of the changelog, parsed.\n  ``include_changelog=false`` leaves the list empty — the shell's version string needs 20 bytes,\n  not keksdose's 62,700 of release history — and the shape stays the same.\n\nThe changelog is read once, at the first request that asks for it, and kept for the router's\nlife; a missing file is an empty list. Both routes are public and in the OpenAPI schema.\n\n**The document is the app's to keep** (0.35): ``name`` is the endpoint's name — its OpenAPI\noperation id (``<name>_<path>_get``) and summary — and ``description`` the operation's\ndescription (``None``: none). keksdose's routes, unchanged in its document::\n\n    health_router(version=__version__, description=None)\n    version_router(version=__version__, changelog=settings.changelog_path, name=\"version\")\n\nThe endpoints carry no docstring: what the document says is these two arguments.\n\nNo ``from __future__ import annotations`` here: FastAPI reads the routes' signatures.",
       "members": [
+        {
+          "name": "HEALTH_DESCRIPTION",
+          "kind": "constant",
+          "signature": "HEALTH_DESCRIPTION = \"The process answers, and which version it runs.\"",
+          "doc": "``GET /health``'s description in the OpenAPI document, unless the app gives its own.",
+          "value": "The process answers, and which version it runs."
+        },
+        {
+          "name": "VERSION_DESCRIPTION",
+          "kind": "constant",
+          "signature": "VERSION_DESCRIPTION = (\n    \"The running version. Pass ``include_changelog=false`` to omit the release\\nhistory, which is most of the response.\"\n)",
+          "doc": "``GET /version``'s description, keksdose's to the line break: its generated client types\ncarry it as written.",
+          "value": "The running version. Pass ``include_changelog=false`` to omit the release\nhistory, which is most of the response."
+        },
         {
           "name": "health_router",
           "kind": "function",
-          "signature": "health_router(*, version: str, path: str = '/health', tags: Sequence[str] = ('health',)) -> APIRouter",
-          "doc": "``GET /health`` answering ``{status: \"ok\", version}``. ``path`` for an app whose probe\nis elsewhere."
+          "signature": "health_router(*, version: str, path: str = '/health', tags: Sequence[str] = ('health',), name: str = 'health', description: str | None = HEALTH_DESCRIPTION) -> APIRouter",
+          "doc": "``GET /health`` answering ``{status: \"ok\", version}``. ``path`` for an app whose probe\nis elsewhere; ``name`` and ``description`` for its document (``None``: no description)."
         },
         {
           "name": "version_router",
           "kind": "function",
-          "signature": "version_router(*, version: str, changelog: Path | str | None, path: str = '/version', tags: Sequence[str] = ('version',)) -> APIRouter",
-          "doc": "``GET /version`` answering the running version, its day and the parsed changelog at\n``changelog`` (``None``: none, the list always empty)."
+          "signature": "version_router(*, version: str, changelog: Path | str | None, path: str = '/version', tags: Sequence[str] = ('version',), name: str = 'version_info', description: str | None = VERSION_DESCRIPTION) -> APIRouter",
+          "doc": "``GET /version`` answering the running version, its day and the parsed changelog at\n``changelog`` (``None``: none, the list always empty). ``name`` and ``description`` for the\napp's document: keksdose's endpoint is ``name=\"version\"``."
         }
       ]
     },
     {
       "name": "eifi1_server_kit.request_log",
       "summary": "One line per API request, with nothing of the visitor in it: the request log.",
-      "doc": "One line per API request, with nothing of the visitor in it: the request log.\n\nRound A of the kit inventory (A10): Staunlabor ``staunlabor/request_log.py`` (pure ASGI, one\nJSON line per ``/api`` call for Cloud Logging's log-based metrics: the route's template, the\nstatus, the time, the CPU share, a cold start, a budget refusal), keksdose\n``infrastructure/request_logger.py`` (the query and a write's body, opt-in, with every secret\nand every typed text redacted; bodies some routes never print) and kastlan ``main.py``\n(``RequestLoggingMiddleware``, plain text) — three loggers of the same requests.\n\n**Nothing of the visitor**: the line holds the matched route's TEMPLATE\n(``/api/v1/feedback/{feedback_id}``), never the path as sent — a path can carry an id, a\nplace or a token (keksdose's map tiles and unsubscribe link) — and an unmatched request is\n``unmatched``, its path being the sender's own text. No address, no header, no identifier;\nthe per-address budget's key is the limiter's, never read here. The query and a write's body\nare off by default; switched on, they are keksdose's redacted forms.\n\nPure ASGI, not Starlette's ``BaseHTTPMiddleware``: that one runs the app in a task of its own,\nwhere a fresh asyncpg connection loses SQLAlchemy's greenlet context (kastlan's\nMissingGreenlet), and it must read a body the route reads again. Here a write's body is read\nas the route reads it — a tee on ``receive`` — so nothing is held for the log that the route\ndid not ask for, and the route gets every byte unchanged. Layer 1: Starlette's types only.",
+      "doc": "One line per API request, with nothing of the visitor in it: the request log.\n\nRound A of the kit inventory (A10): Staunlabor ``staunlabor/request_log.py`` (pure ASGI, one\nJSON line per ``/api`` call for Cloud Logging's log-based metrics: the route's template, the\nstatus, the time, the CPU share, a cold start, a budget refusal), keksdose\n``infrastructure/request_logger.py`` (the query and a write's body, opt-in, with every secret\nand every typed text redacted; bodies some routes never print) and kastlan ``main.py``\n(``RequestLoggingMiddleware``, plain text) — three loggers of the same requests.\n\n**Nothing of the visitor**: the line holds the matched route's TEMPLATE\n(``/api/v1/feedback/{feedback_id}``), never the path as sent — a path can carry an id, a\nplace or a token (keksdose's map tiles and unsubscribe link) — and an unmatched request is\n``unmatched``, its path being the sender's own text. No address, no header, no identifier;\nthe per-address budget's key is the limiter's, never read here. The query and a write's body\nare off by default; switched on, they are keksdose's redacted forms. An app whose privacy policy\nnames more (keksdose's own line, 0.35) switches it on: the path as sent, its content segments\nstill printed as their template, and the caller's address — each an option, off by default.\n\nPure ASGI, not Starlette's ``BaseHTTPMiddleware``: that one runs the app in a task of its own,\nwhere a fresh asyncpg connection loses SQLAlchemy's greenlet context (kastlan's\nMissingGreenlet), and it must read a body the route reads again. Here a write's body is read\nas the route reads it — a tee on ``receive`` — so nothing is held for the log that the route\ndid not ask for, and the route gets every byte unchanged. Layer 1: Starlette's types only.",
       "members": [
+        {
+          "name": "CLIENT_CLOSED_REQUEST",
+          "kind": "constant",
+          "signature": "CLIENT_CLOSED_REQUEST = 499",
+          "doc": "The status of a request whose client went away before it was answered (nginx's): a person\nclosing a tab is not a server error and must never page anyone. The request log's and\n:class:`~eifi1_server_kit.metrics.MetricsMiddleware`'s, which re-exports it.",
+          "value": 499
+        },
         {
           "name": "EVENT",
           "kind": "constant",
@@ -23839,11 +24060,11 @@
           "name": "RequestLogMiddleware",
           "kind": "class",
           "signature": "class RequestLogMiddleware",
-          "doc": "Writes one line for every HTTP request under ``root`` (the module's docstring)::\n\n    app.add_middleware(RequestLogMiddleware, root=\"/api\")  # Staunlabor's JSON lines\n    app.add_middleware(RequestLogMiddleware, write=log_lines(logging.getLogger(\"keksdose.request\")),\n                       query=True, body=settings.request_log_body, unlogged_bodies={\"/api/v1/articles/search\"})\n\nThe line: ``severity`` (ERROR for a 5xx, WARNING for a 429, else INFO), ``message``\n(``\"GET /api/v1/x/{id} 200 12 ms\"``), ``event`` (:data:`EVENT`), ``route`` (the template, or\n:data:`UNMATCHED`), ``method`` (``OTHER`` for one no route can have), ``status`` (500 when the\napp raised before it answered), ``duration_ms``, ``cpu_ms`` (:class:`CpuShares`), ``cold``\n(the first request this middleware saw: one app per process, so the request that met a fresh\ninstance), ``budget_refused`` (a 429 the app answered itself — a per-address budget), each of\n``flags`` (``{\"cached\": (\"x-app-cache\", \"hit\")}``: true when the answer carries that header\nwith that value), and, switched on:\n\n* ``query=True`` — the query string through :func:`redact_query` (``secret_keys``,\n  ``free_text_keys``), when there is one;\n* ``body=True`` — a POST's, PUT's or PATCH's body: a JSON body of a declared length up to\n  1 MB, as the route read it, through :func:`redact_body` and cut at 1,000 characters;\n  otherwise a note — ``<N bytes, not JSON>``, ``<N bytes, not read>`` (too long, of no\n  declared length, or the route never read it) — and ``<not logged>`` for a path under one\n  of ``unlogged_bodies`` (matched as a prefix, slashes squeezed and in any case, so a\n  spelling that reaches no route prints nothing either). A body-less write has no ``body``.\n\n``root`` is the prefix the log covers (``None``: every HTTP request); ``write`` takes each\nline (:func:`json_lines` by default, :func:`log_lines` for ``logging``).",
+          "doc": "Writes one line for every HTTP request under ``root`` (the module's docstring)::\n\n    app.add_middleware(RequestLogMiddleware, root=\"/api\")  # Staunlabor's JSON lines\n    app.add_middleware(RequestLogMiddleware, write=log_lines(logging.getLogger(\"keksdose.request\")),\n                       query=True, body=settings.request_log_body, unlogged_bodies={\"/api/v1/articles/search\"})\n\nThe line: ``severity`` (ERROR for a 5xx, WARNING for a 429, else INFO), ``message``\n(``\"GET /api/v1/x/{id} 200 12 ms\"``), ``event`` (:data:`EVENT`), ``route`` (the template, or\n:data:`UNMATCHED`), ``method`` (``OTHER`` for one no route can have), ``status`` (500 when the\napp raised before it answered, :data:`CLIENT_CLOSED_REQUEST` when it was cancelled before),\n``duration_ms``, ``cpu_ms`` (:class:`CpuShares`), ``cold`` (the first request this middleware\nsaw: one app per process, so the request that met a fresh instance), ``budget_refused`` (a 429\nthe app answered itself — a per-address budget), each of ``flags`` (``{\"cached\":\n(\"x-app-cache\", \"hit\")}``: true when the answer carries that header with that value), and,\nswitched on:\n\n* ``query=True`` — the query string through :func:`redact_query` (``secret_keys``,\n  ``free_text_keys``), when there is one;\n* ``body=True`` — a POST's, PUT's or PATCH's body: a JSON body of a declared length up to\n  1 MB, as the route read it, through :func:`redact_body` and cut at 1,000 characters;\n  otherwise a note — ``<N bytes, not JSON>``, ``<N bytes, not read>`` (too long, of no\n  declared length, or the route never read it) — and ``<not logged>`` for a path under one\n  of ``unlogged_bodies`` (matched as a prefix, slashes squeezed and in any case, so a\n  spelling that reaches no route prints nothing either). A body-less write has no ``body``;\n* ``client=True`` (0.35) — ``client``, the address the request came from (the ASGI server's\n  peer, ``?`` without one): only for an app whose privacy policy names it (keksdose's);\n* ``path=True`` (0.35) — ``path``, the path as sent, which the ``message`` then names in place\n  of the template: only for an app that logs it on purpose (keksdose's). A path under one of\n  ``content_paths`` — route templates whose segments are content, a map tile's\n  ``/api/v1/map/tiles/{z}/{x}/{y}.png`` (a place) or ``/api/v1/notifications/unsubscribe/{token}``\n  (a credential) — prints as that template however it is spelt, matched by the template's\n  literal head (up to its first ``{``) as a prefix, slashes squeezed and in any case, so a\n  request no route matches cannot print it either; several under one head part by their\n  literal ends (``…/{token}/all`` apart from ``…/{token}``), the one with the shortest end\n  when the path has none of them. A control character prints as its ``%XX`` escape;\n* ``errors=True`` (0.35) — ``error``, the class of the exception the app raised; :func:`log_lines`\n  logs the line with its traceback.\n\n``enabled``, ``query``, ``body`` and ``client`` are :data:`Switch` es: a bool, or a function\nread on every request (keksdose's settings, which a test flips). Off, ``enabled`` passes the\nrequest through with no line.\n\nThe severity (0.35): ``client_errors=True`` makes every 4xx the app answered a WARNING, not\nonly a 429; ``slow_after`` (seconds) makes a request that took longer a WARNING at least;\n``error_severity=\"raised\"`` makes only a request the app raised on an ERROR, and a 5xx it\nanswered itself (keksdose's 502 for an address service that did not answer) a WARNING.\nkeksdose's rule is all three.\n\n**A cancel is no server error** (0.35): a ``BaseException`` that is no ``Exception`` — the\n``asyncio.CancelledError`` of a client that hung up or a server that stops, a\n``KeyboardInterrupt`` — writes the line of a request its client never got an answer to,\n:data:`CLIENT_CLOSED_REQUEST` (499), or the status of an answer that had started; rated as a\nrequest that did not raise (INFO, unless it was slow or an answer's status says otherwise), with\nno ``error`` and so no traceback; then it goes on. An ``Exception`` is the raised request above.\n\n``root`` is the prefix the log covers (``None``: every HTTP request); ``write`` takes each\nline (:func:`json_lines` by default, :func:`log_lines` for ``logging``).",
           "methods": [
             {
               "name": "__init__",
-              "signature": "__init__(app: ASGIApp, *, root: str | None = '/api', write: Callable[[RequestLogLine], None] | None = None, query: bool = False, body: bool = False, unlogged_bodies: Collection[str] = (), secret_keys: Collection[str] = SECRET_KEYS, free_text_keys: Collection[str] = FREE_TEXT_QUERY_KEYS, flags: Mapping[str, tuple[str, str]] | None = None, clock: Callable[[], float] = time.perf_counter, cpu: CpuShares | None = None) -> None",
+              "signature": "__init__(app: ASGIApp, *, root: str | None = '/api', write: Callable[[RequestLogLine], None] | None = None, enabled: Switch = True, query: Switch = False, body: Switch = False, client: Switch = False, path: bool = False, content_paths: Collection[str] = (), errors: bool = False, client_errors: bool = False, slow_after: float | None = None, error_severity: Literal['5xx', 'raised'] = '5xx', unlogged_bodies: Collection[str] = (), secret_keys: Collection[str] = SECRET_KEYS, free_text_keys: Collection[str] = FREE_TEXT_QUERY_KEYS, flags: Mapping[str, tuple[str, str]] | None = None, clock: Callable[[], float] = time.perf_counter, cpu: CpuShares | None = None) -> None",
               "doc": ""
             },
             {
@@ -23854,6 +24075,18 @@
           ]
         },
         {
+          "name": "Switch",
+          "kind": "constant",
+          "signature": "type Switch = bool | Callable[[], bool]",
+          "doc": "An on/off option read on EVERY request: a bool, or a function the middleware asks each time\n(keksdose's ``lambda: get_settings().request_log_body``, which a test turns on and off with\nthe settings' cache cleared, and an operator with an environment variable)."
+        },
+        {
+          "name": "access_message",
+          "kind": "function",
+          "signature": "access_message(line: RequestLogLine) -> str",
+          "doc": "keksdose's access-log shape, for :func:`log_lines`' ``message`` (0.35)::\n\n    GET /api/v1/transactions?q=***&page=2 -> 200 12.3ms client=203.0.113.7\n    POST /api/v1/things -> 500 8.0ms client=203.0.113.7 err=RuntimeError body={\"a\":1}\n\nThe ``path`` where the line has one (``path=True``), else the ``route``; then the ``query``,\nthe status, the time to a tenth of a millisecond, and ``client=``, ``err=`` (the line's\n``error``) and ``body=`` for each the line carries."
+        },
+        {
           "name": "json_lines",
           "kind": "function",
           "signature": "json_lines(stream: TextIO | None = None) -> Callable[[RequestLogLine], None]",
@@ -23862,8 +24095,8 @@
         {
           "name": "log_lines",
           "kind": "function",
-          "signature": "log_lines(logger: logging.Logger) -> Callable[[RequestLogLine], None]",
-          "doc": "A writer for an app that logs through ``logging`` (keksdose's ``keksdose.request``,\nkastlan's ``kastlan.access``): the line's ``message`` — then its ``query`` and ``body``, when\non — at the line's severity, the whole line as the record's ``request_log``."
+          "signature": "log_lines(logger: logging.Logger, *, message: Callable[[RequestLogLine], str] | None = None) -> Callable[[RequestLogLine], None]",
+          "doc": "A writer for an app that logs through ``logging`` (keksdose's ``keksdose.request``,\nkastlan's ``kastlan.access``): the line's ``message`` — then its ``query`` and ``body``, when\non — at the line's severity, the whole line as the record's ``request_log``.\n\n``message`` writes the record's text from the line instead (:func:`access_message`, keksdose's\nshape). A line with an ``error`` (``errors=True``) is logged with the exception's traceback:\nthe middleware writes it while the exception is still being handled."
         },
         {
           "name": "method_label",
@@ -23922,7 +24155,7 @@
           "kind": "constant",
           "signature": "RUN_TOKEN = f\"p{os.getpid()}\"",
           "doc": "This process's token in every database name it builds: unique across concurrent runs, and\nanswerable afterwards — a crashed run's database names a pid that is gone.",
-          "value": "p3630"
+          "value": "p959840"
         },
         {
           "name": "URL_VARIABLE",
@@ -24263,6 +24496,12 @@
           "doc": "Run ``argv`` in ``cwd``, no input, two minutes at most; a missing tool is exit 127, one\nthat hangs 124, as a shell says."
         },
         {
+          "name": "top_level",
+          "kind": "function",
+          "signature": "top_level(project: Path, *, run: Runner = run_command, environ: Mapping[str, str] | None = None) -> Path",
+          "doc": "The repository's top level from ``project``, or ``project`` itself outside a repo.\n\ngit runs a hook with ``GIT_DIR`` exported (a worktree's pre-push among them), and a\n``GIT_DIR`` without ``GIT_WORK_TREE`` makes git answer the directory it is asked in as\nthe top level — a uv project in ``backend/`` then finds no ``package-lock.json`` and no\nalert counts as fixed on the branch (Kurvenschmiede's push, 0.34.2). With ``GIT_DIR``\nset and no ``GIT_WORK_TREE`` the top level is first discovered with the git place\nvariables unset (``env -u``), the rule shared-workflows' commit check follows."
+        },
+        {
           "name": "version_key",
           "kind": "function",
           "signature": "version_key(text: str) -> tuple[int, ...]",
@@ -24406,13 +24645,13 @@
     {
       "name": "eifi1_server_kit.metrics",
       "summary": "OpenTelemetry metrics, PUSHED over OTLP/HTTP: the request, job and database instruments every app has, and the hooks for an app's own (0.34, round C of the kit inventory).",
-      "doc": "OpenTelemetry metrics, PUSHED over OTLP/HTTP: the request, job and database instruments every\napp has, and the hooks for an app's own (0.34, round C of the kit inventory).\n\nkeksdose ``backend/keksdose/infrastructure/metrics.py``, its generic part. Why push and not a\n``/metrics`` endpoint to scrape: an app runs on Cloud Run, whose instances autoscale, scale to\nzero and have no address of their own — there is nothing stable to poll, and polling one of N\ninstances misses the others. So the SDK exports every ``metrics_export_interval_seconds`` to an\nOTLP/HTTP endpoint: the local collector on ``127.0.0.1:4318`` (keksdose's ``dev-obs.sh``; also\na collector sidecar's address on Cloud Run), Grafana Cloud's gateway with a token header, a VPS.\n\n**Off by default, and in tests.** Nothing starts unless ``<APP>_METRICS_ENABLED=true`` and an\nexporter is configured: a fresh checkout and the test suite never start an exporter thread or\nreach the network. Tests hand :func:`setup_metrics` a reader of their own (an\n``InMemoryMetricReader``, or :func:`capture_metrics`). Every recording is a cheap no-op while\nmetrics are off and NEVER raises: a broken metric must not take down a login or a job.\n\n**What the kit records**, once :func:`setup_metrics` ran with the app's ``namespace``:\n\n* :class:`MetricsMiddleware` — ``http.server.request.duration`` (by method and route),\n  ``http.server.requests`` (and status), ``http.server.active_requests``,\n  ``http.server.exceptions``. The route is the matched TEMPLATE, read as the request log reads\n  it (:func:`~eifi1_server_kit.request_log.route_template`, so a FastAPI 0.15x included router's\n  prefix is there), ``unmatched`` when nothing matched; an invented method is ``OTHER``;\n* :func:`track_job` — ``<namespace>.job.runs``, ``.job.duration`` and the gauge that matters,\n  ``.job.last_success.timestamp``: alert on its AGE, because nothing else notices work that\n  stopped; :func:`register_scheduler` — ``.scheduler.up`` and ``.scheduler.next_run.timestamp``\n  for an in-process scheduler (APScheduler on a laptop or a VPS);\n* :func:`instrument_engine` — ``<namespace>.db.query.duration`` (by operation) and\n  ``.db.pool.connections`` (in use, idle, overflow) on the app's shared engine (the ``sql``\n  extra besides).\n\n**An app's own metrics** are declared once, at import, and recorded anywhere:\n:class:`Counter`, :class:`UpDownCounter`, :class:`Histogram`, :class:`Gauge` (observed by a\ncallback) and :class:`SnapshotGauges` (a catalogue a periodic job fills — keksdose's product\ngauges). Each is created on the meter when metrics go live and is a no-op until then. The\ndomain's names and labels stay in the app (keksdose's AI price book, imports, sync, shares).\n\n**Cardinality** (the free tiers are generous, a budget for silliness is not): label with the\nroute template, never the path; never with a user, an address, a tenant or an invoice; every\nlabel's values a small, enumerable set. **Two naming traps**, each a metric nobody can query:\na count's unit is ``\"\"``, never ``\"1\"`` (Prometheus appends ``_ratio`` to a unit-\"1\" gauge; the\ninstruments refuse it), and no label is named ``job`` or ``instance`` — Prometheus's target\nlabels, derived from the resource, win the collision (hence ``job_name``).\n\n**On Cloud Run with CPU throttling** the exporter's thread has CPU only while a request is in\nflight, so a request-serving service's series arrive in bursts: gaps, not zeros, on a quiet\nservice. A one-shot Cloud Run Job exits long before the first periodic export, so it runs\ninside :func:`one_shot_metrics`, which flushes on the way out under a STABLE instance id.\n\nThe ``otel`` extra (``eifi1-server-kit[otel]``): the SDK and its OTLP/HTTP exporter.",
+      "doc": "OpenTelemetry metrics, PUSHED over OTLP/HTTP: the request, job and database instruments every\napp has, and the hooks for an app's own (0.34, round C of the kit inventory).\n\nkeksdose ``backend/keksdose/infrastructure/metrics.py``, its generic part. Why push and not a\n``/metrics`` endpoint to scrape: an app runs on Cloud Run, whose instances autoscale, scale to\nzero and have no address of their own — there is nothing stable to poll, and polling one of N\ninstances misses the others. So the SDK exports every ``metrics_export_interval_seconds`` to an\nOTLP/HTTP endpoint: the local collector on ``127.0.0.1:4318`` (keksdose's ``dev-obs.sh``; also\na collector sidecar's address on Cloud Run), Grafana Cloud's gateway with a token header, a VPS.\n\n**Off by default, and in tests.** Nothing starts unless ``<APP>_METRICS_ENABLED=true`` and an\nexporter is configured: a fresh checkout and the test suite never start an exporter thread or\nreach the network. Tests hand :func:`setup_metrics` a reader of their own (an\n``InMemoryMetricReader``, or :func:`capture_metrics`). Every recording is a cheap no-op while\nmetrics are off and NEVER raises: a broken metric must not take down a login or a job.\n\n**What the kit records**, once :func:`setup_metrics` ran with the app's ``namespace``:\n\n* :class:`MetricsMiddleware` — ``http.server.request.duration`` (by method and route),\n  ``http.server.requests`` (and status), ``http.server.active_requests``,\n  ``http.server.exceptions``. The route is the matched TEMPLATE, read as the request log reads\n  it (:func:`~eifi1_server_kit.request_log.route_template`, so a FastAPI 0.15x included router's\n  prefix is there), ``unmatched`` when nothing matched; an invented method is ``OTHER``;\n* :func:`track_job` — ``<namespace>.job.runs``, ``.job.duration`` and the gauge that matters,\n  ``.job.last_success.timestamp``: alert on its AGE, because nothing else notices work that\n  stopped; :func:`record_missed_job` — a run the scheduler dropped, ``outcome=\"missed\"`` on the\n  same counter; :func:`register_scheduler` — ``.scheduler.up`` and\n  ``.scheduler.next_run.timestamp`` for an in-process scheduler (APScheduler on a laptop or a VPS);\n* :func:`instrument_engine` — ``<namespace>.db.query.duration`` (by operation) and\n  ``.db.pool.connections`` (in use, idle, overflow) on the app's shared engine (the ``sql``\n  extra besides).\n\n**An app's own metrics** are declared once, at import, and recorded anywhere:\n:class:`Counter`, :class:`UpDownCounter`, :class:`Histogram`, :class:`Gauge` (observed by a\ncallback) and :class:`SnapshotGauges` (a catalogue a periodic job fills — keksdose's product\ngauges). Each is created on the meter when metrics go live and is a no-op until then. The\ndomain's names and labels stay in the app (keksdose's AI price book, imports, sync, shares).\n\n**Cardinality** (the free tiers are generous, a budget for silliness is not): label with the\nroute template, never the path; never with a user, an address, a tenant or an invoice; every\nlabel's values a small, enumerable set. **Two naming traps**, each a metric nobody can query:\na count's unit is ``\"\"``, never ``\"1\"`` (Prometheus appends ``_ratio`` to a unit-\"1\" gauge; the\ninstruments refuse it), and no label is named ``job`` or ``instance`` — Prometheus's target\nlabels, derived from the resource, win the collision (hence ``job_name``).\n\n**On Cloud Run with CPU throttling** the exporter's thread has CPU only while a request is in\nflight, so a request-serving service's series arrive in bursts: gaps, not zeros, on a quiet\nservice. A one-shot Cloud Run Job exits long before the first periodic export, so it runs\ninside :func:`one_shot_metrics`, which flushes on the way out under a STABLE instance id.\n\nThe ``otel`` extra (``eifi1-server-kit[otel]``): the SDK and its OTLP/HTTP exporter.",
       "members": [
         {
           "name": "CLIENT_CLOSED_REQUEST",
           "kind": "constant",
           "signature": "CLIENT_CLOSED_REQUEST = 499",
-          "doc": "The status of a request whose client went away before it was answered (nginx's): a person\nclosing a tab is not a server error and must never page anyone.",
+          "doc": "The status of a request whose client went away before it was answered (nginx's): a person\nclosing a tab is not a server error and must never page anyone. The request log's and\n:class:`~eifi1_server_kit.metrics.MetricsMiddleware`'s, which re-exports it.",
           "value": 499
         },
         {
@@ -24666,7 +24905,7 @@
               "name": "outcome",
               "type": "str | None",
               "default": "None",
-              "doc": "``ok``, ``error``, or ``None`` while it runs — and after a cancel, which is not counted."
+              "doc": "``ok``, ``error``, or ``None`` while it runs — and after a cancel, which is not counted\n(``missed`` is :func:`record_missed_job`'s, for a run that never started)."
             },
             {
               "name": "seconds",
@@ -24703,7 +24942,7 @@
         {
           "name": "capture_metrics",
           "kind": "function",
-          "signature": "@contextlib.contextmanager capture_metrics(namespace: str = 'app', settings: MetricsSettings | None = None) -> Iterator[CapturedMetrics]",
+          "signature": "@contextlib.contextmanager capture_metrics(namespace: str = 'app', settings: MetricsSettings | None = None) -> Generator[CapturedMetrics]",
           "doc": "Metrics live for a test, into memory — no exporter thread, no network — and off again\nafter; whatever was live before is shut down first, or it would win::\n\n    with capture_metrics(\"keksdose\") as captured:\n        await client.get(\"/api/v1/budgets\")\n    assert captured.points(\"http.server.requests\", {\"http.route\": \"/api/v1/budgets\"})"
         },
         {
@@ -24727,7 +24966,7 @@
         {
           "name": "one_shot_metrics",
           "kind": "function",
-          "signature": "@contextlib.contextmanager one_shot_metrics(settings: MetricsSettings, *, namespace: str, job: str) -> Iterator[bool]",
+          "signature": "@contextlib.contextmanager one_shot_metrics(settings: MetricsSettings, *, namespace: str, job: str) -> Generator[bool]",
           "doc": "Metrics for a process that runs one job and exits (a Cloud Run Job, keksdose's\n``python -m keksdose.jobs <name>``); yields whether they are live::\n\n    with one_shot_metrics(settings, namespace=\"keksdose\", job=args.name):\n        asyncio.run(run(args.name))\n\n``service.name`` ``<namespace>-jobs`` (the settings' own still wins) and a STABLE\n``service.instance.id``, ``job:<job>``: a fresh one per run would mint a new series every run.\nOn the way out — raised or not — the last export, which is the point: the run is over long\nbefore the periodic export fires, and without it the run's metrics, \"the job failed\"\nincluded, die with the process. A counter of such a job reads ``1 … 1 … 1``: query it with\n``max_over_time``, never ``increase``."
         },
         {
@@ -24735,6 +24974,12 @@
           "kind": "function",
           "signature": "parse_otlp_headers(raw: str) -> dict[str, str]",
           "doc": "``\"a=b,c=d\"`` → ``{\"a\": \"b\", \"c\": \"d\"}`` (keksdose's): a value may hold ``=`` (base64's\npadding) and is PERCENT-DECODED, as the OTel spec defines ``OTEL_EXPORTER_OTLP_HEADERS`` and\nevery vendor's snippet writes it — Grafana Cloud's ``Authorization=Basic%20<base64>`` sent\nliterally is a 401 that looks exactly like a bad token. A pair without ``=`` is skipped."
+        },
+        {
+          "name": "record_missed_job",
+          "kind": "function",
+          "signature": "record_missed_job(name: str) -> None",
+          "doc": "A run of the job ``name`` the in-process scheduler dropped, counted on\n``<namespace>.job.runs`` as ``outcome=\"missed\"`` beside the ``ok`` and ``error`` runs\n(keksdose's ``scheduler._on_job_missed``, 0.35) — APScheduler's ``EVENT_JOB_MISSED``, a run\ntime that passed beyond its grace while the process was busy or asleep::\n\n    def on_job_missed(event: JobExecutionEvent) -> None:\n        logger.warning(\"scheduled job %s missed its run time\", event.job_id)\n        record_missed_job(event.job_id)\n\n    scheduler.add_listener(on_job_missed, EVENT_JOB_MISSED)\n\nWithout it a misfire's one trace is APScheduler's warning in the log, and a dashboard cannot\ntell \"ran and did nothing\" from \"did not run\". :func:`track_job` measures a run that happened;\nthis one never started, so its ``.job.duration`` is 0 s (the histogram's count stays the\ncounter's, as keksdose's dashboards read it) and the last success is left alone. Inert while\nmetrics are off, and never raises."
         },
         {
           "name": "register_scheduler",
@@ -24757,7 +25002,7 @@
         {
           "name": "track_job",
           "kind": "function",
-          "signature": "@contextlib.asynccontextmanager async track_job(name: str) -> AsyncIterator[TrackedJob]",
+          "signature": "@contextlib.asynccontextmanager async track_job(name: str) -> AsyncGenerator[TrackedJob]",
           "doc": "Measure one run of the job ``name``: ``<namespace>.job.runs`` by outcome,\n``.job.duration``, and on success ``.job.last_success.timestamp``::\n\n    async with track_job(\"fx_refresh\"):\n        await refresh_rates()\n\nWhat the job raises is raised. The label is ``job_name``, never ``job`` (the module's\ntraps); the name is the app's constant, never a run's id. Inert while metrics are off."
         }
       ]
@@ -24765,7 +25010,7 @@
     {
       "name": "eifi1_server_kit.at_rest",
       "summary": "Encryption at rest (0.34, round C of the kit inventory): a key ring with ids and rotation.",
-      "doc": "Encryption at rest (0.34, round C of the kit inventory): a key ring with ids and rotation.\n\nKurvenschmiede's ``infrastructure/encryption.py``, ``domain/models/encrypted.py`` and\n``reencrypt.py`` are the base (Marcel's decision of 2026-12-01), with kastlan's one derived key\n(``infrastructure/at_rest.py``) and the seal (:mod:`eifi1_server_kit.auth.seal`, keksdose's\n``secret_box``) as the formats an app moves onto it from. What it protects is the database's\nCONTENT against somebody who has the database and not the application — a dump on a laptop, a\nbackup in a bucket, a restored snapshot; not a compromised application server, which holds the\nkeys. What the database must compare (ids, keys, timestamps, statuses, addresses it looks up)\nstays readable; what a person wrote is ciphertext.\n\n* :class:`KeyRing` — AES-256-GCM under keys with ids, the first sealing, every one opening; the\n  value names its key, the context (``table.column``) is bound into it. :func:`parse_key_ring`\n  reads ``kid:base64key[,kid:base64key…]``; :func:`generate_key`, :func:`new_key_entry`,\n  :func:`key_id_of`, :meth:`KeyRing.keyed_digest`.\n* The setting and the startup gate — :class:`AtRestSettings` (``data_keys``),\n  :func:`key_ring_spec` (the development ring on a laptop only), :func:`key_ring_problems` (for\n  :func:`~eifi1_server_kit.settings.check_startup`: a deployment on a shipped key does not\n  start), :func:`key_ring_is_shipped` (evidence of a local database).\n* The ways onto it (:mod:`eifi1_server_kit.at_rest.formats`) — :class:`PrefixedAesGcm` and\n  :func:`derive_key` (kastlan's ``enc1:`` and ``KENC1``), :class:`SecretBoxFormat` (the seal's\n  ``enc:v1:``), :class:`RingSeal` (the ring as the account layer's ``SecretSeal``).\n* With the ``sql`` extra: the column types (:mod:`eifi1_server_kit.at_rest.sql`) and the\n  rotation job, its status and its command line (:mod:`eifi1_server_kit.at_rest.rotation`).\n\nNeeds the ``seal`` extra (pyca's ``cryptography``) to seal or open, imported then.",
+      "doc": "Encryption at rest (0.34, round C of the kit inventory): a key ring with ids and rotation.\n\nKurvenschmiede's ``infrastructure/encryption.py``, ``domain/models/encrypted.py`` and\n``reencrypt.py`` are the base (Marcel's decision of 2026-12-01), with kastlan's one derived key\n(``infrastructure/at_rest.py``) and the seal (:mod:`eifi1_server_kit.auth.seal`, keksdose's\n``secret_box``) as the formats an app moves onto it from. What it protects is the database's\nCONTENT against somebody who has the database and not the application — a dump on a laptop, a\nbackup in a bucket, a restored snapshot; not a compromised application server, which holds the\nkeys. What the database must compare (ids, keys, timestamps, statuses, addresses it looks up)\nstays readable; what a person wrote is ciphertext.\n\n* :class:`KeyRing` — AES-256-GCM under keys with ids, the first sealing, every one opening; the\n  value names its key, the context (``table.column``) is bound into it. :func:`parse_key_ring`\n  reads ``kid:base64key[,kid:base64key…]``; :func:`generate_key`, :func:`new_key_entry`,\n  :func:`key_id_of`, :meth:`KeyRing.keyed_digest`.\n* The setting and the startup gate — :class:`AtRestSettings` (``data_keys``),\n  :func:`key_ring_spec` (the development ring on a laptop only), :func:`key_ring_problems` (for\n  :func:`~eifi1_server_kit.settings.check_startup`: a deployment on a shipped key does not\n  start), :func:`key_ring_is_shipped` (evidence of a local database).\n* The ways onto it (:mod:`eifi1_server_kit.at_rest.formats`) — :class:`PrefixedAesGcm` and\n  :func:`derive_key` (kastlan's ``enc1:`` and ``KENC1``), :class:`SecretBoxFormat` (the seal's\n  ``enc:v1:``), :class:`RingSeal` (the ring as the account layer's ``SecretSeal``; with\n  ``writes=\"secret_box\"`` the release that reads both and still writes ``enc:v1:``).\n* With the ``sql`` extra: the column types (:mod:`eifi1_server_kit.at_rest.sql`) and the\n  rotation job, its status and its command line (:mod:`eifi1_server_kit.at_rest.rotation`).\n\nNeeds the ``seal`` extra (pyca's ``cryptography``) to seal or open, imported then.",
       "members": [
         {
           "name": "DEFAULT_DIGEST_LABEL",
@@ -24925,11 +25170,11 @@
           "name": "RingSeal",
           "kind": "class",
           "signature": "class RingSeal",
-          "doc": "The ring as the account layer's :class:`~eifi1_server_kit.auth.ports.SecretSeal`: a\nsecret sealed in the ring's text form (``ring:v1:<kid>:…``), bound to ``aad``::\n\n    old_box = SecretBox(settings.totp_keys, label=KDF_LABEL)  # what sealed them so far\n    ring = parse_key_ring(settings.data_keys, name=\"KEKSDOSE_DATA_KEYS\", legacy=[SecretBoxFormat(old_box)])\n    AuthDeps(..., secret_seal=RingSeal(ring))\n\nValues the box sealed still open; every new one, and every one the rotation re-seals\n(``SealedColumn(users, \"totp_secret\", context=lambda key: totp_secret_aad(key[0]),\nstored_as=\"text\")``), is the ring's. The errors are the seal's, as the port says: a ring that\ncannot be had (the source raises :class:`~eifi1_server_kit.at_rest.KeyRingError`) is\n:class:`~eifi1_server_kit.auth.seal.SecretKeyMissingError`, a value that does not open\n:class:`~eifi1_server_kit.auth.seal.SecretUnreadableError` — the two-factor routes' 503.",
+          "doc": "The ring as the account layer's :class:`~eifi1_server_kit.auth.ports.SecretSeal`: a\nsecret sealed in the ring's text form (``ring:v1:<kid>:…``), bound to ``aad``::\n\n    old_box = SecretBox(settings.totp_keys, label=KDF_LABEL)  # what sealed them so far\n    ring = parse_key_ring(settings.data_keys, name=\"KEKSDOSE_DATA_KEYS\", legacy=[SecretBoxFormat(old_box)])\n    AuthDeps(..., secret_seal=RingSeal(ring))\n\nValues the box sealed still open; every new one, and every one the rotation re-seals\n(``seal.column(users, \"totp_secret\", context=lambda key: totp_secret_aad(key[0]))``), is the\nring's. The errors are the seal's, as the port says: a ring that\ncannot be had (the source raises :class:`~eifi1_server_kit.at_rest.KeyRingError`) is\n:class:`~eifi1_server_kit.auth.seal.SecretKeyMissingError`, a value that does not open\n:class:`~eifi1_server_kit.auth.seal.SecretUnreadableError` — the two-factor routes' 503.\n\n**Two releases, so a rollback never meets a value it cannot open** (0.35, keksdose's TOTP\nsecrets): the first ``ring:v1:`` value written is one the release before the ring cannot\nread, and rolling back to it would lose that account's second factor. So the move is phased\nwith ``writes`` (:data:`SealWrites`):\n\n* release N, ``RingSeal(ring, writes=\"secret_box\")`` — reads both, and seals every new value\n  with the box of the ring's first :class:`SecretBoxFormat`, in ``enc:v1:``, which the\n  release before opens with its plain ``SecretBox``. Release N is where the ring's keys are\n  first configured, not N+1: a rollback from N+1 lands here and must open what N+1 wrote.\n  The TOTP columns, built with :meth:`column`, are held back by the rotation, which would\n  re-seal them in ``ring:v1:``;\n* release N+1, ``RingSeal(ring)`` (``writes=\"ring\"``, the default) — writes ``ring:v1:``;\n  rolling back to N still opens it, and N is the oldest release to roll back to from here.\n  The same columns now rotate, and the :class:`SecretBoxFormat` comes off once\n  :func:`~eifi1_server_kit.at_rest.rotation.key_status` counts no ``(legacy)`` value; the\n  box's keys stay configured while N is a rollback target (N seals with them).\n\nWith ``writes=\"secret_box\"`` and no :class:`SecretBoxFormat` on the ring, sealing raises\n:class:`~eifi1_server_kit.auth.seal.SecretKeyMissingError`, as the box itself does without a\nkey: nothing is written in another format instead.",
           "methods": [
             {
               "name": "__init__",
-              "signature": "__init__(ring: RingSource) -> None",
+              "signature": "__init__(ring: RingSource, *, writes: SealWrites = 'ring') -> None",
               "doc": ""
             },
             {
@@ -24941,6 +25186,11 @@
               "name": "unseal",
               "signature": "unseal(sealed: str, *, aad: bytes) -> str",
               "doc": ""
+            },
+            {
+              "name": "column",
+              "signature": "column(table: Table, column: str, *, context: ColumnContext) -> SealedColumn",
+              "doc": "The rotation's entry for a column this seal writes (the ``sql`` extra), carrying its\n``writes`` — so one object decides both what is written and what the rotation may do::\n\n    totp_seal = RingSeal(active_ring, writes=\"secret_box\")  # release N; N+1 drops writes=\n    AuthDeps(..., secret_seal=totp_seal)\n    columns = [\n        *sealed_columns(Base.metadata),\n        totp_seal.column(users, \"totp_secret\", context=lambda key: totp_secret_aad(key[0])),\n    ]  # and the pending twin, under totp_pending_secret_aad\n\nWhile the seal writes ``\"secret_box\"`` the rotation holds the column back and its values\nstay as they are; flipped to ``\"ring\"``, the same list rotates them. Stored as text: a\nseal's values are strings."
             }
           ]
         },
@@ -24949,6 +25199,12 @@
           "kind": "constant",
           "signature": "type RingSource = KeyRing | Callable[[], KeyRing]",
           "doc": "A ring, or the app's function answering the ring configured right now (read at every value,\nso a test that changes the setting is heard; the app caches the parse)."
+        },
+        {
+          "name": "SealWrites",
+          "kind": "constant",
+          "signature": "type SealWrites = Literal[\"ring\", \"secret_box\"]",
+          "doc": "What a seal writes (0.35): ``\"ring\"``, the ring's own envelope, or ``\"secret_box\"``, the seal's\n``enc:v1:`` through the ring's :class:`~eifi1_server_kit.at_rest.formats.SecretBoxFormat` — for\nthe release that already reads both and must not yet write what the release before it cannot\nopen. :class:`~eifi1_server_kit.at_rest.formats.RingSeal` writes it, and a\n:class:`~eifi1_server_kit.at_rest.sql.SealedColumn` carries it, so the rotation leaves alone a\ncolumn whose seal still writes the box's values."
         },
         {
           "name": "SecretBoxFormat",
@@ -25099,7 +25355,7 @@
           "name": "SealedColumn",
           "kind": "class",
           "signature": "@dataclass(frozen=True) class SealedColumn",
-          "doc": "A column whose values the ring sealed, for the rotation: the ``table``, the ``column``'s\nname, the ``context`` each value is bound to, and how it is stored. :func:`sealed_columns`\nfinds the typed ones; one sealed by hand (the TOTP secret through\n:class:`~eifi1_server_kit.at_rest.formats.RingSeal`) is written out::\n\n    SealedColumn(User.__table__, \"totp_secret\", context=lambda key: totp_secret_aad(key[0]), stored_as=\"text\")\n\nThe table needs a primary key: the rotation pages by it and writes back by it.",
+          "doc": "A column whose values the ring sealed, for the rotation: the ``table``, the ``column``'s\nname, the ``context`` each value is bound to, how it is stored, and what its seal ``writes``.\n:func:`sealed_columns` finds the typed ones; one sealed through\n:class:`~eifi1_server_kit.at_rest.formats.RingSeal` (the TOTP secret) is built by the seal,\nwhich knows what it writes::\n\n    totp_seal.column(User.__table__, \"totp_secret\", context=lambda key: totp_secret_aad(key[0]))\n\n``writes`` (0.35, :data:`~eifi1_server_kit.at_rest.SealWrites`): ``\"secret_box\"`` is a\ncolumn whose seal still writes the box's ``enc:v1:`` (release N of the move onto the ring),\nwhich the rotation holds back — re-sealed in ``ring:v1:``, its values would be lost to a\nrollback to the release before. The table needs a primary key: the rotation pages by it and\nwrites back by it.",
           "fields": [
             {
               "name": "table",
@@ -25123,6 +25379,12 @@
               "name": "stored_as",
               "type": "StoredAs",
               "default": "'bytes'",
+              "doc": ""
+            },
+            {
+              "name": "writes",
+              "type": "SealWrites",
+              "default": "'ring'",
               "doc": ""
             }
           ],
@@ -25155,14 +25417,14 @@
           "name": "sealed_columns",
           "kind": "function",
           "signature": "sealed_columns(metadata: MetaData) -> list[SealedColumn]",
-          "doc": "Every column of ``metadata`` whose type is one of this module's, with the context it is\nsealed against, ordered by table and column (Kurvenschmiede's ``reencrypt.sealed_columns``):\na column encrypted later is rotated without anybody remembering to tell the rotation."
+          "doc": "Every column of ``metadata`` whose type is one of this module's, with the context it is\nsealed against, ordered by table and column (Kurvenschmiede's ``reencrypt.sealed_columns``):\na column encrypted later is rotated without anybody remembering to tell the rotation.\n\nThe tables are walked as declared, not in dependency order (0.35.1): the answer is sorted\nby name anyway, and ``sorted_tables`` warns (\"Cannot correctly sort tables\") on a schema\nwhose foreign keys form a cycle — keksdose's budgets and users."
         }
       ]
     },
     {
       "name": "eifi1_server_kit.at_rest.rotation",
       "summary": "Rotation: re-seal every stored value under the ring's current key, as a job the app runs.",
-      "doc": "Rotation: re-seal every stored value under the ring's current key, as a job the app runs.\n\nKurvenschmiede ``reencrypt.py`` (step 2d), and kastlan ``encrypt_at_rest.py``'s start-up pass\nand ``check_data_key``. **Rotating is three steps, and this is the middle one**: put the new key\nFIRST on the ring and keep the old one after it, so the app seals under the new key and still\nopens the old; run :func:`rotate`; take the old key off. Until it has run, dropping the old key\nmakes every value it sealed unreadable — :func:`key_status` says how many that still is.\n\n**The same run moves an app onto the ring.** A value in a legacy format (kastlan's ``enc1:``,\nthe seal's ``enc:v1:``) is not under the current key either: with its reader on the ring\n(``legacy=``), the rotation opens it and seals it in the ring's envelope. Once the status counts\nno ``(legacy)`` value, the reader comes off.\n\n**A page at a time, only what is stale.** Each column is walked by its primary key in pages of\n``batch``, each page in a transaction of its own (``transaction``: the app's unit of work —\n``database.unit_of_work``, or kastlan's with its row-level-security bypass), and a page holds\nonly the values whose header is not the current key's — compared in SQL on the first bytes, so\nnothing else is read and no value opened that needs nothing. Values are read and written raw,\nbeside the column's type, so one that does not open stops the run with its table, column and row.\nIdempotent: a second run finds nothing to do.\n\n**A write made while it runs is kept** (Kurvenschmiede's third plan, F31): every write-back is a\ncompare-and-set on the value that was read, so one the app changed in between — under the new\nkey already — is left as the app wrote it and counted as skipped. A second run re-seals what is\nstill stale.\n\n:func:`rotation_command` is the command line around it (``--new-key``, ``--status``,\n``--dry-run``), for an app's ``python -m <app>.reencrypt``; :func:`stored_key_problems` is\nkastlan's start-up proof that the ring opens what is stored.",
+      "doc": "Rotation: re-seal every stored value under the ring's current key, as a job the app runs.\n\nKurvenschmiede ``reencrypt.py`` (step 2d), and kastlan ``encrypt_at_rest.py``'s start-up pass\nand ``check_data_key``. **Rotating is three steps, and this is the middle one**: put the new key\nFIRST on the ring and keep the old one after it, so the app seals under the new key and still\nopens the old; run :func:`rotate`; take the old key off. Until it has run, dropping the old key\nmakes every value it sealed unreadable — :func:`key_status` says how many that still is.\n\n**The same run moves an app onto the ring.** A value in a legacy format (kastlan's ``enc1:``,\nthe seal's ``enc:v1:``) is not under the current key either: with its reader on the ring\n(``legacy=``), the rotation opens it and seals it in the ring's envelope. Once the status counts\nno ``(legacy)`` value, the reader comes off.\n\n**A page at a time, only what is stale.** Each column is walked by its primary key in pages of\n``batch``, each page in a transaction of its own (``transaction``: the app's unit of work —\n``database.unit_of_work``, or kastlan's with its row-level-security bypass), and a page holds\nonly the values whose header is not the current key's — compared in SQL on the first bytes, so\nnothing else is read and no value opened that needs nothing. Values are read and written raw,\nbeside the column's type, so one that does not open stops the run with its table, column and row.\nIdempotent: a second run finds nothing to do.\n\n**A write made while it runs is kept** (Kurvenschmiede's third plan, F31): every write-back is a\ncompare-and-set on the value that was read, so one the app changed in between — under the new\nkey already — is left as the app wrote it and counted as skipped. A second run re-seals what is\nstill stale.\n\n**A column whose seal still writes the box's ``enc:v1:`` is held back** (0.35): a\n:class:`~eifi1_server_kit.at_rest.sql.SealedColumn` with ``writes=\"secret_box\"`` — built by\n:meth:`RingSeal.column <eifi1_server_kit.at_rest.formats.RingSeal.column>` in release N of the\nmove onto the ring — is neither re-sealed nor counted, in a run or a dry run: re-sealed in\n``ring:v1:``, its values would be lost to a rollback to the release before. :class:`Rotation`\nnames it in ``held_back`` with the reason, :func:`rotation_command` prints that, and\n:func:`key_status` still counts its values ``(legacy)``: the rotation N+1 has to run. Flipping\nthe seal to ``writes=\"ring\"`` (N+1) rotates the same column list.\n\n:func:`rotation_command` is the command line around it (``--new-key``, ``--status``,\n``--dry-run``), for an app's ``python -m <app>.reencrypt``; :func:`stored_key_problems` is\nkastlan's start-up proof that the ring opens what is stored.",
       "members": [
         {
           "name": "BATCH",
@@ -25170,6 +25432,13 @@
           "signature": "BATCH = 200",
           "doc": "Rows read, re-sealed and written back per transaction.",
           "value": 200
+        },
+        {
+          "name": "HELD_FOR_ROLLBACK",
+          "kind": "constant",
+          "signature": "HELD_FOR_ROLLBACK = (\n    'its seal still writes enc:v1: (writes=\"secret_box\"), so a rollback to the release before opens every '\n    'value; it rotates once the seal writes \"ring\"'\n)",
+          "doc": "Why a column with ``writes=\"secret_box\"`` is held back: :attr:`Rotation.held_back`'s answer.",
+          "value": "its seal still writes enc:v1: (writes=\"secret_box\"), so a rollback to the release before opens every value; it rotates once the seal writes \"ring\""
         },
         {
           "name": "LEGACY",
@@ -25182,7 +25451,7 @@
           "name": "Rotation",
           "kind": "class",
           "signature": "@dataclass(frozen=True) class Rotation",
-          "doc": "What a run did, per column (``table.column``): values re-sealed (``moved``; with\n``dry_run``, the values that would be), and values the app changed between the read and the\nwrite-back, left as written (``skipped``).",
+          "doc": "What a run did, per column (``table.column``): values re-sealed (``moved``; with\n``dry_run``, the values that would be), values the app changed between the read and the\nwrite-back, left as written (``skipped``), and the columns not touched at all, each with the\nreason (``held_back``, 0.35: a seal that still writes the box's ``enc:v1:``,\n:data:`HELD_FOR_ROLLBACK`). A held-back column is 0 in ``moved`` and ``skipped``.",
           "fields": [
             {
               "name": "moved",
@@ -25194,6 +25463,12 @@
               "name": "skipped",
               "type": "dict[str, int]",
               "default": null,
+              "doc": ""
+            },
+            {
+              "name": "held_back",
+              "type": "dict[str, str]",
+              "default": "dict()",
               "doc": ""
             }
           ],
@@ -25249,7 +25524,7 @@
           "name": "rotate",
           "kind": "function",
           "signature": "async rotate(transaction: Transaction, ring: KeyRing, columns: Iterable[SealedColumn], *, batch: int = BATCH, dry_run: bool = False) -> Rotation",
-          "doc": "Re-seal every value of ``columns`` not under ``ring.current`` (or in a legacy format)::\n\n    rotation = await rotate(database.unit_of_work, active_ring(), sealed_columns(Base.metadata))\n\n``dry_run`` counts them and writes nothing. A value that does not open raises\n:class:`~eifi1_server_kit.at_rest.DecryptionError` naming the column and the row; the pages\nbefore it stay committed, and a second run goes on from there."
+          "doc": "Re-seal every value of ``columns`` not under ``ring.current`` (or in a legacy format)::\n\n    rotation = await rotate(database.unit_of_work, active_ring(), sealed_columns(Base.metadata))\n\n``dry_run`` counts them and writes nothing. A value that does not open raises\n:class:`~eifi1_server_kit.at_rest.DecryptionError` naming the column and the row; the pages\nbefore it stay committed, and a second run goes on from there. A column whose seal still\nwrites the box's ``enc:v1:`` (``writes=\"secret_box\"``) is held back, in a run and a dry run\nalike: its values stay as they are, and :attr:`Rotation.held_back` says why."
         },
         {
           "name": "rotation_command",
@@ -25498,11 +25773,11 @@
           "name": "AssistantError",
           "kind": "class",
           "signature": "class AssistantError(Exception)",
-          "doc": "A coded refusal; ``limit`` (the quota's) is in ``extra`` and so on the answer.",
+          "doc": "A coded refusal; ``limit`` (the quota's) is in ``extra`` and so on the answer.\n\n``coded=False`` (0.35) keeps the code and the limit on the exception, for the app's own\ncode, and off the answer: ``{\"detail\": …}`` alone (``coded`` is what the contract handler\nreads).",
           "methods": [
             {
               "name": "__init__",
-              "signature": "__init__(code: AssistantErrorCode, *, limit: int | None = None) -> None",
+              "signature": "__init__(code: AssistantErrorCode, *, limit: int | None = None, coded: bool = True) -> None",
               "doc": ""
             }
           ]
@@ -25799,17 +26074,22 @@
           "name": "AssistantService",
           "kind": "class",
           "signature": "class AssistantService",
-          "doc": "The assistant over the app's ports and model.",
+          "doc": "The assistant over the app's ports and model.\n\n``fill_empty_answers`` (0.35; on by default): an answer with no text is stored as\n``texts.no_match`` (the app's sentence) and not answered, so the client offers a person; off\n(keksdose), it is stored as the model gave it. ``coded_refusals`` (0.35; on by default): a\nrefusal answers ``{\"detail\", \"code\"}`` (and the quota's ``limit``); off (keksdose), the same\nstatus and sentence as ``{\"detail\"}`` alone — :class:`AssistantError` keeps the code either\nway, for the app's own code. ``log_model_failures`` (0.35; on by default): a model that\nfails is a WARNING naming its exception's class; off (keksdose, which records its metric\nand nothing else), the turn answers from the corpus without a line.",
           "methods": [
             {
               "name": "__init__",
-              "signature": "__init__(store: AssistantStore[Any, Any], ledger: AssistantLedger, model: AssistantModel, corpus: HelpCorpus, *, enabled: bool = True, limits: AssistantLimits | None = None, texts: AssistantTexts = DEFAULT_TEXTS, wire: AssistantWire | None = None, now: Clock = utc_now) -> None",
+              "signature": "__init__(store: AssistantStore[Any, Any], ledger: AssistantLedger, model: AssistantModel, corpus: HelpCorpus, *, enabled: bool = True, limits: AssistantLimits | None = None, texts: AssistantTexts = DEFAULT_TEXTS, wire: AssistantWire | None = None, now: Clock = utc_now, fill_empty_answers: bool = True, coded_refusals: bool = True, log_model_failures: bool = True) -> None",
               "doc": ""
             },
             {
               "name": "require_enabled",
               "signature": "require_enabled() -> None",
               "doc": "404 ``assistant_disabled`` while the install switch is off."
+            },
+            {
+              "name": "offered",
+              "signature": "offered(user: AssistantUser) -> bool",
+              "doc": "Whether ``user`` is offered the assistant (0.35): the switch is on, and a demo session\nis allowed. What :meth:`status` answers as ``enabled`` — an app's ``status_extra`` asks\nthis rather than repeating the rule (keksdose's data counter answers only then)."
             },
             {
               "name": "limit_for",
@@ -25838,8 +26118,8 @@
             },
             {
               "name": "status",
-              "signature": "async status(user: AssistantUser, **extra: Any) -> AssistantStatus",
-              "doc": "``GET /assistant/status``: off (``enabled: false``, 0 left) while the switch is off or\nfor a refused demo session — the entry point hides rather than offering a door that\n404s or 403s. ``extra`` are the app's own fields (keksdose's ``data_*``)."
+              "signature": "async status(user: AssistantUser, **extra: Any) -> AssistantStatusBase",
+              "doc": "``GET /assistant/status``: off (``enabled: false``, 0 left) unless :meth:`offered` —\nthe entry point hides rather than offering a door that 404s or 403s. ``extra`` are the\napp's own fields (keksdose's ``data_*``); ``ai`` is filled when ``wire.status`` is an\n:class:`AssistantStatus`, and left out of an :class:`AssistantStatusBase` that is not."
             },
             {
               "name": "threads",
@@ -25869,7 +26149,7 @@
             {
               "name": "link_for",
               "signature": "link_for(topic_id: str | None, locale: str, roles: frozenset[str] = frozenset()) -> AssistantLink | None",
-              "doc": "A stored topic id as a link, or ``None``: for an id the corpus no longer has (the\nbutton simply stops showing) and for a topic whose roles the reader holds none of."
+              "doc": "A stored topic id as a link (``wire.link``), or ``None``: for an id the corpus no longer\nhas (the button simply stops showing) and for a topic whose roles the reader holds none of."
             },
             {
               "name": "message_out",
@@ -25896,7 +26176,7 @@
         {
           "name": "AssistantStatus",
           "kind": "model",
-          "signature": "class AssistantStatus(BaseModel)",
+          "signature": "class AssistantStatus(AssistantStatusBase)",
           "doc": "What the client needs before it offers the feature at all — the one route that\nanswers while the assistant is off, ``enabled: false``, so the entry point hides.",
           "fields": [
             {
@@ -25922,6 +26202,32 @@
               "type": "bool",
               "default": "False",
               "doc": "A generative model writes the answers (kastlan's ``ai``): the client says where a\nquestion goes. False: the help texts alone."
+            }
+          ]
+        },
+        {
+          "name": "AssistantStatusBase",
+          "kind": "model",
+          "signature": "class AssistantStatusBase(BaseModel)",
+          "doc": "The status without ``ai`` (0.35): an app whose client never had it (keksdose) subclasses\nthis one for its own fields and hands it over as ``AssistantWire.status``; the service fills\n``ai`` only into an :class:`AssistantStatus`.",
+          "fields": [
+            {
+              "name": "enabled",
+              "type": "bool",
+              "default": null,
+              "doc": ""
+            },
+            {
+              "name": "remaining",
+              "type": "int",
+              "default": null,
+              "doc": "Questions left today under every ceiling; -1 when there is none."
+            },
+            {
+              "name": "limit",
+              "type": "int",
+              "default": null,
+              "doc": ""
             }
           ]
         },
@@ -26189,8 +26495,20 @@
           "name": "AssistantWire",
           "kind": "class",
           "signature": "@dataclass(frozen=True, slots=True, kw_only=True) class AssistantWire",
-          "doc": "The models the service answers with and the router declares: the kit's, or an app's\nsubclasses of them (narrowed ids, its own status fields).",
+          "doc": "The models the service answers with and the router declares: the kit's, or an app's\nsubclasses of them (narrowed ids, its own status fields; ``ask_body``, 0.35, the body\n``POST /ask`` reads — keksdose's holds ``locale`` to 8 characters).\n\n0.35: ``link`` is the class :meth:`AssistantService.link_for` builds — an app's subclass,\nwhich its ``message`` model names as its ``link``, carries the app's own description into\nthe document — and ``status`` may be an :class:`AssistantStatusBase`, which answers without\n``ai`` (the kit's :class:`AssistantStatus` with it stays the default).",
           "fields": [
+            {
+              "name": "ask_body",
+              "type": "type[AssistantAsk]",
+              "default": "<class 'eifi1_server_kit.assistant.schemas.AssistantAsk'>",
+              "doc": ""
+            },
+            {
+              "name": "link",
+              "type": "type[AssistantLink]",
+              "default": "<class 'eifi1_server_kit.assistant.schemas.AssistantLink'>",
+              "doc": ""
+            },
             {
               "name": "message",
               "type": "type[AssistantMessageOut]",
@@ -26223,7 +26541,7 @@
             },
             {
               "name": "status",
-              "type": "type[AssistantStatus]",
+              "type": "type[AssistantStatusBase]",
               "default": "<class 'eifi1_server_kit.assistant.schemas.AssistantStatus'>",
               "doc": ""
             }
@@ -27060,7 +27378,7 @@
     {
       "name": "eifi1_server_kit.assistant.router",
       "summary": "The assistant's routes as one router factory: ``assistant_router(AssistantDeps(...))``.",
-      "doc": "The assistant's routes as one router factory: ``assistant_router(AssistantDeps(...))``.\n\nLayer 2, behind the ``fastapi`` extra (``eifi1-server-kit[fastapi]``); keksdose\n``adapters/api/assistant_router.py`` and kastlan's, which agree on the five routes. The app\npasses its dependencies — the service on the request's session, the signed-in account, and,\nfor ``POST /ask``, the tools its gate grants — and mounts the router as its own::\n\n    router = assistant_router(AssistantDeps(\n        service=assistant_service, user=assistant_user,\n        toolkit=assistant_toolkit,          # keksdose: its report tools on the active budget\n        ask_guards=(refuse_lapsed,),        # asking is billed AI; reading and deleting are not\n        status_extra=assistant_data_status, # keksdose's data_* fields\n    ))\n    mount(app, router, prefix=\"/api/v1\")\n    install_contract_error_handlers(app)\n\n* ``GET /assistant/status`` — the one route that answers while the assistant is off.\n* ``GET /assistant/threads`` — ``{threads: [...]}``, the latest first.\n* ``GET /assistant/threads/{thread_id}?locale=`` — the conversation with its messages.\n* ``POST /assistant/ask?thread_id=`` — 201 ``{thread, question, answer}``.\n* ``DELETE /assistant/threads/{thread_id}`` — 204.\n\nEvery route but the status refuses while the switch is off (404). **The guards run first**,\non every route (kastlan's ``require_staff`` can be the ``user`` dependency itself); the account\nis the session's own, no route takes a user id. The kit never commits. An app's own routes on\nthe same prefix (keksdose's ``PUT /assistant/data-consent``) stay the app's.\n\nNo ``from __future__ import annotations`` here, on purpose: the parameters name the factory's\nlocals (``deps.thread_id_type``), which FastAPI cannot resolve from a string.",
+      "doc": "The assistant's routes as one router factory: ``assistant_router(AssistantDeps(...))``.\n\nLayer 2, behind the ``fastapi`` extra (``eifi1-server-kit[fastapi]``); keksdose\n``adapters/api/assistant_router.py`` and kastlan's, which agree on the five routes. The app\npasses its dependencies — the service on the request's session, the signed-in account, and,\nfor ``POST /ask``, the tools its gate grants — and mounts the router as its own::\n\n    router = assistant_router(AssistantDeps(\n        service=assistant_service, user=assistant_user,\n        toolkit=assistant_toolkit,          # keksdose: its report tools on the active budget\n        ask_guards=(refuse_lapsed,),        # asking is billed AI; reading and deleting are not\n        status_extra=assistant_data_status, # keksdose's data_* fields\n    ))\n    mount(app, router, prefix=\"/api/v1\")\n    install_contract_error_handlers(app)\n\n* ``GET /assistant/status`` — the one route that answers while the assistant is off.\n* ``GET /assistant/threads`` — ``{threads: [...]}``, the latest first.\n* ``GET /assistant/threads/{thread_id}?locale=`` — the conversation with its messages.\n* ``POST /assistant/ask?thread_id=`` — 201 ``{thread, question, answer}``.\n* ``DELETE /assistant/threads/{thread_id}`` — 204.\n\nEvery route but the status refuses while the switch is off (404). **The guards run first**,\non every route (kastlan's ``require_staff`` can be the ``user`` dependency itself); the account\nis the session's own, no route takes a user id. The kit never commits. An app's own routes on\nthe same prefix (keksdose's ``PUT /assistant/data-consent``) stay the app's.\n\n**``POST /ask`` answers in keksdose's order** (0.35): the sign-in (401), the body (422), the\nswitch (404), then the ``ask_guards`` (the billing gate's 402) and the app's ``toolkit`` — so a\nswitched-off install still tells an anonymous caller to sign in, and a malformed body that it\nis one. (A malformed body is reported once every dependency has run, as FastAPI does: the ask\nguards and the toolkit's dependency, which do not read it, run for one too, so a lapsed\naccount's malformed ask is the billing gate's 402.) A toolkit that needs the question itself\n(keksdose's tools write their headlines in the ask's ``locale``) answers a function of the\nvalidated body rather than depending on the body: FastAPI validates a body once per dependency\nthat reads it, and a malformed one would list each of its errors that many times.\n\n**The document is the app's to keep** (0.35): ``deps.operations`` names and describes the five\nroutes (the endpoints carry no docstring, so a ``description`` of ``None`` is none), and\n``deps.after_status`` puts the app's own routes right after ``GET /status``, where keksdose's\n``PUT /data-consent`` sat in its document. keksdose's, its document unchanged::\n\n    assistant_router(AssistantDeps(\n        ...,\n        operations=AssistantOperations(\n            status=AssistantOperation(\"status_endpoint\", STATUS_DESCRIPTION),\n            list_threads=AssistantOperation(\"list_threads\"),\n            read_thread=AssistantOperation(\"read_thread\"),\n            ask=AssistantOperation(\"ask\", ASK_DESCRIPTION),\n            delete_thread=AssistantOperation(\"delete_thread\", DELETE_DESCRIPTION),\n        ),\n        after_status=consent_router,  # PUT /data-consent, no prefix and no tags of its own\n    ))\n\nNo ``from __future__ import annotations`` here, on purpose: the parameters name the factory's\nlocals (``deps.thread_id_type``), which FastAPI cannot resolve from a string.",
       "members": [
         {
           "name": "AssistantDeps",
@@ -27084,13 +27402,13 @@
               "name": "toolkit",
               "type": "Callable[..., Any]",
               "default": "<function _no_tools>",
-              "doc": "``POST /ask``'s tools: the app's dependency answering a\n:class:`~eifi1_server_kit.assistant.tools.Toolkit` (its gate's grant, or none with the\nreason). None by default."
+              "doc": "``POST /ask``'s tools: the app's dependency answering a\n:class:`~eifi1_server_kit.assistant.tools.Toolkit` (its gate's grant, or none with the\nreason) — or, when the tools need the question (0.35; keksdose's headlines are in the\nask's ``locale``), a function of the validated body (a ``wire.ask_body``) answering one,\ncalled once the switch and the ask guards have let the question through. None by default."
             },
             {
               "name": "status_extra",
               "type": "Callable[..., Any]",
               "default": "<function _no_extra>",
-              "doc": "The app's dependency answering its own status fields, ``{name: value}``."
+              "doc": "The app's dependency answering its own status fields, ``{name: value}`` (a field that\nanswers only while the feature is offered asks ``service.offered(user)``, 0.35)."
             },
             {
               "name": "guards",
@@ -27114,7 +27432,83 @@
               "name": "wire",
               "type": "AssistantWire",
               "default": "AssistantWire()",
-              "doc": "The models answered with, also handed to the service by the app."
+              "doc": "The models answered with, also handed to the service by the app; ``wire.ask_body`` is the\nbody ``POST /ask`` reads."
+            },
+            {
+              "name": "locale_max_length",
+              "type": "int | None",
+              "default": "10",
+              "doc": "The longest ``?locale=`` ``GET /threads/{id}`` takes (0.35): 10, a longer one a 422;\n``None`` takes any (keksdose's: the links fall back to the corpus's default language)."
+            },
+            {
+              "name": "operations",
+              "type": "AssistantOperations",
+              "default": "AssistantOperations()",
+              "doc": "The routes' names and descriptions in the OpenAPI document (0.35): the kit's by default."
+            },
+            {
+              "name": "after_status",
+              "type": "APIRouter | None",
+              "default": "None",
+              "doc": "The app's own routes right after ``GET /status`` in the document (0.35; keksdose's\n``PUT /data-consent``): a router with no prefix and no tags of its own, included as the\nkit's routes are — under its prefix and tags, behind ``guards``. None by default."
+            }
+          ]
+        },
+        {
+          "name": "AssistantOperation",
+          "kind": "class",
+          "signature": "@dataclass(frozen=True, slots=True) class AssistantOperation",
+          "doc": "One route in the app's OpenAPI document (0.35): ``name`` is the endpoint's name — its\noperation id (``<name>_<path>_<method>``) and summary — and ``description`` the operation's\n(``None``: none).",
+          "fields": [
+            {
+              "name": "name",
+              "type": "str",
+              "default": null,
+              "doc": ""
+            },
+            {
+              "name": "description",
+              "type": "str | None",
+              "default": "None",
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "AssistantOperations",
+          "kind": "class",
+          "signature": "@dataclass(frozen=True, slots=True, kw_only=True) class AssistantOperations",
+          "doc": "The five routes' :class:`AssistantOperation` s (0.35): the kit's by default; keksdose's\nare its own endpoints' names, its docstrings their descriptions.",
+          "fields": [
+            {
+              "name": "status",
+              "type": "AssistantOperation",
+              "default": "AssistantOperation(name='assistant_status', description='Whether to offer the feature, and how many questions are left today.')",
+              "doc": ""
+            },
+            {
+              "name": "list_threads",
+              "type": "AssistantOperation",
+              "default": "AssistantOperation(name='list_assistant_threads', description=\"The caller's conversations, the latest first.\")",
+              "doc": ""
+            },
+            {
+              "name": "read_thread",
+              "type": "AssistantOperation",
+              "default": "AssistantOperation(name='read_assistant_thread', description='One conversation with its messages; links in ``locale``.')",
+              "doc": ""
+            },
+            {
+              "name": "ask",
+              "type": "AssistantOperation",
+              "default": "AssistantOperation(name='ask_assistant', description='Ask in a new conversation, or continue ``thread_id``.')",
+              "doc": ""
+            },
+            {
+              "name": "delete_thread",
+              "type": "AssistantOperation",
+              "default": "AssistantOperation(name='delete_assistant_thread', description='Drop a conversation and its messages; the ledger keeps what it cost.')",
+              "doc": ""
             }
           ]
         },
@@ -27122,7 +27516,7 @@
           "name": "assistant_router",
           "kind": "function",
           "signature": "assistant_router(deps: AssistantDeps, *, prefix: str = '/assistant', tags: Sequence[str] = ('assistant',)) -> APIRouter",
-          "doc": "The five routes on ``DeferredRouter(prefix=prefix, tags=tags)``, ``deps.guards`` its\ndependencies."
+          "doc": "The five routes on ``DeferredRouter(prefix=prefix, tags=tags)``, ``deps.guards`` its\ndependencies (with ``deps.after_status`` included the ordinary way, and so built at once)."
         }
       ]
     },

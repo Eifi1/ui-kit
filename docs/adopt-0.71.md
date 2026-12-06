@@ -30,9 +30,19 @@ language switch, the form sends that language.
 
 Both sides say the same, or the form and the server disagree:
 
-- **server-kit:** `AuthDeps(last_name_required=False)`. The sign-up and `PATCH /auth/me` take `last_name: ""`;
-  `name_incomplete` asks only for a first name, so the name prompt does not come back after every sign-in; the
-  feedback's name for others (`first_name_of`) is the first name alone.
+- **server-kit:** `AuthDeps(last_name_required=False)`. The sign-up and `PATCH /auth/me` take `last_name: ""`
+  (the bodies are derived with the knob set, as `offered_locales`); `name_incomplete` asks only for a first name, so
+  the name prompt does not come back after every sign-in. The ANSWER models must say the same themselves — the app's
+  `me_model` (and the `user` of its own `token_model`), and `UserAdminDeps.row_model` — with `last_name_required:
+  ClassVar[bool] = False` in its subclass; the router refuses a disagreeing one when it is built, and refuses any
+  `False` while `AuthDeps` keeps `True`.
+- **Feedback, on its own knob:** `FeedbackDeps(last_name_required=False)` makes the name others see on a report
+  (`first_name_of`) the first name alone when the last is empty; it defaults to `True`, where an empty last name
+  shows no name. Keep it `True` while the app has accounts migrated from one display name (keksdose's migration 0114
+  moved the old `display_name` whole into `first_name`): with `False`, others would see that whole old name. Settle
+  those accounts first (keksdose has `legacy_display_name`), or leave the feedback knob alone. With
+  `AuthDeps(last_name_required=False)` those accounts are no longer asked to complete their name; an app that wants
+  them asked overrides `name_incomplete` in its `UserResponse` subclass.
 - **ui-kit:** `lastNameRequired={false}` on `RegisterForm`, `CompleteNameDialog` and `ProfileSetting` — the field
   reads "Last name (optional)", may be left empty or cleared, and Save waits for the first name alone ("Enter a first
   name."). With the kit's account client, `createAccountsClient({ lastNameRequired: false })` carries it to the
@@ -75,11 +85,14 @@ export const useAppFeature: (id: FeatureIdOf<typeof FEATURES>, usedWhen?: boolea
   (`levels`, `areas`). New namespace `featureLevel`.
 - Pure: `featureOn`, `resolveFeatureSettings`, `levelReaches`.
 
-**server-kit 0.36:** the `FeatureColumns` mixin on the user model (`feature_level` String(16), `feature_areas` JSON,
-both nullable — the app's migration adds them, and may set existing accounts explicitly, as keksdose sets its
-accounts to `enhanced` with all three areas), and `AuthDeps(feature_levels=("simple", "enhanced"),
-feature_areas=("shopping", "assets", "tax"))`: `/auth/me` answers both, `PATCH /auth/me` takes them and refuses a
-level or an area outside the app's with a 422. An app without the knobs refuses both fields.
+**server-kit 0.36:** the `FeatureColumns` mixin on the user model (`eifi1_server_kit.auth.sql`; `feature_level`
+String(16), `feature_areas` JSON, both nullable — the app's migration adds them, and may set existing accounts
+explicitly, as keksdose sets its accounts to `enhanced` with all three areas), and
+`AuthDeps(feature_levels=("simple", "enhanced"), feature_areas=("shopping", "assets", "tax"))`: `/auth/me` answers
+both (`null` on an app without the columns), `PATCH /auth/me` takes them and refuses an unknown level or area, a
+duplicate area or `null` with a 422; the areas are stored in the app's order. An app without the knobs refuses both
+fields. A demo account may write them (its language, appearance and zone stay unwritten): a demo that could not
+would never see Enhanced. The user roster (`AdminUserRowBase`) answers the two fields too, `null` where unset.
 
 ### `OnboardingChecklist` (keksdose)
 
@@ -93,7 +106,8 @@ page), back after "Reset this device's settings". New namespace `onboarding`.
 
 - **keksdose:** `confirmPassword={false}` and `languageField={null}` on its `RegisterForm`;
   `lastNameRequired={false}` there, on `CompleteNameDialog` and `ProfileSetting`, with
-  `AuthDeps(last_name_required=False)`; its `shared/features/feature-catalog.ts` as a `defineFeatureCatalog`, its
+  `AuthDeps(last_name_required=False)` and `last_name_required = False` on its `UserResponse` subclass (and its
+  roster row); `FeedbackDeps.last_name_required` stays `True` until the accounts of migration 0114 are settled; its `shared/features/feature-catalog.ts` as a `defineFeatureCatalog`, its
   `useFeature` / `useFeatureSettings` / `FeatureGate` the kit's, the device store's level moved to the account
   (`FeatureColumns`, a migration setting existing accounts to `enhanced` and all three areas,
   `AuthDeps(feature_levels=…, feature_areas=…)`); its `setup-checklist.tsx` on `OnboardingChecklist`.

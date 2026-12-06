@@ -3,7 +3,7 @@
 // fails while this file is stale.
 
 /** The server-kit release the Server kit pages document. */
-export const SERVER_KIT_VERSION = "0.34.0";
+export const SERVER_KIT_VERSION = "0.35.1";
 
 export interface ServerKitSearchModule {
   /** The Server kit page that documents it. */
@@ -320,6 +320,7 @@ export const SERVER_KIT_MODULES: readonly ServerKitSearchModule[] = [
       ["AccountPrune", "class"],
       ["AdminActionColumns", "class"],
       ["DemoAccountColumn", "class"],
+      ["FeatureColumns", "class"],
       ["InvitationColumns", "class"],
       ["OneTimeTokenColumns", "class"],
       ["PasskeyColumns", "class"],
@@ -593,6 +594,8 @@ export const SERVER_KIT_MODULES: readonly ServerKitSearchModule[] = [
       ["MIN_SECRET_LENGTH", "constant"],
       ["PATCH_NULL_CODE", "constant"],
       ["PLACEHOLDER_SECRET", "constant"],
+      ["BlankUrl", "constant"],
+      ["LocalOrigins", "constant"],
       ["PatchNullError", "class"],
       ["StartupRefusedError", "class"],
       ["apply_patch", "function"],
@@ -1722,11 +1725,13 @@ export const SERVER_KIT_MODULES: readonly ServerKitSearchModule[] = [
       ["DATABASE_STATE", "constant"],
       ["DbSession", "constant"],
       ["RequestSession", "constant"],
+      ["SessionDependencies", "class"],
       ["commit_boundary", "function"],
       ["database_of", "function"],
       ["db_session", "function"],
       ["request_session", "constant"],
       ["request_unit_of_work", "function"],
+      ["session_dependencies", "function"],
     ],
   },
   {
@@ -1763,6 +1768,8 @@ export const SERVER_KIT_MODULES: readonly ServerKitSearchModule[] = [
     module: "version.router",
     summary: "``GET /health`` and ``GET /version`` as router factories: ``health_router``, ``version_router``.",
     members: [
+      ["HEALTH_DESCRIPTION", "constant"],
+      ["VERSION_DESCRIPTION", "constant"],
       ["health_router", "function"],
       ["version_router", "function"],
     ],
@@ -1772,6 +1779,7 @@ export const SERVER_KIT_MODULES: readonly ServerKitSearchModule[] = [
     module: "request_log",
     summary: "One line per API request, with nothing of the visitor in it: the request log.",
     members: [
+      ["CLIENT_CLOSED_REQUEST", "constant"],
       ["EVENT", "constant"],
       ["FREE_TEXT_QUERY_KEYS", "constant"],
       ["SECRET_KEYS", "constant"],
@@ -1779,6 +1787,8 @@ export const SERVER_KIT_MODULES: readonly ServerKitSearchModule[] = [
       ["CpuShares", "class"],
       ["RequestLogLine", "constant"],
       ["RequestLogMiddleware", "class"],
+      ["Switch", "constant"],
+      ["access_message", "function"],
       ["json_lines", "function"],
       ["log_lines", "function"],
       ["method_label", "function"],
@@ -1854,6 +1864,7 @@ export const SERVER_KIT_MODULES: readonly ServerKitSearchModule[] = [
       ["read_pyproject", "function"],
       ["report_updates", "function"],
       ["run_command", "function"],
+      ["top_level", "function"],
       ["version_key", "function"],
     ],
   },
@@ -1906,6 +1917,7 @@ export const SERVER_KIT_MODULES: readonly ServerKitSearchModule[] = [
       ["metrics_enabled", "function"],
       ["one_shot_metrics", "function"],
       ["parse_otlp_headers", "function"],
+      ["record_missed_job", "function"],
       ["register_scheduler", "function"],
       ["setup_metrics", "function"],
       ["shutdown_metrics", "function"],
@@ -1931,6 +1943,7 @@ export const SERVER_KIT_MODULES: readonly ServerKitSearchModule[] = [
       ["PrefixedAesGcm", "class"],
       ["RingSeal", "class"],
       ["RingSource", "constant"],
+      ["SealWrites", "constant"],
       ["SecretBoxFormat", "class"],
       ["Stored", "constant"],
       ["derive_key", "function"],
@@ -1967,6 +1980,7 @@ export const SERVER_KIT_MODULES: readonly ServerKitSearchModule[] = [
     summary: "Rotation: re-seal every stored value under the ring's current key, as a job the app runs.",
     members: [
       ["BATCH", "constant"],
+      ["HELD_FOR_ROLLBACK", "constant"],
       ["LEGACY", "constant"],
       ["Rotation", "class"],
       ["RotationDatabase", "protocol"],
@@ -2012,6 +2026,7 @@ export const SERVER_KIT_MODULES: readonly ServerKitSearchModule[] = [
       ["AssistantPrompts", "class"],
       ["AssistantService", "class"],
       ["AssistantStatus", "model"],
+      ["AssistantStatusBase", "model"],
       ["AssistantStore", "protocol"],
       ["AssistantTexts", "class"],
       ["AssistantThreadDetail", "model"],
@@ -2073,6 +2088,8 @@ export const SERVER_KIT_MODULES: readonly ServerKitSearchModule[] = [
     summary: "The assistant's routes as one router factory: ``assistant_router(AssistantDeps(...))``.",
     members: [
       ["AssistantDeps", "class"],
+      ["AssistantOperation", "class"],
+      ["AssistantOperations", "class"],
       ["assistant_router", "function"],
     ],
   },
