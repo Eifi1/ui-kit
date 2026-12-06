@@ -117,6 +117,15 @@ as the call to action — a path (a router link) or a function — "2 of 3 done"
 `dismissStorageKey` (put the account's id in it for one card per account and device; list the key on the privacy
 page), back after "Reset this device's settings". New namespace `onboarding`.
 
+## Fixed (no change needed)
+
+- The sidebar's flyout is reachable by keyboard (Kurvenschmiede's 0.70 shots; in every release before): a group's
+  pages sat in a panel portalled to the end of the page, so Tab never reached them, and the entry said
+  `aria-haspopup="menu"` with no key going in. Now the menu-button pattern: on the entry, ArrowDown or the arrow
+  towards the panel (Right; Left right to left) opens it on its first page; ArrowUp/ArrowDown, Home/End move;
+  Escape or the arrow back returns to the entry; Tab goes on to the next entry. Enter on the entry still opens the
+  group's own page, and the entry says `aria-expanded`.
+
 ## Per app
 
 - **keksdose:** `confirmPassword={false}` and `languageField={null}` on its `RegisterForm`;
