@@ -1294,7 +1294,13 @@ export type {
   FeatureIdOf,
   FeatureEntryOf,
 } from "./features/feature-catalog";
-export { FeatureProvider, FeatureGate, useFeature, useFeatureSettings } from "./features/feature-provider";
+export {
+  FeatureProvider,
+  FeatureGate,
+  useFeature,
+  useFeatureSettings,
+  useOptionalFeatureSettings,
+} from "./features/feature-provider";
 export type {
   FeatureProviderProps,
   FeatureGateProps,

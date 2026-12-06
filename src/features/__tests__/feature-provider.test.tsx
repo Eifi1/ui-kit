@@ -4,7 +4,14 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { defineFeatureCatalog } from "../feature-catalog";
-import { FeatureGate, FeatureProvider, useFeature, useFeatureSettings, type FeaturePatch } from "../feature-provider";
+import {
+  FeatureGate,
+  FeatureProvider,
+  useFeature,
+  useFeatureSettings,
+  useOptionalFeatureSettings,
+  type FeaturePatch,
+} from "../feature-provider";
 import { FeatureLevelSetting } from "../feature-level-setting";
 import { UiKitProvider } from "../../i18n/kit-labels";
 import { UI_KIT_LABELS_DE_CH } from "../../i18n/locales/de-CH";
@@ -106,6 +113,22 @@ describe("FeatureProvider and useFeature (0.71)", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect(() => render(<Writer />)).toThrow(/needs a <FeatureProvider>/);
     vi.mocked(console.error).mockRestore();
+  });
+
+  it("useOptionalFeatureSettings reads the settings in force, and is null without a provider", () => {
+    function Reader() {
+      const settings = useOptionalFeatureSettings();
+      return <p data-testid="reader">{settings === null ? "none" : `${settings.level}:${settings.areas.join("+")}`}</p>;
+    }
+    const { unmount } = render(<Reader />);
+    expect(screen.getByTestId("reader")).toHaveTextContent("none");
+    unmount();
+    render(
+      <FeatureProvider catalog={FEATURES} level="enhanced" areas={["assets"]}>
+        <Reader />
+      </FeatureProvider>,
+    );
+    expect(screen.getByTestId("reader")).toHaveTextContent("enhanced:assets");
   });
 
   it("FeatureGate's usedWhen shows a feature whatever the settings say", () => {

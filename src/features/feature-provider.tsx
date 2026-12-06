@@ -189,6 +189,19 @@ export function useFeatureSettings<
 }
 
 /**
+ * The same, or `null` without a {@link FeatureProvider} above — for a part that renders
+ * on its own too and reads the settings without writing them (keksdose's tour launcher,
+ * whose test runs without the provider). `null` is "no settings", as {@link useFeature}
+ * reads it: everything shows.
+ */
+export function useOptionalFeatureSettings<
+  Level extends string = string,
+  Area extends string = string,
+>(): FeatureSettingsControl<Level, Area> | null {
+  return useContext(FeatureContext) as unknown as FeatureSettingsControl<Level, Area> | null;
+}
+
+/**
  * Whether a feature shows (0.71): its level reached and its area on — or `usedWhen`, the
  * rule that what holds data never disappears (`useFeature("nav.depots", depots.length >
  * 0)`). Without a {@link FeatureProvider} above it everything shows: a part rendered on

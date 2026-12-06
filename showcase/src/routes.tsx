@@ -1717,6 +1717,7 @@ export const GROUPS: ShowcaseGroup[] = [
           "FeatureGate",
           "useFeature",
           "useFeatureSettings",
+          "useOptionalFeatureSettings",
           "defineFeatureCatalog",
           "featureOn",
           "resolveFeatureSettings",

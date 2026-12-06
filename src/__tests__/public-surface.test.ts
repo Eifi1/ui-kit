@@ -461,7 +461,8 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // `useFeatureSettings`; `FeatureLevelSetting` and `DEFAULT_FEATURE_LEVEL_SETTING_LABELS`.
   // 0.71 (+2, keksdose's setup checklist): `OnboardingChecklist`,
   // `DEFAULT_ONBOARDING_CHECKLIST_LABELS`.
-  ["@eifi1/ui-kit", barrel, 1101],
+  // 0.71 (+1, keksdose's tour launcher): `useOptionalFeatureSettings`.
+  ["@eifi1/ui-kit", barrel, 1102],
   // 0.8.0 series-chart marks (+5 here and in the barrel): `anchoredBand`,
   // `visibleSeries`, `seriesLegendEntries`, `axisExtent`, `defaultZoomAxes`.
   // 0.15.4: `resolveTooltipPlacement` (+1 here and in the barrel).
