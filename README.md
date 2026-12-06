@@ -680,7 +680,7 @@ columns, strings and permissions (see the note at the top of `src/feedback/feedb
 
 <!-- BEGIN GENERATED: exports — node scripts/gen-export-inventory.mjs -->
 
-**2442 names from 419 modules** in the main barrel — 1101 values and 1341 types — and 465 more in 20 standalone entries. _Italic_ is a type-only export.
+**2444 names from 419 modules** in the main barrel — 1102 values and 1342 types — and 465 more in 20 standalone entries. _Italic_ is a type-only export.
 
 Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 `node scripts/gen-export-inventory.mjs`; the counts are pinned by
@@ -688,7 +688,7 @@ Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 
 | Entry point | Names |
 |---|---|
-| `@eifi1/ui-kit` | 2442 |
+| `@eifi1/ui-kit` | 2444 |
 | `@eifi1/ui-kit/chart` | 109 |
 | `@eifi1/ui-kit/shell` | 127 |
 | `@eifi1/ui-kit/data-table` | 57 |
@@ -1201,8 +1201,8 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 
 | Module | Exports |
 |---|---|
-| `features/feature-catalog` | `defineFeatureCatalog`, `featureOn`, `levelReaches`, `resolveFeatureSettings`, _`FeatureAreaOf`_, _`FeatureCatalog`_, _`FeatureEntry`_, _`FeatureIdOf`_, _`FeatureLevelOf`_, _`FeatureSettings`_, _`StoredFeatureSettings`_ |
-| `features/feature-provider` | `FeatureGate`, `FeatureProvider`, `useFeature`, `useFeatureSettings`, _`FeatureGateProps`_, _`FeaturePatch`_, _`FeatureProviderProps`_, _`FeatureSettingsControl`_ |
+| `features/feature-catalog` | `defineFeatureCatalog`, `featureOn`, `levelReaches`, `resolveFeatureSettings`, _`FeatureAreaOf`_, _`FeatureCatalog`_, _`FeatureEntry`_, _`FeatureEntryOf`_, _`FeatureIdOf`_, _`FeatureLevelOf`_, _`FeatureSettings`_, _`StoredFeatureSettings`_ |
+| `features/feature-provider` | `FeatureGate`, `FeatureProvider`, `useFeature`, `useFeatureSettings`, `useOptionalFeatureSettings`, _`FeatureGateProps`_, _`FeaturePatch`_, _`FeatureProviderProps`_, _`FeatureSettingsControl`_ |
 | `features/feature-level-setting` | `DEFAULT_FEATURE_LEVEL_SETTING_LABELS`, `FeatureLevelSetting`, _`FeatureChoiceText`_, _`FeatureLevelSettingLabels`_, _`FeatureLevelSettingProps`_ |
 | `features/onboarding-checklist` | `DEFAULT_ONBOARDING_CHECKLIST_LABELS`, `OnboardingChecklist`, _`OnboardingChecklistLabels`_, _`OnboardingChecklistProps`_, _`OnboardingStep`_ |
 
