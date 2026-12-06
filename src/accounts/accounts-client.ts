@@ -207,6 +207,14 @@ export interface AccountsClientOptions<U extends AccountUser = AccountUser> {
    */
   pageMode?: "per-sign-in" | "per-page";
   /**
+   * 0.71 (keksdose): `false` when the app's server takes a person with one name —
+   * server-kit 0.36's `AuthDeps(last_name_required=False)`. The kit's sign-up page, the
+   * profile section and the name prompt then leave the last name optional. Default `true`.
+   * Say the same on both sides: a form that asks for less than the server takes is
+   * refused, one that asks for more keeps asking.
+   */
+  lastNameRequired?: boolean;
+  /**
    * The password just typed, once the server took it (0.64, keksdose's KG-9): at a sign-in
    * (`"sign-in"`, before a second factor or a forced change), a sign-up (`"register"`), the
    * forced change (`"set-password"`, the new one) and `client.api.changePassword`
@@ -347,6 +355,9 @@ export interface AccountsClient<U extends AccountUser = AccountMe> {
    *  `pageMode: "per-page"`, fixed while the page lives; always `false` otherwise. Read it
    *  where the app opens a store at load. */
   readonly pageShared: boolean;
+  /** 0.71: the `lastNameRequired` the client was made with, `true` by default — read by
+   *  the kit's sign-up page, profile section and name prompt. */
+  readonly lastNameRequired: boolean;
   /**
    * Where a sign-in goes on (0.64): `inApp(href)`, the app's own navigation — or, when the
    * sign-in was handed to a fresh page (`pageMode: "per-page"`), a full load of `href`, where
@@ -746,6 +757,7 @@ export function createAccountsClient<U extends AccountUser = AccountMe>(
       if (typeof window !== "undefined") window.removeEventListener("storage", takeUp);
     },
     pageShared,
+    lastNameRequired: options.lastNameRequired ?? true,
     afterSignIn(href, inApp) {
       if (!handedOver) {
         inApp(href);

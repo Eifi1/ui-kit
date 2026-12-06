@@ -260,7 +260,9 @@ export function uiKitLabelsEs(numberLocale = "es-ES"): UiKitLabels {
         save: "Guardar",
         firstName: "Nombre",
         lastName: "Apellidos",
+        lastNameOptional: "Apellidos (opcional)", // 0.71: ProfileSetting lastNameRequired={false}.
         nameRequired: "Introduzca el nombre y los apellidos.",
+        firstNameRequired: "Introduzca el nombre.", // 0.71: ProfileSetting lastNameRequired={false}.
       },
       password: {
         title: "Cambiar contraseña",
@@ -1167,6 +1169,7 @@ export function uiKitLabelsEs(numberLocale = "es-ES"): UiKitLabels {
         "El nombre y los apellidos ahora se piden por separado. Compruebe lo que ya está rellenado y añada lo que falte.",
       firstName: "Nombre",
       lastName: "Apellidos",
+      lastNameOptional: "Apellidos (opcional)", // 0.71: CompleteNameDialog lastNameRequired={false}.
       save: "Guardar",
       later: "Más tarde",
       failed: "No se pudo guardar su nombre. Inténtelo de nuevo.",

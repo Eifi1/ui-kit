@@ -10,6 +10,7 @@ export const DEFAULT_COMPLETE_NAME_LABELS: CompleteNameLabels = {
   description: "First and last name are now asked for separately. Check what is filled in and add what is missing.",
   firstName: "First name",
   lastName: "Last name",
+  lastNameOptional: "Last name (optional)",
   save: "Save",
   later: "Later",
   failed: "Your name could not be saved. Please try again.",

@@ -212,6 +212,8 @@ function Registration({ o, token, invitedEmail }: { o: Resolved; token: string |
         defaultEmail={token === null ? (params.get("email") ?? undefined) : undefined}
         locale={o.registerLocale}
         languageField={o.registerLocale !== undefined ? null : undefined}
+        confirmPassword={o.confirmPassword}
+        lastNameRequired={client.lastNameRequired}
         signInHref={o.paths.signIn}
         termsHref={o.legal?.termsHref}
         privacyHref={o.legal?.privacyHref}

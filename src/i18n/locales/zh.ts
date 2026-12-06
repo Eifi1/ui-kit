@@ -245,7 +245,9 @@ export function uiKitLabelsZh(numberLocale = "zh-CN"): UiKitLabels {
         save: "保存",
         firstName: "名字",
         lastName: "姓氏",
+        lastNameOptional: "姓氏（可选）", // 0.71: ProfileSetting lastNameRequired={false}.
         nameRequired: "请同时填写名字和姓氏。",
+        firstNameRequired: "请填写名字。", // 0.71: ProfileSetting lastNameRequired={false}.
       },
       password: {
         title: "修改密码",
@@ -1136,6 +1138,7 @@ export function uiKitLabelsZh(numberLocale = "zh-CN"): UiKitLabels {
       description: "现在需要分别填写名字和姓氏。请检查已填写的内容，并补充缺少的部分。",
       firstName: "名字",
       lastName: "姓氏",
+      lastNameOptional: "姓氏（可选）", // 0.71: CompleteNameDialog lastNameRequired={false}.
       save: "保存",
       later: "稍后",
       failed: "无法保存您的姓名，请重试。",

@@ -33,6 +33,10 @@ export interface ProfileSettingLabels {
   lastName?: string;
   /** Why Save is held while a name is blank: both are required (§3.1). */
   nameRequired?: string;
+  /** 0.71: the last name's label with `lastNameRequired={false}`. */
+  lastNameOptional?: string;
+  /** 0.71: why Save is held with `lastNameRequired={false}`: the first name is blank. */
+  firstNameRequired?: string;
 }
 
 export interface PasswordSettingLabels {
@@ -176,6 +180,8 @@ export const DEFAULT_ACCOUNT_SETTINGS_LABELS: AccountSettingsLabels = {
     firstName: "First name",
     lastName: "Last name",
     nameRequired: "Enter both a first and a last name.",
+    lastNameOptional: "Last name (optional)",
+    firstNameRequired: "Enter a first name.",
   },
   password: {
     title: "Change password",

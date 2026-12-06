@@ -264,7 +264,9 @@ export function uiKitLabelsFr(numberLocale = "fr-FR"): UiKitLabels {
         save: "Enregistrer",
         firstName: "Prénom",
         lastName: "Nom",
+        lastNameOptional: "Nom (facultatif)", // 0.71: ProfileSetting lastNameRequired={false}.
         nameRequired: "Saisissez un prénom et un nom.",
+        firstNameRequired: "Saisissez un prénom.", // 0.71: ProfileSetting lastNameRequired={false}.
       },
       password: {
         title: "Changer le mot de passe",
@@ -1190,6 +1192,7 @@ export function uiKitLabelsFr(numberLocale = "fr-FR"): UiKitLabels {
         "Le prénom et le nom sont désormais demandés séparément. Vérifiez ce qui est déjà rempli et ajoutez ce qui manque.",
       firstName: "Prénom",
       lastName: "Nom",
+      lastNameOptional: "Nom (facultatif)", // 0.71: CompleteNameDialog lastNameRequired={false}.
       save: "Enregistrer",
       later: "Plus tard",
       failed: "Votre nom n’a pas pu être enregistré. Veuillez réessayer.",

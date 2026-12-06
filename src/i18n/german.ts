@@ -272,7 +272,9 @@ export function germanLabels(numberLocale: string): UiKitLabels {
         save: "Speichern",
         firstName: "Vorname",
         lastName: "Nachname",
+        lastNameOptional: "Nachname (optional)", // 0.71: ProfileSetting lastNameRequired={false}.
         nameRequired: "Geben Sie Vor- und Nachnamen ein.",
+        firstNameRequired: "Geben Sie einen Vornamen ein.", // 0.71: ProfileSetting lastNameRequired={false}.
       },
       password: {
         title: "Passwort ändern",
@@ -1198,6 +1200,7 @@ export function germanLabels(numberLocale: string): UiKitLabels {
         "Vor- und Nachname werden jetzt getrennt erfasst. Prüfen Sie, was eingetragen ist, und ergänzen Sie, was fehlt.",
       firstName: "Vorname",
       lastName: "Nachname",
+      lastNameOptional: "Nachname (optional)", // 0.71: CompleteNameDialog lastNameRequired={false}.
       save: "Speichern",
       later: "Später",
       failed: "Ihr Name konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",

@@ -28,6 +28,9 @@ export interface CompleteNameLabels {
   description: string;
   firstName: string;
   lastName: string;
+  /** 0.71: the last name's label with `lastNameRequired={false}`. OPTIONAL, as every key
+   *  added to a shipped interface; the provider's `completeName`, then English, fill it. */
+  lastNameOptional?: string;
   save: string;
   /** Dismisses the dialog until the next sign-in. */
   later: string;
@@ -60,6 +63,10 @@ export interface CompleteNameDialogProps {
   error?: ReactNode;
   /** Kept-mounted mode, as on `Modal`: left out, the dialog is open while mounted. */
   open?: boolean;
+  /** 0.71 (keksdose): `false` for an app whose server takes one name (server-kit 0.36's
+   *  `last_name_required=False`): the last name is optional and Save waits for the first
+   *  alone. Default `true`. */
+  lastNameRequired?: boolean;
   labels?: LabelOverride<CompleteNameLabels>;
 }
 
@@ -93,6 +100,7 @@ export function CompleteNameDialog({
   onClose,
   error,
   open,
+  lastNameRequired = true,
   labels: labelsProp,
 }: CompleteNameDialogProps) {
   const labels = useKitLabels("completeName", DEFAULT_COMPLETE_NAME_LABELS, labelsProp);
@@ -129,7 +137,8 @@ export function CompleteNameDialog({
     target?.focus();
   }, [isOpen]);
 
-  const canSave = personNameOk(first) && personNameOk(last);
+  const canSave =
+    personNameOk(first) && (lastNameRequired ? personNameOk(last) : last.trim().length <= PERSON_NAME_MAX_LENGTH);
 
   const submit = () => {
     if (pending || !canSave) return;
@@ -201,12 +210,16 @@ export function CompleteNameDialog({
             ref={lastRef}
             name="family-name"
             autoComplete="family-name"
-            label={labels.lastName}
+            label={
+              lastNameRequired
+                ? labels.lastName
+                : (labels.lastNameOptional ?? DEFAULT_COMPLETE_NAME_LABELS.lastNameOptional)
+            }
             value={last}
             onChange={(e) => edit(setLast)(e.target.value)}
             maxLength={PERSON_NAME_MAX_LENGTH}
             readOnly={pending}
-            required
+            required={lastNameRequired}
           />
         </div>
         {message !== undefined && (

@@ -255,7 +255,9 @@ export function uiKitLabelsHu(numberLocale = "hu-HU"): UiKitLabels {
         save: "Mentés",
         firstName: "Keresztnév",
         lastName: "Vezetéknév",
+        lastNameOptional: "Vezetéknév (nem kötelező)", // 0.71: ProfileSetting lastNameRequired={false}.
         nameRequired: "Adja meg a keresztnevet és a vezetéknevet is.",
+        firstNameRequired: "Adja meg a keresztnevet.", // 0.71: ProfileSetting lastNameRequired={false}.
       },
       password: {
         title: "Jelszó módosítása",
@@ -1174,6 +1176,7 @@ export function uiKitLabelsHu(numberLocale = "hu-HU"): UiKitLabels {
         "A keresztnevet és a vezetéknevet mostantól külön kérjük. Ellenőrizze, mi van kitöltve, és pótolja, ami hiányzik.",
       firstName: "Keresztnév",
       lastName: "Vezetéknév",
+      lastNameOptional: "Vezetéknév (nem kötelező)", // 0.71: CompleteNameDialog lastNameRequired={false}.
       save: "Mentés",
       later: "Később",
       failed: "A nevét nem sikerült menteni. Kérjük, próbálja újra.",

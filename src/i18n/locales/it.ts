@@ -263,7 +263,9 @@ export function uiKitLabelsIt(numberLocale = "it-IT"): UiKitLabels {
         save: "Salva",
         firstName: "Nome",
         lastName: "Cognome",
+        lastNameOptional: "Cognome (facoltativo)", // 0.71: ProfileSetting lastNameRequired={false}.
         nameRequired: "Inserisca sia il nome sia il cognome.",
+        firstNameRequired: "Inserisca il nome.", // 0.71: ProfileSetting lastNameRequired={false}.
       },
       password: {
         title: "Cambia password",
@@ -1180,6 +1182,7 @@ export function uiKitLabelsIt(numberLocale = "it-IT"): UiKitLabels {
         "Nome e cognome ora vengono richiesti separatamente. Controlli quanto è già compilato e aggiunga ciò che manca.",
       firstName: "Nome",
       lastName: "Cognome",
+      lastNameOptional: "Cognome (facoltativo)", // 0.71: CompleteNameDialog lastNameRequired={false}.
       save: "Salva",
       later: "Più tardi",
       failed: "Impossibile salvare il Suo nome. Riprovi.",

@@ -91,6 +91,10 @@ export interface ProfileSettingNamesProps extends ProfileSettingCommonProps {
   /** The saved family name — `last_name`. `null` (a migrated account, §3.3) reads as
    *  empty, and Save then waits for one. */
   lastName: string | null;
+  /** 0.71 (keksdose): `false` for an app whose server takes one name (server-kit 0.36's
+   *  `last_name_required=False`): the last name is optional — it may be cleared — and Save
+   *  waits for the first alone. Default `true`. */
+  lastNameRequired?: boolean;
   /**
    * Save the two names (`PATCH /auth/me`, which also clears `name_incomplete`). Return
    * a promise and Save is busy until it settles. Refresh `firstName` / `lastName` from
@@ -159,6 +163,7 @@ export function ProfileSetting(props: ProfileSettingProps) {
           firstName={props.firstName ?? ""}
           lastName={props.lastName ?? ""}
           onSave={(props as ProfileSettingNamesProps).onSave}
+          lastNameRequired={(props as ProfileSettingNamesProps).lastNameRequired ?? true}
           saving={props.saving}
           labels={labels}
         />
@@ -218,12 +223,14 @@ function PersonNameFields({
   firstName,
   lastName,
   onSave,
+  lastNameRequired,
   saving,
   labels,
 }: {
   firstName: string;
   lastName: string;
   onSave: (values: ProfileNameValues) => void | Promise<unknown>;
+  lastNameRequired: boolean;
   saving?: boolean;
   labels: Required<ProfileSettingLabels>;
 }) {
@@ -240,7 +247,8 @@ function PersonNameFields({
   }
   const { pending, run } = usePromisePending();
   const busy = Boolean(saving) || pending;
-  const valid = personNameOk(first) && personNameOk(last);
+  const valid =
+    personNameOk(first) && (lastNameRequired ? personNameOk(last) : last.trim().length <= PERSON_NAME_MAX_LENGTH);
   const dirty = first.trim() !== firstName.trim() || last.trim() !== lastName.trim();
 
   const submit = (e: FormEvent) => {
@@ -267,12 +275,12 @@ function PersonNameFields({
         <Input
           name="family-name"
           autoComplete="family-name"
-          label={labels.lastName}
+          label={lastNameRequired ? labels.lastName : labels.lastNameOptional}
           value={last}
           onChange={(e) => setLast(e.target.value)}
           maxLength={PERSON_NAME_MAX_LENGTH}
           readOnly={busy}
-          required
+          required={lastNameRequired}
         />
       </div>
       <Button
@@ -282,7 +290,7 @@ function PersonNameFields({
         // A blank name is a reason the person can act on; an unchanged one is not —
         // there is nothing to save, and the button is simply off.
         disabled={valid && !dirty}
-        disabledReason={valid ? undefined : labels.nameRequired}
+        disabledReason={valid ? undefined : lastNameRequired ? labels.nameRequired : labels.firstNameRequired}
       >
         {labels.save}
       </Button>

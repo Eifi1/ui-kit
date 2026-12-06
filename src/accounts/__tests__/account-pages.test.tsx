@@ -30,6 +30,7 @@ function mount(
   routes: Record<string, (config: Cfg) => Answer | Promise<Answer>> = {},
   options: AccountRoutesOptions = {},
   extra: RouteObject[] = [],
+  clientOptions: { lastNameRequired?: boolean } = {},
 ) {
   const calls: Array<{ route: string; data: unknown }> = [];
   const http = fakeHttp((config) => {
@@ -44,6 +45,7 @@ function mount(
     publicPaths: ["/"],
     fetch: fakeFetch(() => ({ status: 401 })),
     navigate: vi.fn(),
+    ...clientOptions,
   });
   clients.push(client);
   const router = createMemoryRouter(
@@ -242,6 +244,25 @@ describe("the sign-up page", () => {
       locale: "de-CH",
       shared_device: false,
     });
+  });
+
+  it("0.71: the client's lastNameRequired and the page's confirmPassword reach the form (keksdose)", async () => {
+    const { calls, user } = mount(
+      "/register",
+      { "post /auth/register": () => ({ status: 201, data: tokens("a1", "r1", ada) }) },
+      { registerLocale: "de-CH", confirmPassword: false },
+      [],
+      { lastNameRequired: false },
+    );
+    expect(screen.queryByLabelText("Repeat password")).toBeNull();
+    await fill(user, screen.getByLabelText("First name"), "Ada");
+    expect(screen.getByLabelText("Last name (optional)")).not.toBeRequired();
+    await fill(user, screen.getByLabelText("Email"), "ada@example.com");
+    await fill(user, screen.getByLabelText("Password"), "a good password");
+    await user.click(screen.getByRole("checkbox"));
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+    await screen.findByText("Home");
+    expect(calls[0]!.data).toEqual(expect.objectContaining({ first_name: "Ada", last_name: "" }));
   });
 
   it("checks an invitation first, fixes its address, and sends its token with the app's fields", async () => {
