@@ -71,6 +71,7 @@ export interface AccountProfileSectionProps {
  *  itself, its first and last name (`PATCH /auth/me`, user-admin §6.1). */
 export function AccountProfileSection({ id = "profile", roleLabel }: AccountProfileSectionProps) {
   const user = useAccount();
+  const client = useAccountsClient();
   const save = useUpdateProfile<AccountMe>();
   // The kit's day ladder (DUP-2): `useKitFormat().formatDate` skipped the app's preference.
   const day = useDayFormatter();
@@ -84,6 +85,7 @@ export function AccountProfileSection({ id = "profile", roleLabel }: AccountProf
       memberSince={user.created_at ? day(user.created_at) : undefined}
       firstName={user.first_name}
       lastName={user.last_name}
+      lastNameRequired={client.lastNameRequired}
       saving={save.isPending}
       onSave={(values) => save.mutateAsync({ first_name: values.firstName, last_name: values.lastName })}
     />

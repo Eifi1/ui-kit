@@ -46,6 +46,11 @@ export interface AccountMe extends AccountUser {
   text_size?: string | null;
   contrast?: string | null;
   device_timezone?: string | null;
+  /** 0.71: the account's level (server-kit 0.36's `FeatureColumns`); `null` = never chosen,
+   *  missing on a server without the column. */
+  feature_level?: string | null;
+  /** 0.71: the account's opt-in areas, as {@link feature_level}. */
+  feature_areas?: string[] | null;
 }
 
 /** `PATCH /auth/me` (server-kit's `ProfileUpdate`): only what changes; the app's extra
@@ -57,6 +62,10 @@ export interface AccountProfilePatch {
   text_size?: string;
   contrast?: string;
   device_timezone?: string;
+  /** 0.71: a server with `AuthDeps(feature_levels=…)` only. */
+  feature_level?: string;
+  /** 0.71: a server with `AuthDeps(feature_areas=…)` only. */
+  feature_areas?: string[];
   [field: string]: unknown;
 }
 

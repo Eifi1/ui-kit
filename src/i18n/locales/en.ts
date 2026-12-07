@@ -313,5 +313,10 @@ export function uiKitLabelsEn(numberLocale = "en-US"): UiKitLabels {
       ...d.apiFailure,
       andMore: (message, count) => `${message} — and ${n(count)} more ${count === 1 ? "problem" : "problems"}`,
     },
+    // 0.71: the getting-started checklist's progress.
+    onboarding: {
+      ...d.onboarding,
+      progress: (done, total) => `${n(done)} of ${n(total)} done`,
+    },
   };
 }

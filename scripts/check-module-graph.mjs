@@ -327,7 +327,9 @@ const BUDGETS = [
   // `md`/`lg` class sets, the entries' `count`, and nav-match (a query in `to`, `isActive`,
   // NavTargetLink) under every link of both navs; three English words for the drawer join the
   // `appShell` namespace. NavDrawer itself stays out (measured: not in the shell set).
-  { label: "the shell set", names: SHELL_SET, max: 170_000 },
+  // 170,099 B (58,877 gzip) in 0.71, +1.1 kB: the sidebar flyout's keyboard way in
+  // (Kurvenschmiede's 0.70 shots: the menu-button keys, focus back to the entry, `aria-expanded`).
+  { label: "the shell set", names: SHELL_SET, max: 171_000 },
   // 0.63 (auth §12.9): what `@eifi1/ui-kit/accounts`' session costs an app, which creates the
   // client at once beside its axios instance — the kit's code only, zustand outside the count.
   // 12,115 B (4,702 gzip): the client 9.1 kB, the session refresh's flight 6.7 kB, the store

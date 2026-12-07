@@ -456,7 +456,13 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.70 (+4, Staunlabor's sidebar): `SideNav`, AppShell's sidebar on its own; `NavDrawer` and
   // `NavDrawerButton`, the same entries below it; `navTargetMatches`, an entry's highlight with a
   // query in `to` or an `isActive`.
-  ["@eifi1/ui-kit", barrel, 1089],
+  // 0.71 (+10, keksdose's "Simple / Enhanced"): `defineFeatureCatalog`, `resolveFeatureSettings`,
+  // `levelReaches`, `featureOn`; `FeatureProvider`, `FeatureGate`, `useFeature`,
+  // `useFeatureSettings`; `FeatureLevelSetting` and `DEFAULT_FEATURE_LEVEL_SETTING_LABELS`.
+  // 0.71 (+2, keksdose's setup checklist): `OnboardingChecklist`,
+  // `DEFAULT_ONBOARDING_CHECKLIST_LABELS`.
+  // 0.71 (+1, keksdose's tour launcher): `useOptionalFeatureSettings`.
+  ["@eifi1/ui-kit", barrel, 1102],
   // 0.8.0 series-chart marks (+5 here and in the barrel): `anchoredBand`,
   // `visibleSeries`, `seriesLegendEntries`, `axisExtent`, `defaultZoomAxes`.
   // 0.15.4: `resolveTooltipPlacement` (+1 here and in the barrel).
@@ -612,7 +618,8 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.68 (+5, kit round B, the account wired into the shell): `AccountCompleteNamePrompt`,
   // `useAccountZoneReport`, `useAccountLocale`, `useAccountLanguageSave`,
   // `useAccountAppearancePicks`.
-  ["@eifi1/ui-kit/accounts", accounts, 89],
+  // 0.71 (+1, keksdose): `AccountFeatureProvider`, the feature level and areas on the session.
+  ["@eifi1/ui-kit/accounts", accounts, 90],
   // 0.46.0: local-first phase 3 (docs/local-first-harmonization.md §2.3) — `createSyncDb`,
   // `SYNC_DB_STORES`, `createSyncEngine`, `DEFAULT_HOLD_CODES`, `DEFAULT_SYNC_BACKOFF_MS`,
   // `syncEngineFor`, `releaseSyncEngine`, `useSyncWorker`, `useSyncStatus`, `useSyncQuery` and the

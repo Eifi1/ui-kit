@@ -260,7 +260,9 @@ export function uiKitLabelsEs(numberLocale = "es-ES"): UiKitLabels {
         save: "Guardar",
         firstName: "Nombre",
         lastName: "Apellidos",
+        lastNameOptional: "Apellidos (opcional)", // 0.71: ProfileSetting lastNameRequired={false}.
         nameRequired: "Introduzca el nombre y los apellidos.",
+        firstNameRequired: "Introduzca el nombre.", // 0.71: ProfileSetting lastNameRequired={false}.
       },
       password: {
         title: "Cambiar contraseña",
@@ -1139,6 +1141,7 @@ export function uiKitLabelsEs(numberLocale = "es-ES"): UiKitLabels {
     register: {
       firstName: "Nombre",
       lastName: "Apellidos",
+      lastNameOptional: "Apellidos (opcional)", // 0.71: RegisterForm lastNameRequired={false} (keksdose).
       email: "Correo electrónico",
       emailTagUse: (address) => `Usar ${address}`,
       emailTagHint:
@@ -1166,6 +1169,7 @@ export function uiKitLabelsEs(numberLocale = "es-ES"): UiKitLabels {
         "El nombre y los apellidos ahora se piden por separado. Compruebe lo que ya está rellenado y añada lo que falte.",
       firstName: "Nombre",
       lastName: "Apellidos",
+      lastNameOptional: "Apellidos (opcional)", // 0.71: CompleteNameDialog lastNameRequired={false}.
       save: "Guardar",
       later: "Más tarde",
       failed: "No se pudo guardar su nombre. Inténtelo de nuevo.",
@@ -1987,6 +1991,25 @@ export function uiKitLabelsEs(numberLocale = "es-ES"): UiKitLabels {
       confirmAction: "Restablecer",
       done: "Los ajustes de este dispositivo han vuelto a sus valores predeterminados.",
       keywords: "restablecer predeterminado valores dispositivo restaurar apariencia tablas diseño",
+    },
+    // 0.71 — FeatureLevelSetting.
+    featureLevel: {
+      title: "Funciones",
+      description: "Cuánto muestra la aplicación. Lo que ya contiene sus datos sigue visible.",
+      level: "Nivel",
+      areas: "Áreas",
+      areasHint: "Un área se muestra en todos los niveles; el nivel decide cuánto de ella.",
+      saveFailed: "No se ha podido guardar su elección. Inténtelo de nuevo.",
+      keywords: "sencillo avanzado funciones nivel áreas",
+    },
+    // 0.71 — OnboardingChecklist (keksdose's setup checklist).
+    onboarding: {
+      title: "Primeros pasos",
+      progress: (done, total) => `${n(done)} de ${n(total)} hecho${done === 1 ? "" : "s"}`,
+      start: "Empezar",
+      doneStep: "hecho",
+      openStep: "pendiente",
+      dismiss: "Ocultar",
     },
     // 0.61 — SwipeSetting (keksdose's Settings → Interaction). Not reviewed by a native
     // speaker yet.

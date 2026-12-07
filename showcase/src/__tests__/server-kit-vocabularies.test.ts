@@ -96,7 +96,10 @@ function member(module: string, name: string) {
 const enumValues = (module: string, name: string) => (member(module, name).values ?? []).map((v) => String(v.value));
 
 /** A model's field names. */
-const fieldNames = (module: string, name: string) => (member(module, name).fields ?? []).map((f) => f.name);
+/** A model's wire fields: a `ClassVar` is the class's knob (`offered_locales`, 0.36's
+ *  `last_name_required`), never in a body or an answer. */
+const fieldNames = (module: string, name: string) =>
+  (member(module, name).fields ?? []).filter((f) => !f.type?.startsWith("ClassVar[")).map((f) => f.name);
 
 /** The string literals in a constant's signature — `X: tuple[...] = ("a", "b")`. */
 function constantStrings(module: string, name: string): string[] {
@@ -449,6 +452,8 @@ describe("server-kit's vocabularies, as this package writes them", () => {
           text_size: true,
           contrast: true,
           device_timezone: true,
+          feature_level: true,
+          feature_areas: true,
           is_demo: true,
         }),
         ["display_name", "name_incomplete", "is_demo"],
@@ -513,6 +518,8 @@ describe("server-kit's vocabularies, as this package writes them", () => {
           text_size: true,
           contrast: true,
           device_timezone: true,
+          feature_level: true,
+          feature_areas: true,
         }),
       );
     });

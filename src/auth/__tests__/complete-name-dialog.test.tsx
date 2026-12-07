@@ -122,3 +122,20 @@ describe("CompleteNameDialog", () => {
     expect(await screen.findByRole("button", { name: "Save" })).toHaveAccessibleDescription("Read-only demo");
   });
 });
+
+describe("CompleteNameDialog — lastNameRequired={false} (0.71, keksdose)", () => {
+  it('the last name is optional: Save waits for the first alone and sends an empty last as ""', async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn(async () => undefined);
+    render(<Harness onSave={onSave} firstName="" lastNameRequired={false} />);
+    await screen.findByRole("dialog", { name: "Complete your name" });
+    const last = screen.getByLabelText("Last name (optional)");
+    expect(last).not.toBeRequired();
+    const save = screen.getByRole("button", { name: "Save" });
+    await user.click(save);
+    expect(onSave).not.toHaveBeenCalled();
+    await user.type(screen.getByLabelText("First name"), " Ada ");
+    await user.click(save);
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith({ firstName: "Ada", lastName: "" }));
+  });
+});

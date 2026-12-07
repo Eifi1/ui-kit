@@ -167,6 +167,8 @@ const NOT_ON_A_PAGE: Record<string, string> = {
     "server-kit 0.32's opt-in teams for a member and a manager, wired through AccountsProvider; its Card, Chip, ToggleGroup and RowActions are on their own pages",
   AccountCompleteNamePrompt:
     "CompleteNameDialog wired to the session and server-kit's routes through AccountsProvider; CompleteNameDialog is on its own page",
+  AccountFeatureProvider:
+    "FeatureProvider wired to the session and server-kit 0.36's PATCH /auth/me through AccountsProvider; FeatureProvider is on the Settings page",
 };
 
 /**

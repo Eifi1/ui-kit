@@ -9,6 +9,7 @@ import type { RegisterLabels } from "./register-form";
 export const DEFAULT_REGISTER_LABELS: Required<RegisterLabels> = {
   firstName: "First name",
   lastName: "Last name",
+  lastNameOptional: "Last name (optional)",
   email: "Email",
   emailTagUse: (address) => `Use ${address}`,
   emailTagHint:

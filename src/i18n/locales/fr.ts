@@ -264,7 +264,9 @@ export function uiKitLabelsFr(numberLocale = "fr-FR"): UiKitLabels {
         save: "Enregistrer",
         firstName: "Prénom",
         lastName: "Nom",
+        lastNameOptional: "Nom (facultatif)", // 0.71: ProfileSetting lastNameRequired={false}.
         nameRequired: "Saisissez un prénom et un nom.",
+        firstNameRequired: "Saisissez un prénom.", // 0.71: ProfileSetting lastNameRequired={false}.
       },
       password: {
         title: "Changer le mot de passe",
@@ -1162,6 +1164,7 @@ export function uiKitLabelsFr(numberLocale = "fr-FR"): UiKitLabels {
     register: {
       firstName: "Prénom",
       lastName: "Nom",
+      lastNameOptional: "Nom (facultatif)", // 0.71: RegisterForm lastNameRequired={false} (keksdose).
       email: "E-mail",
       emailTagUse: (address) => `Utiliser ${address}`,
       emailTagHint:
@@ -1189,6 +1192,7 @@ export function uiKitLabelsFr(numberLocale = "fr-FR"): UiKitLabels {
         "Le prénom et le nom sont désormais demandés séparément. Vérifiez ce qui est déjà rempli et ajoutez ce qui manque.",
       firstName: "Prénom",
       lastName: "Nom",
+      lastNameOptional: "Nom (facultatif)", // 0.71: CompleteNameDialog lastNameRequired={false}.
       save: "Enregistrer",
       later: "Plus tard",
       failed: "Votre nom n’a pas pu être enregistré. Veuillez réessayer.",
@@ -2029,6 +2033,25 @@ export function uiKitLabelsFr(numberLocale = "fr-FR"): UiKitLabels {
       confirmAction: "Réinitialiser",
       done: "Les réglages de cet appareil ont retrouvé leurs valeurs par défaut.",
       keywords: "réinitialiser défaut appareil restaurer rétablir apparence tableaux disposition",
+    },
+    // 0.71 — FeatureLevelSetting.
+    featureLevel: {
+      title: "Fonctionnalités",
+      description: "Ce que l’application affiche. Ce qui contient déjà vos données reste visible.",
+      level: "Niveau",
+      areas: "Domaines",
+      areasHint: "Un domaine s’affiche à chaque niveau ; le niveau décide de son étendue.",
+      saveFailed: "Votre choix n’a pas pu être enregistré. Veuillez réessayer.",
+      keywords: "simple avancé fonctionnalités niveau domaines",
+    },
+    // 0.71 — OnboardingChecklist (keksdose's setup checklist).
+    onboarding: {
+      title: "Premiers pas",
+      progress: (done, total) => `${n(done)} sur ${n(total)} terminé${done > 1 ? "s" : ""}`,
+      start: "Commencer",
+      doneStep: "terminé",
+      openStep: "à faire",
+      dismiss: "Masquer",
     },
     // 0.61 — SwipeSetting: keksdose's `settings.swipe_*`, its French wording.
     swipeSetting: {

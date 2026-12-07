@@ -570,3 +570,25 @@ describe("TwoFactorSetting code fields (0.22.0: OneTimeCodeInput)", () => {
     expect(onDisable).toHaveBeenCalledWith("example-pass", "654321");
   });
 });
+
+describe("ProfileSetting — lastNameRequired={false} (0.71, keksdose)", () => {
+  it("labels the last name optional, lets it be cleared, and holds Save only for a blank first name", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn(async () => undefined);
+    render(<ProfileSetting firstName="Ada" lastName="Example" lastNameRequired={false} onSave={onSave} />);
+    expect(screen.queryByLabelText("Last name")).not.toBeInTheDocument();
+    const last = screen.getByLabelText("Last name (optional)");
+    expect(last).not.toBeRequired();
+    await user.clear(last);
+    const save = screen.getByRole("button", { name: "Save" });
+    expect(save).not.toHaveAttribute("aria-disabled", "true");
+    await user.click(save);
+    expect(onSave).toHaveBeenCalledWith({ firstName: "Ada", lastName: "" });
+
+    await waitFor(() => expect(save).not.toHaveAttribute("aria-busy", "true"));
+    await user.clear(screen.getByLabelText("First name"));
+    const held = screen.getByRole("button", { name: "Save" });
+    expect(held).toHaveAttribute("aria-disabled", "true");
+    expect(held).toHaveAccessibleDescription("Enter a first name.");
+  });
+});

@@ -325,7 +325,7 @@ export const hu: Dictionary = {
       title: "Visszajelzés és folyamat",
       short: "Folyamat",
       blurb:
-        "Hol tart egy feladat, hogy úton van a tartalom, hogy itt nincs semmi, és hogy valamit el kell olvasni: folyamatjelzők és mérősávok, vázak, üres állapotok és értesítősávok.",
+        "Hol tart egy feladat, hogy úton van a tartalom, hogy itt nincs semmi, és hogy valamit el kell olvasni: folyamatjelzők és mérősávok, vázak, üres állapotok, az első lépések listája és értesítősávok.",
     },
     "description-list": {
       title: "Leíró lista és táblázat",
@@ -488,7 +488,7 @@ export const hu: Dictionary = {
       title: "Beállítások",
       short: "Beállítások",
       blurb:
-        "A beállítások oldal és az adminisztrációs oldal ugyanazon a vázon: asztali gépen oldalsáv, telefonon lefúró lista, útvonalanként egy csoport, keresés, és a kártya, amelyet egy hivatkozás kiemel. A fiókbeállítások sorai: téma, nyelv, profil, jelszó, kétfaktoros hitelesítés és hogy melyik húzás mit csinál.",
+        "A beállítások oldal és az adminisztrációs oldal ugyanazon a vázon: asztali gépen oldalsáv, telefonon lefúró lista, útvonalanként egy csoport, keresés, és a kártya, amelyet egy hivatkozás kiemel. A fiókbeállítások sorai: téma, nyelv, profil, jelszó, kétfaktoros hitelesítés, hogy melyik húzás mit csinál, és hogy mennyit mutat az alkalmazás.",
     },
     wizard: {
       title: "Varázsló",

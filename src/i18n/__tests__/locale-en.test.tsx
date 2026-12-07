@@ -139,6 +139,8 @@ describe("uiKitLabelsEn (@eifi1/ui-kit/i18n/en)", () => {
       "notifications.bellUnread",
       "notifications.failures",
       "notifications.testSent",
+      // 0.71: the getting-started checklist's progress.
+      "onboarding.progress",
       "passwordStrength.ruleLength",
       "passwordStrength.tooLong",
       // 0.58: a moved row's place and the row count.

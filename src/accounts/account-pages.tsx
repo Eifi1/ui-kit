@@ -95,6 +95,10 @@ export interface AccountRoutesOptions {
   /** The language a new account is made in — the one on screen, so the form's own language
    *  field is left out (Kurvenschmiede's F100). Left out, the form asks. */
   registerLocale?: string;
+  /** 0.71: `false` leaves the sign-up's "Repeat password" out (`RegisterForm`'s
+   *  `confirmPassword`). Default `true`. The last name follows the client's
+   *  `lastNameRequired`. */
+  confirmPassword?: boolean;
   /** The sign-up's extra fields, rendered in `RegisterForm`'s slot and sent in the body. */
   registerFields?: ComponentType<AccountRegisterFieldsProps>;
   /** The app's own coded refusals, as `describeAccountFailure` takes them. */

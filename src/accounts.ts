@@ -244,6 +244,9 @@ export type { AccountTourProgress, AccountTourProgressOptions } from "./accounts
 // `@eifi1/ui-kit/i18next`'s (`useFollowAccount`, `usePickLanguage`).
 export { AccountCompleteNamePrompt } from "./accounts/account-name-prompt";
 export type { AccountCompleteNamePromptProps } from "./accounts/account-name-prompt";
+// 0.71 (keksdose's "Simple / Enhanced"): the feature level and areas on the session.
+export { AccountFeatureProvider } from "./accounts/account-features";
+export type { AccountFeatureProviderProps } from "./accounts/account-features";
 export {
   useAccountAppearancePicks,
   useAccountLanguageSave,

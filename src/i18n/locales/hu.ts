@@ -255,7 +255,9 @@ export function uiKitLabelsHu(numberLocale = "hu-HU"): UiKitLabels {
         save: "Mentés",
         firstName: "Keresztnév",
         lastName: "Vezetéknév",
+        lastNameOptional: "Vezetéknév (nem kötelező)", // 0.71: ProfileSetting lastNameRequired={false}.
         nameRequired: "Adja meg a keresztnevet és a vezetéknevet is.",
+        firstNameRequired: "Adja meg a keresztnevet.", // 0.71: ProfileSetting lastNameRequired={false}.
       },
       password: {
         title: "Jelszó módosítása",
@@ -1145,6 +1147,7 @@ export function uiKitLabelsHu(numberLocale = "hu-HU"): UiKitLabels {
     register: {
       firstName: "Keresztnév",
       lastName: "Vezetéknév",
+      lastNameOptional: "Vezetéknév (nem kötelező)", // 0.71: RegisterForm lastNameRequired={false} (keksdose).
       email: "E-mail",
       // The address before a noun, uninflected, as `${name} törlése` in `passkeys`.
       emailTagUse: (address) => `${address} használata`,
@@ -1173,6 +1176,7 @@ export function uiKitLabelsHu(numberLocale = "hu-HU"): UiKitLabels {
         "A keresztnevet és a vezetéknevet mostantól külön kérjük. Ellenőrizze, mi van kitöltve, és pótolja, ami hiányzik.",
       firstName: "Keresztnév",
       lastName: "Vezetéknév",
+      lastNameOptional: "Vezetéknév (nem kötelező)", // 0.71: CompleteNameDialog lastNameRequired={false}.
       save: "Mentés",
       later: "Később",
       failed: "A nevét nem sikerült menteni. Kérjük, próbálja újra.",
@@ -1997,6 +2001,25 @@ export function uiKitLabelsHu(numberLocale = "hu-HU"): UiKitLabels {
       confirmAction: "Visszaállítás",
       done: "Az eszköz beállításai visszaálltak az alapértékekre.",
       keywords: "visszaállítás alapértelmezett alapérték eszköz helyreállítás megjelenés táblázatok elrendezés",
+    },
+    // 0.71 — FeatureLevelSetting.
+    featureLevel: {
+      title: "Funkciók köre",
+      description: "Mennyit mutat az alkalmazás. Ami már az Ön adatait tartalmazza, látható marad.",
+      level: "Szint",
+      areas: "Területek",
+      areasHint: "Egy terület minden szinten látszik; a szint dönti el, mennyi belőle.",
+      saveFailed: "A választását nem sikerült menteni. Kérjük, próbálja újra.",
+      keywords: "egyszerű bővített funkciók szint területek",
+    },
+    // 0.71 — OnboardingChecklist (keksdose's setup checklist).
+    onboarding: {
+      title: "Első lépések",
+      progress: (done, total) => `${n(done)}/${n(total)} kész`,
+      start: "Kezdés",
+      doneStep: "kész",
+      openStep: "teendő",
+      dismiss: "Elrejtés",
     },
     // 0.61 — SwipeSetting (keksdose's Settings → Interaction). Not reviewed by a native
     // speaker yet.

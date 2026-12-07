@@ -201,6 +201,8 @@ export function RegisterForm029Demo() {
   const [invited, setInvited] = useState(false);
   const [company, setCompany] = useState(true);
   const [companyName, setCompanyName] = useState("");
+  const [onePassword, setOnePassword] = useState(false);
+  const [lastOptional, setLastOptional] = useState(false);
   const [language, setLanguage] = useState<string>("en");
   const [run, setRun] = useState(0);
   const log = useCallback((line: string) => setLines((l) => [...l.slice(-5), line]), []);
@@ -238,6 +240,18 @@ export function RegisterForm029Demo() {
           checked={company}
           onCheckedChange={setCompany}
         />
+        <Switch
+          label="One password field"
+          description="confirmPassword={false}: the reveal toggle is the check"
+          checked={onePassword}
+          onCheckedChange={setOnePassword}
+        />
+        <Switch
+          label="Last name optional"
+          description="lastNameRequired={false}: sent as an empty string"
+          checked={lastOptional}
+          onCheckedChange={setLastOptional}
+        />
       </div>
       <Frame height="h-[44rem]">
         <UiKitProvider linkComponent={link}>
@@ -256,6 +270,8 @@ export function RegisterForm029Demo() {
               locale={language}
               onLocaleChange={(next: KitLanguageCode) => setLanguage(next)}
               signInHref="/login"
+              confirmPassword={!onePassword}
+              lastNameRequired={!lastOptional}
               onSubmit={submit}
               aboveForm={
                 invited ? undefined : (
@@ -295,7 +311,10 @@ export function RegisterForm029Demo() {
         {code("registration_closed")} above the button. With an invitation the address is fixed, the invitee may still
         take its tagged form and go back, and the app&apos;s Company field disappears: the invitation names the company.
         The language field is controlled by the app ({code("locale")} + {code("onLocaleChange")}), so it can be the
-        app&apos;s own language switch; {code("languageField")} replaces it with the app&apos;s control.
+        app&apos;s own language switch; {code("languageField")} replaces it with the app&apos;s control, and{" "}
+        {code("languageField={null}")} leaves it out for a page whose header already has one. An app may drop the second
+        password field ({code("confirmPassword={false}")}) and make the last name optional (
+        {code("lastNameRequired={false}")}, with server-kit&apos;s {code("last_name_required=False")}).
       </Note>
     </Example>
   );

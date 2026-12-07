@@ -272,7 +272,9 @@ export function germanLabels(numberLocale: string): UiKitLabels {
         save: "Speichern",
         firstName: "Vorname",
         lastName: "Nachname",
+        lastNameOptional: "Nachname (optional)", // 0.71: ProfileSetting lastNameRequired={false}.
         nameRequired: "Geben Sie Vor- und Nachnamen ein.",
+        firstNameRequired: "Geben Sie einen Vornamen ein.", // 0.71: ProfileSetting lastNameRequired={false}.
       },
       password: {
         title: "Passwort ändern",
@@ -1170,6 +1172,7 @@ export function germanLabels(numberLocale: string): UiKitLabels {
     register: {
       firstName: "Vorname",
       lastName: "Nachname",
+      lastNameOptional: "Nachname (optional)", // 0.71: RegisterForm lastNameRequired={false} (keksdose).
       email: "E-Mail",
       emailTagUse: (address) => `${address} verwenden`,
       emailTagHint:
@@ -1197,6 +1200,7 @@ export function germanLabels(numberLocale: string): UiKitLabels {
         "Vor- und Nachname werden jetzt getrennt erfasst. Prüfen Sie, was eingetragen ist, und ergänzen Sie, was fehlt.",
       firstName: "Vorname",
       lastName: "Nachname",
+      lastNameOptional: "Nachname (optional)", // 0.71: CompleteNameDialog lastNameRequired={false}.
       save: "Speichern",
       later: "Später",
       failed: "Ihr Name konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
@@ -2059,6 +2063,25 @@ export function germanLabels(numberLocale: string): UiKitLabels {
       confirmAction: "Zurücksetzen",
       done: "Die Einstellungen dieses Geräts sind auf die Standardwerte zurückgesetzt.",
       keywords: "zurücksetzen standard standardwerte gerät wiederherstellen darstellung tabellen layout",
+    },
+    // 0.71 — FeatureLevelSetting (keksdose's "Funktionsumfang: Einfach / Erweitert").
+    featureLevel: {
+      title: "Funktionsumfang",
+      description: "Wie viel die App zeigt. Was schon Ihre Daten enthält, bleibt sichtbar.",
+      level: "Stufe",
+      areas: "Bereiche",
+      areasHint: "Ein Bereich zeigt sich auf jeder Stufe; die Stufe bestimmt, wie viel davon.",
+      saveFailed: "Ihre Wahl konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+      keywords: "einfach erweitert funktionen funktionsumfang stufe bereiche umfang",
+    },
+    // 0.71 — OnboardingChecklist (keksdose's setup checklist).
+    onboarding: {
+      title: "Erste Schritte",
+      progress: (done, total) => `${n(done)} von ${n(total)} erledigt`,
+      start: "Los",
+      doneStep: "erledigt",
+      openStep: "offen",
+      dismiss: "Ausblenden",
     },
     // 0.61 — SwipeSetting (keksdose's Settings → Interaction, `settings.swipe_*`, its de-CH
     // wording). The actions are named by `feedbackStatus` and `translationReview`.

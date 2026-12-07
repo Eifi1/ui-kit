@@ -21,6 +21,9 @@ export interface NewPasswordFieldsProps {
    *  the focus of the one being typed in). */
   busy?: boolean;
   passwordRef?: Ref<HTMLInputElement>;
+  /** 0.71: `false` leaves the confirmation out — `RegisterForm`'s `confirmPassword`.
+   *  The host then checks the password against itself. Default `true`. */
+  confirmField?: boolean;
 }
 
 /**
@@ -45,8 +48,9 @@ export function NewPasswordFields({
   text,
   busy = false,
   passwordRef,
+  confirmField = true,
 }: NewPasswordFieldsProps) {
-  const mismatch = confirm !== "" && confirm !== password;
+  const mismatch = confirmField && confirm !== "" && confirm !== password;
   return (
     <>
       <div>
@@ -68,18 +72,22 @@ export function NewPasswordFields({
         <PasswordStrengthMeter value={password} minLength={PASSWORD_MIN_LENGTH} maxBytes={PASSWORD_MAX_BYTES} />
       </div>
       {/* A typo'd password costs a reset mail — and under keksdose's end-to-end
-          encryption, data (feedback #124) — so it is typed twice. */}
-      <Input
-        type="password"
-        name="confirm-password"
-        autoComplete="new-password"
-        label={text.confirm}
-        value={confirm}
-        onChange={(e) => onConfirmChange(e.target.value)}
-        readOnly={busy}
-        error={mismatch ? text.mismatch : undefined}
-        required
-      />
+          encryption, data (feedback #124) — so it is typed twice, unless the host form
+          leaves the second field out (0.71, keksdose's sign-up: the field's reveal toggle
+          is the check). */}
+      {confirmField && (
+        <Input
+          type="password"
+          name="confirm-password"
+          autoComplete="new-password"
+          label={text.confirm}
+          value={confirm}
+          onChange={(e) => onConfirmChange(e.target.value)}
+          readOnly={busy}
+          error={mismatch ? text.mismatch : undefined}
+          required
+        />
+      )}
     </>
   );
 }

@@ -389,3 +389,22 @@ describe("pageMode per-page (0.64, keksdose's KG-10)", () => {
     expect(sessionStorage.getItem("app.pending-session")).not.toBeNull();
   });
 });
+
+describe("lastNameRequired (0.71, keksdose)", () => {
+  it("is true unless the app says false", () => {
+    const made = (lastNameRequired?: boolean) => {
+      const client = createAccountsClient<User>({
+        http: fakeHttp(() => ({ status: 204 })),
+        storagePrefix: "app.",
+        publicPaths: ["/"],
+        fetch: fakeFetch(() => ({ status: 401 })),
+        navigate: vi.fn(),
+        ...(lastNameRequired === undefined ? {} : { lastNameRequired }),
+      });
+      clients.push(client);
+      return client;
+    };
+    expect(made().lastNameRequired).toBe(true);
+    expect(made(false).lastNameRequired).toBe(false);
+  });
+});

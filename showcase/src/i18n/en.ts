@@ -329,7 +329,7 @@ export const en: Dictionary = {
       title: "Feedback & progress",
       short: "Feedback",
       blurb:
-        "How far a job has got, that content is on its way, that there is nothing here, and that something needs reading: progress bars and meters, skeletons, empty states and banners.",
+        "How far a job has got, that content is on its way, that there is nothing here, and that something needs reading: progress bars and meters, skeletons, empty states, a getting-started checklist and banners.",
     },
     "description-list": {
       title: "Description list & table",
@@ -490,7 +490,7 @@ export const en: Dictionary = {
       title: "Settings",
       short: "Settings",
       blurb:
-        "The settings page and the admin page on one shell — the sidebar on a desktop, the drill-down list on a phone, a group per path, search, the card a link rings — and the account-settings rows that go on it: theme, language, profile, password, two-factor and which swipe does what.",
+        "The settings page and the admin page on one shell — the sidebar on a desktop, the drill-down list on a phone, a group per path, search, the card a link rings — and the account-settings rows that go on it: theme, language, profile, password, two-factor, which swipe does what and how much of the app shows.",
     },
     wizard: {
       title: "Wizard",

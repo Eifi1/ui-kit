@@ -245,7 +245,9 @@ export function uiKitLabelsZh(numberLocale = "zh-CN"): UiKitLabels {
         save: "保存",
         firstName: "名字",
         lastName: "姓氏",
+        lastNameOptional: "姓氏（可选）", // 0.71: ProfileSetting lastNameRequired={false}.
         nameRequired: "请同时填写名字和姓氏。",
+        firstNameRequired: "请填写名字。", // 0.71: ProfileSetting lastNameRequired={false}.
       },
       password: {
         title: "修改密码",
@@ -1110,6 +1112,7 @@ export function uiKitLabelsZh(numberLocale = "zh-CN"): UiKitLabels {
     register: {
       firstName: "名字",
       lastName: "姓氏",
+      lastNameOptional: "姓氏（可选）", // 0.71: RegisterForm lastNameRequired={false} (keksdose).
       email: "电子邮箱",
       emailTagUse: (address) => `使用 ${address}`,
       emailTagHint:
@@ -1135,6 +1138,7 @@ export function uiKitLabelsZh(numberLocale = "zh-CN"): UiKitLabels {
       description: "现在需要分别填写名字和姓氏。请检查已填写的内容，并补充缺少的部分。",
       firstName: "名字",
       lastName: "姓氏",
+      lastNameOptional: "姓氏（可选）", // 0.71: CompleteNameDialog lastNameRequired={false}.
       save: "保存",
       later: "稍后",
       failed: "无法保存您的姓名，请重试。",
@@ -1902,6 +1906,25 @@ export function uiKitLabelsZh(numberLocale = "zh-CN"): UiKitLabels {
       confirmAction: "重置",
       done: "此设备的设置已恢复为默认值。",
       keywords: "重置 默认 设备 恢复 外观 表格 布局",
+    },
+    // 0.71 — FeatureLevelSetting.
+    featureLevel: {
+      title: "功能范围",
+      description: "应用显示多少内容。已包含您数据的部分始终可见。",
+      level: "级别",
+      areas: "领域",
+      areasHint: "领域在每个级别都会显示；级别决定显示多少。",
+      saveFailed: "无法保存您的选择。请重试。",
+      keywords: "简单 增强 高级 功能 级别 领域",
+    },
+    // 0.71 — OnboardingChecklist (keksdose's setup checklist).
+    onboarding: {
+      title: "入门",
+      progress: (done, total) => `已完成 ${n(done)}/${n(total)}`,
+      start: "开始",
+      doneStep: "已完成",
+      openStep: "待办",
+      dismiss: "隐藏",
     },
     // 0.61 — SwipeSetting (keksdose's Settings → Interaction). Not reviewed by a native
     // speaker yet.

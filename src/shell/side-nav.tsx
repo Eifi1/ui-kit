@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import type { ComponentPropsWithoutRef, CSSProperties, ReactNode, Ref } from "react";
+import { cloneElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import type { ComponentPropsWithoutRef, CSSProperties, KeyboardEvent, ReactElement, ReactNode, Ref } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router";
 import { ChevronRight, PanelLeftClose, PanelLeftOpen } from "lucide-react";
@@ -680,8 +680,21 @@ let activeFlyoutClose: (() => void) | null = null;
  * `overflow-hidden` can't clip it) with the item's label as a header and each
  * sub-item as an icon + title link. A short close delay lets the cursor travel
  * from the item onto the panel; Escape / outside-move close it.
+ *
+ * The keyboard way in (0.71, Kurvenschmiede's 0.70 shots: the panel is portalled to the
+ * end of the page, so Tab never reached it, and a group's pages were out of reach): the
+ * menu-button pattern. On the entry, ArrowDown or the arrow towards the panel (Right,
+ * Left right to left) opens it on its first page; in it, ArrowUp/ArrowDown, Home/End
+ * move, Escape or the arrow back returns to the entry, and Tab leaves it for the entry
+ * after. Enter on the entry still follows its own link (the group's overview).
  */
-function SidebarFlyout({ item, children }: { item: AppShellNavItem; children: ReactNode }) {
+function SidebarFlyout({
+  item,
+  children,
+}: {
+  item: AppShellNavItem;
+  children: ReactElement<{ "aria-expanded"?: boolean }>;
+}) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [open, setOpen] = useState(false);
@@ -731,8 +744,66 @@ function SidebarFlyout({ item, children }: { item: AppShellNavItem; children: Re
     }, 140);
   }, [cancelClose, closeNow]);
 
-  // Close on Escape while open — a layer on the kit's Escape stack (Wave 2, DUP-1).
-  useDismissLayer(open, () => setOpen(false));
+  const menuItems = () => Array.from(panelRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
+  // Asked for from the entry while the panel was not up yet: focus its first page once
+  // it is placed.
+  const focusFirst = useRef(false);
+  useEffect(() => {
+    if (!open || !placed || !focusFirst.current) return;
+    focusFirst.current = false;
+    menuItems()[0]?.focus();
+  }, [open, placed]);
+  // Focus coming back to the entry from the panel closes it; it must not reopen it.
+  const returning = useRef(false);
+  const backToEntry = () => {
+    returning.current = true;
+    wrapperRef.current?.querySelector<HTMLElement>("a, button")?.focus();
+    returning.current = false;
+    closeNow();
+  };
+
+  // Close on Escape while open — a layer on the kit's Escape stack (Wave 2, DUP-1). From
+  // inside the panel, focus goes back to the entry rather than to the page's body.
+  useDismissLayer(open, () => {
+    if (panelRef.current?.contains(document.activeElement)) backToEntry();
+    else setOpen(false);
+  });
+
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const towards = dirOf(wrapperRef.current) === "rtl" ? "ArrowLeft" : "ArrowRight";
+    const back = towards === "ArrowRight" ? "ArrowLeft" : "ArrowRight";
+    // The panel's keys bubble here too: React carries events up through the portal.
+    if (!panelRef.current?.contains(event.target as Node)) {
+      if (event.key !== "ArrowDown" && event.key !== towards) return;
+      event.preventDefault();
+      const first = menuItems()[0];
+      if (open && first) first.focus();
+      else {
+        focusFirst.current = true;
+        openMenu();
+      }
+      return;
+    }
+    const items = menuItems();
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    const moveTo = (index: number) => {
+      event.preventDefault();
+      items[(index + items.length) % items.length]?.focus();
+    };
+    if (event.key === "ArrowDown") moveTo(at + 1);
+    else if (event.key === "ArrowUp") moveTo(at - 1);
+    else if (event.key === "Home") moveTo(0);
+    else if (event.key === "End") moveTo(items.length - 1);
+    else if (event.key === back) {
+      event.preventDefault();
+      backToEntry();
+    } else if (event.key === "Tab") {
+      // Back on the entry, the browser's own Tab moves on from there to the next one;
+      // Shift+Tab stops on the entry itself.
+      if (event.shiftKey) event.preventDefault();
+      backToEntry();
+    }
+  };
 
   useEffect(
     () => () => {
@@ -751,10 +822,14 @@ function SidebarFlyout({ item, children }: { item: AppShellNavItem; children: Re
       className="relative"
       onMouseEnter={openMenu}
       onMouseLeave={scheduleClose}
-      onFocus={openMenu}
+      onFocus={() => {
+        if (returning.current) cancelClose();
+        else openMenu();
+      }}
       onBlur={scheduleClose}
+      onKeyDown={onKeyDown}
     >
-      {children}
+      {cloneElement(children, { "aria-expanded": open })}
       {open &&
         pos &&
         createPortal(

@@ -263,7 +263,9 @@ export function uiKitLabelsIt(numberLocale = "it-IT"): UiKitLabels {
         save: "Salva",
         firstName: "Nome",
         lastName: "Cognome",
+        lastNameOptional: "Cognome (facoltativo)", // 0.71: ProfileSetting lastNameRequired={false}.
         nameRequired: "Inserisca sia il nome sia il cognome.",
+        firstNameRequired: "Inserisca il nome.", // 0.71: ProfileSetting lastNameRequired={false}.
       },
       password: {
         title: "Cambia password",
@@ -1152,6 +1154,7 @@ export function uiKitLabelsIt(numberLocale = "it-IT"): UiKitLabels {
     register: {
       firstName: "Nome",
       lastName: "Cognome",
+      lastNameOptional: "Cognome (facoltativo)", // 0.71: RegisterForm lastNameRequired={false} (keksdose).
       email: "Email",
       emailTagUse: (address) => `Usa ${address}`,
       emailTagHint:
@@ -1179,6 +1182,7 @@ export function uiKitLabelsIt(numberLocale = "it-IT"): UiKitLabels {
         "Nome e cognome ora vengono richiesti separatamente. Controlli quanto è già compilato e aggiunga ciò che manca.",
       firstName: "Nome",
       lastName: "Cognome",
+      lastNameOptional: "Cognome (facoltativo)", // 0.71: CompleteNameDialog lastNameRequired={false}.
       save: "Salva",
       later: "Più tardi",
       failed: "Impossibile salvare il Suo nome. Riprovi.",
@@ -2008,6 +2012,25 @@ export function uiKitLabelsIt(numberLocale = "it-IT"): UiKitLabels {
       confirmAction: "Ripristina",
       done: "Le impostazioni di questo dispositivo sono tornate ai valori predefiniti.",
       keywords: "ripristina predefiniti dispositivo reimposta aspetto tabelle layout",
+    },
+    // 0.71 — FeatureLevelSetting.
+    featureLevel: {
+      title: "Funzionalità",
+      description: "Quanto mostra l’app. Ciò che contiene già i suoi dati resta visibile.",
+      level: "Livello",
+      areas: "Aree",
+      areasHint: "Un’area si vede a ogni livello; il livello decide quanto.",
+      saveFailed: "Non è stato possibile salvare la sua scelta. Riprovi.",
+      keywords: "semplice avanzato funzionalità livello aree",
+    },
+    // 0.71 — OnboardingChecklist (keksdose's setup checklist).
+    onboarding: {
+      title: "Primi passi",
+      progress: (done, total) => `${n(done)} di ${n(total)} fatt${done === 1 ? "o" : "i"}`,
+      start: "Inizia",
+      doneStep: "fatto",
+      openStep: "da fare",
+      dismiss: "Nascondi",
     },
     // 0.61 — SwipeSetting: keksdose's `settings.swipe_*`, its Italian wording.
     swipeSetting: {

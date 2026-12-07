@@ -108,6 +108,7 @@ export function AccountCompleteNamePrompt({ storageKey, labels }: AccountComplet
       key={me.id}
       firstName={me.first_name}
       lastName={me.last_name}
+      lastNameRequired={client.lastNameRequired}
       labels={labels}
       error={error}
       onSave={async ({ firstName, lastName }) => {

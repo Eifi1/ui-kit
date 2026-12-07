@@ -320,7 +320,7 @@ export const es: Dictionary = {
       title: "Respuesta y progreso",
       short: "Progreso",
       blurb:
-        "Cuánto ha avanzado una tarea, que el contenido está en camino, que aquí no hay nada y que hay algo que leer: barras de progreso y medidores, esqueletos, estados vacíos y avisos.",
+        "Cuánto ha avanzado una tarea, que el contenido está en camino, que aquí no hay nada y que hay algo que leer: barras de progreso y medidores, esqueletos, estados vacíos, una lista de primeros pasos y avisos.",
     },
     "description-list": {
       title: "Lista de descripción y tabla",
@@ -482,7 +482,7 @@ export const es: Dictionary = {
       title: "Ajustes",
       short: "Ajustes",
       blurb:
-        "La página de ajustes y la de administración sobre la misma estructura: la barra lateral en el escritorio, la lista con desglose en el móvil, un grupo por ruta, la búsqueda y la tarjeta que un enlace resalta. Las filas de los ajustes de la cuenta: tema, idioma, perfil, contraseña, verificación en dos pasos y qué hace cada deslizamiento.",
+        "La página de ajustes y la de administración sobre la misma estructura: la barra lateral en el escritorio, la lista con desglose en el móvil, un grupo por ruta, la búsqueda y la tarjeta que un enlace resalta. Las filas de los ajustes de la cuenta: tema, idioma, perfil, contraseña, verificación en dos pasos, qué hace cada deslizamiento y cuánto muestra la app.",
     },
     wizard: {
       title: "Asistente",
