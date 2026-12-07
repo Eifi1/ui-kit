@@ -21,6 +21,22 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 (commit-and-tag-version); write the entry in the commit, not here.
 
 
+## [0.71.0](https://github.com/Eifi1/ui-kit/compare/v0.70.0...v0.71.0) (2026-12-07)
+
+### Added
+
+* **account:** an optional last name in the name dialog, the profile card and the account wiring ([fcfb686](https://github.com/Eifi1/ui-kit/commit/fcfb68665f6c65370201f6ce0b8ba3fe3b73fdb3))
+* **auth:** RegisterForm confirmPassword={false} and lastNameRequired={false} (keksdose) ([f3a4082](https://github.com/Eifi1/ui-kit/commit/f3a40825776690bfa718268f89c36421537e08ba))
+* **features:** a slot in the feature-set card, own fields on catalogue entries (keksdose) ([af28954](https://github.com/Eifi1/ui-kit/commit/af28954424476912333a8e4cd179f89639401236))
+* **features:** feature level and opt-in areas — catalogue, provider, gate, settings card ([7c7ad70](https://github.com/Eifi1/ui-kit/commit/7c7ad70985eacbb6ec11e6ddb2333ff9e95f65fa))
+* **features:** OnboardingChecklist, the first steps ticked by the app's data (keksdose) ([3688638](https://github.com/Eifi1/ui-kit/commit/36886382f24625a7fc1a0840d30bcaca87460feb))
+* **features:** useOptionalFeatureSettings, null without a provider (keksdose's tour launcher) ([ee6e2c9](https://github.com/Eifi1/ui-kit/commit/ee6e2c94443b166936c4b402c93693f147c8abb0))
+
+### Fixed
+
+* **i18n:** checklist counts formatted in English, its sample, French spacing, showcase blurbs ([7960194](https://github.com/Eifi1/ui-kit/commit/7960194ea3735c4d6ac97173246216a6399c918d))
+* **shell:** the sidebar flyout opens and moves by keyboard (Kurvenschmiede) ([a985dff](https://github.com/Eifi1/ui-kit/commit/a985dff7d290eec72444157ad9d1da1746008229))
+
 ## [0.70.0](https://github.com/Eifi1/ui-kit/compare/v0.69.2...v0.70.0) (2026-12-05)
 
 ### Added
