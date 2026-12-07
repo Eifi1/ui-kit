@@ -1,7 +1,7 @@
 {
   "format": "eifi1-server-kit-api",
   "version": 1,
-  "kit_version": "0.35.1",
+  "kit_version": "0.36.0",
   "modules": [
     {
       "name": "eifi1_server_kit.auth",
@@ -24155,7 +24155,7 @@
           "kind": "constant",
           "signature": "RUN_TOKEN = f\"p{os.getpid()}\"",
           "doc": "This process's token in every database name it builds: unique across concurrent runs, and\nanswerable afterwards — a crashed run's database names a pid that is gone.",
-          "value": "p959840"
+          "value": "p3476"
         },
         {
           "name": "URL_VARIABLE",
