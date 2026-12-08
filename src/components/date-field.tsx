@@ -640,6 +640,8 @@ export function DateField({
             // 2026-10-30, INP-10). The trigger, as SearchField's clear does.
             triggerEl.current?.focus();
           }}
+          // Centred on the trigger: the size sweep measures both (FieldChevron's note).
+          data-field-part="clear"
           className="absolute end-1.5 top-1/2 -translate-y-1/2 rounded p-1 text-placeholder hover:text-secondary"
         >
           <X className="size-4" />
@@ -647,6 +649,7 @@ export function DateField({
       ) : (
         <Calendar
           aria-hidden
+          data-field-part="calendar"
           className="pointer-events-none absolute end-2.5 top-1/2 size-4 -translate-y-1/2 text-placeholder"
         />
       )}

@@ -1064,6 +1064,8 @@ export function MonthPicker(props: MonthPickerProps) {
       </Popover>
       <Calendar
         aria-hidden
+        // Centred on the trigger: the size sweep measures it (FieldChevron's note).
+        data-field-part="calendar"
         className="pointer-events-none absolute end-2.5 top-1/2 size-4 -translate-y-1/2 text-placeholder"
       />
     </div>

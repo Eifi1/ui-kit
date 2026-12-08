@@ -693,6 +693,9 @@ export function AmountInput(props: AmountInputProps) {
           <div
             // Measured for the input's end padding (see `trailingRoom`).
             ref={endRef}
+            // Centred on the input in the field shape, so the size sweep measures it
+            // (FieldChevron's note); the display shape sits on the figure's baseline.
+            data-field-part={asDisplay ? undefined : "end"}
             className={cn(
               "absolute flex items-center gap-0.5",
               // Logical `end-*`: the chip and the calculator are the figure's trailing

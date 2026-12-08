@@ -29,6 +29,15 @@
  *    over, which is neither an overflow nor a truncation. A dialog (and what holds one)
  *    covers the screen by design; a deliberate case sits under `data-pinned-ok`.
  *
+ * And one at every size, Normal too (refactor audit 2026-12-08, FLD-4), gated the same way:
+ *  - **OFF-CENTRE** (`measureOffCentre`): a field's absolute part (`data-field-part`: a
+ *    chevron, a clear ×, a reveal toggle, a calendar glyph, a number field's end track)
+ *    whose vertical middle is more than 1 px from its control's. The parts hang off a box
+ *    (`top-1/2`, `inset-y-*`), and a row that stretched that box past its control sank
+ *    them: three fixes in two days and two patch releases (0.68.2, 0.69), each found by
+ *    eye, the last a chevron 9 px low at Normal. jsdom can only pin the classes
+ *    (FIELD_BOX, LABEL_ABOVE_BOX). A deliberate case sits under `data-off-centre-ok`.
+ *
  * Usage:
  *   npm run check:sweep      the release gate (0.34): the fixture test below, then the
  *                            showcase build, then every page with `--pages all
@@ -41,7 +50,7 @@
  *   npx vite build --config showcase/vite.config.ts --logLevel warn   (once)
  *   node scripts/screenshot-sizes.mjs [--out DIR] [--pages start,inputs,…|all] [--url URL]
  *                                     [--no-screens] [--no-truncation] [--no-pinned]
- *                                     [--gate-truncation] [--serial]
+ *                                     [--no-off-centre] [--gate-truncation] [--serial]
  *
  *   --out    where the screenshots go (default: $TMPDIR/ui-kit-sizes)
  *   --pages  showcase slugs (default: the representative pages below); `all` is every
@@ -54,8 +63,10 @@
  *                      machine
  *   --truncation / --no-truncation   the TRUNCATED check (on by default)
  *   --pinned / --no-pinned           the PINNED check (on by default)
- *   --gate-truncation  exit 3 on a TRUNCATED or PINNED finding — the release gate since
- *                      0.34, through `npm run check:sweep`
+ *   --off-centre / --no-off-centre   the OFF-CENTRE check (on by default)
+ *   --gate-truncation  exit 3 on a TRUNCATED, PINNED or OFF-CENTRE finding — the release
+ *                      gate since 0.34 (OFF-CENTRE since 0.72), through
+ *                      `npm run check:sweep`
  *   --serial           the variants one after another, as before: one renderer instead
  *                      of four, for a machine short of memory
  *
@@ -84,8 +95,8 @@
  *                    without it being set
  *
  * Exits 1 when any page overflows, so it can gate a release run; 3 with
- * `--gate-truncation` and a TRUNCATED or PINNED finding (an overflow still answers 1);
- * 2 when the script itself fails.
+ * `--gate-truncation` and a TRUNCATED, PINNED or OFF-CENTRE finding (an overflow still
+ * answers 1); 2 when the script itself fails.
  */
 /* global document, getComputedStyle, window, Node -- the measures run in the page, not in Node. */
 import { mkdirSync, readFileSync } from "node:fs";
@@ -200,7 +211,7 @@ function measure() {
 }
 
 /**
- * Runs in the page, once per document, before the two checks below: what they share —
+ * Runs in the page, once per document, before the checks below: what they share —
  * which boxes are not there to be read, and how a finding names its place. On `window`,
  * so each check stays one function `page.evaluate` can send.
  */
@@ -321,6 +332,71 @@ function measurePinned() {
   return findings;
 }
 
+/**
+ * Runs in the page, at every size: each field part (`[data-field-part]`) whose vertical
+ * middle is more than 1 px from its control's (refactor audit 2026-12-08, FLD-4). The part
+ * is absolute; its box is the nearest positioned ancestor, and its control is that box when
+ * the box is one (a FIELD_TRIGGER, which holds its chevron), else the first combobox,
+ * input, select or popup button in it that is not itself a part — the input under a reveal
+ * toggle, a date field's trigger under its ×. Skips what `measureTruncation` skips and
+ * `[data-off-centre-ok]` subtrees. Each finding is marked `data-off-centre-offender=n`.
+ */
+function measureOffCentre() {
+  const { invisible, offstage, placeOf, tagOf } = window.__sizeSweep;
+  const PART = "[data-field-part]";
+  // In this order: a picker's root holds its trigger and, in a label row, a "?" button.
+  const CONTROLS = [
+    '[role="combobox"]',
+    'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"])',
+    "select",
+    "button[aria-haspopup]",
+    "button",
+  ];
+  // A `display: contents` element forms no box, whatever its `position` says (LockFrame's
+  // unlocked frame is `relative contents`).
+  const boxOf = (el) => {
+    for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
+      const s = getComputedStyle(node);
+      if (s.position !== "static" && s.display !== "contents") return node;
+    }
+    return null;
+  };
+  const controlOf = (box) => {
+    if (box.matches(CONTROLS.join(", ")) && !box.closest(PART)) return box;
+    for (const selector of CONTROLS) {
+      for (const el of box.querySelectorAll(selector)) if (!el.closest(PART) && !invisible(el)) return el;
+    }
+    return null;
+  };
+  const middle = (el) => {
+    const r = el.getBoundingClientRect();
+    return r.top + r.height / 2;
+  };
+  const findings = [];
+  for (const part of document.body.querySelectorAll(PART)) {
+    // `offstage` from the parent: a part is decoration and `aria-hidden` itself
+    // (FieldChevron forces it); only an overlay round the field puts it out of the reading.
+    if (invisible(part) || offstage(part.parentElement ?? part)) continue;
+    if (part.closest(".sr-only, .sr-only-fixed, [data-off-centre-ok]")) continue;
+    const box = boxOf(part);
+    const control = box && controlOf(box);
+    if (!control) continue;
+    const offset = middle(part) - middle(control);
+    if (Math.abs(offset) <= 1) continue;
+    part.setAttribute("data-off-centre-offender", String(findings.length));
+    findings.push({
+      ...placeOf(part),
+      part: part.getAttribute("data-field-part"),
+      // Positive: below the control's middle.
+      offset: Math.round(offset * 10) / 10,
+      control: tagOf(control),
+      height: Math.round(box.getBoundingClientRect().height),
+      controlHeight: Math.round(control.getBoundingClientRect().height),
+    });
+  }
+  return findings;
+}
+
 /** A finding's line under its page. */
 function findingLine(label, f, detail) {
   const where = [f.slot && `[${f.slot}]`, f.heading && `«${f.heading}»`].filter(Boolean).join(" ");
@@ -360,6 +436,7 @@ async function main() {
   const screens = on("screens");
   const checkTruncation = on("truncation");
   const checkPinned = on("pinned");
+  const checkOffCentre = on("off-centre");
   const gate = flag("gate-truncation");
   mkdirSync(out, { recursive: true });
 
@@ -402,15 +479,18 @@ async function main() {
         const result = await page.evaluate(measure);
         // At Large and Extra large only: Normal keeps its ellipses (§10.17).
         const large = variant.size !== "normal";
-        if (large && (checkTruncation || checkPinned)) await page.evaluate(installSweepHelpers);
+        if ((large && (checkTruncation || checkPinned)) || checkOffCentre) await page.evaluate(installSweepHelpers);
         const truncated = large && checkTruncation ? await page.evaluate(measureTruncation) : [];
         const pinned = large && checkPinned ? await page.evaluate(measurePinned) : [];
+        // At every size: cf1c5eda's chevron sank at Normal.
+        const offCentre = checkOffCentre ? await page.evaluate(measureOffCentre) : [];
         const overflows = result.document > 0 || result.main > 0;
         let shot;
         let full;
         let offender;
         let truncatedShot;
         let pinnedShot;
+        let offCentreShot;
         // The first marked box of a kind, scrolled to and shot.
         const shoot = async (selector, suffix) => {
           const first = page.locator(selector);
@@ -430,6 +510,7 @@ async function main() {
           }
           if (truncated.length) truncatedShot = await shoot('[data-truncation-offender="0"]', "truncated");
           if (pinned.length) pinnedShot = await shoot('[data-pinned-offender="0"]', "pinned");
+          if (offCentre.length) offCentreShot = await shoot('[data-off-centre-offender="0"]', "off-centre");
         }
         perVariant[index].push({
           name,
@@ -438,16 +519,19 @@ async function main() {
           ...result,
           truncated,
           pinned,
+          offCentre,
           shot,
           full,
           offender,
           truncatedShot,
           pinnedShot,
+          offCentreShot,
         });
         const verdict = [
           overflows && `OVERFLOW document +${result.document}px, main +${result.main}px`,
           truncated.length && `${truncated.length} truncated`,
           pinned.length && `${pinned.length} pinned`,
+          offCentre.length && `${offCentre.length} off-centre`,
         ]
           .filter(Boolean)
           .join(", ");
@@ -456,6 +540,14 @@ async function main() {
         for (const f of truncated) log(findingLine("TRUNCATED", f, `${f.width}px ${f.kind} ${f.box}: "${f.text}"`));
         for (const f of pinned)
           log(findingLine("PINNED", f, `${f.how} ${f.height}px (${f.share} % of the viewport) ${f.box}: "${f.text}"`));
+        for (const f of offCentre)
+          log(
+            findingLine(
+              "OFF-CENTRE",
+              f,
+              `${f.part} ${f.offset > 0 ? "+" : ""}${f.offset}px from ${f.control}'s middle (box ${f.height}px, control ${f.controlHeight}px)`,
+            ),
+          );
       }
     } finally {
       await context.close();
@@ -482,6 +574,7 @@ async function main() {
   const bad = findings.filter((f) => f.document > 0 || f.main > 0);
   const cut = findings.filter((f) => f.truncated.length > 0);
   const tall = findings.filter((f) => f.pinned.length > 0);
+  const sunk = findings.filter((f) => f.offCentre.length > 0);
   const count = (list, key) => list.reduce((sum, f) => sum + f[key].length, 0);
   console.log(
     `\n${findings.length} page × size runs${screens ? `, screenshots in ${out}` : ""}; ${bad.length} overflow.`,
@@ -496,7 +589,12 @@ async function main() {
     console.log(`PINNED: ${count(tall, "pinned")} in ${tall.length} runs${gate ? "" : " (report-only)"}.`);
     for (const f of tall) console.log(`  ${f.name}: ${f.pinned.length}${f.pinnedShot ? ` — ${f.pinnedShot}` : ""}`);
   }
-  process.exitCode = bad.length ? 1 : gate && (cut.length || tall.length) ? 3 : 0;
+  if (checkOffCentre) {
+    console.log(`OFF-CENTRE: ${count(sunk, "offCentre")} in ${sunk.length} runs${gate ? "" : " (report-only)"}.`);
+    for (const f of sunk)
+      console.log(`  ${f.name}: ${f.offCentre.length}${f.offCentreShot ? ` — ${f.offCentreShot}` : ""}`);
+  }
+  process.exitCode = bad.length ? 1 : gate && (cut.length || tall.length || sunk.length) ? 3 : 0;
 }
 
 main().catch((error) => {

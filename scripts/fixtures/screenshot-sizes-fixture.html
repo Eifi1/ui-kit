@@ -5,11 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Size sweep fixture</title>
     <!--
-      The fixture of scripts/screenshot-sizes.mjs's two report-only checks
-      (docs/text-size-harmonization.md §10.17, §10.22), run by
-      scripts/screenshot-sizes-fixture.test.mjs. At Large and Extra large it must give
-      exactly one TRUNCATED finding (the ellipsis that cuts) and exactly one PINNED one
-      (the sticky box of 60 % of the viewport); every other box here is a case the
+      The fixture of scripts/screenshot-sizes.mjs's report-only checks
+      (docs/text-size-harmonization.md §10.17, §10.22; refactor audit 2026-12-08, FLD-4),
+      run by scripts/screenshot-sizes-fixture.test.mjs. At Large and Extra large it must
+      give exactly one TRUNCATED finding (the ellipsis that cuts) and exactly one PINNED one
+      (the sticky box of 60 % of the viewport); at every size, Normal too, exactly one
+      OFF-CENTRE one (the chevron a stretched box sank). Every other box here is a case the
       checks must leave alone.
     -->
     <script>
@@ -29,6 +30,26 @@
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+      }
+      /* A field's box, its control and an absolute chevron on the box's middle — FIELD_BOX
+         and FieldChevron, reduced to what the OFF-CENTRE check reads. */
+      .field {
+        position: relative;
+        width: 200px;
+      }
+      .field select {
+        display: block;
+        width: 100%;
+        height: 40px;
+      }
+      .chevron {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        width: 16px;
+        height: 16px;
+        transform: translateY(-50%);
+        pointer-events: none;
       }
       .sr-only {
         position: absolute;
@@ -76,6 +97,36 @@
         <h3>A sticky column</h3>
         <!-- Pins sideways, not over the page: left out. -->
         <div style="position: sticky; left: 0; height: 70vh; width: 40px; background: #ccc"></div>
+      </section>
+      <section data-slot="fixture-centred">
+        <h3>A chevron on its control's middle</h3>
+        <!-- A box of its own height: the chevron sits on the select's middle. -->
+        <div class="field">
+          <select aria-label="Centred">
+            <option>One</option>
+          </select>
+          <svg class="chevron" data-field-part="chevron" aria-hidden="true"></svg>
+        </div>
+      </section>
+      <section data-slot="fixture-sunk">
+        <h3>A chevron a stretched box sank</h3>
+        <!-- A row stretched the box 40 px past its select: the chevron sits 20 px low. -->
+        <div class="field" style="height: 80px">
+          <select aria-label="Sunk">
+            <option>One</option>
+          </select>
+          <svg class="chevron" data-field-part="chevron" aria-hidden="true"></svg>
+        </div>
+      </section>
+      <section data-slot="fixture-off-centre-ok">
+        <h3>A deliberate one</h3>
+        <!-- Placed on purpose elsewhere: the subtree is skipped. -->
+        <div class="field" style="height: 80px" data-off-centre-ok>
+          <select aria-label="Allowed">
+            <option>One</option>
+          </select>
+          <svg class="chevron" data-field-part="chevron" aria-hidden="true"></svg>
+        </div>
       </section>
       <!-- A dialog covers the screen by design: left out. -->
       <div

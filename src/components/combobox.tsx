@@ -578,6 +578,8 @@ export function Combobox(props: ComboboxProps) {
                 e.preventDefault();
                 if (!inert) setOpen((o) => !o);
               }}
+              // Centred on the input: the size sweep measures it (FieldChevron's note).
+              data-field-part="chevron"
               className={cn(
                 "absolute end-2.5 top-1/2 size-4 -translate-y-1/2 text-placeholder",
                 // The box above does the dimming; dimming here too would halve it again.

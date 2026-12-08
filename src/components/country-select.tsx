@@ -480,6 +480,8 @@ export function CountrySelect<Clearable extends boolean = false>({
             e.stopPropagation();
             clear();
           }}
+          // Centred on the trigger: the size sweep measures it (FieldChevron's note).
+          data-field-part="clear"
           className="absolute end-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-placeholder hover:text-secondary"
         >
           <X aria-hidden className="size-4" />

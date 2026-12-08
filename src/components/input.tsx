@@ -263,6 +263,8 @@ export function Input(props: InputProps) {
       disabled={rest.disabled || locked}
       aria-label={revealed ? passwordText.hide : passwordText.show}
       aria-pressed={revealed}
+      // Centred on the input: the size sweep measures it (FieldChevron's note).
+      data-field-part="reveal"
       className={cn(
         "absolute inset-y-0 end-0 flex items-center rounded-e-md px-2.5 text-placeholder transition-colors hover:text-secondary focus:outline-none disabled:cursor-default disabled:opacity-50",
         FOCUS_RING,

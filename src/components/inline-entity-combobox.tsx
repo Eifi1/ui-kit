@@ -704,6 +704,9 @@ export function InlineEntityCombobox<V extends string | number, C extends ComboC
                   close();
                   if (!locked) onChange(clearValue);
                 }}
+                // Centred on the input, as the chevron below: the size sweep measures both
+                // (FieldChevron's note).
+                data-field-part="clear"
                 className={cn(
                   "absolute end-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-placeholder",
                   "hover:text-secondary",
@@ -721,6 +724,7 @@ export function InlineEntityCombobox<V extends string | number, C extends ComboC
                   e.preventDefault();
                   if (!inert) setOpen((o) => !o);
                 }}
+                data-field-part="chevron"
                 className={cn(
                   "absolute end-2.5 top-1/2 size-4 -translate-y-1/2 text-placeholder",
                   // The box above does the dimming; dimming here too would halve it again.

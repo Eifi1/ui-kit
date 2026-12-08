@@ -510,7 +510,8 @@ export function NumberInput(props: NumberInputProps) {
         // One flex track for both, so the unit and the calculator sit side by side
         // instead of stacking on the same corner — AmountInput's arrangement, which
         // has carried a chip and a calculator together since #430.
-        <div ref={endRef} className="absolute inset-y-0 end-0 flex items-center">
+        // Centred on the input: the size sweep measures it (FieldChevron's note).
+        <div ref={endRef} data-field-part="end" className="absolute inset-y-0 end-0 flex items-center">
           {showCalc && (
             <CalculatorButton
               // Seeded with the value in the field's mark but WITHOUT the typist's

@@ -320,6 +320,8 @@ export function MultiEntityCombobox<V extends string | number>(props: MultiEntit
                   e.stopPropagation();
                   onChange([]);
                 }}
+                // Centred on the trigger: the size sweep measures it (FieldChevron's note).
+                data-field-part="clear"
                 className="absolute end-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-placeholder hover:text-secondary"
               >
                 <X className="size-4" />

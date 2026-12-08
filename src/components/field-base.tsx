@@ -197,6 +197,9 @@ export function FieldChevron({ className, ...rest }: FieldChevronProps) {
       // a name, and an `aria-hidden` a caller could switch off by accident is a second
       // announcement of the same field.
       aria-hidden
+      // The size sweep measures it against its control's middle (refactor audit
+      // 2026-12-08, FLD-4): the height fixes of 0.68.2 and 0.69 were found by eye.
+      data-field-part="chevron"
       className={cn("pointer-events-none absolute end-2.5 top-1/2 size-4 -translate-y-1/2 text-placeholder", className)}
     />
   );
