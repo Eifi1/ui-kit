@@ -388,10 +388,10 @@ const LOCK_CALLERS: Record<string, string> = {
     "LockFrame (its create row's `createCommit`; the field's lock is the core's)",
   // The typed twins' core (refactor audit 2026-12-08, CBX-6); the twins draw LockFrame.
   "components/combobox-suggestions.tsx": "LockFrame, through Combobox and InlineEntityCombobox",
-  // EntityCombobox's and MultiEntityCombobox's field (refactor audit 2026-12-08, CBX-7).
+  // The trigger pickers' one trigger: EntityCombobox, MultiEntityCombobox and CountrySelect
+  // (refactor audit 2026-12-08, CBX-7).
   "components/picker-trigger-field.tsx": "LockFrame",
   "components/multi-select.tsx": "LockFrame",
-  "components/country-select.tsx": "LockFrame",
   "components/currency-select.tsx": "LockFrame",
   "components/date-picker.tsx": "LockFrame",
   "components/date-range-picker.tsx": "LockFrame",

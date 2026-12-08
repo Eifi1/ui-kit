@@ -1,22 +1,19 @@
-import { useCallback, useId, useMemo } from "react";
+import { useId, useMemo } from "react";
 import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react";
-import { X } from "lucide-react";
 import { cn } from "../lib/cn";
 import { COUNTRY_CODES, countryName, normalizeCountryCode } from "../lib/countries";
 import { searchRanked } from "../lib/text-match";
-import { FieldChevron, FIELD_FLOATING_PAD, FIELD_INVALID, FIELD_TRIGGER, FloatingField } from "./field-base";
+import { FloatingField } from "./field-base";
 import {
-  assignRef,
   EndHintRow,
-  LockFrame,
   mergeDescribedBy,
   useFieldMessages,
-  useLockReason,
   type DisabledReasonDisplay,
   type FieldHelpProps,
 } from "./field-parts";
 import { CurrencyFlag } from "./currency-select";
 import { ComboboxPanel, useComboboxCore, type ComboOption } from "./combobox-core";
+import { PickerTrigger, usePickerTrigger } from "./picker-trigger-field";
 import type { CommitScope } from "./write-lock";
 import {
   DEFAULT_COMBOBOX_LABELS,
@@ -227,9 +224,11 @@ function collator(locale: string): Intl.Collator {
  * {@link EntityCombobox} is also made of — not a native `<select>`: the anchored panel
  * with a search box on a pointer device, the full-screen sheet with its own search box
  * on a phone (live #200), the same keyboard (APG listbox), the same announcements, the
- * same group headings. Only the trigger is this component's own, because the trigger
- * is where the write lock lives: `EntityCombobox`'s is a native `disabled` button,
- * and a locked field has to stay focusable to say why.
+ * same group headings. The trigger was this component's own at first, because the
+ * trigger is where the write lock lives and EntityCombobox's was a native `disabled`
+ * button; it is the trigger pickers' one since refactor audit 2026-12-08, CBX-7
+ * (`PickerTrigger`), and only its naming — a `<label for>`, `aria-labelledby` — and its
+ * chrome stay this component's.
  *
  * The ranking is this component's own too: it folds accents and case ("osterreich"
  * finds Österreich), matches the code ("ch" ranks Switzerland first), and ranks
@@ -319,16 +318,7 @@ export function CountrySelect<Clearable extends boolean = false>({
   // anchoring and dismissal.
   const allOptions = useMemo(() => [...top, ...others].map((e) => toOption(e, flags)), [top, others, flags]);
   const core = useComboboxCore<string>({ options: allOptions, filter: false });
-  const { open, setOpen, query, triggerRef, closeToTrigger } = core;
-  // The core anchors the panel to the trigger and hands focus back to it; the caller's
-  // `ref` wants the same element. One callback feeds both.
-  const setTrigger = useCallback(
-    (el: HTMLButtonElement | null) => {
-      triggerRef.current = el;
-      assignRef(ref, el);
-    },
-    [ref, triggerRef],
-  );
+  const { query, closeToTrigger } = core;
 
   const q = query.trim();
   const results = useMemo(() => {
@@ -341,13 +331,12 @@ export function CountrySelect<Clearable extends boolean = false>({
   }, [top, others, q, text.others, flags, locale]);
 
   // ── The lock ──────────────────────────────────────────────────────────────
-  const lock = useLockReason(commit, ownReason);
+  // The trigger pickers' one trigger (refactor audit 2026-12-08, CBX-7): the ref the core
+  // and the caller share, the lock, and the close a lock (or `disabled`) arriving while the
+  // list is up makes — see `usePickerTrigger`.
+  const trigger = usePickerTrigger(core, { ref, commit, disabledReason: ownReason, disabled });
+  const { lock, inert } = trigger;
   const locked = lock.locked;
-  const inert = locked || Boolean(disabled);
-  // A lock (or `disabled`) arriving while the list is up closes it — adjusted while
-  // rendering, as the core adjusts its own query, so no frame shows a list that can
-  // no longer be used.
-  if (inert && open) setOpen(false);
 
   // ── The field ─────────────────────────────────────────────────────────────
   const generated = useId();
@@ -408,55 +397,30 @@ export function CountrySelect<Clearable extends boolean = false>({
     closeToTrigger();
   };
 
-  const trigger = (
-    <button
-      ref={setTrigger}
+  // The trigger pickers' one button (CBX-7) — its role, keys, "×", chevron and lock frame;
+  // the naming above is this picker's own. Button's frame: the line under the trigger, or
+  // the Tooltip with a hidden copy for `aria-describedby`. `items-stretch`: in the line's
+  // column the trigger keeps the field's full width. `peer` dims the floating label with a
+  // natively disabled trigger, as Select's.
+  const control = (
+    <PickerTrigger
+      core={core}
+      trigger={trigger}
       id={triggerId}
-      type="button"
-      // A closed choice that expands into the list below — the role every trigger
-      // picker in the kit wears (see EntityCombobox), and the one that supports
-      // `aria-invalid`.
-      role="combobox"
-      aria-haspopup="listbox"
-      aria-controls={listboxId}
-      aria-expanded={open}
-      aria-label={name}
-      aria-labelledby={labelledBy}
-      aria-invalid={field.isInvalid || undefined}
-      aria-required={ariaRequired}
-      aria-describedby={field.describedBy}
-      // The focusable kind of disabled while locked (Button's rule): native `disabled`
-      // would take the field out of the tab order, and the reason with it.
-      disabled={locked ? undefined : disabled}
-      aria-disabled={locked || undefined}
-      onClick={(e) => {
-        if (inert) {
-          e.preventDefault();
-          return;
-        }
-        setOpen((o) => !o);
-      }}
-      // Down/Up opens the list from the closed trigger, per the APG; Enter and Space
-      // already do through the button's own click.
-      onKeyDown={(e) => {
-        if (inert) return;
-        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-          e.preventDefault();
-          setOpen(true);
-        } else if (showClear && !open && (e.key === "Delete" || e.key === "Backspace")) {
-          // The keyboard's clear: the "×" is out of the tab order (see `clearable`).
-          e.preventDefault();
-          clear();
-        }
-      }}
-      className={cn(
-        FIELD_TRIGGER,
-        // `peer` dims the floating label with a natively disabled trigger, as Select's.
-        "peer pe-9",
-        label !== undefined && FIELD_FLOATING_PAD,
-        inert && "cursor-not-allowed opacity-50",
-        field.isInvalid && FIELD_INVALID,
-      )}
+      listboxId={listboxId}
+      name={name}
+      labelledBy={labelledBy}
+      describedBy={field.describedBy}
+      invalid={field.isInvalid}
+      required={ariaRequired}
+      disabled={disabled}
+      floating={label !== undefined}
+      showClear={showClear}
+      onClear={clear}
+      clearLabel={comboText.clear}
+      lockDisplay={disabledReasonDisplay}
+      frameClassName="flex w-full items-stretch"
+      className="peer"
     >
       <span className="flex min-w-0 items-center gap-2">
         {flags && code && <CurrencyFlag country={code.toLowerCase()} />}
@@ -467,38 +431,7 @@ export function CountrySelect<Clearable extends boolean = false>({
           {selectedName ?? emptyText}
         </span>
       </span>
-      {showClear ? (
-        /* eslint-disable-next-line jsx-a11y/click-events-have-key-events -- tabIndex -1 inside
-            the trigger <button>, so it never holds focus and a key handler here could never
-            fire; the keys go to the trigger, where Delete and Backspace clear. A pointer
-            shortcut, as on EntityCombobox. */
-        <span
-          role="button"
-          tabIndex={-1}
-          aria-label={comboText.clear}
-          onClick={(e) => {
-            e.stopPropagation();
-            clear();
-          }}
-          // Centred on the trigger: the size sweep measures it (FieldChevron's note).
-          data-field-part="clear"
-          className="absolute end-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-placeholder hover:text-secondary"
-        >
-          <X aria-hidden className="size-4" />
-        </span>
-      ) : (
-        <FieldChevron />
-      )}
-    </button>
-  );
-
-  // Button's frame: the line under the trigger, or the Tooltip with a hidden copy for
-  // `aria-describedby`. `items-stretch`: in the line's column the trigger keeps the
-  // field's full width.
-  const control = (
-    <LockFrame lock={lock} display={disabledReasonDisplay} className="flex w-full items-stretch">
-      {trigger}
-    </LockFrame>
+    </PickerTrigger>
   );
 
   const box =

@@ -6,6 +6,7 @@ import { EntityCombobox } from "../entity-combobox";
 import { MultiEntityCombobox } from "../multi-entity-combobox";
 import { Autocomplete } from "../autocomplete";
 import { GroupedPicker } from "../grouped-picker";
+import { CountrySelect } from "../country-select";
 import { FOCUS_RING } from "../focus-ring";
 import { FieldHint } from "../field-parts";
 import { PHONE_WIDTH, stubViewportWidth } from "../../test/viewport";
@@ -276,6 +277,46 @@ describe("`disabled` turning on while the panel is open closes it", () => {
     rerender(field(true));
     expect(screen.queryByRole("listbox")).toBeNull();
     expect(screen.getByRole("combobox", { name: /Account/ })).toHaveAttribute("aria-expanded", "false");
+  });
+});
+
+/**
+ * Refactor audit 2026-12-08, CBX-7: the trigger pickers' one trigger. A locked trigger's press
+ * is swallowed — opens nothing and keeps its default — as CountrySelect's and CurrencySelect's
+ * were, and as a locked Button's is; EntityCombobox's and MultiEntityCombobox's only opened
+ * nothing. (The trigger is `type="button"`: what this pins is the press, not a submit.)
+ */
+describe("a locked trigger swallows the press", () => {
+  it.each([
+    [
+      "EntityCombobox",
+      <EntityCombobox<string>
+        key="e"
+        label="Account"
+        value={null}
+        onChange={noop}
+        options={OPTIONS}
+        disabledReason="Locked"
+      />,
+    ],
+    [
+      "MultiEntityCombobox",
+      <MultiEntityCombobox<string>
+        key="m"
+        label="Account"
+        value={[]}
+        onChange={noop}
+        options={OPTIONS}
+        disabledReason="Locked"
+      />,
+    ],
+    ["CountrySelect", <CountrySelect key="c" label="Account" value={null} onChange={noop} disabledReason="Locked" />],
+  ] as const)("%s", (_name, field) => {
+    render(field);
+    const trigger = screen.getByRole("combobox", { name: /Account/ });
+    // `fireEvent` answers false for a cancelled event.
+    expect(fireEvent.click(trigger), "the press is cancelled").toBe(false);
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 });
 
