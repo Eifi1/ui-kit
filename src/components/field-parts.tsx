@@ -1072,7 +1072,13 @@ export type DisabledReasonDisplay = "auto" | "line" | "tooltip";
  */
 export const CompactControlsContext = createContext(false);
 
-export function CompactControls({ children, compact = true }: { children: ReactNode; compact?: boolean }) {
+export interface CompactControlsProps {
+  children: ReactNode;
+  /** `false` lifts the region again inside a compact one. Default `true`. */
+  compact?: boolean;
+}
+
+export function CompactControls({ children, compact = true }: CompactControlsProps) {
   return <CompactControlsContext.Provider value={compact}>{children}</CompactControlsContext.Provider>;
 }
 
@@ -1099,13 +1105,8 @@ export const DISABLED_REASON_LINE_CLASS = "mt-1 block max-w-[20rem] text-caption
  * width, and a column parent still stretches the wrapper (FormActions' phone stack).
  * The line carries `id`, which the control's `aria-describedby` names.
  */
-export function DisabledReasonLine({
-  id,
-  reason,
-  className,
-  lineClassName,
-  children,
-}: {
+export interface DisabledReasonLineProps {
+  /** The line's id, which the control's `aria-describedby` names. */
   id: string;
   reason: ReactNode;
   className?: string;
@@ -1113,7 +1114,9 @@ export function DisabledReasonLine({
    *  where the row's do. */
   lineClassName?: string;
   children: ReactNode;
-}) {
+}
+
+export function DisabledReasonLine({ id, reason, className, lineClassName, children }: DisabledReasonLineProps) {
   return (
     <span
       data-slot="disabled-reason"

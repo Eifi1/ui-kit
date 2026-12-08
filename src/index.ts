@@ -433,7 +433,7 @@ export {
   DISABLED_REASON_LINE_CLASS,
   useDisabledReasonLine,
 } from "./components/field-parts";
-export type { DisabledReasonDisplay } from "./components/field-parts";
+export type { CompactControlsProps, DisabledReasonDisplay, DisabledReasonLineProps } from "./components/field-parts";
 // The label-ABOVE field group (label, hint, error, required), inside wizards or out.
 export * from "./components/field";
 // 0.69 (Kurvenschmiede's 0.68.2 recipe): a control level with the labelled fields beside it.

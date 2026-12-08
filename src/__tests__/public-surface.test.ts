@@ -874,11 +874,7 @@ describe("the slices are the barrel's, types included (MOD-5)", () => {
  * included (or `ComponentProps*<…>`, or `PropsWithChildren<…>` of an exported one). An inline
  * `{ … }` fails.
  */
-const UNEXPORTED_PROPS: Record<string, string> = {
-  // The other worktree's field work owns field-parts.tsx: until the field work merges (0.72).
-  CompactControls: "until the field work merges (0.72)",
-  DisabledReasonLine: "until the field work merges (0.72)",
-};
+const UNEXPORTED_PROPS: Record<string, string> = {};
 
 /** The source file behind each entry of package.json's `exports` (`./dist/x.d.ts` → `src/x`). */
 function entrySources(): Array<[entry: string, file: string]> {
