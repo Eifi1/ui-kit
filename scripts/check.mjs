@@ -79,7 +79,7 @@ export const I18N_TESTS = [
   "src/i18n/__tests__/locales.test.ts",
   "src/i18n/__tests__/review.test.ts",
   "src/i18n/__tests__/locale-en.test.tsx",
-  "src/i18n/__tests__/french-colon-space.test.ts",
+  "src/i18n/__tests__/french-typography.test.ts",
   "src/i18n/__tests__/french-singular-zero.test.ts",
   "src/i18n/__tests__/english-catalogue-graph.test.ts",
   "src/components/__tests__/legal-wording.test.ts",

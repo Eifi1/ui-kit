@@ -50,7 +50,7 @@ export const fr: Dictionary = {
     positionEnd: "À droite",
     devicePreview: "Aperçu par taille d\u2019écran",
     previewHint:
-      "Choisissez une taille d\u2019écran : la page s\u2019affiche en direct à cette largeur — faites défiler et cliquez dans le cadre. Thème, palette et langue suivent la barre du haut.",
+      "Choisissez une taille d\u2019écran\u00a0: la page s\u2019affiche en direct à cette largeur — faites défiler et cliquez dans le cadre. Thème, palette et langue suivent la barre du haut.",
     phone: "Téléphone",
     tablet: "Tablette",
     desktop: "Ordinateur",
@@ -100,19 +100,19 @@ export const fr: Dictionary = {
       title: "Images et médias",
       short: "Médias",
       blurb:
-        "Afficher ce qui a été téléversé : une grille de vignettes avec actions et légendes, la visionneuse plein écran avec clavier, balayage et zoom, une image qui s’agrandit sur place, et des images qui exigent une récupération authentifiée.",
+        "Afficher ce qui a été téléversé\u00a0: une grille de vignettes avec actions et légendes, la visionneuse plein écran avec clavier, balayage et zoom, une image qui s’agrandit sur place, et des images qui exigent une récupération authentifiée.",
     },
     "pie-chart": {
       title: "Graphique circulaire",
       short: "Secteurs",
       blurb:
-        "La part d'un tout en anneau ou en camembert : modes de légende, secteurs cliquables et atteignables au clavier, montants masqués, le graphique vide, de droite à gauche — et la légende seule.",
+        "La part d'un tout en anneau ou en camembert\u00a0: modes de légende, secteurs cliquables et atteignables au clavier, montants masqués, le graphique vide, de droite à gauche — et la légende seule.",
     },
     links: {
       title: "Liens",
       short: "Liens",
       blurb:
-        "Chaque lien du kit routé par le routeur de l'application, défini une fois sur le provider : le lien texte et ses tons, un bouton ou une carte d'action qui est un lien, et les liens qui quittent l'application.",
+        "Chaque lien du kit routé par le routeur de l'application, défini une fois sur le provider\u00a0: le lien texte et ses tons, un bouton ou une carte d'action qui est un lien, et les liens qui quittent l'application.",
     },
     "landing-demo": {
       title: "Accueil et démo",
@@ -136,25 +136,25 @@ export const fr: Dictionary = {
       title: "Hors ligne",
       short: "Hors ligne",
       blurb:
-        "Travailler sans connexion : le cache de requêtes conservé avec sa liste d’effacement, la question avant de se déconnecter tant que des modifications attendent, l’invite de mise à jour qui attend la fin d’une visite, et le choix « ordinateur partagé ».",
+        "Travailler sans connexion\u00a0: le cache de requêtes conservé avec sa liste d’effacement, la question avant de se déconnecter tant que des modifications attendent, l’invite de mise à jour qui attend la fin d’une visite, et le choix «\u202fordinateur partagé\u202f».",
     },
     sync: {
       title: "Moteur de synchronisation",
       short: "Sync",
       blurb:
-        "Travailler sur la copie de l’appareil : le moteur de synchronisation et sa file d’attente, une requête par périmètre, les modifications refusées conservées, les délais après une erreur et la déconnexion protégée ; son worker, son état pour l’indicateur et la lecture en direct de la copie.",
+        "Travailler sur la copie de l’appareil\u00a0: le moteur de synchronisation et sa file d’attente, une requête par périmètre, les modifications refusées conservées, les délais après une erreur et la déconnexion protégée\u202f; son worker, son état pour l’indicateur et la lecture en direct de la copie.",
     },
     "release-notes": {
       title: "Notes de version",
       short: "Versions",
       blurb:
-        "Un CHANGELOG.md pour un lecteur : l’analyseur du fichier que chaque dépôt écrit avec commit-and-tag-version, et la carte qui montre une version — son numéro et son jour, ses sections par clé, les notes regroupées par périmètre.",
+        "Un CHANGELOG.md pour un lecteur\u00a0: l’analyseur du fichier que chaque dépôt écrit avec commit-and-tag-version, et la carte qui montre une version — son numéro et son jour, ses sections par clé, les notes regroupées par périmètre.",
     },
     "auth-account": {
       title: "Connexion et sécurité du compte",
       short: "Connexion",
       blurb:
-        "Les pages avant l'application — une connexion étroite et une page juridique large — et la sécurité du compte : la double authentification configurée par QR code, et des clés d'accès ajoutées, renommées et supprimées.",
+        "Les pages avant l'application — une connexion étroite et une page juridique large — et la sécurité du compte\u00a0: la double authentification configurée par QR code, et des clés d'accès ajoutées, renommées et supprimées.",
     },
     formatting: {
       title: "Formatage et valeurs signées",
@@ -166,7 +166,7 @@ export const fr: Dictionary = {
       title: "État dans l'URL",
       short: "État URL",
       blurb:
-        "Une valeur, un onglet et une boîte de dialogue ouverte gardés dans l'adresse, pour qu'un rechargement les conserve et que Retour les annule : les hooks de paramètres de recherche et la boîte de dialogue qui s'ouvre depuis un lien.",
+        "Une valeur, un onglet et une boîte de dialogue ouverte gardés dans l'adresse, pour qu'un rechargement les conserve et que Retour les annule\u00a0: les hooks de paramètres de recherche et la boîte de dialogue qui s'ouvre depuis un lien.",
     },
     overview: {
       title: "Présentation",
@@ -212,7 +212,7 @@ export const fr: Dictionary = {
       title: "Revue du kit (en direct)",
       short: "Revue du kit",
       blurb:
-        "Les textes du kit dans chaque langue que livre l’app configurée, relus contre la base de relecture de cette app : les mêmes lignes kit. et les mêmes verdicts que sa page Traductions, ouverte depuis là avec un jeton de relecture.",
+        "Les textes du kit dans chaque langue que livre l’app configurée, relus contre la base de relecture de cette app\u00a0: les mêmes lignes kit. et les mêmes verdicts que sa page Traductions, ouverte depuis là avec un jeton de relecture.",
     },
     inputs: {
       title: "Saisie",
@@ -241,7 +241,7 @@ export const fr: Dictionary = {
       title: "Nombres et montants",
       short: "Nombres",
       blurb:
-        "La pile numérique : un champ numérique avec calculatrice, un champ dont la valeur est un nombre, le champ monétaire et ses tons, et le sélecteur de devise.",
+        "La pile numérique\u00a0: un champ numérique avec calculatrice, un champ dont la valeur est un nombre, le champ monétaire et ses tons, et le sélecteur de devise.",
     },
     calendars: {
       title: "Calendriers et sélecteurs de date",
@@ -253,7 +253,7 @@ export const fr: Dictionary = {
       title: "Vue mensuelle du calendrier",
       short: "Vue mois",
       blurb:
-        "Le calendrier comme page : un mois quadrillé avec les événements de chaque jour dans sa case, un en-tête propre à la page qui le pilote, et un panneau pour le jour choisi.",
+        "Le calendrier comme page\u00a0: un mois quadrillé avec les événements de chaque jour dans sa case, un en-tête propre à la page qui le pilote, et un panneau pour le jour choisi.",
     },
     "month-time": {
       title: "Mois et heure",
@@ -294,7 +294,7 @@ export const fr: Dictionary = {
       title: "Saisie de tableau",
       short: "Saisie de tableau",
       blurb:
-        "Saisir un tableau de mesures : une grille de cellules au clavier, un bloc collé depuis un tableur et le même tableau en texte — des milliers de lignes, seules les visibles sont rendues.",
+        "Saisir un tableau de mesures\u00a0: une grille de cellules au clavier, un bloc collé depuis un tableur et le même tableau en texte — des milliers de lignes, seules les visibles sont rendues.",
     },
     "signature-password": {
       title: "Signature, mot de passe et confirmation",
@@ -400,13 +400,13 @@ export const fr: Dictionary = {
       title: "Carte de chaleur calendaire",
       short: "Heatmap",
       blurb:
-        "Les jours en carrés ombrés : une année en semaines ou un mois, un jour que l'on peut choisir, les paliers, le plafond et la couleur de l'échelle, une longue période réduite à ses derniers jours, et de droite à gauche.",
+        "Les jours en carrés ombrés\u00a0: une année en semaines ou un mois, un jour que l'on peut choisir, les paliers, le plafond et la couleur de l'échelle, une longue période réduite à ses derniers jours, et de droite à gauche.",
     },
     explainers: {
       title: "Formules, mouvement et dessins",
       short: "Explications",
       blurb:
-        "Ce dont a besoin une page qui explique avec un dessin : des formules composées et expliquées symbole par symbole, la boucle d'images d'une animation avec Reprendre/Pause et Recommencer, et une poignée que le lecteur fait glisser dans un dessin.",
+        "Ce dont a besoin une page qui explique avec un dessin\u00a0: des formules composées et expliquées symbole par symbole, la boucle d'images d'une animation avec Reprendre/Pause et Recommencer, et une poignée que le lecteur fait glisser dans un dessin.",
     },
     layout: {
       title: "Section repliable et cadre de dialogue",
@@ -433,7 +433,7 @@ export const fr: Dictionary = {
       title: "Actions flottantes",
       short: "Flottant",
       blurb:
-        "Les commandes d'angle : un bouton étendu qui signale un état et est annoncé quand il change, l'infobulle du kit sur un bouton flottant, et une pilule de bascules, de liens et de compteurs.",
+        "Les commandes d'angle\u00a0: un bouton étendu qui signale un état et est annoncé quand il change, l'infobulle du kit sur un bouton flottant, et une pilule de bascules, de liens et de compteurs.",
     },
     popovers: {
       title: "Popovers, menus et info-bulles",
@@ -506,7 +506,7 @@ export const fr: Dictionary = {
     api: {
       title: "API",
       blurb:
-        "Ce qui reste quand on retire les pixels : les hooks dont les composants sont faits, et les fonctions pures et constantes qu\u2019une application appelle directement.",
+        "Ce qui reste quand on retire les pixels\u00a0: les hooks dont les composants sont faits, et les fonctions pures et constantes qu\u2019une application appelle directement.",
     },
     "hooks-lib": {
       title: "Hooks et lib",
@@ -524,7 +524,7 @@ export const fr: Dictionary = {
       title: "Fonctions et constantes",
       short: "Fonctions",
       blurb:
-        "Les fonctions et données derrière les champs, en entrée → résultat : le calcul de dates de @eifi1/ui-kit/dates, l\u2019évaluateur de la calculatrice, la table des devises et les constantes de classes dont on compose un champ sur mesure.",
+        "Les fonctions et données derrière les champs, en entrée → résultat\u00a0: le calcul de dates de @eifi1/ui-kit/dates, l\u2019évaluateur de la calculatrice, la table des devises et les constantes de classes dont on compose un champ sur mesure.",
     },
     // The Server kit group (0.31): server-kit's modules, from its release's api.json.
     "server-kit": {
@@ -536,7 +536,7 @@ export const fr: Dictionary = {
       title: "Connexion et compte",
       short: "Connexion",
       blurb:
-        "Inscription, connexion, jetons à usage unique, claims de session et formats d’échange du compte — et depuis la 0.29 les routes elles-mêmes : un routeur sur les stockages de l’app, les e-mails du compte, les passkeys et des tables prêtes. La moitié serveur des pages de connexion, d’inscription et de compte.",
+        "Inscription, connexion, jetons à usage unique, claims de session et formats d’échange du compte — et depuis la 0.29 les routes elles-mêmes\u00a0: un routeur sur les stockages de l’app, les e-mails du compte, les passkeys et des tables prêtes. La moitié serveur des pages de connexion, d’inscription et de compte.",
     },
     "server-user-admin": {
       title: "Administration des utilisateurs",
@@ -578,7 +578,7 @@ export const fr: Dictionary = {
       title: "Limites, erreurs, CORS et synchronisation",
       short: "Limites",
       blurb:
-        "Le limiteur de débit à fenêtre glissante et à qui appartient l’adresse qu’il compte, chaque refus du kit renvoyé avec le statut de son contrat, CORS pour quelques origines supplémentaires, le jeton du planificateur sur les routes de tâches, et la synchronisation local-first : la modification la plus récente l’emporte, refus par modification. Et l’audit des dépendances que lance la vérification de chaque backend, et le Dependabot local que lance son hook pre-push.",
+        "Le limiteur de débit à fenêtre glissante et à qui appartient l’adresse qu’il compte, chaque refus du kit renvoyé avec le statut de son contrat, CORS pour quelques origines supplémentaires, le jeton du planificateur sur les routes de tâches, et la synchronisation local-first\u00a0: la modification la plus récente l’emporte, refus par modification. Et l’audit des dépendances que lance la vérification de chaque backend, et le Dependabot local que lance son hook pre-push.",
     },
     "server-app": {
       title: "App, base de données et santé",

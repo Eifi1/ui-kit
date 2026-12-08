@@ -167,8 +167,8 @@ missed entry in the typed ones; the others fail in `npm run check:i18n`:
 - `KIT_LABEL_SAMPLES` in `src/i18n/review.ts` when the label is a function: the arguments
   the translation review prints it with;
 - French typography: a no-break space before `:` (`\u00a0`), a narrow one before `;`, `!`,
-  `?` and inside « » (`\u202f`), written as escapes, never pasted. Every French string is
-  swept for a plain space there;
+  `?` and inside « » (`\u202f`), written as escapes, never pasted. Every French string of
+  the kit and the showcase is swept for a plain space there (`french-typography.test.ts`);
 - a `legal.*` text moves its page's fingerprint in `legal-wording.test.ts`: the release's
   adoption note says so in a "Legal wording" line (see Documentation).
 
