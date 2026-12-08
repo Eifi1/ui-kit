@@ -3,7 +3,7 @@
 // fails while this file is stale.
 
 /** The server-kit release the Server kit pages document. */
-export const SERVER_KIT_VERSION = "0.36.0";
+export const SERVER_KIT_VERSION = "0.37.0";
 
 export interface ServerKitSearchModule {
   /** The Server kit page that documents it. */
@@ -1982,6 +1982,7 @@ export const SERVER_KIT_MODULES: readonly ServerKitSearchModule[] = [
       ["BATCH", "constant"],
       ["HELD_FOR_ROLLBACK", "constant"],
       ["LEGACY", "constant"],
+      ["RingForRun", "protocol"],
       ["Rotation", "class"],
       ["RotationDatabase", "protocol"],
       ["Transaction", "constant"],

@@ -232,7 +232,7 @@ export { DEFAULT_TOUR_LABELS };
 export type TourAt = number | string;
 
 /** `useTour().start`, both forms: what `TourProvider` hands its `launch` as the third argument. */
-export type TourStart = TourContextValue["start"];
+export type TourStart = TourEngine["start"];
 
 /**
  * 0.50 (§11.5): the app's launcher — the shape `useTourUrlSync` already takes, plus `at`.
@@ -253,16 +253,6 @@ export type TourLauncher = (
   engine: TourEngine,
 ) => void | Promise<unknown>;
 
-/**
- * 0.50.1 (keksdose N1): the whole engine `useTour()` returns, handed to a launcher as its
- * FOURTH argument by `TourProvider` and `useTourUrlSync`, so a tour built above the provider
- * can also `stop`, `next` or read `active` with no `useTour()` registered from below. One
- * object per provider whose fields read the latest render (`engine.active` after an
- * `await` is current); its methods are the provider's own. `start` (the third argument) is
- * `engine.start`.
- */
-export type TourEngine = TourContextValue;
-
 const ENGINE_KEYS = [
   "active",
   "activeId",
@@ -275,7 +265,7 @@ const ENGINE_KEYS = [
   "total",
   "position",
   "count",
-] as const satisfies readonly (keyof TourContextValue)[];
+] as const satisfies readonly (keyof TourEngine)[];
 
 interface StartOptions {
   /** Stable id of the tour, surfaced as `activeId` so the app can mirror it to
@@ -326,7 +316,19 @@ export interface TourCompletion {
   awarded: boolean | undefined;
 }
 
-interface TourContextValue {
+/**
+ * 0.50.1 (keksdose N1): the whole engine `useTour()` returns, handed to a launcher as its
+ * FOURTH argument by `TourProvider` and `useTourUrlSync`, so a tour built above the provider
+ * can also `stop`, `next` or read `active` with no `useTour()` registered from below. One
+ * object per provider whose fields read the latest render (`engine.active` after an
+ * `await` is current); its methods are the provider's own. `start` (the third argument) is
+ * `engine.start`.
+ *
+ * The interface itself since 0.72: it was the private `TourContextValue` with this name an
+ * alias of it, so `useTour()` was declared with the private name and keksdose wrote
+ * `ReturnType<typeof useTour>` twice to name it (refactor audit 2026-12-08, API-2).
+ */
+export interface TourEngine {
   active: boolean;
   /** Id of the running tour (from {@link StartOptions.id}), else null. */
   activeId: string | null;
@@ -359,9 +361,9 @@ interface TourContextValue {
   count: number;
 }
 
-const TourContext = createContext<TourContextValue | null>(null);
+const TourContext = createContext<TourEngine | null>(null);
 
-export function useTour(): TourContextValue {
+export function useTour(): TourEngine {
   const ctx = useContext(TourContext);
   if (!ctx) throw new Error("useTour must be used within <TourProvider>");
   return ctx;
@@ -387,8 +389,27 @@ export function useTour(): TourContextValue {
  * Only for controls that can honestly render nothing. If a component would show a
  * broken half of itself without the tour, it wants {@link useTour}.
  */
-export function useTourOptional(): TourContextValue | null {
+export function useTourOptional(): TourEngine | null {
   return useContext(TourContext);
+}
+
+export interface TourProviderProps {
+  children: ReactNode;
+  labels?: LabelOverride<TourLabels>;
+  /**
+   * 0.50 (§11.5): lets `start(id)` and `<TourGuideButton>` start a tour by id. Usually the
+   * same function the app gives `useTourUrlSync`.
+   */
+  launch?: TourLauncher;
+  /** The app's tour progress: the same options its `useTourProgress` readers use. */
+  progress?: UseTourProgressOptions;
+  /** A tour's last step was finished; see {@link TourCompletion}. */
+  onComplete?: (tour: TourInfo | undefined, completion: TourCompletion) => void;
+  /**
+   * 0.50 (§11.7, Marcel's Q1): below `sm`, a field step with a target and no `placement`
+   * docks. Default `true`; `false` makes docking strictly opt-in (`placement: "dock"`).
+   */
+  dockOnPhones?: boolean;
 }
 
 /**
@@ -419,24 +440,7 @@ export function TourProvider({
   onComplete,
   launch,
   dockOnPhones = true,
-}: {
-  children: ReactNode;
-  labels?: LabelOverride<TourLabels>;
-  /**
-   * 0.50 (§11.5): lets `start(id)` and `<TourGuideButton>` start a tour by id. Usually the
-   * same function the app gives `useTourUrlSync`.
-   */
-  launch?: TourLauncher;
-  /** The app's tour progress: the same options its `useTourProgress` readers use. */
-  progress?: UseTourProgressOptions;
-  /** A tour's last step was finished; see {@link TourCompletion}. */
-  onComplete?: (tour: TourInfo | undefined, completion: TourCompletion) => void;
-  /**
-   * 0.50 (§11.7, Marcel's Q1): below `sm`, a field step with a target and no `placement`
-   * docks. Default `true`; `false` makes docking strictly opt-in (`placement: "dock"`).
-   */
-  dockOnPhones?: boolean;
-}) {
+}: TourProviderProps) {
   // `labels` over the provider's `tour` over English. Resolved once here and handed
   // down: the step card is portalled, but context crosses portals anyway — this is
   // simply the one place that already owned the merge.
@@ -553,7 +557,7 @@ export function TourProvider({
   );
   // The provider's own `start` and the live engine, handed to `launch` as its third and
   // fourth arguments (keksdose N4, N1).
-  const ownStartRef = useRef<TourContextValue["start"] | null>(null);
+  const ownStartRef = useRef<TourEngine["start"] | null>(null);
   const [live] = useState(() => liveEngine<TourEngine>(ENGINE_KEYS));
   const engine = live.engine;
   const start = useCallback(
@@ -572,7 +576,7 @@ export function TourProvider({
       );
     },
     [startSteps, engine],
-  ) as TourContextValue["start"];
+  ) as TourEngine["start"];
   useLayoutEffect(() => {
     ownStartRef.current = start;
   }, [start]);
@@ -674,7 +678,7 @@ export function TourProvider({
     });
   }, [active, gates, arrive, forward, finish]);
 
-  const value: TourContextValue = {
+  const value: TourEngine = {
     active,
     activeId,
     start,

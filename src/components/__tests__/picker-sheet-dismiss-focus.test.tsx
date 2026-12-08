@@ -94,8 +94,10 @@ function TypedEntity() {
 }
 
 const TYPED = {
-  Combobox: { mount: () => render(<TypedCombobox />), name: /Payee/, row: "Coop" },
-  InlineEntityCombobox: { mount: () => render(<TypedEntity />), name: /Category/, row: "Beta" },
+  // `typed`: what Enter with no row highlighted takes — Combobox any text (a new payee),
+  // InlineEntityCombobox a name typed out in full.
+  Combobox: { mount: () => render(<TypedCombobox />), name: /Payee/, row: "Coop", typed: "New shop" },
+  InlineEntityCombobox: { mount: () => render(<TypedEntity />), name: /Category/, row: "Beta", typed: "Beta" },
 };
 
 describe.each(Object.entries(TYPED))("%s's phone sheet hands the focus back to the field", (_, typed) => {
@@ -125,6 +127,18 @@ describe.each(Object.entries(TYPED))("%s's phone sheet hands the focus back to t
   it("after Escape", () => {
     const { field } = open();
     fireEvent.keyDown(document.activeElement as HTMLElement, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(field);
+  });
+
+  // Refactor audit 2026-12-08, CBX-3: Combobox's Enter with no row closed the sheet and
+  // returned nothing, so the focus fell to <body> — a new payee typed in the sheet, then the
+  // keyboard's Go (keksdose's PayeeField, KS's scope fields).
+  it("after Enter with no row highlighted", () => {
+    const { field } = open();
+    const search = document.activeElement as HTMLElement;
+    fireEvent.change(search, { target: { value: typed.typed } });
+    fireEvent.keyDown(search, { key: "Enter" });
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.activeElement).toBe(field);
   });

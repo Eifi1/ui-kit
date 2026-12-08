@@ -1,0 +1,17 @@
+# The label rules, at the commit that breaks one: `npm run check:i18n` (scripts/check.mjs
+# I18N_TESTS), about 10 s (refactor audit 2026-12-08, I18N-1; Marcel, 2026-12-08).
+#
+# Every rule a new label can break (the catalogues' keys and counts, English's n(), the
+# review samples, the French typography, the legal fingerprints, the showcase's dictionaries)
+# ran only in check:test, about 6.5 minutes into a full check: 0.71 spent three rounds on
+# them. check:static runs them in its first minute now; this runs them before the commit.
+#
+# Only when a staged path is a label module, a catalogue, or the showcase's dictionaries or
+# routes: any other commit runs nothing. `HUSKY=0 git commit` skips it, as it does every
+# husky hook. The pre-push hook stays the full gate.
+#
+# Like that hook, it tests the WORKING TREE: an edit left unstaged is tested too.
+if git diff --cached --name-only | grep -qE '^src/i18n/|-labels\.ts$|^showcase/src/i18n/|^showcase/src/routes\.tsx$'; then
+  echo "pre-commit: labels staged; npm run check:i18n (HUSKY=0 skips it)."
+  npm run -s check:i18n
+fi

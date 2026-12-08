@@ -150,6 +150,9 @@ describe("no part of group 4 truncates at Large", () => {
     "components/data-table-mobile.tsx",
     "components/data-table-shared.tsx",
     "components/data-table-row-actions.tsx",
+    // Its phone list and desktop table, out of data-table.tsx (refactor audit 2026-12-08, TBL-4).
+    "components/data-table-phone-list.tsx",
+    "components/data-table-desktop.tsx",
   ];
 
   it.each(GROUP_4)("%s has no bare `truncate` class", (file) => {

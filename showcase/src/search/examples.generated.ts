@@ -121,6 +121,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "Textarea — the label strip's lower edge",
     "FieldSuggestion — where a prefilled value came from",
     "Fields in a row a neighbour makes taller",
+    "Every field's parts on its control's middle",
   ],
   "forms": [
     "Form · RhfTextField · RhfNumberField · RhfSelect · RhfInlineEntityCombobox · RhfTextarea · RhfCheckbox",
@@ -1375,6 +1376,7 @@ export const PAGE_SECTIONS: Readonly<Record<string, readonly string[]>> = {
     "TextareaEdge025Demo",
     "FieldSuggestionDemo",
     "FieldsTallerRowDemo",
+    "FieldPartsCentredDemo",
   ],
   "forms": [
     "FormsRhf",

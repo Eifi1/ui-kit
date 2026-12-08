@@ -20,10 +20,11 @@
  * (scripts/build-dts.mjs, since 0.34), unchanged.
  *
  * Fails loudly when the catalogue would reach anything but words: a module that is not a
- * label module (`*-labels.ts`, the registry, `auth-errors`' two English helpers,
- * `wizard/types`) would put component code into every English reader's first wave, which
- * is the regression this exists to prevent. `src/i18n/__tests__/english-catalogue-graph`
- * says the same of the source, earlier.
+ * label module (`*-labels.ts`, the registry, `auth-errors`' two English helpers;
+ * scripts/lib/english-words.mjs) would put component code into every English reader's
+ * first wave, which is the regression this exists to prevent.
+ * `src/i18n/__tests__/english-catalogue-graph` says the same of the source, earlier, from
+ * the same list.
  *
  * Run after `tsup` and `fix-esm-extensions` (it replaces their en.js); `npm run build`
  * does. `npm run check:graph` checks the result with the other catalogues.
@@ -31,6 +32,7 @@
 import { relative, resolve, dirname, join } from "node:path";
 import { existsSync, readFileSync } from "node:fs";
 import { build } from "esbuild";
+import { ENGLISH_WORDS } from "./lib/english-words.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const SRC = join(ROOT, "src");
@@ -38,15 +40,9 @@ const ENTRY = join(SRC, "i18n/locales/en.ts");
 const OUT = join(ROOT, "dist/i18n/locales/en.js");
 /** Shared with the rest of the kit, never copied: the React context lives here. */
 const SHARED = join(SRC, "i18n/kit-labels.tsx");
-/** What may be copied into the catalogue: modules of words. Keep in step with
- *  `WORDS` in src/i18n/__tests__/english-catalogue-graph.test.ts. */
-const WORDS = [
-  /\/src\/i18n\/locales\/en\.ts$/,
-  /\/src\/i18n\/defaults\.ts$/,
-  /-labels\.ts$/,
-  /\/src\/auth\/auth-errors\.ts$/,
-  /\/src\/wizard\/types\.ts$/,
-];
+/** What may be copied into the catalogue: modules of words, the list the source check
+ *  (src/i18n/__tests__/english-catalogue-graph.test.ts) reads too (I18N-8). */
+const WORDS = ENGLISH_WORDS;
 
 const fail = (message) => {
   console.error(`✖ flatten-en: ${message}`);

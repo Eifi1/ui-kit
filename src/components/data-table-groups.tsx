@@ -329,6 +329,44 @@ export function withHeadGroups<T>(
   return { groups: out, ignored, anchored };
 }
 
+/** `headGroups`' development warnings already given, so a render does not repeat one. */
+const headWarnings = new Set<string>();
+
+/**
+ * {@link withHeadGroups} for one layout's groups, at the head of the list or not (`atHead`,
+ * the row model's, TBL-1): `groups` as they are on a page that neither starts at the head nor
+ * holds an anchor. Development builds name the paths not drawn, once each. DataTable's, for
+ * the desktop and the phone list alike since they left it (refactor audit 2026-12-08, TBL-4).
+ */
+export function placeHeadGroups<T>(
+  groups: RowGroup<T>[],
+  paths: readonly (readonly string[])[],
+  depth: 1 | 2,
+  atHead: boolean,
+): RowGroup<T>[] {
+  const placed = withHeadGroups(groups, paths, depth, { head: atHead });
+  if (!placed.anchored && !atHead) return groups;
+  const warning = `[ui-kit] DataTable headGroups not drawn (after the last path with rows, or a group with rows elsewhere): ${placed.ignored.join(", ")}`;
+  if (
+    Boolean(import.meta.env?.DEV) &&
+    !import.meta.env?.VITEST &&
+    placed.ignored.length > 0 &&
+    !headWarnings.has(warning)
+  ) {
+    headWarnings.add(warning);
+    console.warn(warning);
+  }
+  return placed.groups;
+}
+
+/** An empty declared group's line, for its band or the phone's section header (0.59): the
+ *  level's words, the table's "No entries" (`fallback`) by default; `null` (or `false`,
+ *  `""`) for the band alone. */
+export function emptyGroupLine<T>(def: DataTableGroupBy<T> | null, key: string, fallback: ReactNode): ReactNode {
+  const line = def?.empty ? def.empty(key) : fallback;
+  return line === false || line === "" ? null : line;
+}
+
 /**
  * The line under an empty declared group's band — or the phone's section header — with
  * {@link DataTableGroupBy.empty}'s words (0.59). Not a row: no `data-row-index`, so the

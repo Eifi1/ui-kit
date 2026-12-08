@@ -146,6 +146,13 @@ export interface PickLanguageOptions<Code extends KitLanguageCode = KitLanguageC
   isDemo?: boolean;
 }
 
+/**
+ * What {@link createI18nextBootstrap} answers. Only the kit builds one, so check:api compares
+ * it as what an app receives: a member gone or narrowed is a change, a member new is not
+ * (refactor audit 2026-12-08, API-1).
+ *
+ * @sealed
+ */
 export interface I18nextBootstrap<Code extends KitLanguageCode, Part extends string = never> {
   readonly i18n: I18n;
   readonly languages: AppLanguages<Code>;
@@ -190,7 +197,9 @@ export interface I18nextBootstrap<Code extends KitLanguageCode, Part extends str
   /**
    * The kit's catalogue for the language on screen, read synchronously — for code outside
    * React that words something (0.68.1, Kurvenschmiede): an API client's failure sentence
-   * (`(getKitLabels() ?? DEFAULT_UI_KIT_LABELS).apiFailure`), a toast from a store. The
+   * (`getKitLabels()?.apiFailure ?? DEFAULT_API_FAILURE_LABELS`, the namespace's own English,
+   * never `DEFAULT_UI_KIT_LABELS`: its static import puts the whole English tree into the
+   * caller's chunk; refactor audit 2026-12-08, I18N-2), a toast from a store. The
    * language on screen's, else the fallback's (compiled in with `kitLabels`); `undefined`, as
    * {@link useKitLabels}, only before the first catalogue arrived — never after
    * {@link init}. `into` as for {@link changeLanguage}. The languages' `kitLabels(code)` is

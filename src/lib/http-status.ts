@@ -36,3 +36,24 @@ export function httpStatusOf(err: unknown): number | undefined {
   const response = err.response;
   return (isBag(response) ? statusOf(response.status) : undefined) ?? statusOf(err.status) ?? statusOf(err.statusCode);
 }
+
+/** fetch's own network failure, as each engine words its TypeError (Chromium, Firefox,
+ *  Safari, Node's undici, React Native). Any other TypeError is a bug in the page — in an
+ *  axios app every one is — and "you're offline" would send the reader to a connection that
+ *  works (0.67.1, Kurvenschmiede). */
+const FETCH_NETWORK_ERROR =
+  /failed to fetch|networkerror when attempting to fetch|^load failed$|^fetch failed$|network request failed/i;
+
+/**
+ * Whether a thrown error is a request that got no answer at all: fetch's own network
+ * TypeError, or axios's error without a status. Never any other TypeError — a bug, or the
+ * accounts client's own "answered no session" — which is the caller's to word.
+ *
+ * One reader for both describers (refactor audit 2026-12-08, ACC-3): 0.67.1 took "any
+ * TypeError is offline" out of `describeApiFailure`, and `describeAccountFailure`, which had
+ * its own copy, kept telling every kit account card that a bug was a lost connection.
+ */
+export function isUnansweredError(error: unknown): boolean {
+  if (error instanceof TypeError) return FETCH_NETWORK_ERROR.test(error.message);
+  return isBag(error) && error.isAxiosError === true && httpStatusOf(error) === undefined;
+}

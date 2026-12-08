@@ -289,9 +289,16 @@ function VerifyEmailPage({ o, change }: { o: Resolved; change: boolean }) {
         onVerify={async (token) => {
           const status = change ? await client.api.confirmEmailChange(token) : await client.api.verifyEmail(token);
           if (signedIn) {
-            // The address or its mark changed: the account and the address change are asked again.
-            const user = client.useSession.getState().user;
-            if (user) client.setUser({ ...user, email: status.email, email_verified: true });
+            // The address or its mark changed: the account and the address change are asked
+            // again. Asked, never patched from the link's answer: a link mailed to another
+            // account and opened here names that account's address, which would have been
+            // written into the signed-in one's (refactor audit 2026-12-08, ACC-2). `/me`
+            // answers the signed-in account's own record, right either way — kept in the
+            // store even where no page holds the `/me` query; a failure leaves it as it was.
+            void client.api.me().then(
+              (me) => client.setUser(me),
+              () => undefined,
+            );
             void queryClient.invalidateQueries({ queryKey: accountQueryKeys.me });
             void queryClient.invalidateQueries({ queryKey: accountQueryKeys.emailChange });
           }

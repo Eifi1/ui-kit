@@ -306,34 +306,7 @@ function PersonNameFields({
  */
 export type PasswordSettingStrength = Pick<PasswordStrengthMeterProps, "score" | "showRequirements" | "labels">;
 
-/**
- * Changing the account's password: the current one, the new one twice, then the app's
- * `onSubmit`.
- *
- * **Refusals under their fields** (0.34, KS U3). The card's own checks say why under the
- * field they are about — too short or too long under the new password, a mismatch under
- * the confirmation — and a server's `password_incorrect` (server-kit's `400` for a wrong
- * current password; an older `invalid_credentials` too) is read from `onSubmit`'s
- * rejection by code ({@link authErrorCode}) and said under the current password, in
- * `EmailChangeSetting`'s and `DeleteAccountSetting`'s words. The field in error takes
- * the focus, so its message is read with it. Until 0.34 the card swallowed every
- * rejection and each app toasted the wrong password itself, in three spellings.
- *
- * **Anything else** is the app's: `describeError` puts its words in the card (a banner
- * over the button), and without it the card shows nothing — the app's own toast, as
- * before. The fields keep what was typed for a retry; a resolved `onSubmit` empties
- * them.
- */
-export function PasswordSetting({
-  onSubmit,
-  pending,
-  minLength = 8,
-  strength,
-  maxBytes,
-  describeError,
-  labels: labelsProp,
-  id,
-}: {
+export interface PasswordSettingProps {
   /**
    * Called with the validated (current, new) pair; return a promise to auto-clear on
    * success. Reject with the client's error: `password_incorrect` is said under the
@@ -379,7 +352,36 @@ export function PasswordSetting({
   labels?: LabelOverride<PasswordSettingLabels>;
   /** The card's DOM id — a settings catalogue `anchor`, so `?focus=` can ring it (0.31). */
   id?: string;
-}) {
+}
+
+/**
+ * Changing the account's password: the current one, the new one twice, then the app's
+ * `onSubmit`.
+ *
+ * **Refusals under their fields** (0.34, KS U3). The card's own checks say why under the
+ * field they are about — too short or too long under the new password, a mismatch under
+ * the confirmation — and a server's `password_incorrect` (server-kit's `400` for a wrong
+ * current password; an older `invalid_credentials` too) is read from `onSubmit`'s
+ * rejection by code ({@link authErrorCode}) and said under the current password, in
+ * `EmailChangeSetting`'s and `DeleteAccountSetting`'s words. The field in error takes
+ * the focus, so its message is read with it. Until 0.34 the card swallowed every
+ * rejection and each app toasted the wrong password itself, in three spellings.
+ *
+ * **Anything else** is the app's: `describeError` puts its words in the card (a banner
+ * over the button), and without it the card shows nothing — the app's own toast, as
+ * before. The fields keep what was typed for a retry; a resolved `onSubmit` empties
+ * them.
+ */
+export function PasswordSetting({
+  onSubmit,
+  pending,
+  minLength = 8,
+  strength,
+  maxBytes,
+  describeError,
+  labels: labelsProp,
+  id,
+}: PasswordSettingProps) {
   const labels = useAccountSettingsLabels("password", labelsProp);
   const strengthOptions = typeof strength === "object" ? strength : undefined;
   // Only for `tooLong`: the sentence the meter shows is the one the refusal says.
@@ -551,19 +553,7 @@ function groupSecret(secret: string): string {
   return secret.replace(/\s+/g, "").replace(/(.{4})(?=.)/g, "$1 ");
 }
 
-export function TwoFactorSetting({
-  enabled,
-  setup,
-  onStartSetup,
-  onEnable,
-  onDisable,
-  onReplace,
-  backupCodes,
-  busy,
-  renderQr,
-  labels: labelsProp,
-  id,
-}: {
+export interface TwoFactorSettingProps {
   enabled: boolean;
   /** What the app's setup call returned; null before setup starts. */
   setup: TwoFactorSetupData | null;
@@ -598,7 +588,21 @@ export function TwoFactorSetting({
   labels?: LabelOverride<TwoFactorSettingLabels>;
   /** The card's DOM id — a settings catalogue `anchor`, so `?focus=` can ring it (0.31). */
   id?: string;
-}) {
+}
+
+export function TwoFactorSetting({
+  enabled,
+  setup,
+  onStartSetup,
+  onEnable,
+  onDisable,
+  onReplace,
+  backupCodes,
+  busy,
+  renderQr,
+  labels: labelsProp,
+  id,
+}: TwoFactorSettingProps) {
   const labels = useAccountSettingsLabels("twoFactor", labelsProp);
   // The title (0.31, docs/settings-harmonization.md §3.7) is new, and an app that
   // translated this card before it named the setting in `status` — "2FA",

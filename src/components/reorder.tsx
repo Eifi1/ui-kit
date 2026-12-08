@@ -109,7 +109,14 @@ export interface ReorderRowProps {
   dragging?: boolean;
 }
 
-/** One row's moves, from {@link UseReorderReturn.row}. */
+/**
+ * One row's moves, from {@link UseReorderReturn.row}. Only the kit builds one, so check:api
+ * compares it as what an app receives: a member gone or narrowed is a change, a member new is
+ * not. 0.67 made `drag` optional only because the gate read a new required member as a change
+ * for an app's hand-built mock (refactor audit 2026-12-08, API-1).
+ *
+ * @sealed
+ */
 export interface ReorderRow {
   /** Not the first row. */
   canMoveUp: boolean;

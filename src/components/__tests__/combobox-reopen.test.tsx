@@ -1,7 +1,10 @@
 import { useState } from "react";
-import { describe, expect, it } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { Combobox } from "../combobox";
+import { InlineEntityCombobox } from "../inline-entity-combobox";
+import { Autocomplete } from "../autocomplete";
+import { stubDesktop } from "../../test/viewport";
 
 /**
  * "Opening the list offers the whole pool again" — the free-text combobox's half of
@@ -76,5 +79,71 @@ describe("reopening a free-text combobox (dev#549)", () => {
     fireEvent.click(box());
     fireEvent.change(box(), { target: { value: "Den" } });
     expect(rows()).toEqual(["Denner"]);
+  });
+});
+
+/**
+ * The same click on InlineEntityCombobox and Autocomplete (refactor audit 2026-12-08,
+ * CBX-2): dev#549's reopen landed in Combobox only. Both opened on a click only after the
+ * tour's quiet focus, so after a pick by mouse or an Escape — focus still in the field — a
+ * click opened nothing; with `clearable` and a value the × replaces the chevron, and the
+ * pointer had no way left to reopen (keksdose's account and category fields).
+ */
+describe("a click on the focused field reopens the list", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const PICKS = [
+    { value: "a", label: "Alpha" },
+    { value: "b", label: "Beta" },
+  ];
+  function Inline() {
+    const [v, setV] = useState<string | null>(null);
+    return (
+      <InlineEntityCombobox<string>
+        label="Category"
+        value={v}
+        onChange={(x) => setV(x as string | null)}
+        options={PICKS}
+        clearable
+      />
+    );
+  }
+  function Auto() {
+    const [text, setText] = useState("");
+    return <Autocomplete<string> label="Category" value={text} onChange={setText} options={PICKS} />;
+  }
+  const FIELDS = { InlineEntityCombobox: Inline, Autocomplete: Auto };
+
+  it.each(Object.keys(FIELDS) as (keyof typeof FIELDS)[])("%s, after a pick by mouse", (name) => {
+    stubDesktop();
+    const Field = FIELDS[name];
+    render(<Field />);
+    const field = screen.getByRole("combobox", { name: "Category" });
+    act(() => field.focus());
+    // Autocomplete looks nothing up for an empty text (`minChars`).
+    if (name === "Autocomplete") fireEvent.change(field, { target: { value: "a" } });
+    // A mouse pick is both: Inline's rows take on mousedown, Autocomplete's on click.
+    const row = screen.getByRole("option", { name: "Beta" });
+    fireEvent.mouseDown(row);
+    fireEvent.click(row);
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(document.activeElement).toBe(field);
+    fireEvent.click(field);
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    expect(field).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it.each(Object.keys(FIELDS) as (keyof typeof FIELDS)[])("%s, after an Escape", (name) => {
+    stubDesktop();
+    const Field = FIELDS[name];
+    render(<Field />);
+    const field = screen.getByRole("combobox", { name: "Category" });
+    act(() => field.focus());
+    if (name === "Autocomplete") fireEvent.change(field, { target: { value: "a" } });
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(screen.queryByRole("listbox")).toBeNull();
+    fireEvent.click(field);
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
   });
 });

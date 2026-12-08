@@ -1,7 +1,7 @@
 import type { Dispatch, SetStateAction } from "react";
 import { Filter } from "lucide-react";
 import { cn } from "../lib/cn";
-import { defaultFilterState, isFilterActive, resolveFilter } from "./data-table-filters";
+import { defaultFilterState, isFilterActive } from "./data-table-filters";
 import type { FilterValue } from "./data-table-filters";
 import type { SortState } from "./data-table-sort";
 import { FilterPopover, KeySetPanel } from "./data-table-filter-popover";
@@ -11,7 +11,7 @@ import { Checkbox } from "./checkbox";
 import { ariaSortOf, SortHeaderButton } from "./sort-header-button";
 import type { DataTableLabels } from "./data-table-labels";
 import { isTableOwnColumn } from "./data-table-row-actions";
-import { columnLabel, logicalAlign, splitCellProps } from "./data-table-shared";
+import { columnLabel, filterInForce, logicalAlign, sortInForce, splitCellProps } from "./data-table-shared";
 import { GROW_HEAD_CLASS } from "./data-table-fit";
 import type { DataTableColumn, DataTableProps, FilterState } from "./data-table";
 
@@ -122,8 +122,8 @@ export function DataTableHead<T>({
         {visibleColumns.map((col) => {
           // In server mode the utilities stay hidden unless the caller
           // takes them over and feeds them back into the server query.
-          const sortable = (!isServer || hasSortCallback) && !!col.sortBy;
-          const filter = !isServer || hasFilterCallback ? resolveFilter(col) : null;
+          const sortable = sortInForce(col, isServer, hasSortCallback);
+          const filter = filterInForce(col, isServer, hasFilterCallback);
           const filterState = filters[col.key] ?? (filter ? defaultFilterState(filter) : undefined);
           // The set's column (0.59): its button is on, whatever the column's own filter
           // holds (the set wins), and drawn for a column that has none.

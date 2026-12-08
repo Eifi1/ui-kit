@@ -5,6 +5,9 @@ import { Combobox, InlineEntityCombobox } from "../combobox";
 import { EntityCombobox } from "../entity-combobox";
 import { MultiEntityCombobox } from "../multi-entity-combobox";
 import { Autocomplete } from "../autocomplete";
+import { GroupedPicker } from "../grouped-picker";
+import { CountrySelect } from "../country-select";
+import { FOCUS_RING } from "../focus-ring";
 import { FieldHint } from "../field-parts";
 import { PHONE_WIDTH, stubViewportWidth } from "../../test/viewport";
 
@@ -213,6 +216,20 @@ describe("sheetTitle: the phone sheet's heading for a field labelled by a form",
         />
       ),
     ],
+    // Refactor audit 2026-12-08, CBX-7: MultiEntityCombobox hard-wired `label ?? placeholder`,
+    // so inside a `<Field label>` (kastlan's two sites) its placeholder titled the sheet.
+    [
+      "MultiEntityCombobox",
+      (title?: string) => (
+        <MultiEntityCombobox<string>
+          aria-label="Account"
+          sheetTitle={title}
+          value={[]}
+          onChange={noop}
+          options={OPTIONS}
+        />
+      ),
+    ],
   ])("%s titles and names the sheet with it", (_name, field) => {
     asPhone();
     render(field("Booking account"));
@@ -230,5 +247,92 @@ describe("sheetTitle: the phone sheet's heading for a field labelled by a form",
     render(<InlineEntityCombobox<string> label="Account" value={null} onChange={noop} options={OPTIONS} />);
     act(() => screen.getByRole("combobox", { name: "Account" }).focus());
     expect(screen.getByRole("dialog", { name: "Account" })).toBeInTheDocument();
+  });
+});
+
+/**
+ * Refactor audit 2026-12-08, CBX-7: EntityCombobox and MultiEntityCombobox closed their panel
+ * when a lock arrived, not when `disabled` turned on (CountrySelect closes for both), so an
+ * entity picker whose `disabled` flipped while it was open kept a live panel — RhfCombobox
+ * passes react-hook-form's `field.disabled`.
+ */
+describe("`disabled` turning on while the panel is open closes it", () => {
+  it.each([
+    [
+      "EntityCombobox",
+      (disabled: boolean) => (
+        <EntityCombobox<string> label="Account" value={null} onChange={noop} options={OPTIONS} disabled={disabled} />
+      ),
+    ],
+    [
+      "MultiEntityCombobox",
+      (disabled: boolean) => (
+        <MultiEntityCombobox<string> label="Account" value={[]} onChange={noop} options={OPTIONS} disabled={disabled} />
+      ),
+    ],
+  ] as const)("%s", (_name, field) => {
+    const { rerender } = render(field(false));
+    fireEvent.click(screen.getByRole("combobox", { name: /Account/ }));
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    rerender(field(true));
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(screen.getByRole("combobox", { name: /Account/ })).toHaveAttribute("aria-expanded", "false");
+  });
+});
+
+/**
+ * Refactor audit 2026-12-08, CBX-7: the trigger pickers' one trigger. A locked trigger's press
+ * is swallowed — opens nothing and keeps its default — as CountrySelect's and CurrencySelect's
+ * were, and as a locked Button's is; EntityCombobox's and MultiEntityCombobox's only opened
+ * nothing. (The trigger is `type="button"`: what this pins is the press, not a submit.)
+ */
+describe("a locked trigger swallows the press", () => {
+  it.each([
+    [
+      "EntityCombobox",
+      <EntityCombobox<string>
+        key="e"
+        label="Account"
+        value={null}
+        onChange={noop}
+        options={OPTIONS}
+        disabledReason="Locked"
+      />,
+    ],
+    [
+      "MultiEntityCombobox",
+      <MultiEntityCombobox<string>
+        key="m"
+        label="Account"
+        value={[]}
+        onChange={noop}
+        options={OPTIONS}
+        disabledReason="Locked"
+      />,
+    ],
+    ["CountrySelect", <CountrySelect key="c" label="Account" value={null} onChange={noop} disabledReason="Locked" />],
+  ] as const)("%s", (_name, field) => {
+    render(field);
+    const trigger = screen.getByRole("combobox", { name: /Account/ });
+    // `fireEvent` answers false for a cancelled event.
+    expect(fireEvent.click(trigger), "the press is cancelled").toBe(false);
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+  });
+});
+
+// Refactor audit 2026-12-08, CBX-7: the one picker trigger without the kit's focus frame.
+describe("GroupedPicker's trigger", () => {
+  it("wears the kit's focus frame", () => {
+    render(
+      <GroupedPicker
+        groups={[{ key: "food", label: "Food", items: [{ key: "rewe", label: "Rewe" }] }]}
+        buttonLabel="Pick"
+        selected={null}
+        onSelect={noop}
+        aria-label="Category"
+      />,
+    );
+    const trigger = screen.getByRole("combobox", { name: "Category" });
+    for (const token of FOCUS_RING.split(" ")) expect(trigger).toHaveClass(token);
   });
 });

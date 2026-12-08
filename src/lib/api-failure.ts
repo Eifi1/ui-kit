@@ -1,10 +1,10 @@
-import { billingRefusalText, errorBodyWithCode, isRateLimited, retryAfterSeconds } from "../auth/auth-errors";
+import { billingRefusalText } from "../auth/auth-errors";
 import type { BillingLabels } from "../billing/billing-labels";
 import { DEFAULT_BILLING_LABELS } from "../billing/billing-labels";
 import { useKitLabels, type LabelOverride } from "../i18n/kit-labels";
 import { DEFAULT_API_FAILURE_LABELS } from "./api-failure-labels";
-import { httpStatusOf } from "./http-status";
-import { isSignedOutStep as kitSignedOutStep, isTransientRefreshFailure } from "./session-refresh";
+import { failureKind } from "./failure-kind";
+import { isSignedOutStep as kitSignedOutStep } from "./session-refresh";
 
 /**
  * A failed request to the app's own API, as one sentence in the reader's language (kit
@@ -82,36 +82,13 @@ export interface DescribeApiFailureOptions {
 type Bag = Record<string, unknown>;
 
 /** server-kit's `errors.SERVER_ERROR_DETAIL` (0.33): the `detail` of a crash its handler
- *  answered — with `expose_error_detail` the exception follows it. Not an app's words. */
-/** fetch's own network failure, as each engine words its TypeError (Chromium, Firefox,
- *  Safari, Node's undici, React Native). Any other TypeError is a bug in the page — in an
- *  axios app every one is — and "you're offline" would send the reader to a connection that
- *  works (0.67.1, Kurvenschmiede). */
-const FETCH_NETWORK_ERROR =
-  /failed to fetch|networkerror when attempting to fetch|^load failed$|^fetch failed$|network request failed/i;
-
-/** @internal */
+ *  answered — with `expose_error_detail` the exception follows it. Not an app's words.
+ *  @internal */
 export const SERVER_ERROR_DETAIL = "The server hit an unexpected error.";
 const isBag = (value: unknown): value is Bag => typeof value === "object" && value !== null;
 
 /** How many field errors a 422 spells out: enough to see the shape of what is wrong. */
 const MAX_FIELD_ERRORS = 3;
-
-/** axios's and Node's names for a request cut off by its timeout. */
-const TIMEOUT_CODES = new Set(["ECONNABORTED", "ETIMEDOUT"]);
-
-/** A code an app's refusal can carry: never axios's or Node's own (`ERR_NETWORK`). */
-const REFUSAL_CODE = /^[a-z][a-z0-9_]*$/;
-
-/** The parsed body of the answer, wherever the apps' clients put it (as `authErrorCode`
- *  reads it): axios's `response.data`, ofetch's `data`, a generated client's `body`. */
-function bodyOf(error: Bag): Bag | undefined {
-  const response = error.response;
-  for (const body of [isBag(response) ? response.data : undefined, error.data, error.body]) {
-    if (isBag(body)) return body;
-  }
-  return undefined;
-}
 
 /** The readable half of a pydantic `loc`: without the part of the request it came from
  *  (`body`, `query`, `path`), which pushes the useful part off a toast — "segments → 2 →
@@ -174,44 +151,42 @@ function statusWords(status: number, labels: ApiFailureLabels, fallback: string 
  *     status: 403, 404, 409, or `rejected` with the status.
  *
  * Reads the status and the body wherever the kit's other readers do (axios, ofetch, a
- * generated client). The server's `detail` is English on every locale; an app that wants a
- * refusal in the reader's language gives it a `code` and words it in `appCode`.
+ * generated client), through the one reading every ladder shares (`failureKind`, refactor
+ * audit 2026-12-08, ACC-1). The server's `detail` is English on every locale; an app that
+ * wants a refusal in the reader's language gives it a `code` and words it in `appCode`.
  */
 export function describeApiFailure(
   error: unknown,
   labels: ApiFailureLabels,
   options: DescribeApiFailureOptions = {},
 ): string {
-  if (isTransientRefreshFailure(error)) return labels.offline;
-  const status = httpStatusOf(error);
-  if (status === undefined || !isBag(error)) {
-    if (isBag(error) && typeof error.code === "string" && TIMEOUT_CODES.has(error.code)) return labels.timeout;
-    const unanswered =
-      (error instanceof TypeError && FETCH_NETWORK_ERROR.test(error.message)) ||
-      (isBag(error) && error.isAxiosError === true);
-    return unanswered ? labels.offline : (options.fallback ?? labels.failed);
+  const failure = failureKind(error);
+  switch (failure.kind) {
+    case "transient":
+    case "offline":
+      return labels.offline;
+    case "timeout":
+      return labels.timeout;
+    case "bug":
+      return options.fallback ?? labels.failed;
   }
-  const body = bodyOf(error);
-  // `{code}` on the body, or FastAPI's `{detail: {code}}`, as `authErrorCode` reads it.
-  const coded = errorBodyWithCode(error, (code) => typeof code === "string" && REFUSAL_CODE.test(code));
-  if (coded) {
+  const { status, code, refusal, detail, errorId } = failure;
+  if (code !== undefined && refusal !== undefined) {
     // The app's words first (0.67.1, Kurvenschmiede): it may keep its own sentence for one
     // billing code — `billing_read_only`, `plan_limit` with its figure — and leave the rest to
     // billing's, by answering `undefined`.
-    const own = options.appCode?.(coded.code as string, coded);
+    const own = options.appCode?.(code, refusal);
     if (own !== undefined) return own;
     const billing = options.billing ? billingRefusalText(error, options.billing) : null;
     if (billing !== null) return billing;
   }
   if (status === 401) {
-    const config = isBag(error.config) ? error.config : undefined;
+    const config = isBag(error) && isBag(error.config) ? error.config : undefined;
     const url = typeof config?.url === "string" ? config.url : "";
     if (!(options.isSignedOutStep ?? kitSignedOutStep)(url)) return labels.sessionEnded;
   }
-  if (isRateLimited(error)) return labels.rateLimited(retryAfterSeconds(error));
-  const id = typeof body?.error_id === "string" && body.error_id ? body.error_id : undefined;
-  const withId = (message: string) => (id === undefined ? message : labels.withId(message, id));
-  const detail = body?.detail;
+  if (status === 429) return labels.rateLimited(failure.retryAfter);
+  const withId = (message: string) => (errorId === undefined ? message : labels.withId(message, errorId));
   if (status >= 500) {
     const own = typeof detail === "string" ? detail.trim() : "";
     return withId(own && !own.startsWith(SERVER_ERROR_DETAIL) ? own : labels.server);

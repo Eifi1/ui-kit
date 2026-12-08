@@ -1093,6 +1093,12 @@ export function useKitFileLabels(prop?: Partial<FileLabels>): FileLabels {
  *
  *     expect(missingKitLabels(labels, DEFAULT_UI_KIT_LABELS)).toEqual([]);
  *
+ * At every depth (0.72): a record missing as a whole is one path, a record that is there is
+ * looked into key by key, and an array or a React element is a leaf, as the merge treats
+ * them. Until 0.72 it looked two levels below a namespace and no deeper, so the 92 leaves
+ * under `legal.sections`, the optional `standardEntries` lines among them, were never
+ * reported (refactor audit 2026-12-08, I18N-7).
+ *
  * `reference` is the complete tree to check against — pass
  * {@link DEFAULT_UI_KIT_LABELS} (src/i18n/defaults.ts). It is a parameter rather than an import
  * because the defaults live beside their components, and this module is imported BY
@@ -1107,18 +1113,17 @@ export function missingKitLabels(labels: UiKitLabelOverrides | undefined, refere
     );
   }
   const missing: string[] = [];
-  for (const [ns, keys] of Object.entries(reference)) {
-    const given = (labels as Record<string, Record<string, unknown> | undefined> | undefined)?.[ns];
-    for (const [key, value] of Object.entries(keys as Record<string, unknown>)) {
+  const walk = (expected: Record<string, unknown>, given: Record<string, unknown> | undefined, path: string) => {
+    for (const [key, value] of Object.entries(expected)) {
       const got = given?.[key];
-      if (got === undefined) {
-        missing.push(`${ns}.${key}`);
-      } else if (isRecord(value) && isRecord(got)) {
-        for (const sub of Object.keys(value)) {
-          if (got[sub] === undefined) missing.push(`${ns}.${key}.${sub}`);
-        }
-      }
+      if (got === undefined) missing.push(`${path}.${key}`);
+      else if (isLabelRecord(value) && isLabelRecord(got)) walk(value, got, `${path}.${key}`);
     }
+  };
+  // A namespace left out is listed key by key, as an app reads the result.
+  for (const [ns, keys] of Object.entries(reference)) {
+    const given = (labels as Record<string, unknown> | undefined)?.[ns];
+    walk(keys as Record<string, unknown>, isLabelRecord(given) ? given : undefined, ns);
   }
   return missing;
 }

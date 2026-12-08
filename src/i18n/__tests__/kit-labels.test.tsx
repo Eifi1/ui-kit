@@ -8,9 +8,10 @@ import {
   useKitLink,
   useKitLocale,
 } from "../kit-labels";
-import type { CommonLabels } from "../kit-labels";
+import type { CommonLabels, UiKitLabels } from "../kit-labels";
 import { DEFAULT_UI_KIT_LABELS } from "../defaults";
 import { DEFAULT_DATA_TABLE_LABELS } from "../../components/data-table-labels";
+import { uiKitLabelsFr } from "../locales/fr";
 
 /** Renders what `useKitLabels("common", …)` resolves to, and the locale. */
 function Probe({ prop }: { prop?: Partial<CommonLabels> }) {
@@ -107,6 +108,56 @@ describe("missingKitLabels", () => {
       dataTable: { ...DEFAULT_DATA_TABLE_LABELS, presets: { today: "Heute" } },
     };
     expect(missingKitLabels(partial, DEFAULT_UI_KIT_LABELS)).toContain("dataTable.presets.yesterday");
+  });
+
+  // Refactor audit 2026-12-08, I18N-7: it looked two levels below a namespace and no deeper,
+  // so the 92 leaves under `legal.sections` were invisible to it, the optional
+  // `standardEntries` lines among them, which tsc does not ask for either.
+  describe("at every depth", () => {
+    const fr = uiKitLabelsFr();
+    const { privacy, impressum } = fr.legal.sections;
+
+    it("names an optional line missing five levels down", () => {
+      const standardEntries = { ...privacy.browser.standardEntries! };
+      delete standardEntries.session;
+      const labels = {
+        ...fr,
+        legal: {
+          ...fr.legal,
+          sections: { ...fr.legal.sections, privacy: { ...privacy, browser: { ...privacy.browser, standardEntries } } },
+        },
+      };
+      expect(missingKitLabels(labels, DEFAULT_UI_KIT_LABELS)).toEqual([
+        "legal.sections.privacy.browser.standardEntries.session",
+      ]);
+    });
+
+    it("names a section's title left undefined", () => {
+      const labels = {
+        ...fr,
+        legal: {
+          ...fr.legal,
+          sections: {
+            ...fr.legal.sections,
+            impressum: { ...impressum, operator: { ...impressum.operator, title: undefined } },
+          },
+        },
+      };
+      expect(missingKitLabels(labels, DEFAULT_UI_KIT_LABELS)).toEqual(["legal.sections.impressum.operator.title"]);
+    });
+
+    it("stops at a missing record, and takes an array or an element as a leaf", () => {
+      const labels = {
+        ...fr,
+        legal: { ...fr.legal, sections: { ...fr.legal.sections, impressum: undefined } },
+      };
+      expect(missingKitLabels(labels, DEFAULT_UI_KIT_LABELS)).toEqual(["legal.sections.impressum"]);
+      // No namespace holds one today; the shapes are the merge's (mergeNamespace).
+      const tree = (extra: object) => ({ common: { ...DEFAULT_COMMON_LABELS, ...extra } }) as unknown as UiKitLabels;
+      expect(
+        missingKitLabels(tree({ list: ["a"], node: <i>y</i> }), tree({ list: ["a", "b"], node: <b>x</b> })),
+      ).toEqual([]);
+    });
   });
 });
 

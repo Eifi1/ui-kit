@@ -5,6 +5,7 @@ import { cn } from "../lib/cn";
 import { matchesSearch, searchWords } from "../lib/text-match";
 import { ComboboxPanel, useComboboxCore, type ComboOption } from "./combobox-core";
 import { assignRef } from "./field-parts";
+import { FOCUS_RING } from "./focus-ring";
 import { DEFAULT_COMBOBOX_LABELS, useKitLabels, useKitLocale } from "../i18n/kit-labels";
 
 export interface PickerGroup {
@@ -153,7 +154,12 @@ export function GroupedPicker({
             setOpen(true);
           }
         }}
-        className="flex w-full items-center justify-between gap-2 rounded-md border border-strong bg-surface px-2.5 py-1.5 text-sm text-primary hover:bg-hover"
+        // The kit's focus frame: the one picker trigger that had none, so a keyboard user
+        // could not see it focused (refactor audit 2026-12-08, CBX-7).
+        className={cn(
+          "flex w-full items-center justify-between gap-2 rounded-md border border-strong bg-surface px-2.5 py-1.5 text-sm text-primary hover:bg-hover",
+          FOCUS_RING,
+        )}
       >
         {/* The trigger's label and each item wrap from Large up (text size §10.17,
             round 0.34 T1: the sweep read "Choose a cat…" at 360 px / Extra large). */}

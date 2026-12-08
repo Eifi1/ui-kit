@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DataTable } from "../data-table";
 import type { DataTableColumn } from "../data-table";
@@ -254,5 +254,96 @@ describe("DataTable keeps the focus when its row leaves (audit 2026-10-30 DSP-4)
     } finally {
       restore();
     }
+  });
+});
+
+/**
+ * Under `virtualize` the row now at the gone row's index need not be drawn: the focus goes
+ * through the row window's mover, which draws it, then focuses it (refactor audit
+ * 2026-12-08, TBL-3 b). The focus return's check runs after the layout effect that hands it
+ * the window's mover (data-table.tsx, `focusReturn.settle()`): a split of DataTable that
+ * leaves the mover unset there leaves the focus on <body>.
+ */
+describe("DataTable keeps the focus when its row leaves, under virtualize (audit 2026-12-08 TBL-3 b)", () => {
+  // The row window's geometry, as data-table-virtual.test.tsx models it: the scroller shows
+  // 400px under a 40px header, every row counts as 40px.
+  const rect = (top: number, height: number) =>
+    ({
+      top,
+      bottom: top + height,
+      height,
+      left: 0,
+      right: 800,
+      width: 800,
+      x: 0,
+      y: top,
+      toJSON: () => ({}),
+    }) as DOMRect;
+  beforeEach(() => {
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      if (this instanceof HTMLElement && this.querySelector(":scope > table[data-virtualized]")) return rect(0, 400);
+      if (this.matches("tbody[data-vt-body]")) {
+        const scroller = this.closest("table[data-virtualized]")?.parentElement;
+        return rect(40 - (scroller?.scrollTop ?? 0), 0);
+      }
+      return rect(0, 0);
+    });
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  function Windowed() {
+    const [rows, setRows] = useState<Row[]>(() =>
+      Array.from({ length: 1000 }, (_, i) => ({ id: i, name: `Row ${i}` })),
+    );
+    const columns = useMemo<DataTableColumn<Row>[]>(
+      () => [
+        { key: "name", header: "Name", cell: (r) => r.name },
+        {
+          key: "del",
+          header: "Delete",
+          noRowLink: true,
+          cell: (r) => (
+            <button type="button" onClick={() => setRows((rs) => rs.filter((x) => x.id !== r.id))}>
+              Delete {r.name}
+            </button>
+          ),
+        },
+      ],
+      [],
+    );
+    return (
+      <MemoryRouter>
+        <DataTable
+          rows={rows}
+          columns={columns}
+          rowKey={(r) => r.id}
+          paginated={false}
+          virtualize={{ estimateRowHeight: 40, overscan: 5 }}
+          onRowClick={() => {}}
+        />
+      </MemoryRouter>
+    );
+  }
+
+  it("the row now at its index, drawn by the window's mover, takes the focus", () => {
+    render(<Windowed />);
+    const table = screen.getByRole("table");
+    const scroller = table.parentElement as HTMLElement;
+    // Row 3's own delete holds the focus while the rows scroll far below it: the focused
+    // row stays drawn, the row after it does not.
+    act(() => deleteButton("Row 3").focus());
+    act(() => {
+      scroller.scrollTop = 500 * 40;
+      fireEvent.scroll(scroller);
+    });
+    expect(screen.getByRole("cell", { name: "Row 3" })).toBeInTheDocument();
+    expect(screen.queryByRole("cell", { name: "Row 4" })).toBeNull();
+
+    fireEvent.click(deleteButton("Row 3"));
+    expect(screen.queryByRole("cell", { name: "Row 3" })).toBeNull();
+    const now = document.activeElement as HTMLElement;
+    expect(now.tagName).toBe("TR");
+    expect(now.dataset.rowIndex).toBe("3");
+    expect(now).toBe(rowOf("Row 4"));
   });
 });

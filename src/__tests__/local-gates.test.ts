@@ -1,8 +1,9 @@
 /**
  * @vitest-environment node
  *
- * The local gates: `npm run check` (scripts/check.mjs) and the pre-push hook that runs it
- * (.husky/pre-push). Node, not jsdom: this spawns git and a shell.
+ * The local gates: `npm run check` (scripts/check.mjs), the pre-push hook that runs it
+ * (.husky/pre-push) and the pre-commit hook that runs check:i18n (.husky/pre-commit). Node,
+ * not jsdom: this spawns git and a shell.
  */
 import { spawnSync } from "node:child_process";
 import {
@@ -21,7 +22,16 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { afterEach, describe, expect, it } from "vitest";
-import { GROUPS, RELEASE_TESTS, isParallel, runGroups, testWorkers, writeStamp } from "../../scripts/check.mjs";
+import {
+  GROUPS,
+  I18N_TESTS,
+  RELEASE_TESTS,
+  isKeepGoing,
+  isParallel,
+  runGroups,
+  testWorkers,
+  writeStamp,
+} from "../../scripts/check.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const scripts = (JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { scripts: Record<string, string> })
@@ -71,13 +81,69 @@ describe("npm run check (TST-1)", () => {
       GROUPS,
       async (group) => {
         ran.push(group);
-        return group !== "check:static";
+        return true;
       },
       { parallel: true },
     );
     expect(ran).toEqual(GROUPS);
-    expect(parallel.skipped).toEqual([]);
-    expect(parallel.results.filter((r) => !r.ok)).toEqual([{ group: "check:static", ok: false }]);
+    expect(parallel.results.map((r) => r.ok)).toEqual([true, true, true]);
+    expect(parallel.stopped).toEqual([]);
+  });
+
+  /**
+   * I18N-1 (refactor audit 2026-12-08): side by side waited for all three groups, so a
+   * check:static failure after a minute was reported after check:test's six and a half.
+   * The fakes here settle only when told to stop, as a killed group's npm does.
+   */
+  function pendingGroups(failing: string) {
+    const told: string[] = [];
+    const settle = new Map<string, (ok: boolean) => void>();
+    const run = (group: string) =>
+      group === failing ? Promise.resolve(false) : new Promise<boolean>((done) => settle.set(group, done));
+    const stop = (group: string) => {
+      told.push(group);
+      settle.get(group)?.(false);
+    };
+    return { told, settle, run, stop };
+  }
+
+  it("side by side, stops the groups still running at the first failure and reports them as stopped", async () => {
+    const { told, run, stop } = pendingGroups("check:static");
+    const outcome = await runGroups(GROUPS, run, { parallel: true, stop });
+    expect(told).toEqual(["check:build", "check:test"]);
+    expect(outcome.results).toEqual([{ group: "check:static", ok: false }]);
+    expect(outcome.stopped).toEqual(["check:build", "check:test"]);
+    expect(outcome.skipped).toEqual([]);
+  });
+
+  it("side by side, stops only what is still running: a group that passed stays passed", async () => {
+    const { told, settle, run, stop } = pendingGroups("never");
+    const outcome = runGroups(GROUPS, run, { parallel: true, stop });
+    settle.get("check:static")!(true);
+    await new Promise((done) => setTimeout(done, 0));
+    settle.get("check:build")!(false);
+    const { results, stopped } = await outcome;
+    expect(told).toEqual(["check:test"]);
+    expect(results).toEqual([
+      { group: "check:static", ok: true },
+      { group: "check:build", ok: false },
+    ]);
+    expect(stopped).toEqual(["check:test"]);
+  });
+
+  it("side by side with CHECK_KEEP_GOING, lets every group finish", async () => {
+    expect(isKeepGoing({})).toBe(false);
+    expect(isKeepGoing({ CHECK_KEEP_GOING: "0" })).toBe(false);
+    expect(isKeepGoing({ CHECK_KEEP_GOING: "1" })).toBe(true);
+    const { told, settle, run, stop } = pendingGroups("check:static");
+    const outcome = runGroups(GROUPS, run, { parallel: true, keepGoing: true, stop });
+    await new Promise((done) => setTimeout(done, 0));
+    expect(told).toEqual([]);
+    settle.get("check:build")!(true);
+    settle.get("check:test")!(false);
+    const { results, stopped } = await outcome;
+    expect(results.map((r) => r.ok)).toEqual([false, true, false]);
+    expect(stopped).toEqual([]);
   });
 
   it("caps the test workers at 6, never raises vitest's default, and leaves a set value alone", () => {
@@ -112,6 +178,79 @@ describe("the check's tree stamp (TST-2)", () => {
     expect(kept).toContain("latest");
     expect(kept).not.toContain("tree0");
     expect(readFileSync(join(dir, "latest"), "utf8")).toMatch(/npm run check passed/);
+  });
+});
+
+/** I18N-1 (refactor audit 2026-12-08): scripts/check.mjs itself, with `npm` replaced. */
+describe("scripts/check.mjs (I18N-1)", () => {
+  it("side by side, stops a group's whole process tree when another fails", async () => {
+    const dir = temp("uikit-stop-");
+    const pids = join(dir, "pids");
+    // check:static fails once the other two have started; they are a shell in a shell, as
+    // an `&&` chain under npm is, and record the inner one's pid.
+    writeFileSync(
+      join(dir, "npm"),
+      [
+        "#!/bin/sh",
+        'if [ "$3" = check:static ]; then',
+        '  until [ "$(cat "$PIDS" 2>/dev/null | wc -l)" -ge 2 ]; do sleep 0.05; done',
+        "  exit 1",
+        "fi",
+        "sh -c 'echo $$ >> \"$PIDS\"; sleep 30'",
+        "",
+      ].join("\n"),
+    );
+    chmodSync(join(dir, "npm"), 0o755);
+    const t0 = Date.now();
+    const r = spawnSync(process.execPath, [join(ROOT, "scripts/check.mjs")], {
+      cwd: ROOT,
+      encoding: "utf8",
+      timeout: 20_000,
+      env: {
+        ...process.env,
+        PATH: `${dir}:${process.env.PATH}`,
+        PIDS: pids,
+        CHECK_PARALLEL: "1",
+        CHECK_KEEP_GOING: "",
+      },
+    });
+    expect(r.status, r.stdout + r.stderr).toBe(1);
+    expect(Date.now() - t0).toBeLessThan(15_000);
+    expect(r.stdout).toMatch(/✗ check:static/);
+    expect(r.stdout).toMatch(/■ check:build stopped/);
+    expect(r.stdout).toMatch(/■ check:test stopped/);
+    expect(r.stdout).toMatch(/check:build, check:test did not finish.*CHECK_KEEP_GOING=1/);
+    // Without the process group, the inner shell outlived npm and held the output pipe open:
+    // the check waited out its sleep. A killed one may stay a zombie for a moment.
+    const isAlive = (pid: string) => {
+      try {
+        process.kill(Number(pid), 0);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    const started = readFileSync(pids, "utf8").trim().split("\n");
+    expect(started).toHaveLength(2);
+    for (let i = 0; i < 20 && started.some(isAlive); i++) {
+      // eslint-disable-next-line no-restricted-syntax -- the system reaps the zombie, in real time
+      await new Promise((done) => setTimeout(done, 100));
+    }
+    expect(started.filter(isAlive)).toEqual([]);
+  });
+
+  it("check:i18n runs the label rules alone, without coverage", () => {
+    const dir = temp("uikit-i18n-");
+    const log = join(dir, "npm.log");
+    writeFileSync(join(dir, "npm"), '#!/bin/sh\necho "npm $*" >> "$NPM_LOG"\n');
+    chmodSync(join(dir, "npm"), 0o755);
+    const r = spawnSync(process.execPath, [join(ROOT, "scripts/check.mjs"), "--i18n"], {
+      cwd: ROOT,
+      encoding: "utf8",
+      env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, NPM_LOG: log },
+    });
+    expect(r.status, r.stderr).toBe(0);
+    expect(readFileSync(log, "utf8").trim()).toBe(`npm exec --no -- vitest run ${I18N_TESTS.join(" ")}`);
   });
 });
 
@@ -344,6 +483,77 @@ describe(".husky/pre-push (TST-2)", () => {
     other.bump();
     writeFileSync(join(other.dir, "a.txt"), "edited\n");
     expect(push(other.dir, other.line(commitRelease(other.dir, "a.txt"))).npm).toEqual(["npm run check HEAD_SHA="]);
+  });
+});
+
+/**
+ * I18N-1 (refactor audit 2026-12-08; Marcel, 2026-12-08): the label rules ran only in the
+ * test group, so a broken label cost a full check round. The hook runs check:i18n at the
+ * commit, and only for one that stages a label module, a catalogue or the showcase's
+ * dictionaries or routes. It runs here against a scratch repository, `npm` a recorder.
+ */
+describe(".husky/pre-commit (I18N-1)", () => {
+  const HOOK = join(ROOT, ".husky/pre-commit");
+  // As for the pre-push hook: a parent git's GIT_* would point the scratch repo elsewhere.
+  const ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_")));
+  const git = (cwd: string, ...args: string[]) => {
+    const r = spawnSync("git", args, { cwd, encoding: "utf8", env: ENV });
+    if (r.status !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr}`);
+  };
+
+  /** Stage `paths` (and write, unstaged, `unstaged`) in a new repo; run the hook. */
+  function commit(paths: string[], { unstaged = [] as string[], npmExit = 0 } = {}) {
+    const dir = temp("uikit-precommit-");
+    git(dir, "init", "-q");
+    for (const path of [...paths, ...unstaged]) {
+      mkdirSync(join(dir, dirname(path)), { recursive: true });
+      writeFileSync(join(dir, path), "x\n");
+    }
+    if (paths.length) git(dir, "add", ...paths);
+    const bin = join(dir, ".bin");
+    mkdirSync(bin);
+    writeFileSync(join(bin, "npm"), `#!/bin/sh\necho "npm $*" >> "$NPM_LOG"\nexit ${npmExit}\n`);
+    chmodSync(join(bin, "npm"), 0o755);
+    const log = join(dir, ".npm.log");
+    const r = spawnSync("sh", ["-e", HOOK], {
+      cwd: dir,
+      encoding: "utf8",
+      env: { ...ENV, PATH: `${bin}:${process.env.PATH}`, NPM_LOG: log },
+    });
+    return { status: r.status, npm: existsSync(log) ? readFileSync(log, "utf8").trim().split("\n") : [] };
+  }
+
+  it.each([
+    "src/i18n/locales/fr.ts",
+    "src/i18n/__tests__/locales.test.ts",
+    "src/components/legal-labels.ts",
+    "src/billing/billing-labels.ts",
+    "showcase/src/i18n/hu.ts",
+    "showcase/src/routes.tsx",
+  ])("runs check:i18n when %s is staged", (path) => {
+    const result = commit(["README.md", path]);
+    expect(result.status).toBe(0);
+    expect(result.npm).toEqual(["npm run -s check:i18n"]);
+  });
+
+  it.each([
+    "src/components/legal.tsx",
+    "src/components/legal-labels.test.ts",
+    "showcase/src/routes.test.tsx",
+    "showcase/src/pages/i18n.tsx",
+    "docs/i18n.md",
+  ])("runs nothing when only %s is staged", (path) => {
+    expect(commit([path]).npm).toEqual([]);
+  });
+
+  it("looks at what is staged, not at what is edited", () => {
+    expect(commit(["README.md"], { unstaged: ["src/i18n/german.ts"] }).npm).toEqual([]);
+  });
+
+  it("blocks the commit when check:i18n fails", () => {
+    const result = commit(["src/i18n/german.ts"], { npmExit: 1 });
+    expect(result.npm).toEqual(["npm run -s check:i18n"]);
+    expect(result.status).not.toBe(0);
   });
 });
 

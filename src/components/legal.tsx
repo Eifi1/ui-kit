@@ -3,11 +3,13 @@ import type { MouseEvent, ReactNode } from "react";
 
 import { useKitLabels } from "../i18n/kit-labels";
 import type { LabelOverride } from "../i18n/kit-labels";
+import { useKitLabelPick } from "../i18n/label-pick";
 import { cn } from "../lib/cn";
 import { countryName } from "../lib/countries";
 import { AlertBanner } from "./alert-banner";
 import { TextLink } from "./text-link";
 import { DEFAULT_LEGAL_LABELS } from "./legal-labels";
+import { DEFAULT_LEGAL_LINKS_LABELS } from "./legal-links-labels";
 import { DEFAULT_LANDING_LABELS, useLandingLabels } from "../landing/landing-labels";
 
 /**
@@ -510,8 +512,11 @@ export interface LegalLinksProps {
   className?: string;
 }
 
+/** The words the links row shows: its nav's name and the links, nothing of the pages. */
+type LegalLinksWords = Pick<LegalLabels, "navLabel" | "links">;
+
 /** The default links: the three routes under the kit's short labels. */
-function defaultLinks(labels: LegalLabels): LegalLink[] {
+function defaultLinks(labels: LegalLinksWords): LegalLink[] {
   return (["impressum", "privacy", "terms"] as const).map((page) => ({
     href: LEGAL_HREFS[page],
     label: labels.links[page],
@@ -519,10 +524,10 @@ function defaultLinks(labels: LegalLabels): LegalLink[] {
 }
 
 /** The optional pages after them, each only where the app named its route. */
-function infoLinks(labels: LegalLabels, hrefs: Partial<Record<LegalInfoPageKey, string>>): LegalLink[] {
+function infoLinks(labels: LegalLinksWords, hrefs: Partial<Record<LegalInfoPageKey, string>>): LegalLink[] {
   return (["security", "accessibility"] as const).flatMap((page) => {
     const href = hrefs[page];
-    return href ? [{ href, label: labels.links[page] ?? DEFAULT_LEGAL_LABELS.links[page] }] : [];
+    return href ? [{ href, label: labels.links[page] ?? DEFAULT_LEGAL_LINKS_LABELS.links[page] }] : [];
   });
 }
 
@@ -545,7 +550,9 @@ export function LegalLinks({
   labels: labelsProp,
   className,
 }: LegalLinksProps) {
-  const labels = useLegalLabels(labelsProp);
+  // Its own keys only: the row is in every app's shell, and the whole namespace's English
+  // is every legal page's text (refactor audit 2026-12-08, I18N-3).
+  const labels = useKitLabelPick("legal", DEFAULT_LEGAL_LINKS_LABELS, labelsProp);
   const shown = [
     ...(links ?? defaultLinks(labels)),
     ...infoLinks(labels, { security: securityHref, accessibility: accessibilityHref }),

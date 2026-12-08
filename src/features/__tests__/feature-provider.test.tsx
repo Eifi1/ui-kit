@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -46,46 +46,68 @@ function Shown() {
 function App({
   save,
   initial = {},
+  children,
 }: {
   save?: (patch: FeaturePatch) => Promise<unknown>;
   initial?: { level?: string | null; areas?: string[] | null };
+  children?: ReactNode;
 }) {
   const [me, setMe] = useState(initial);
   return (
-    <FeatureProvider
-      catalog={FEATURES}
-      level={me.level}
-      areas={me.areas}
-      onChange={
-        save &&
-        (async (patch) => {
-          await save(patch);
-          setMe((current) => ({
-            level: "feature_level" in patch ? patch.feature_level : current.level,
-            areas: "feature_areas" in patch ? patch.feature_areas : current.areas,
-          }));
-        })
-      }
-    >
-      <Shown />
-      <FeatureGate id="nav.rules" fallback={<span>no rules</span>}>
-        <span>Rules page</span>
-      </FeatureGate>
-      <FeatureLevelSetting
-        levels={{
-          simple: { label: "Simple", description: "The essentials." },
-          enhanced: { label: "Enhanced", description: "Rules, reports and more." },
-        }}
-        areas={{
-          shopping: { label: "Shopping & prices" },
-          assets: { label: "Assets & net worth" },
-        }}
-      />
-    </FeatureProvider>
+    <>
+      {/* What the account holds: the last answer that came back. */}
+      <p data-testid="stored">{`${me.level ?? "-"}:${me.areas?.join("+") ?? "-"}`}</p>
+      <FeatureProvider
+        catalog={FEATURES}
+        level={me.level}
+        areas={me.areas}
+        onChange={
+          save &&
+          (async (patch) => {
+            await save(patch);
+            setMe((current) => ({
+              level: "feature_level" in patch ? patch.feature_level : current.level,
+              areas: "feature_areas" in patch ? patch.feature_areas : current.areas,
+            }));
+          })
+        }
+      >
+        <Shown />
+        <FeatureGate id="nav.rules" fallback={<span>no rules</span>}>
+          <span>Rules page</span>
+        </FeatureGate>
+        <FeatureLevelSetting
+          levels={{
+            simple: { label: "Simple", description: "The essentials." },
+            enhanced: { label: "Enhanced", description: "Rules, reports and more." },
+          }}
+          areas={{
+            shopping: { label: "Shopping & prices" },
+            assets: { label: "Assets & net worth" },
+          }}
+        />
+        {children}
+      </FeatureProvider>
+    </>
   );
 }
 
 const shown = () => screen.getByTestId("shown").textContent;
+const stored = () => screen.getByTestId("stored").textContent;
+
+/** Lets every promise the test has settled run on, and React render what they set. */
+const settle = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+
+/** A server that answers when the test says: `answers[i]()` answers the i-th request,
+ *  `answers[i](error)` fails it. */
+function heldServer() {
+  const answers: Array<(error?: Error) => void> = [];
+  const save = vi.fn(
+    (_patch: FeaturePatch) =>
+      new Promise<void>((resolve, reject) => answers.push((error) => (error ? reject(error) : resolve()))),
+  );
+  return { save, answers };
+}
 
 describe("FeatureProvider and useFeature (0.71)", () => {
   it("a new account (never chosen) is the catalogue's defaults", () => {
@@ -248,8 +270,7 @@ describe("FeatureLevelSetting (0.71)", () => {
 
   it("an older write settling does not undo a newer pick", async () => {
     const user = userEvent.setup();
-    const resolvers: Array<() => void> = [];
-    const save = vi.fn(() => new Promise<void>((resolve) => resolvers.push(resolve)));
+    const { save, answers } = heldServer();
     render(
       <FeatureProvider catalog={FEATURES} onChange={save}>
         <Shown />
@@ -258,11 +279,12 @@ describe("FeatureLevelSetting (0.71)", () => {
     );
     await user.click(screen.getByRole("radio", { name: /Enhanced/ }));
     await user.click(screen.getByRole("radio", { name: /Simple/ }));
+    answers[0]!();
+    await settle();
+    // 0.72: the second write went once the first had settled (one at a time, below).
     expect(save).toHaveBeenCalledTimes(2);
-    await act(async () => {
-      resolvers[0]!();
-      resolvers[1]!();
-    });
+    answers[1]!();
+    await settle();
     expect(shown()).toBe("simple,-");
   });
 
@@ -280,5 +302,170 @@ describe("FeatureLevelSetting (0.71)", () => {
     expect(screen.getByText("Funktionsumfang")).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Stufe" })).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Bereiche" })).toBeInTheDocument();
+  });
+});
+
+describe("FeatureProvider's writes (0.72, keksdose's audit 2026-12-08)", () => {
+  it("a stored change to one field leaves the choice in the other alone", async () => {
+    const user = userEvent.setup();
+    function Moving() {
+      const [me, setMe] = useState<{ level: string | null; areas: string[] | null }>({ level: null, areas: null });
+      return (
+        <>
+          <button type="button" onClick={() => setMe((current) => ({ ...current, areas: ["assets"] }))}>
+            areas elsewhere
+          </button>
+          <button type="button" onClick={() => setMe((current) => ({ ...current, level: "simple" }))}>
+            level elsewhere
+          </button>
+          <FeatureProvider catalog={FEATURES} level={me.level} areas={me.areas}>
+            <Shown />
+            <FeatureLevelSetting
+              levels={{ simple: { label: "Simple" }, enhanced: { label: "Enhanced" } }}
+              areas={{ shopping: { label: "Shopping" }, assets: { label: "Assets" } }}
+            />
+          </FeatureProvider>
+        </>
+      );
+    }
+    render(<Moving />);
+    await user.click(screen.getByRole("radio", { name: /Enhanced/ }));
+    await user.click(screen.getByRole("checkbox", { name: /Shopping/ }));
+    expect(shown()).toBe("enhanced,shopping,rules,prices");
+    // Another tab changed the areas: they are the account's now, and the level chosen here stays.
+    await user.click(screen.getByRole("button", { name: "areas elsewhere" }));
+    expect(shown()).toBe("enhanced,assets,rules,depots");
+    // Then the level: it goes too.
+    await user.click(screen.getByRole("button", { name: "level elsewhere" }));
+    expect(shown()).toBe("simple,assets");
+  });
+
+  it("the answer to an older pick does not put it back while a newer one is being written", async () => {
+    const user = userEvent.setup();
+    const { save, answers } = heldServer();
+    render(<App save={save} />);
+    await user.click(screen.getByRole("radio", { name: /Enhanced/ }));
+    await user.click(screen.getByRole("radio", { name: /Simple/ }));
+    answers[0]!();
+    await settle();
+    // The account holds the first pick for now; the second, on its way, stays in force.
+    expect(stored()).toBe("enhanced:-");
+    expect(shown()).toBe("simple,-");
+    expect(screen.getByRole("radio", { name: /Simple/ })).toBeChecked();
+    answers[1]!();
+    await settle();
+    expect(stored()).toBe("simple:-");
+    expect(shown()).toBe("simple,-");
+  });
+
+  it("writes one at a time, so the account ends at the last choice whatever order the answers come in", async () => {
+    const user = userEvent.setup();
+    const { save, answers } = heldServer();
+    render(<App save={save} />);
+    await user.click(screen.getByRole("radio", { name: /Enhanced/ }));
+    await user.click(screen.getByRole("radio", { name: /Simple/ }));
+    // The second waits for the first.
+    expect(save).toHaveBeenCalledTimes(1);
+    // The server answers what it owes newest first, as a slow first request would.
+    for (let answered = 0, round = 0; round < 3; round++) {
+      const owed = answers.slice(answered).reverse();
+      answered = answers.length;
+      for (const answer of owed) answer();
+      await settle();
+    }
+    expect(save.mock.calls.map(([patch]) => patch)).toEqual([
+      { feature_level: "enhanced" },
+      { feature_level: "simple" },
+    ]);
+    expect(stored()).toBe("simple:-");
+    expect(shown()).toBe("simple,-");
+  });
+
+  it("a write that fails does not hold the next one back", async () => {
+    const user = userEvent.setup();
+    const { save, answers } = heldServer();
+    render(<App save={save} />);
+    await user.click(screen.getByRole("radio", { name: /Enhanced/ }));
+    await user.click(screen.getByRole("checkbox", { name: /Shopping/ }));
+    expect(save).toHaveBeenCalledTimes(1);
+    answers[0]!(new Error("offline"));
+    await settle();
+    expect(save).toHaveBeenLastCalledWith({ feature_areas: ["shopping"] });
+    answers[1]!();
+    await settle();
+    // The level went back; the areas, written after it, hold.
+    expect(stored()).toBe("-:shopping");
+    expect(shown()).toBe("simple,shopping,prices");
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+  });
+
+  function Chooser({ level, areas }: { level?: string; areas?: string[] }) {
+    const { setChoice, pending } = useFeatureSettings();
+    const [failed, setFailed] = useState(false);
+    return (
+      <>
+        <button type="button" onClick={() => void setChoice({ level, areas }).catch(() => setFailed(true))}>
+          turn on
+        </button>
+        <p data-testid="pending">{`${pending.level}:${pending.areas}`}</p>
+        {failed && <p>the choice failed</p>}
+      </>
+    );
+  }
+
+  it("setChoice writes the level and the areas in one patch, in force at once", async () => {
+    const user = userEvent.setup();
+    const { save, answers } = heldServer();
+    render(
+      <App save={save}>
+        <Chooser level="enhanced" areas={["assets", "shopping"]} />
+      </App>,
+    );
+    await user.click(screen.getByRole("button", { name: "turn on" }));
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenCalledWith({ feature_level: "enhanced", feature_areas: ["shopping", "assets"] });
+    expect(shown()).toBe("enhanced,shopping+assets,rules,prices,depots");
+    expect(screen.getByTestId("pending")).toHaveTextContent("true:true");
+    answers[0]!();
+    await settle();
+    expect(stored()).toBe("enhanced:shopping+assets");
+    expect(shown()).toBe("enhanced,shopping+assets,rules,prices,depots");
+    expect(screen.getByTestId("pending")).toHaveTextContent("false:false");
+  });
+
+  it("setChoice sends only what it is given, and nothing given writes nothing", async () => {
+    const user = userEvent.setup();
+    const save = vi.fn(async () => undefined);
+    const { unmount } = render(
+      <App save={save}>
+        <Chooser areas={["assets"]} />
+      </App>,
+    );
+    await user.click(screen.getByRole("button", { name: "turn on" }));
+    expect(save).toHaveBeenLastCalledWith({ feature_areas: ["assets"] });
+    unmount();
+    render(
+      <App save={save}>
+        <Chooser />
+      </App>,
+    );
+    await user.click(screen.getByRole("button", { name: "turn on" }));
+    expect(save).toHaveBeenCalledTimes(1);
+  });
+
+  it("a failed setChoice takes both back and rejects", async () => {
+    const user = userEvent.setup();
+    const save = vi.fn(async () => {
+      throw new Error("offline");
+    });
+    render(
+      <App save={save} initial={{ level: "simple", areas: ["shopping"] }}>
+        <Chooser level="enhanced" areas={["assets"]} />
+      </App>,
+    );
+    await user.click(screen.getByRole("button", { name: "turn on" }));
+    expect(await screen.findByText("the choice failed")).toBeInTheDocument();
+    expect(shown()).toBe("simple,shopping,prices");
+    expect(screen.getByTestId("pending")).toHaveTextContent("false:false");
   });
 });

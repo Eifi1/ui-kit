@@ -1,16 +1,23 @@
-import { useEffect, useId, useMemo, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import type { KeyboardEvent, ReactNode, Ref } from "react";
 import { CalculatorButton, type CalculatorButtonLabels } from "./calculator";
-import { NUMPAD_HOST, refusesReturnFocus, watchReturns } from "../hooks/use-numpad-room";
 import { NumberPadSheet, type NumberPadSheetLabels } from "./numpad-sheet";
-import { FIELD_BASE, FIELD_DISPLAY, FIELD_INVALID, FLOATING_INPUT_CLASS, FloatingField } from "./field-base";
+import {
+  FIELD_BASE,
+  FIELD_DISPLAY,
+  FIELD_INVALID,
+  FLOATING_INPUT_CLASS,
+  FieldGroup,
+  FloatingField,
+  fieldBelow,
+  keepsBelowBox,
+} from "./field-base";
 // The data alone (0.35): not the picker, which this field does not render.
 import { CURRENCIES } from "../currencies";
-import { FieldCaption, LockFrame, mergeRefs, type DisabledReasonDisplay, type FieldHelpProps } from "./field-parts";
+import { LockFrame, type DisabledReasonDisplay, type FieldHelpProps } from "./field-parts";
 import { useEndWidth, useNumericField } from "./numeric-field";
 import type { CommitScope } from "./write-lock";
 import { cn } from "../lib/cn";
-import { isImeEnter } from "../lib/ime";
 import { commitExpression, formatResult } from "../lib/calc";
 import { dataAttributes, type DataAttributes } from "../lib/data-attributes";
 
@@ -303,7 +310,6 @@ function devWarnings(): boolean {
  */
 export function NumberInput(props: NumberInputProps) {
   const {
-    ref,
     value,
     onChange,
     onCommit,
@@ -328,16 +334,13 @@ export function NumberInput(props: NumberInputProps) {
   // changes or commits — see `disabledReason`), the hint — a FieldHint is its words at
   // Large and on touch, §4 — the error, the description's order, the typist's draft and
   // the locale's mark (see the component's note), the calculator and the numpad.
-  // NumberInput never rounds; it shows the value as it is.
+  // NumberInput never rounds; it shows the value as it is. The `<input>`'s wiring is the
+  // engine's too (refactor audit 2026-12-08, FLD-3), so a fix to it lands in both fields.
   const numeric = useNumericField(props, { settle: asTyped, display: () => value });
-  const { lock, locked, off, isMobile, asDisplay, showCalc, showNumpad, setFocused, mark, setDraft, derived } = numeric;
-  // The app's comings and goings, for the focus Android hands back on return (#544).
-  useEffect(() => {
-    if (isMobile) watchReturns();
-  }, [isMobile]);
+  const { lock, locked, asDisplay, showCalc, showNumpad, setDraft, derived } = numeric;
   const invalid = numeric.isInvalid;
   // Passed at all — even as `undefined` — the field keeps its box; see `error`.
-  const reserve = "error" in props || "hint" in props;
+  const reserve = keepsBelowBox(props);
   const labelled = label !== undefined;
   // The unit and the calculator's measured width, reserved as the field's end padding.
   const hasEnd = showCalc || suffix !== undefined;
@@ -350,12 +353,6 @@ export function NumberInput(props: NumberInputProps) {
   const suffixChars = typeof suffix === "string" || typeof suffix === "number" ? String(suffix).length : null;
   const estimatedEnd =
     suffixChars !== null ? `calc(${suffixChars}ch + 0.75rem${showCalc ? " + 2.25rem" : ""})` : undefined;
-  // On mobile, focusing opens the numpad bottom sheet instead of the native
-  // keyboard (#334); the ref lets its "Done" blur → commit + close. The caller's `ref`
-  // gets the same element.
-  const inputRef = useRef<HTMLInputElement>(null);
-  const setInput = useMemo(() => mergeRefs(inputRef, ref), [ref]);
-
   // `derived` is the value in the locale's mark — one character for one, no grouping —
   // and the draft the typist's own text, shown only while it still says what the value
   // says (see `showsTyped`).
@@ -406,15 +403,12 @@ export function NumberInput(props: NumberInputProps) {
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    // Locked: Enter submits no form and commits nothing, and no key steps the value.
-    // The arrows and Home/End stay the caret's, for a long value someone is reading.
-    if (locked) {
-      if (e.key === "Enter") e.preventDefault();
-      return;
-    }
-    // Not the Enter that confirms an IME candidate (a full-width digit): still typing
-    // (refactor audit 2026-11-22, the INP note on DUP-1).
-    if (e.key === "Enter" && !isImeEnter(e)) return commit();
+    // Enter is the engine's: swallowed under the lock, the IME's while it composes, else
+    // a commit (refactor audit 2026-11-22, the INP note on DUP-1; 2026-12-08, FLD-3).
+    if (numeric.enterKey(e, commit)) return;
+    // Locked: no key steps the value. The arrows and Home/End stay the caret's, for a
+    // long value someone is reading.
+    if (locked) return;
     // A zero, negative or non-finite step is no step: the keys stay the caret's.
     if (!step || !(step > 0) || !Number.isFinite(step) || e.altKey || e.ctrlKey || e.metaKey) return;
     const count =
@@ -425,58 +419,32 @@ export function NumberInput(props: NumberInputProps) {
     stepBy(count);
   };
 
-  // While locked the field sits in the reason's frame (line or Tooltip), its outermost
-  // box — so `className` (a width, a flex or grid cell) moves onto that, and the form
-  // keeps its layout, as on Select.
+  // A field a lock can reach sits in the reason's frame (LockFrame), its outermost box
+  // locked or not — so `className` (a width, a flex or grid cell) is the frame's whenever
+  // there is one, as on Select (refactor audit 2026-12-08, FLD-2).
   const field = (
     <FloatingField
-      className={cn("w-full", !locked && className)}
+      className={cn("w-full", !lock.framed && className)}
       htmlFor={fieldId}
       label={label}
       srOnlyLabel={asDisplay}
       hint={numeric.hint.labelHint}
     >
       <input
-        ref={setInput}
+        // The ref, the keyboard, the lock, the description, and the change, focus and
+        // blur under the lock: the engine's host (FLD-3).
+        {...numeric.host({ typed, commit })}
         id={fieldId}
         aria-label={ariaLabel}
         type="text"
-        // Mobile: suppress the OS keyboard so the numpad sheet owns entry (field
-        // keeps focus/caret); desktop keeps the native decimal keypad.
-        inputMode={isMobile ? "none" : "decimal"}
-        {...(isMobile ? { [NUMPAD_HOST]: "" } : {})}
-        autoComplete="off"
         // eslint-disable-next-line jsx-a11y/no-autofocus -- a documented prop the caller opts into (off by default); the field never takes focus on its own.
         autoFocus={autoFocus}
-        disabled={off}
-        // Locked: focusable, `readOnly`, `aria-disabled` — see `disabledReason`.
-        readOnly={locked || undefined}
-        aria-disabled={locked || undefined}
         // Display mode has no floating label to feed the blank-placeholder trick,
         // and an empty borderless figure shows nothing — so it keeps whatever
         // placeholder the caller gave, falling back to a zero to aim at.
         placeholder={asDisplay ? (placeholder ?? "0") : labelled ? " " : placeholder}
         value={display}
-        onChange={(e) => {
-          if (!locked) typed(e.target.value);
-        }}
-        onFocus={(e) => {
-          // A focus Android hands back when the app returns opens no pad (#544).
-          if (isMobile && refusesReturnFocus()) {
-            e.currentTarget.blur();
-            return;
-          }
-          setFocused(true);
-        }}
-        onBlur={() => {
-          // Nothing commits under the lock — not even a draft typed before it arrived,
-          // which stays in the field for when it lifts.
-          if (!locked) commit();
-          setFocused(false);
-        }}
         onKeyDown={onKeyDown}
-        aria-invalid={invalid || undefined}
-        aria-describedby={numeric.describedBy}
         aria-required={ariaRequired}
         // The end padding sits last so it always wins over an inputClassName that
         // sets its own px. Both trailing controls can be on at once, so the room
@@ -510,7 +478,8 @@ export function NumberInput(props: NumberInputProps) {
         // One flex track for both, so the unit and the calculator sit side by side
         // instead of stacking on the same corner — AmountInput's arrangement, which
         // has carried a chip and a calculator together since #430.
-        <div ref={endRef} className="absolute inset-y-0 end-0 flex items-center">
+        // Centred on the input: the size sweep measures it (FieldChevron's note).
+        <div ref={endRef} data-field-part="end" className="absolute inset-y-0 end-0 flex items-center">
           {showCalc && (
             <CalculatorButton
               // Seeded with the value in the field's mark but WITHOUT the typist's
@@ -536,17 +505,9 @@ export function NumberInput(props: NumberInputProps) {
         </div>
       )}
       {showNumpad && (
-        <NumberPadSheet
-          // Localised like the field it mirrors, as AmountInput's is: its keys are
-          // typing, read by the locale's marks like the keyboard's; "=" is a result.
-          value={display}
-          onChange={typed}
-          onResult={result}
-          onDone={() => inputRef.current?.blur()}
-          label={label}
-          labels={labels?.pad}
-          decimalMark={mark}
-        />
+        // Localised like the field it mirrors, as AmountInput's is: its keys are typing,
+        // read by the locale's marks like the keyboard's; "=" is a result.
+        <NumberPadSheet {...numeric.pad({ value: display, typed, result, label, labels: labels?.pad })} />
       )}
     </FloatingField>
   );
@@ -556,18 +517,19 @@ export function NumberInput(props: NumberInputProps) {
     </LockFrame>
   );
   const data = dataAttributes(props);
-  if (numeric.hint.captionText === undefined && numeric.errorEl === null && !reserve) {
-    // Bare, unless the caller tags it: then the same plain root as below carries the tags.
-    return Object.keys(data).length > 0 ? <div {...data}>{box}</div> : box;
-  }
-  // Outside the field's own `relative` box, as Select's caption is: the calculator
-  // and the unit are `inset-y-0` in it and would stretch down over a second line.
-  // `className` stays on the field, so adding a caption cannot change what it styles.
+  // FieldGroup's box, which this field wrote out again (refactor audit 2026-12-08, FLD-5):
+  // bare unless something is under the field, `error` or `hint` was passed, or the caller
+  // tags it — then the plain root carries the tags. The caption and the message go outside
+  // the field's own `relative` box, as Select's do: the calculator and the unit are
+  // `inset-y-0` in it and would stretch down over a second line. `className` stays on the
+  // field, so adding a caption cannot change what it styles.
   return (
-    <div {...data}>
+    <FieldGroup
+      below={fieldBelow(numeric.hint, null, numeric.errorEl)}
+      reserve={reserve || Object.keys(data).length > 0}
+      {...data}
+    >
       {box}
-      <FieldCaption parts={numeric.hint} />
-      {numeric.errorEl}
-    </div>
+    </FieldGroup>
   );
 }

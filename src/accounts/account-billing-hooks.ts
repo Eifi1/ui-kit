@@ -159,11 +159,12 @@ export function useBillingPlans(options: BillingQueryOptions = {}) {
  * The payer's doors, each a mutation; refusals are the caller's, for `billingRefusalText`:
  *
  * - `checkout(choice)`: `POST /billing/checkout`. On its answer the departure is noted
- *   (what the overview said, under `storageKey`) BEFORE the caller's own `onSuccess` goes to
- *   the page — `checkout.mutate(choice, { onSuccess: ({ url }) =>
- *   location.assign(payPageUrl(url, language)) })`. The checkout stays in this tab: the page
- *   waits for the payer's return. keksdose and Kurvenschmiede noted it by hand, each with
- *   its key.
+ *   (what the overview said, under `storageKey`) BEFORE the caller's promise resolves and
+ *   goes to the page — `checkout.mutateAsync(choice).then(({ url }) =>
+ *   location.assign(payPageUrl(url, language)), onError)`, never `mutate`'s per-call
+ *   callbacks, which a second call drops (refactor audit 2026-11-22, FLW-1; 2026-12-08,
+ *   ACC-6). The checkout stays in this tab: the page waits for the payer's return. keksdose
+ *   and Kurvenschmiede noted it by hand, each with its key.
  * - `previewSwitch(to)`: `POST /billing/plan/preview`, for `PlanSwitchConfirm`; nothing
  *   changes. A 409 `billing_not_subscribed` is the checkout's turn.
  * - `switchPlan(to)`: `POST /billing/plan`, the departure noted first; on its answer the

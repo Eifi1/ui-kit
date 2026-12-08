@@ -135,7 +135,7 @@ export const de: Dictionary = {
       title: "Abonnement",
       short: "Abrechnung",
       blurb:
-        "Für eine App bezahlen: die Tarifauswahl in zwei Währungen und zwei Abrechnungszeiträumen, der Status des Abonnements, die Banner von der Testphase bis zum Ablauf, Hinweis und Toast zum Tariflimit, die Nur-Lesen-Sperre und die Arten von Sperren, das Portal des Anbieters, der Rückweg aus dem Checkout, die Bezahlseite und der kommerzielle Hinweis im Impressum.",
+        "Für eine App bezahlen: die Tarifauswahl in zwei Währungen und zwei Abrechnungszeiträumen, der Status des Abonnements und sein Stand in einer Zeile, wie viel von jedem Limit verbraucht ist, die Banner von der Testphase bis zum Ablauf, Hinweis und Toast zum Tariflimit, die Nur-Lesen-Sperre und die Arten von Sperren, das Portal des Anbieters, der Rückweg aus dem Checkout, die Bezahlseite und der kommerzielle Hinweis im Impressum.",
     },
     offline: {
       title: "Offline",
@@ -393,7 +393,7 @@ export const de: Dictionary = {
       title: "Reihendiagramm: Balken, Flächen & Zeit",
       short: "Balken & Flächen",
       blurb:
-        "Dasselbe Diagramm mit Balken, Flächen und Stapeln, über Kategorien und echter Zeit, mit Referenzlinien, Markierungen, Punkten und Klicks — und einer Legende, deren Farben stehen bleiben.",
+        "Dasselbe Diagramm mit Balken, Flächen und Stapeln, über Kategorien und echter Zeit, mit Referenzlinien, Markierungen, Punkten und Klicks — eine Legende, deren Farben stehen bleiben, und das Diagramm mit seiner Legende als ein Ganzes.",
     },
     stats: {
       title: "Kennzahlen & Sparklines",
@@ -560,7 +560,7 @@ export const de: Dictionary = {
       title: "Demo",
       short: "Demo",
       blurb:
-        "Das Wegwerf-Demokonto: seine Einstellungen, die Prüfungen vor dem Start in fester Reihenfolge, die Ablehnungen und ihre Codes, die Nur-Lesen-Regel und seine eine Lebensdauer.",
+        "Das Wegwerf-Demokonto: seine Einstellungen, die Prüfungen vor dem Start in fester Reihenfolge, die Ablehnungen und ihre Codes, die Nur-Lesen-Regel und seine eine Lebensdauer. Und der nur lokale Umschalter für Rolle und Tarif.",
     },
     "server-billing": {
       title: "Abrechnung",

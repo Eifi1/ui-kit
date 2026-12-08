@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { Toaster } from "../../components/toast";
 import { UiKitProvider } from "../../i18n/kit-labels";
 import { fakeFetch, fakeHttp } from "../../test/fake-axios";
 import type { Answer, Cfg } from "../../test/fake-axios";
@@ -44,7 +45,8 @@ function mount(ui: ReactNode, routes: Record<string, (config: Cfg) => Answer> = 
     navigate: vi.fn(),
   });
   clients.push(client);
-  const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+  // The list's own retry rule stands (a 403 is never retried); its retries come at once.
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retryDelay: 0 }, mutations: { retry: false } } });
   render(
     <MemoryRouter initialEntries={[entry]}>
       <QueryClientProvider client={queryClient}>
@@ -199,5 +201,72 @@ describe("AccountTranslationReview", () => {
       "/translations?source=kit&q=kit.common.close",
     );
     expect(await screen.findByText("kit.common.close", {}, { timeout: 5000 })).toBeInTheDocument();
+  });
+
+  // Refactor audit 2026-12-08, ACC-4: the failures and the clear that no case ran.
+  it("says a failed list that is no 403 in the account words, never that there is nothing to review", async () => {
+    const { calls } = mount(<AccountTranslationReview loadStrings={loadStrings} kitWords={false} />, {
+      "get /translations/reviews": () => ({ status: 500, data: { detail: "Internal Server Error" } }),
+    });
+    expect(await screen.findByText("Something went wrong on the server. Please try again later.")).toBeInTheDocument();
+    expect(screen.queryByText("No languages to review")).not.toBeInTheDocument();
+    // A hiccup, unlike the 403, is asked again before it is said.
+    expect(calls.filter((c) => c.route === "get /translations/reviews")).toHaveLength(3);
+    expect(loadStrings).not.toHaveBeenCalled();
+  });
+
+  it("says a language whose strings fail to load in the account words: one query, so the page fails whole", async () => {
+    const failing = vi.fn(async (code: string) => {
+      if (code === "fr") throw new Error("the fr catalogue did not load");
+      return CATALOGUES[code] ?? {};
+    });
+    mount(<AccountTranslationReview loadStrings={failing} kitWords={false} />, {
+      "get /translations/reviews": () => ({
+        status: 200,
+        data: { locales: ["de-CH", "fr"], areas: null, reviews: [] },
+      }),
+    });
+    expect(await screen.findByText("That didn’t work. Please try again.")).toBeInTheDocument();
+    // Today one `Promise.all` holds every language: German, which loaded, is not shown either.
+    expect(screen.queryByText("Exponate zum Anfassen")).not.toBeInTheDocument();
+    expect(failing.mock.calls.map(([code]) => code)).toContain("fr");
+  });
+
+  it("clears a verdict from the editor, and says so", async () => {
+    const { calls, user } = mount(
+      <>
+        <Toaster />
+        <AccountTranslationReview loadStrings={loadStrings} kitWords={false} />
+      </>,
+      {
+        "get /translations/reviews": () => ({
+          status: 200,
+          data: {
+            locales: ["fr"],
+            areas: null,
+            reviews: [
+              {
+                locale: "fr",
+                key: "site.save",
+                text: "Enregistrer",
+                reference_text: "Save",
+                verdict: "NEEDS_CHANGE",
+                note: "Trop long",
+                suggestion: null,
+                reviewer_name: "Amélie",
+                reviewed_at: "2026-11-14T10:00:00Z",
+              },
+            ],
+          },
+        }),
+        "post /translations/reviews/clear": () => ({ status: 200, data: { cleared: 1 } }),
+      },
+    );
+    await user.click(await screen.findByText("Enregistrer"));
+    await user.click(await screen.findByRole("button", { name: "Mark unreviewed" }));
+    expect(await screen.findByText("Marked unreviewed")).toBeInTheDocument();
+    expect(calls.find((c) => c.route === "post /translations/reviews/clear")?.data).toEqual({
+      items: [{ locale: "fr", key: "site.save" }],
+    });
   });
 });

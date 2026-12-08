@@ -35,7 +35,8 @@ src/
   chart.ts  shell.ts  data-table.ts  wizard.ts  tour.ts  feedback.ts  search.ts
   currencies.ts  push-worker.ts
                       subpath barrels: a re-slicing of index.ts, never a second API
-                      (currencies imports nothing; push-worker is safe in a worker)
+                      (currencies imports nothing; push-worker is safe in a worker;
+                      data-table and search are deprecated in 0.72, gone in 0.73)
   rhf.ts  offline.ts  accounts.ts  sync.ts  table-text.ts  math.ts
                       standalone entries: an API of their own that shares no name with
                       index.ts (public-surface.test.ts STANDALONE), mostly to keep an
@@ -82,7 +83,9 @@ The `exports` map: the main barrel; twenty-one subpaths — `/chart`, `/shell`, 
 `/wizard`, `/tour`, `/feedback`, `/search`, `/dates` (`lib/dates.ts`), `/table-text`,
 `/currencies`, `/eslint`, `/vite`, `/testing`, `/testing/react`, `/rhf`, `/offline`, `/accounts`,
 `/sync`, `/sync/testing`, `/push-worker`, `/math` (KaTeX, an optional peer); `/i18n/<code>` for
-each of the seven catalogues; and `/tokens.css`.
+each of the seven catalogues; and `/tokens.css`. `/data-table` and `/search` are deprecated in
+0.72 and go in 0.73: no app imports either, and no chunk number backs them (refactor audit
+2026-12-08, API-5).
 
 **Where a new module goes** follows from what it needs, in this order:
 
@@ -114,18 +117,30 @@ barrel is not part of the package, whatever it exports.
 entry point. The apps pin a `^0.x` range, so a name leaving that list is a breaking
 change for all of them and has to be a decision rather than a diff nobody read.
 
-**A name added for one app records that app, and is pruned when it stops reading it.** A
-name the kit adds because app X asked for it says so in its surface comment ("for X's …").
-X's next adoption confirms it reads the name; if it did not take it, or later moved off it,
-the name is deprecated in the next minor and removed in the one after (rule 4's window).
-Decision 4 of the 2026-10-30 audit pruned 67 unread names; by 2026-11-22 four more groups
-had lost their only reader unnoticed (`ConsentAgainNotice`, `releaseThisDevicePush`,
-`FEEDBACK_SWIPE_ACTIONS`, the focus helpers; refactor audit 2026-11-22, API-3/API-4).
+**A part goes into the kit once it is general enough that a second app likely needs it**,
+not only after a second app asks (the kit-candidate rule, Marcel 2026-11-04). So its surface
+comment says which kind of name it is: **"general"** for a part any app could use, even when
+X asked first ("general; first for X's …"), or **"for X's …"** for a name whose use depends
+on X — X's own rule or data, which no other app would read. X's next adoption confirms it
+reads a "for X" name; if it did not take it, or later moved off it, the name is deprecated
+in the next minor and removed in the one after (rule 4's window). A general part stays when
+X does not take it, takes it only through a composed part, or moves off it: it is what the
+kit offers the next app, and X's adopt-doc status line records what X did not take. Decision
+4 of the 2026-10-30 audit pruned 67 unread names; by 2026-11-22 four more groups had lost
+their only reader unnoticed (`ConsentAgainNotice`, `releaseThisDevicePush`,
+`FEEDBACK_SWIPE_ACTIONS`, the focus helpers; refactor audit 2026-11-22, API-3/API-4). The
+earlier wording pruned every name added for X; since 0.66 it fired six times on general
+parts (`TopBarNav`, `StatStrip`, `FIELD_BOX`, …) and nobody acted on it (refactor audit
+2026-12-08, API-3).
 
-**If you add a barrel export, update the count in the same change.** The failure message
-prints the full sorted list, so the diff tells you exactly which names moved. The same test
-also asserts that no two star-exports collide (silent in ESM: the later module wins and the
-earlier name disappears) and that every subpath is a strict *subset* of the main barrel.
+**If you add a barrel export, update the count in the same change.** The count is what the
+test pins: its failure prints the entry's whole sorted list, not a diff, and a swap (one name
+out, one in) keeps the count and passes. Two other guards hold the rest. A star-export
+collision is `npm run typecheck`'s TS2308 ("Module … has already exported a member named
+…"): ESM drops an ambiguous `export *` name without a word, so no test of the merged
+namespace sees it. A name gone is `check:api`'s at release (rule 4). The same test asserts
+that every subpath is a strict *subset* of the main barrel (refactor audit 2026-12-08,
+API-6).
 
 Then regenerate the README's export inventory, which is generated from the build and not
 maintained by hand:
@@ -153,6 +168,30 @@ translates the app's own words.
 **A new key goes into all seven catalogues in the same change** (`src/i18n/locales/*`;
 German is written once, in `german.ts`, and respelled for `de-CH`). `locales.test.ts`
 fails on a catalogue that misses a key or prints a count another one formats.
+
+**Adding a label**, the files it touches (refactor audit 2026-12-08, I18N-1). tsc names a
+missed entry in the typed ones; the others fail in `npm run check:i18n`:
+
+- the labels module: the `<component>-labels.ts` beside the component, or
+  `src/i18n/shared-labels.ts` for the provider's own;
+- for a new namespace, its key in `UiKitLabels` (`src/i18n/kit-labels.tsx`) and its
+  `DEFAULT_*` in `src/i18n/defaults.ts`;
+- `src/i18n/german.ts` and the five other catalogues, `src/i18n/locales/{fr,it,es,hu,zh}.ts`;
+- `src/i18n/locales/en.ts` when the label prints a count: English formats it with `n()`, as
+  the other six do (`locale-en.test.tsx` fails when it formats more or fewer than they do);
+- `KIT_LABEL_SAMPLES` in `src/i18n/review.ts` when the label is a function: the arguments
+  the translation review prints it with;
+- French typography: a no-break space before `:` (`\u00a0`), a narrow one before `;`, `!`,
+  `?` and inside « » (`\u202f`), written as escapes, never pasted. Every French string of
+  the kit and the showcase is swept for a plain space there (`french-typography.test.ts`);
+- a `legal.*` text moves its page's fingerprint in `legal-wording.test.ts`: the release's
+  adoption note says so in a "Legal wording" line (see Documentation).
+
+`npm run check:i18n` runs the label rules alone (`I18N_TESTS` in `scripts/check.mjs`), about
+10 s, and the husky `pre-commit` hook runs it for every commit that stages a label module, a
+catalogue (`src/i18n/`) or the showcase's dictionaries or `routes.tsx`; `HUSKY=0 git commit`
+skips it. `check:static` runs the same tests at its end (`check:meta`), so `npm run check`
+and CI report a broken label in their first minute, not after the test group.
 
 A component with more than a string or two takes one `labels` object with **every key
 optional** (a `LabelOverride`, partial at every depth), merged over a `DEFAULT_*` constant
@@ -237,7 +276,12 @@ tarball's public types with the last release's, both ways, and prints each chang
 one must be named, in backticks, in the release's adopt doc under a **Must change:** lead (or
 a "(breaking)" heading, like a minor's removal table), with the app sites that change. A change
 that only shows another changed type through (`ButtonProps` when `ButtonVariant` lost a
-member) is printed "through" it and needs no line of its own.
+member) is printed "through" it and needs no line of its own. **An interface only the kit
+builds carries `@sealed` in its TSDoc** (a factory's or a hook's answer: `AppLanguages`,
+`I18nextBootstrap`, `AccountsClient`, `ReorderRow`): `check:api` compares it only as what an
+app receives, so a member gone or narrowed is a change and a new one is not, and an app that
+hand-writes a double of one learns of the new member from its own typecheck (refactor audit
+2026-12-08, API-1).
 
 **A new component follows the kit's prop conventions**, so the next one does not decide
 them again (refactor audit 2026-10, API-5). The checklist:
@@ -256,7 +300,9 @@ them again (refactor audit 2026-10, API-5). The checklist:
 - [ ] **`className` goes on the root**, `inputClassName` (or `selectClassName`) on the
       control inside it.
 - [ ] **Its props are exported** as `<Name>Props`, the type the component is called with
-      (a union where it takes two shapes, like `ThemeSettingProps`).
+      (a union where it takes two shapes, like `ThemeSettingProps`), from the entry that
+      exports the component. public-surface.test.ts holds it since 0.72: each audit had
+      found another batch by hand (refactor audit 2026-12-08, API-2).
 
 Where the kit stands, so a reviewer knows which outliers are known (refactor audit
 2026-10, API.md, API-5). They are renamed only additively — an alias beside the old
@@ -282,7 +328,11 @@ An export is **deprecated for one minor before removal**, then removed in the ne
 
 A name an entry point stops exporting while its module keeps it (a helper the kit's own
 code still reads) is tagged on its specifier in that entry's `export { … }` list, not on
-its declaration. A label key kept for compatibility carries `@deprecated` too, on its
+its declaration. An entry point that goes is tagged on every specifier of its list (an
+`export *` takes no tag), and the main barrel then names that entry's modules itself: a tag
+on a slice's specifier strikes the barrel's name through as well while the barrel
+re-exports the slice whole (0.72's `/data-table` and `/search`; refactor audit 2026-12-08,
+API-5). A label key kept for compatibility carries `@deprecated` too, on its
 English default or in its `*Labels` interface: a key nothing reads is still in every
 catalogue, and only a tag puts it on the removal list (refactor audit 2026-10-30, DOC-9:
 three `feedbackDetail` keys outlived their "kept for one release" by 13 minors).
@@ -433,6 +483,11 @@ group overview and the search's component results read it) and a `Body` that ren
 sections, each a `lazySection` fetched as its own chunk. A page holds one component family,
 about a dozen specimens, and a group about ten pages; the comment above `GROUPS` says why.
 A split page leaves its old slug in `RETIRED_SLUGS`.
+A page's title, short title and blurb are written once, in English, in `routes.tsx`
+(`i18n/en.ts` reads them, since 0.72); the six translations are in `i18n/{de,fr,it,es,hu,zh}.ts`.
+`dictionaries.test.ts` names a page or group whose English changed after they were written,
+from the hashes in `i18n/translated-from.ts`: retranslate it in all six, then update its hash
+(I18N-5).
 A release adds to the component's family file, not a new version file: no new `*-0NN-demo.tsx` (`demo-files.test.ts` lets their count only fall). A specimen and its notes describe current behaviour only — no "Since 0.NN.", no "before 0.x" or "went from": the history goes in the commit message, so in the CHANGELOG. The showcase names no app and no app's issue number either; only the Overview lists the consumers.
 
 **Adding a component to the kit means adding it to a page:** a section on its family's page,
@@ -473,11 +528,17 @@ and on this 15 GB machine shared with three
 apps' sessions it was the one mode that failed: the 0.33.1 push ran 30 minutes, lost its
 build to the OOM killer and timed out 25 tests, while the serial runs that day passed in 6 to
 10 minutes. `CHECK_PARALLEL=1 npm run check` runs the three side by side on a machine with the
-memory for it; `CHECK_SERIAL`, the old opt-in, is still accepted and changes nothing. The
+memory for it; `CHECK_SERIAL`, the old opt-in, is still accepted and changes nothing. Side by
+side stops at the first failing group too (since 0.72, I18N-1): the groups still running are
+stopped and reported as such, where a static failure used to wait for the test group's six
+minutes. `CHECK_KEEP_GOING=1` lets every group finish, for the rare round with two
+independent failures. The
 test group runs on at most 6 vitest workers here (169 s at 4.7 GB, against 160 s at 5.1 GB
 with the default 7); set `VITEST_MAX_WORKERS` to choose.
 
-The husky `pre-push` hook runs it, with two exceptions (TST-2). A push of **only tags or
+The husky `pre-commit` hook runs only `npm run check:i18n`, and only for a commit that stages
+labels (house rule 1; I18N-1). The husky `pre-push` hook runs the full check, with two
+exceptions (TST-2). A push of **only tags or
 deletes** checks nothing: a release tag sits on a merge commit whose tree the branch push
 checked and CI tested, and `release.yml` will not stage a commit whose CI is red. And a green
 `npm run check` on a clean tree (nothing modified, nothing untracked) stamps that tree in
@@ -516,14 +577,14 @@ by hand:
 | `check:tokens` | Raw colours outside the token set (budget in `scripts/check-token-discipline.mjs`). |
 | `test:coverage` | The suite, once, with the coverage floors in `vitest.config.ts`: a change that deletes a test's subject along with the test cannot come out even. Each file runs in its own VM context in a reused worker (`pool: "vmThreads"`), ~2.5× faster than a fresh jsdom per file; stub full-page navigation through `lib/document-navigation.ts`, since `window.location` cannot be redefined there. |
 | `build` | tsup emits one `.js` per module; `tsc` then emits one `.d.ts` per module (`scripts/build-dts.mjs`, `tsconfig.build.json`, incremental in `node_modules/.cache/dts/`, type-checking as it goes). Until 0.34 tsup's own declaration build did that through rollup-plugin-dts: hashed chunks, 72 s and a 5.5 GB peak, the process the OOM killer took. Now ~27 s cold, ~9 s incremental, 0.8 GB (TST-3). `npm run dev` is the same build in watch mode. |
-| `check:graph` | That the build stayed unbundled. A bundling build fuses the modules into one chunk and `sideEffects` can no longer let a consumer drop what it does not use — the regression that dragged ~433 KB of recharts into a consumer's entry chunk. It asserts the graph, not a string: every source module has its own `dist/` module, and no runtime import cycle. And what that regression would cost (MOD-6): Rollup bundles `{ Button }`, `{ Spinner }`, `{ cn }` and the apps' shell set from `dist/`, prints the minified size and fails above a ceiling (the `BUDGETS` in `scripts/check-module-graph.mjs`). When a change makes one smaller, lower its ceiling in the same commit. Which modules may import recharts at all is `packaging-contract.test.ts`'s rule. |
+| `check:graph` | That the build stayed unbundled. A bundling build fuses the modules into one chunk and `sideEffects` can no longer let a consumer drop what it does not use — the regression that dragged ~433 KB of recharts into a consumer's entry chunk. It asserts the graph, not a string: every source module has its own `dist/` module, and no runtime import cycle. And what that regression would cost (MOD-6): Rollup bundles `{ Button }`, `{ Spinner }`, `{ cn }` and the apps' shell set from `dist/`, prints the minified size and fails above a ceiling (the `BUDGETS` in `scripts/check-module-graph.mjs`). When a change makes one smaller, lower its ceiling in the same commit. The shell set may carry only the label modules `SHELL_LABEL_MODULES` names (0.72, I18N-3): a shell part that shows a few words of another namespace picks them into a `*-labels.ts` of their own (`src/i18n/label-pick.ts`) rather than taking the whole namespace's English. Which modules may import recharts at all is `packaging-contract.test.ts`'s rule. |
 | `check:package` | The **publish artifact**, not the working tree. It packs the real tarball, installs it with only the declared required peers, and imports every entry point *by package name* — the only way the `exports` map is ever exercised. Both defects that reached consumers in 0.4.x were invisible to every other check, because every other check ran against `src/` or against `dist/` by relative path. It also checks that every module ships its own `.d.ts`, that no `src/` ships and every source map carries its sources' text (the maps are the only copy of the source in the tarball), that the entries meant to import no package reach none (every import form, relative imports followed: `scripts/lib/imports.mjs`), and runs `check:api` on the installed tarball (rule 4). |
 | export inventory | `node scripts/gen-export-inventory.mjs --check`: the README's export inventory is what `dist/index.d.ts` exports, read through TypeScript's checker. Stale, it names the exports the README misses; rewrite it with the same script without `--check`. |
 | styling inventory | `node scripts/gen-styling-inventory.mjs --check`: the README's role-utility list is what `tokens.css`'s `@theme inline` block defines. Stale, it names what is missing; rewrite it without `--check`. |
 | `build:showcase` | The only place the kit is *rendered* outside jsdom. |
 | `check:tailwind` | That the documented Tailwind `@source` step works. A wrong `@source` is **silent**: the app builds, runs, and renders unstyled. README's and ADOPTING's `@source` lines are compiled as an app runs them, over this build's `dist/`: they must reach the kit's classes and scan no `.d.ts` or `.map`, whose comments become utilities (MOD-3). |
 | `check:security` | `eifi1-npm-audit` from source (`node npm-audit/bin.mjs`; README → The dependency audit): high and critical advisories block, one without a fix only by id with a reason. `check:package` runs the bin as installed from the tarball (TST-3). |
-| `check:meta` | The repository's own bookkeeping, early: `META_TESTS` in `scripts/check.mjs` (the docs index and contracts, the component index, the gate lists, deprecations, the changelog), run without coverage: 10–20 s, most of it the component index importing every entry (44 s with the machine at load 29). In the test group vitest runs the longest files first, so a missing adopt-doc link failed after 7–10 minutes (TST-6, refactor audit 2026-11-22). |
+| `check:meta` | The repository's own bookkeeping, early: `META_TESTS` in `scripts/check.mjs` (the docs index and contracts, the component index, the gate lists, deprecations, the changelog), run without coverage: 10–20 s, most of it the component index importing every entry (44 s with the machine at load 29). In the test group vitest runs the longest files first, so a missing adopt-doc link failed after 7–10 minutes (TST-6, refactor audit 2026-11-22). Since 0.72 it holds the label rules too, `I18N_TESTS`, which `npm run check:i18n` runs alone (house rule 1; I18N-1). |
 | `check:commits` | Conventional Commits over the range: locally every commit not yet on `origin/main`, in CI the pushed or PR range. The release tool derives the version and the changelog from these messages. |
 | `check:commit-rules` | The commit rules are the apps' SHARED ones: every file in `scripts/shared-commit-rules.json`'s `files[]` (`scripts/check-commit-msg.cjs`, and the pre-push hook's `scripts/check-pushed-commits.cjs`) is a byte-for-byte copy of `Eifi1/shared-workflows`' commit check, pinned to one commit. It fails when a copy drifts from the pin, and on any HTTP answer but 200 (a 404 is a wrong pin or a moved file). Offline (a network error, no answer at all), or while the pin waits for its tag ("(pending tag)", no commit yet), it says so and passes, except under CI, which always verifies (TST-7). `npm run sync:commit-rules -- --from ../shared-workflows` copies a local checkout and leaves the pin alone. A newer shared tag is reported; take it with `npm run sync:commit-rules -- <tag>`. A copy, not the shared action, because the husky hook and `npm run check` need the rules locally. |
 

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * The size sweep's two checks against their fixture (docs/text-size-harmonization.md
- * §10.17, §10.22) — report-only by themselves, the release gate with `--gate-truncation`
+ * The size sweep's checks against their fixture (docs/text-size-harmonization.md §10.17,
+ * §10.22; refactor audit 2026-12-08, FLD-4) — report-only by themselves, the release gate
+ * with `--gate-truncation`
  * (`npm run check:sweep`, since 0.34, which runs this file first). Outside
  * `npm run check`: it drives Chromium, and jsdom lays nothing out, so the unit tests can
  * only pin classes.
@@ -12,8 +13,10 @@
  * finding — the ellipsis that cuts, not the one that fits, the one under
  * `data-truncate-ok` or the `.sr-only` one — and exactly one PINNED finding: the sticky
  * box of 60 % of the viewport, not the one of 40 %, the sticky column or the dialog. At
- * Normal, neither check runs. Report-only, the run exits 0; `--gate-truncation` makes it
- * 3. Exits 1 on a failed expectation.
+ * Normal, neither of those runs. At every variant, Normal too, exactly one OFF-CENTRE
+ * finding: the chevron a stretched box sank 20 px, not the centred one or the one under
+ * `data-off-centre-ok`. Report-only, the run exits 0; `--gate-truncation` makes it 3.
+ * Exits 1 on a failed expectation.
  *
  * The browser is the sweep's (`npx playwright-core install chromium-headless-shell`, once);
  * its CHROMIUM and LD_LIBRARY_PATH (a machine without libasound points it at a copy) are
@@ -61,6 +64,14 @@ for (const block of blocks) {
   const name = block.split(/\s/)[0];
   const truncated = block.match(/^ {4}TRUNCATED .*$/gm) ?? [];
   const pinned = block.match(/^ {4}PINNED .*$/gm) ?? [];
+  const offCentre = block.match(/^ {4}OFF-CENTRE .*$/gm) ?? [];
+  expect(offCentre.length === 1, `${name}: one OFF-CENTRE, got ${offCentre.length}`);
+  expect(
+    /\[fixture-sunk\] «A chevron a stretched box sank» chevron \+20px from <select>'s middle \(box 80px, control 40px\)/.test(
+      offCentre[0] ?? "",
+    ),
+    `${name}: the sunk chevron, named by slot and heading`,
+  );
   if (name.endsWith("-normal")) {
     expect(truncated.length === 0 && pinned.length === 0, `${name}: no checks at Normal`);
     continue;
@@ -81,14 +92,18 @@ for (const block of blocks) {
 expect(report.code === 0, `report-only exits 0, got ${report.code}`);
 expect(/TRUNCATED: 3 in 3 runs \(report-only\)/.test(report.out), "the TRUNCATED total");
 expect(/PINNED: 3 in 3 runs \(report-only\)/.test(report.out), "the PINNED total");
+expect(/OFF-CENTRE: 4 in 4 runs \(report-only\)/.test(report.out), "the OFF-CENTRE total");
 
 const gated = sweep("--gate-truncation");
 expect(gated.code === 3, `--gate-truncation exits 3, got ${gated.code}`);
-const off = sweep("--gate-truncation", "--no-truncation", "--no-pinned");
-expect(off.code === 0, `both checks off exits 0, got ${off.code}`);
+const off = sweep("--gate-truncation", "--no-truncation", "--no-pinned", "--no-off-centre");
+expect(off.code === 0, `every check off exits 0, got ${off.code}`);
+// The OFF-CENTRE check alone still gates: it runs at Normal too.
+const centre = sweep("--gate-truncation", "--no-truncation", "--no-pinned");
+expect(centre.code === 3, `OFF-CENTRE alone gated exits 3, got ${centre.code}`);
 
 if (failures.length) {
   console.error(`✖ ${failures.length} failed:\n  ${failures.join("\n  ")}\n\n${report.out}`);
   process.exit(1);
 }
-console.log("✓ the size sweep's TRUNCATED and PINNED checks hold on their fixture");
+console.log("✓ the size sweep's TRUNCATED, PINNED and OFF-CENTRE checks hold on their fixture");

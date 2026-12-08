@@ -334,6 +334,7 @@ const TextareaEdge025Demo = lazySection(() => import("./sections/fields"), "Text
 const FieldSuggestionDemo = lazySection(() => import("./sections/fields"), "FieldSuggestionDemo");
 // Fields in a row a neighbour makes taller, and BesideField.
 const FieldsTallerRowDemo = lazySection(() => import("./sections/fields"), "FieldsTallerRowDemo");
+const FieldPartsCentredDemo = lazySection(() => import("./sections/fields"), "FieldPartsCentredDemo");
 const FeedbackDialogButtons025Demo = lazySection(
   () => import("./sections/feedback-compose"),
   "FeedbackDialogButtons025Demo",
@@ -722,6 +723,7 @@ export const GROUPS: ShowcaseGroup[] = [
             <TextareaEdge025Demo />
             <FieldSuggestionDemo />
             <FieldsTallerRowDemo />
+            <FieldPartsCentredDemo />
           </>
         ),
       },

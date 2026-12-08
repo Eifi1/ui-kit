@@ -1,0 +1,111 @@
+<body>
+  <div>
+    <div class="group/table min-w-0" data-density="compact" data-frame="none">
+      <span aria-atomic="true" aria-live="polite" class="sr-only-fixed" role="status">
+      <div class="flex flex-wrap items-center gap-2 pb-3" data-table-toolbar="">
+        <button type="button">
+          "Export"
+      <div class="flex">
+        <div class="relative min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2 pb-3" data-hidden-filter="set" role="group">
+            <svg aria-hidden="true" class="lucide lucide-funnel lucide-filter size-4 shrink-0 text-brand-muted" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z">
+            <p class="min-w-0 flex-1 text-sm text-secondary">
+              "Only these 2 rows"
+            <button class="flex items-center gap-1 rounded border border-subtle bg-surface px-2 py-1 text-xs text-secondary hover:bg-hover" type="button">
+              <svg aria-hidden="true" class="lucide lucide-x size-3" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M18 6 6 18">
+                <path d="m6 6 12 12">
+              " "
+              "Clear filter"
+          <div class="overflow-auto [scrollbar-gutter:stable]" data-clips="" style="max-height: calc(100dvh - 12rem);">
+            <table aria-labelledby="«id1»" class="w-full text-xs">
+              <caption class="caption-top sr-only-fixed" id="«id1»">
+                "Hidden caption"
+              <thead class="bg-surface-2 text-secondary">
+                <tr class="text-start">
+                  <th aria-sort="none" class="font-medium align-middle whitespace-nowrap px-2 py-1 sticky top-0 z-10 bg-surface-2 backdrop-blur-sm" scope="col">
+                    <div class="flex items-center gap-1">
+                      <button class="items-center gap-1 text-start hover:text-primary flex" type="button">
+                        <span>
+                          "Name"
+                        <svg aria-hidden="true" class="lucide lucide-arrow-up-down size-3 opacity-40" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                          <path d="m21 16-4 4-4-4">
+                          <path d="M17 20V4">
+                          <path d="m3 8 4-4 4 4">
+                          <path d="M7 4v16">
+                      <button aria-expanded="false" aria-haspopup="dialog" aria-label="Filter Name" class="rounded p-1 transition-colors text-placeholder hover:text-secondary hover:bg-hover" type="button">
+                        <svg aria-hidden="true" class="lucide lucide-funnel lucide-filter size-3" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z">
+                  <th class="font-medium align-middle whitespace-nowrap px-2 py-1 sticky top-0 z-10 bg-surface-2 backdrop-blur-sm" scope="col">
+                    <div class="flex items-center gap-1">
+                      <span class="text-start">
+                        "Status"
+                      <button aria-expanded="false" aria-haspopup="dialog" aria-label="Filter Status" class="rounded p-1 transition-colors text-placeholder hover:text-secondary hover:bg-hover" type="button">
+                        <svg aria-hidden="true" class="lucide lucide-funnel lucide-filter size-3" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z">
+                  <th aria-sort="descending" class="font-medium align-middle whitespace-nowrap px-2 py-1 sticky top-0 z-10 bg-surface-2 backdrop-blur-sm" scope="col">
+                    <div class="flex items-center gap-1">
+                      <button class="items-center gap-1 text-start hover:text-primary flex" type="button">
+                        <span>
+                          "Amount"
+                        <svg aria-hidden="true" class="lucide lucide-arrow-down size-3 opacity-100" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M12 5v14">
+                          <path d="m19 12-7 7-7-7">
+                  <th aria-sort="none" class="font-medium align-middle whitespace-nowrap px-2 py-1 sticky top-0 z-10 bg-surface-2 backdrop-blur-sm" scope="col">
+                    <div class="flex items-center gap-1">
+                      <button class="items-center gap-1 text-start hover:text-primary flex" type="button">
+                        <span>
+                          "Date"
+                        <svg aria-hidden="true" class="lucide lucide-arrow-up-down size-3 opacity-40" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                          <path d="m21 16-4 4-4-4">
+                          <path d="M17 20V4">
+                          <path d="m3 8 4-4 4 4">
+                          <path d="M7 4v16">
+                      <button aria-expanded="false" aria-haspopup="dialog" aria-label="Filter Date" class="rounded p-1 transition-colors text-placeholder hover:text-secondary hover:bg-hover" type="button">
+                        <svg aria-hidden="true" class="lucide lucide-funnel lucide-filter size-3" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z">
+                  <th class="font-medium align-middle whitespace-nowrap px-2 py-1 sticky top-0 z-10 bg-surface-2 backdrop-blur-sm" scope="col">
+                    <div class="flex items-center gap-1">
+                      <span class="text-start">
+                        "Email"
+              <tbody class="">
+                <tr class="border-t border-subtle" data-row-index="0">
+                  <td class="align-top px-2 py-1" data-col="name">
+                    "Row 2"
+                  <td class="align-top px-2 py-1" data-col="status">
+                    "open"
+                  <td class="align-top px-2 py-1 text-end" data-col="amount">
+                    "21.00"
+                  <td class="align-top px-2 py-1" data-col="date">
+                    "2026-11-22"
+                  <td class="align-top px-2 py-1" data-col="email">
+                    "row2@example.test"
+                <tr class="border-t border-subtle" data-row-index="1">
+                  <td class="align-top px-2 py-1" data-col="name">
+                    "Row 1"
+                  <td class="align-top px-2 py-1" data-col="status">
+                    "paid"
+                  <td class="align-top px-2 py-1 text-end" data-col="amount">
+                    "10.50"
+                  <td class="align-top px-2 py-1" data-col="date">
+                    "2026-11-22"
+                  <td class="align-top px-2 py-1" data-col="email">
+                    "row1@example.test"
+          <div class="flex flex-wrap items-center justify-between gap-2 border-t border-subtle text-xs text-secondary px-2 py-1" data-density="compact">
+            <div class="flex items-center gap-2">
+              <span>
+                "1–2 / 2"
+              <select aria-label="Rows per page" class="rounded border border-subtle bg-surface px-1 py-0.5 text-xs" :value="25">
+                <option value="10">
+                  "10"
+                <option value="25">
+                  "25"
+                <option value="50">
+                  "50"
+                <option value="100">
+                  "100"
+                <option value="200">
+                  "200"
+                <option value="all">
+                  "All"

@@ -8,7 +8,7 @@ import { IconButton } from "../components/icon-button";
 import { useKitLabels, type KitLinkComponent, type LabelOverride } from "../i18n/kit-labels";
 import { cn } from "../lib/cn";
 import { registerDeviceSetting } from "../lib/device-settings";
-import { readStored, writeStored } from "../lib/safe-storage";
+import { readStored, removeStored, writeStored } from "../lib/safe-storage";
 import { DEFAULT_ONBOARDING_CHECKLIST_LABELS, type OnboardingChecklistLabels } from "./onboarding-checklist-labels";
 
 export type { OnboardingChecklistLabels };
@@ -40,10 +40,24 @@ export interface OnboardingChecklistProps {
   description?: ReactNode;
   /**
    * Where "Hide" is kept on this device (`"1"`): a key the app lists on its privacy page,
-   * and "Reset this device's settings" shows the card again. Per account and device: put
-   * the account's id in it (`keksdose.onboarding.42`). `null` keeps it for the page's life.
+   * and "Reset this device's settings" removes it and shows the card again. Per account and
+   * device: put the account's id in it (`keksdose.onboarding.42`). `null` keeps it for the
+   * page's life. Since 0.72 it is written when "Hide" is pressed and at no other time: a
+   * card nobody hid leaves nothing on the device.
    */
   dismissStorageKey: string | null;
+  /**
+   * 0.72: the `Storage` `dismissStorageKey` keeps "Hide" in, under the same key: read on
+   * mount, written when "Hide" is pressed, removed by "Reset this device's settings".
+   * Default `localStorage`.
+   *
+   * For a shared-computer session, the page's memory (`createMemoryStorage()`, or the
+   * app's own: keksdose's `accountStorage()`), as `DataTable`'s `storage` keeps a view:
+   * "Hide" then lasts as long as the page and leaves nothing on the device (keksdose's
+   * audit, 2026-12-08; it passed `dismissStorageKey={null}` until then). Hand the same one
+   * on every render: it is read once, on mount.
+   */
+  storage?: Storage;
   /** Hidden by "Hide": for the app's own note of it. */
   onDismiss?: () => void;
   /** Gone once every step is done. Default `true`; `false` keeps it, every step ticked. */
@@ -64,7 +78,7 @@ export interface OnboardingChecklistProps {
  * "Getting started" (0.71, keksdose): the first things to do in an app, each ticked by the
  * app's own data as it happens, the next one with its button, and how far along. Gone once
  * every step is done, or once the reader puts it away ("Hide", kept on this device under
- * `dismissStorageKey`).
+ * `dismissStorageKey`, or since 0.72 in the `storage` handed over).
  *
  * The steps tick themselves: `done` is the app's answer from its data (an account exists, a
  * transaction exists), never a box the reader ticks, so the list cannot say something is
@@ -88,6 +102,7 @@ export function OnboardingChecklist({
   title,
   description,
   dismissStorageKey,
+  storage,
   onDismiss,
   hideWhenDone = true,
   extras,
@@ -101,15 +116,24 @@ export function OnboardingChecklist({
   const headingId = useId();
   // Through the guarded helpers: storage throws where site data is blocked, and this runs
   // during render.
-  const [dismissed, setDismissed] = useState(() => dismissStorageKey !== null && readStored(dismissStorageKey) === "1");
-  useEffect(() => {
-    if (dismissStorageKey !== null) writeStored(dismissStorageKey, dismissed ? "1" : "0");
-  }, [dismissed, dismissStorageKey]);
-  // Reset this device's settings (settings §11.4): the card comes back, live.
+  const [dismissed, setDismissed] = useState(
+    () => dismissStorageKey !== null && readStored(dismissStorageKey, storage) === "1",
+  );
+  // Reset this device's settings (settings §11.4): the card comes back, live, and the key
+  // goes. The registry leaves the key to an entry with a `reset`, so it is removed here,
+  // not written "0": a card nobody hid leaves nothing on the device (keksdose's audit,
+  // 2026-12-08; until 0.72 an effect wrote "0" on every mount).
   useEffect(() => {
     if (dismissStorageKey === null) return;
-    return registerDeviceSetting({ key: dismissStorageKey, kind: "view", reset: () => setDismissed(false) });
-  }, [dismissStorageKey]);
+    return registerDeviceSetting({
+      key: dismissStorageKey,
+      kind: "view",
+      reset: () => {
+        removeStored(dismissStorageKey, storage);
+        setDismissed(false);
+      },
+    });
+  }, [dismissStorageKey, storage]);
 
   const done = steps.filter((step) => step.done).length;
   if (dismissed || steps.length === 0 || (hideWhenDone && done === steps.length)) return null;
@@ -130,6 +154,8 @@ export function OnboardingChecklist({
           tone="muted"
           label={labels.dismiss}
           onClick={() => {
+            // Written here, when the reader hides it, and nowhere else (0.72, see above).
+            if (dismissStorageKey !== null) writeStored(dismissStorageKey, "1", storage);
             setDismissed(true);
             onDismiss?.();
           }}

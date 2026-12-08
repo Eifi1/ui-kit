@@ -164,6 +164,13 @@ import { DEFAULT_EQUATION_LABELS } from "../math/equation-labels";
  * lazily fetched ~40 chunks of component code with it, where every other language is one
  * (0.34, KS U8). `__tests__/english-catalogue-graph.test.ts` holds the line, and the
  * build makes `dist/i18n/locales/en.js` one file (scripts/flatten-en.mjs).
+ *
+ * About 80 kB minified (27 kB gzip): for tests, `missingKitLabels` and a translation
+ * review. Runtime code imports the namespace's own `DEFAULT_*` (`DEFAULT_API_FAILURE_LABELS`,
+ * under 1 kB): a static import of this object puts the whole English tree into the importing
+ * chunk whether its fallback ever runs or not. An API client's `?? DEFAULT_UI_KIT_LABELS`,
+ * as the 0.68 docs had it, put it into Kurvenschmiede's entry chunk (refactor audit
+ * 2026-12-08, I18N-2).
  */
 export const DEFAULT_UI_KIT_LABELS: UiKitLabels = {
   common: DEFAULT_COMMON_LABELS,

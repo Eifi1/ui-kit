@@ -107,7 +107,11 @@ export const LABEL_ABOVE_BOX =
   // `row-end-3` with it: an absolute part's grid area with an `auto` end runs to the box's
   // bottom edge, so in that taller box a chevron or a calculator sank below its field's
   // middle (the showcase's states grid). Lines 2 to 3 are the field's row and nothing more.
-  "large:grid large:grid-cols-[minmax(0,1fr)] large:content-start large:[&>.absolute:not([data-field-label])]:row-start-2 large:[&>.absolute:not([data-field-label])]:row-end-3";
+  // `:not(label)` (0.72, the size sweep's OFF-CENTRE gate, FLD-4): a field composed by hand
+  // labels a <select> with a plain <label className={FLOATING_LABEL_STATIC}>, which carries no
+  // `data-field-label`; it took the field's row, the field the next, and the chevron sat
+  // 35–41 px under its select at Large (the showcase's "composing your own").
+  "large:grid large:grid-cols-[minmax(0,1fr)] large:content-start large:[&>.absolute:not([data-field-label]):not(label)]:row-start-2 large:[&>.absolute:not([data-field-label]):not(label)]:row-end-3";
 
 /**
  * The box a field's absolute parts hang off — a select's chevron, a clear ×, a reveal
@@ -290,6 +294,19 @@ export interface FieldSuggestionProps {
 }
 
 /**
+ * A suggestion line's text button: the caption's own type, underlined as the kit's
+ * secondary TextLink is; the focus outline follows a wrapped line. FieldSuggestion's
+ * Clear and QuantityField's take-the-suggestion button (refactor audit 2026-12-08, FLD-5:
+ * QuantityField had copied it).
+ */
+// A plain string, not a `cn(…)` call: a call at module level is kept in every bundle that
+// imports this module (Button's among them), used or not; a string is dropped where unused.
+export const SUGGESTION_BUTTON_CLASS =
+  "rounded-sm font-medium text-secondary underline underline-offset-2 transition-colors hover:text-primary " +
+  "focus-visible:outline-focus focus-visible:outline-offset-2 focus-visible:outline-brand " +
+  "disabled:cursor-default disabled:no-underline disabled:opacity-50";
+
+/**
  * A field's "suggested from" caption (0.55, keksdose dev #638): the line under a field
  * the app filled in for the user, saying where the value came from — "From the memo",
  * "Last used" — and, with `onClear`, a button that takes it back out.
@@ -337,12 +354,7 @@ export function FieldSuggestion({ from, onClear, field, labels: labelsProp }: Fi
               onClear();
             }}
             aria-label={labels.clearName(field)}
-            // A text button in the caption's own type, underlined as the kit's secondary
-            // TextLink is; the focus outline follows a wrapped line.
-            className={cn(
-              "rounded-sm font-medium text-secondary underline underline-offset-2 transition-colors hover:text-primary",
-              "focus-visible:outline-focus focus-visible:outline-offset-2 focus-visible:outline-brand",
-            )}
+            className={SUGGESTION_BUTTON_CLASS}
           >
             {labels.clear}
           </button>
@@ -461,9 +473,14 @@ export function isTextHint(hint: ReactNode): hint is string | number {
   return (typeof hint === "string" && hint !== "") || typeof hint === "number";
 }
 
+/** The caption's type, without its place: {@link FIELD_CAPTION_CLASS} less the `mt-1`,
+ *  for a caption whose container spaces it — the bound form's FormDescription
+ *  (refactor audit 2026-12-08, FLD-5: it restated the string). */
+export const CAPTION_TYPE = "text-caption leading-tight text-muted";
+
 /** The caption under a field — Select's and NumberInput's type, so every field's
  *  standing advice reads alike. */
-export const FIELD_CAPTION_CLASS = "mt-1 text-caption leading-tight text-muted";
+export const FIELD_CAPTION_CLASS = `mt-1 ${CAPTION_TYPE}`;
 
 export interface FieldHintParts {
   /** The caller's `aria-describedby` with the caption's id appended — standing
@@ -511,9 +528,14 @@ export function useFieldHint(
   };
 }
 
+/** The error's type, without its place: {@link FIELD_ERROR_CLASS} less the `mt-1`, for
+ *  the bound form's FormMessage and RangeBody's messages (refactor audit 2026-12-08,
+ *  FLD-5: both restated the string). */
+export const ERROR_TYPE = "text-caption leading-tight text-danger";
+
 /** The error line under a field — one type for every field's message (DUP-8, refactor
  *  audit 2026-10: ChipInput and FileDropzone printed theirs in `text-xs`). */
-export const FIELD_ERROR_CLASS = "mt-1 text-caption leading-tight text-danger";
+export const FIELD_ERROR_CLASS = `mt-1 ${ERROR_TYPE}`;
 
 /**
  * The message under a field that is wrong, and the wiring that attaches it.
@@ -587,6 +609,12 @@ export function FieldCaption({ parts, className }: { parts: FieldHintParts; clas
  */
 export const LABEL_IN_ROW = "static min-w-0 large:mb-0";
 
+/** The "?" beside a label in its row: it takes the pointer the row passes through, keeps
+ *  its width while the label gives way, and centres on the label's line. One class for
+ *  the four rows that wrote it (refactor audit 2026-12-08, FLD-5): FloatingField's,
+ *  StaticLabelRow's (FieldLabelLine's too) and LabelStrip's. */
+export const LABEL_HINT_SLOT = "pointer-events-auto flex shrink-0 items-center";
+
 /**
  * A static label and its "?" on one line, in the top strip of a field that lays out its
  * own label — the combobox family, which cannot use {@link FloatingField} because the
@@ -606,7 +634,7 @@ export function StaticLabelRow({ hint, children }: { hint: ReactNode; children: 
       )}
     >
       {children}
-      <span className="pointer-events-auto flex shrink-0 items-center">{hint}</span>
+      <span className={LABEL_HINT_SLOT}>{hint}</span>
     </div>
   );
 }
@@ -628,7 +656,10 @@ export function EndHintRow({
 }) {
   if (hint === undefined) return <>{children}</>;
   return (
-    <div className={cn("flex items-center gap-1.5", className)}>
+    // `h-fit`: unboxed, the row is the item a flex or grid row lays out, and it keeps its
+    // own height as FIELD_BOX does (refactor audit 2026-12-08, FLD-5; Select's own copy of
+    // this row had it).
+    <div className={cn("flex h-fit items-center gap-1.5", className)}>
       <div className="min-w-0 flex-1">{children}</div>
       <span className="flex shrink-0 items-center">{hint}</span>
     </div>
@@ -770,10 +801,12 @@ export function LockedReason({
  * DateRangePicker, NumberInput, MultiSelect, CountrySelect and CurrencySelect, and
  * AmountInput's `LockedOrNot` — so a change to the frame's box had to be made in each.
  *
- * The frame is `block`, so a full-width field stays full width in it, then `className`. A
- * field whose root it is while locked moves the caller's layout classes (a width, a grid
- * cell) here, so a lock does not reflow the form; a display class there replaces `block`
- * (CountrySelect's `flex w-full items-stretch`, so its trigger keeps the full width).
+ * The frame is `block h-fit`, so a full-width field stays full width in it and a row does
+ * not stretch it (FIELD_BOX's rule, as it is the item the row lays out), then `className`.
+ * A field whose root it is moves the caller's layout classes (a width, a grid cell) here
+ * whenever it is framed, locked or not, so a lock does not reflow the form; a display class
+ * there replaces `block` (CountrySelect's `flex w-full items-stretch`, so its trigger keeps
+ * the full width).
  */
 export function LockFrame({
   lock,
@@ -795,11 +828,11 @@ export function LockFrame({
   // another place in the tree, and React remounted it: a field that held the focus lost
   // it to <body>, with its caret — keksdose's add-item field when another member's Done
   // arrives by sync, kastlan's offline lock on every connection drop. So a field a lock can
-  // reach (`framed`: it takes `commit`, or was locked once) keeps one frame: the Tooltip's wrapper (`keepFrame`, an empty label while there is no
-  // bubble to show), `contents` while unlocked so the layout does not see it, and
-  // LockedReason's box while locked — the same classes, the line or the hidden copy after
-  // the field. The cost: every such field asks the text size and the pointer for the form
-  // it would take, where only a locked one did.
+  // reach (`framed`: it takes `commit`, or was locked once) keeps one frame: the Tooltip's
+  // wrapper (`keepFrame`, an empty label while there is no bubble to show), the same box in
+  // both states, the line or the hidden copy after the field while locked. The cost: every
+  // such field asks the text size and the pointer for the form it would take, where only a
+  // locked one did.
   const locked = lock.locked;
   const framed = locked || lock.framed;
   // A field with no `commit` is bare until its first lock (its own `disabledReason`), and
@@ -833,6 +866,10 @@ export function LockFrame({
  * it to its new self rather than to <body> — the showcase's "Lock saving" switch under a
  * focused Save, in real Chromium (0.66 browser probe, 2026-11-23). The focus is noted in
  * the render that flips, while the old control is still in the document.
+ *
+ * Also Checkbox, Switch and ListItem's row (refactor audit 2026-12-08, FLD-1), and a root
+ * that holds several controls: a bare ToggleGroup moves into the stack that carries its
+ * reason line, and the focus on one of its segments goes to the segment at the same place.
  */
 export function useLockFocusHandover<T extends HTMLElement>(locked: boolean, ref?: Ref<T>): RefCallback<T> {
   const [was, setWas] = useState(locked);
@@ -855,9 +892,59 @@ export function useLockFocusHandover<T extends HTMLElement>(locked: boolean, ref
     [ref],
   );
   useLayoutEffect(() => {
-    if (moved && moved.node === previous.current) handOver(moved, current.current);
+    const old = previous.current;
+    if (!moved || !old) return;
+    if (moved.node === old) handOver(moved, current.current);
+    else if (moved.ancestors.includes(old)) handOver(moved, samePlace(moved.node, current.current));
   }, [moved]);
   return own;
+}
+
+/** Every control in a root, tab stop or not: a radio group's segments are `tabIndex={-1}`
+ *  off the checked one, so the place is counted by element. */
+const CONTROL_SELECTOR = "a[href],button,input,select,textarea,[tabindex]";
+
+/**
+ * In `next`, the control at the place `node` had among what left the document with it —
+ * the same segment of a group drawn anew. Counted in the removed subtree, not in the old
+ * root: React reuses an element of the same type at the same place (a bare ToggleGroup's
+ * `<div>` becomes the stack's `<div>` round the new group), and removes only the top of
+ * what goes, so that subtree is intact and the old root may hold the new controls by now.
+ */
+function samePlace(node: HTMLElement, next: HTMLElement | null): HTMLElement | null {
+  let gone: Element = node;
+  while (gone.parentElement) gone = gone.parentElement;
+  const at = Array.from(gone.querySelectorAll(CONTROL_SELECTOR)).indexOf(node);
+  return at < 0 ? null : (next?.querySelectorAll<HTMLElement>(CONTROL_SELECTOR)[at] ?? null);
+}
+
+/**
+ * The ref for an UNCONTROLLED box the kit may draw anew — Checkbox and Switch, which a lock
+ * moves in or out of its reason's frame (see {@link useLockFocusHandover}): the new box takes
+ * the old one's tick. Drawn with its `defaultChecked`, it undid what the user had set, so a
+ * lock arriving by sync unticked a box nobody touched (refactor audit 2026-12-08, FLD-1).
+ *
+ * Handed over as the PROPERTY, as the user's click set it, not as `defaultChecked`: a form's
+ * reset still goes back to the caller's default. React's own record of the value follows the
+ * property, so the box reports its next change. A controlled box is drawn with its `checked`
+ * and takes nothing. The ref is called with the new box after the old one has left the
+ * document, in the same commit, so no frame shows the default.
+ */
+export function useKeepChecked(uncontrolled: boolean, ref?: Ref<HTMLInputElement>): RefCallback<HTMLInputElement> {
+  // The box last drawn, kept when it leaves: the next one is its successor. A ref callback
+  // that only changed (a new `ref`) is handed the same box again and copies nothing.
+  const last = useRef<HTMLInputElement | null>(null);
+  return useCallback(
+    (node: HTMLInputElement | null) => {
+      if (node) {
+        const old = last.current;
+        if (uncontrolled && old && old !== node && !old.isConnected) node.checked = old.checked;
+        last.current = node;
+      }
+      assignRef(ref, node);
+    },
+    [uncontrolled, ref],
+  );
 }
 
 /** The focused control at a field's first lock: the node, its id, its caret, and the
@@ -932,7 +1019,11 @@ function FramedLock({
       label={locked && !line ? lock.reason : null}
       data-lock-frame={locked ? "" : undefined}
       data-slot={locked && line ? "disabled-reason" : undefined}
-      className={locked ? cn("block", line && "max-w-full", className) : "contents"}
+      // One box in both states (refactor audit 2026-12-08, FLD-2). `contents` while unlocked
+      // took no margin and no border, so a parent's `space-y`/`divide-y` skipped the field,
+      // and the caller's classes sat on the field while unlocked and here while locked: the
+      // form jumped at every flip — the trade-off FieldGroup's doc had rejected.
+      className={cn("block h-fit", locked && line && "max-w-full", className)}
     >
       {/* A fragment, so the Tooltip does not clone its bubble's id into the description —
           the hidden copy is it (see LockedReason). */}
@@ -985,7 +1076,13 @@ export type DisabledReasonDisplay = "auto" | "line" | "tooltip";
  */
 export const CompactControlsContext = createContext(false);
 
-export function CompactControls({ children, compact = true }: { children: ReactNode; compact?: boolean }) {
+export interface CompactControlsProps {
+  children: ReactNode;
+  /** `false` lifts the region again inside a compact one. Default `true`. */
+  compact?: boolean;
+}
+
+export function CompactControls({ children, compact = true }: CompactControlsProps) {
   return <CompactControlsContext.Provider value={compact}>{children}</CompactControlsContext.Provider>;
 }
 
@@ -1012,13 +1109,8 @@ export const DISABLED_REASON_LINE_CLASS = "mt-1 block max-w-[20rem] text-caption
  * width, and a column parent still stretches the wrapper (FormActions' phone stack).
  * The line carries `id`, which the control's `aria-describedby` names.
  */
-export function DisabledReasonLine({
-  id,
-  reason,
-  className,
-  lineClassName,
-  children,
-}: {
+export interface DisabledReasonLineProps {
+  /** The line's id, which the control's `aria-describedby` names. */
   id: string;
   reason: ReactNode;
   className?: string;
@@ -1026,7 +1118,9 @@ export function DisabledReasonLine({
    *  where the row's do. */
   lineClassName?: string;
   children: ReactNode;
-}) {
+}
+
+export function DisabledReasonLine({ id, reason, className, lineClassName, children }: DisabledReasonLineProps) {
   return (
     <span
       data-slot="disabled-reason"
@@ -1108,45 +1202,20 @@ export function useFieldMessages({
 }
 
 /**
- * The field and what is under it, as one box — `FieldGroup` in field-base.tsx, for the same
- * reasons written there. Nothing of its own while there is nothing under the field and
- * the caller passed no `error` key (the DOM is exactly what it was before these props);
- * once `error` is passed the box is kept even with no message, so the trigger is never
- * reparented — and remounted, losing focus — as the message comes and goes.
- */
-export function FieldBox({ below, reserve, children }: { below: ReactNode; reserve: boolean; children: ReactNode }) {
-  if (below === null && !reserve) return <>{children}</>;
-  return (
-    <div>
-      {children}
-      {below}
-    </div>
-  );
-}
-
-/**
  * The static label in a trigger field's top strip — a {@link FieldLabel}, or, with a
  * `FieldHint`, the label and its "?" laid out on ONE flex row (dev#468: two absolute
  * offsets guessing at the same baseline put the "?" three pixels above its word).
- * `FloatingField`'s static-label row, except that it stops at `end-9`: the date and
- * month triggers keep that column (`pe-9`) for the calendar glyph or the clear ×, and a
- * long label truncates before it rather than putting the "?" on top of it.
+ * {@link StaticLabelRow}, which stops at `end-9`: the date and month triggers keep that
+ * column (`pe-9`) for the calendar glyph or the clear ×, and a long label truncates before
+ * it rather than putting the "?" on top of it. It wrote the row's class string out again
+ * until refactor audit 2026-12-08, FLD-5.
  */
 export function FieldLabelLine({ label, hint }: { label: ReactNode; hint?: ReactNode }) {
   if (!hasContent(hint)) return <FieldLabel>{label}</FieldLabel>;
   return (
-    // `z-10` as FieldLabel has it: the trigger after it is `relative` and would paint
-    // over the row (and take the "?"'s hover) otherwise. Above the field at Large.
-    <div
-      data-field-label=""
-      className={cn(
-        "pointer-events-none absolute start-3 end-9 top-1 z-10 flex items-center gap-1",
-        LABEL_ABOVE_AT_LARGE,
-      )}
-    >
+    <StaticLabelRow hint={hint}>
       <FieldLabel className={cn(LABEL_IN_ROW, "max-w-full")}>{label}</FieldLabel>
-      <span className="pointer-events-auto flex shrink-0 items-center">{hint}</span>
-    </div>
+    </StaticLabelRow>
   );
 }
 
@@ -1224,7 +1293,7 @@ export function LabelStrip({
         <FieldLabel id={labelId} className={cn(LABEL_IN_ROW, "max-w-full", disabled && "opacity-50")}>
           {label}
         </FieldLabel>
-        {hasContent(hint) && <span className="pointer-events-auto flex shrink-0 items-center">{hint}</span>}
+        {hasContent(hint) && <span className={LABEL_HINT_SLOT}>{hint}</span>}
       </div>
       {children}
     </div>

@@ -680,7 +680,7 @@ columns, strings and permissions (see the note at the top of `src/feedback/feedb
 
 <!-- BEGIN GENERATED: exports — node scripts/gen-export-inventory.mjs -->
 
-**2444 names from 419 modules** in the main barrel — 1102 values and 1342 types — and 465 more in 20 standalone entries. _Italic_ is a type-only export.
+**2474 names from 419 modules** in the main barrel — 1102 values and 1372 types — and 465 more in 20 standalone entries. _Italic_ is a type-only export.
 
 Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 `node scripts/gen-export-inventory.mjs`; the counts are pinned by
@@ -688,13 +688,13 @@ Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 
 | Entry point | Names |
 |---|---|
-| `@eifi1/ui-kit` | 2444 |
-| `@eifi1/ui-kit/chart` | 109 |
-| `@eifi1/ui-kit/shell` | 127 |
+| `@eifi1/ui-kit` | 2474 |
+| `@eifi1/ui-kit/chart` | 115 |
+| `@eifi1/ui-kit/shell` | 131 |
 | `@eifi1/ui-kit/data-table` | 57 |
-| `@eifi1/ui-kit/wizard` | 25 |
-| `@eifi1/ui-kit/tour` | 49 |
-| `@eifi1/ui-kit/feedback` | 222 |
+| `@eifi1/ui-kit/wizard` | 27 |
+| `@eifi1/ui-kit/tour` | 50 |
+| `@eifi1/ui-kit/feedback` | 229 |
 | `@eifi1/ui-kit/search` | 20 |
 | `@eifi1/ui-kit/dates` | 32 |
 | `@eifi1/ui-kit/table-text` | 14 |
@@ -774,7 +774,7 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `components/spinner` | `Spinner`, _`SpinnerProps`_ |
 | `components/empty-state` | `EmptyState`, _`EmptyStateProps`_ |
 | `components/tabs` | `DEFAULT_TABS_LABELS`, `Tabs`, _`TabItem`_, _`TabsLabels`_, _`TabsProps`_ |
-| `components/field-parts` | `CompactControls`, `DEFAULT_FIELD_SUGGESTION_LABELS`, `DISABLED_REASON_LINE_CLASS`, `DisabledReasonLine`, `FieldHint`, `FieldLabel`, `FieldSuggestion`, `FLOATING_LABEL_STATIC`, `LABEL_ABOVE_BOX`, `useDisabledReasonLine`, _`DisabledReasonDisplay`_, _`FieldHintProps`_, _`FieldLabelProps`_, _`FieldSuggestionLabels`_, _`FieldSuggestionProps`_ |
+| `components/field-parts` | `CompactControls`, `DEFAULT_FIELD_SUGGESTION_LABELS`, `DISABLED_REASON_LINE_CLASS`, `DisabledReasonLine`, `FieldHint`, `FieldLabel`, `FieldSuggestion`, `FLOATING_LABEL_STATIC`, `LABEL_ABOVE_BOX`, `useDisabledReasonLine`, _`CompactControlsProps`_, _`DisabledReasonDisplay`_, _`DisabledReasonLineProps`_, _`FieldHintProps`_, _`FieldLabelProps`_, _`FieldSuggestionLabels`_, _`FieldSuggestionProps`_ |
 | `components/focus-ring` | `FOCUS_RING`, `FOCUS_RING_WIDTH` |
 | `components/field` | `Field`, _`FieldControlProps`_, _`FieldLabelVisibility`_, _`FieldProps`_, _`FieldRenderMeta`_ |
 | `components/beside-field` | `BesideField`, `FIELD_FRAME_HEIGHT`, _`BesideFieldProps`_ |
@@ -783,8 +783,8 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `components/popover` | `DEFAULT_POPOVER_LABELS`, `Popover`, _`PopoverLabels`_, _`PopoverProps`_ |
 | `components/help-popover` | `HelpPopover`, _`HelpPopoverProps`_ |
 | `components/swipeable-row` | `SwipeableRow`, _`SwipeableRowProps`_, _`SwipeAction`_, _`SwipePaint`_, _`SwipeTone`_ |
-| `components/calculator` | `CalculatorButton`, _`CalculatorButtonLabels`_ |
-| `components/numpad-sheet` | `NumberPadSheet`, _`NumberPadSheetLabels`_ |
+| `components/calculator` | `CalculatorButton`, _`CalculatorButtonLabels`_, _`CalculatorButtonProps`_ |
+| `components/numpad-sheet` | `NumberPadSheet`, _`NumberPadSheetLabels`_, _`NumberPadSheetProps`_ |
 | `components/number-input` | `NumberInput`, `stepNumber`, _`NumberInputProps`_ |
 | `components/currency-select` | `CURRENCIES`, `CurrencyFlag`, `currencyName`, `CurrencySelect`, `getCurrency`, _`CurrencyFlagProps`_, _`CurrencyOption`_, _`CurrencySelectProps`_ |
 | `components/amount-input` | `AMOUNT_TONE_CLASS`, `AmountInput`, _`AmountInputProps`_ |
@@ -827,14 +827,14 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `components/camera-button` | `CameraButton`, _`CameraButtonProps`_ |
 | `components/camera-capture` | `CameraCapture`, _`CameraCaptureProps`_, _`CameraFacing`_ |
 | `components/attach-button` | `AttachButton`, `attachDropzoneProps`, _`AttachButtonActions`_, _`AttachButtonProps`_, _`AttachOptions`_, _`AttachSource`_, _`AttachTile`_ |
-| `components/chart` | `ChartContainer`, `ChartLegend`, `ChartLegendContent`, `ChartTooltip`, `ChartTooltipContent`, `useChart`, _`ChartConfig`_, _`ChartSeriesConfig`_ |
+| `components/chart` | `ChartContainer`, `ChartLegend`, `ChartLegendContent`, `ChartTooltip`, `ChartTooltipContent`, `useChart`, _`ChartConfig`_, _`ChartContainerProps`_, _`ChartLegendContentProps`_, _`ChartSeriesConfig`_, _`ChartTooltipContentProps`_ |
 | `components/treemap` | `fitLabel`, `Treemap`, `TreemapCell`, _`TreemapCellProps`_, _`TreemapEdges`_, _`TreemapNode`_, _`TreemapProps`_ |
 | `components/treemap-labels` | `DEFAULT_TREEMAP_LABELS`, _`TreemapLabels`_ |
 | `components/series-chart` | `SeriesChart`, `seriesLegendEntries`, `StaticSeriesChart`, _`SeriesChartAxis`_, _`SeriesChartHit`_, _`SeriesChartMarker`_, _`SeriesChartPoint`_, _`SeriesChartProps`_, _`SeriesChartReference`_, _`SeriesChartRow`_, _`SeriesChartSeries`_, _`SeriesChartSpan`_, _`SeriesChartTickValues`_, _`SeriesChartTone`_, _`SeriesChartTooltip`_, _`SeriesChartTooltipPlacement`_, _`SeriesChartType`_, _`SeriesChartX`_, _`SeriesChartXTick`_, _`SeriesChartXValue`_, _`SeriesLegendAxes`_ |
 | `components/legended-series-chart` | `LegendedSeriesChart`, _`LegendedSeriesChartLegend`_, _`LegendedSeriesChartProps`_ |
 | `components/chart-height` | _`ChartHeight`_ |
-| `components/chart-zoom-core` | `SharedXZoom`, _`ZoomAxes`_, _`ZoomAxesSetting`_, _`ZoomBinding`_, _`ZoomDrag`_, _`ZoomFitSeries`_, _`ZoomFitSource`_, _`ZoomRow`_, _`ZoomSelection`_, _`ZoomState`_, _`ZoomTarget`_ |
-| `components/toggle-legend` | `LegendColumn`, `LegendGroup`, `StaticLegend`, `STEP_DASH`, `strokeDash`, `toggleHidden`, `ToggleLegend`, _`LegendEntry`_, _`StaticLegendProps`_, _`ToggleLegendProps`_ |
+| `components/chart-zoom-core` | `SharedXZoom`, _`SharedXZoomProps`_, _`ZoomAxes`_, _`ZoomAxesSetting`_, _`ZoomBinding`_, _`ZoomDrag`_, _`ZoomFitSeries`_, _`ZoomFitSource`_, _`ZoomRow`_, _`ZoomSelection`_, _`ZoomState`_, _`ZoomTarget`_ |
+| `components/toggle-legend` | `LegendColumn`, `LegendGroup`, `StaticLegend`, `STEP_DASH`, `strokeDash`, `toggleHidden`, `ToggleLegend`, _`LegendColumnProps`_, _`LegendEntry`_, _`LegendGroupProps`_, _`StaticLegendProps`_, _`ToggleLegendProps`_ |
 | `components/facing-pair` | `FACING_SIDES`, `facingAxes`, `facingBand`, `facingHeadingPad`, _`FacingSide`_ |
 | `components/series-chart-labels` | `DEFAULT_SERIES_CHART_LABELS`, _`SeriesChartLabels`_ |
 | `components/pie-chart` | `PieChart`, _`PieChartProps`_, _`PieChartSlice`_ |
@@ -847,7 +847,7 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `components/nav-pills` | `NavPills`, _`NavPillItem`_, _`NavPillLinkProps`_, _`NavPillsCurrent`_, _`NavPillsProps`_ |
 | `components/chip` | `Chip`, _`ChipHue`_, _`ChipLinkProps`_, _`ChipProps`_, _`ChipShape`_, _`ChipSize`_, _`ChipTone`_, _`ChipVariant`_ |
 | `components/chip-input` | `ChipInput`, `DEFAULT_CHIP_INPUT_LABELS`, _`ChipInputLabels`_, _`ChipInputProps`_ |
-| `components/wizard-stepper` | `WizardStepper` |
+| `components/wizard-stepper` | `WizardStepper`, _`WizardStepperProps`_ |
 | `components/hover-menu` | `HoverMenu`, _`HoverMenuProps`_ |
 | `components/modal` | `Modal`, `ModalCloseContext`, `useBackdropClose`, _`ModalProps`_ |
 | `components/full-bleed-dialog` | `DIALOG_GUTTER`, `FullBleedDialog`, _`FullBleedDialogProps`_ |
@@ -914,8 +914,8 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `components/data-table-labels` | `DEFAULT_DATA_TABLE_LABELS`, _`DataTableLabels`_ |
 | `components/data-table-sort` | `compareSortValues`, `decodeSorts`, `encodeSorts`, `nextSorts`, `normalizeSorts`, _`SortCycle`_, _`SortDir`_, _`SortState`_, _`SortStepOptions`_ |
 | `components/data-table-filters` | `dateFilter`, `decodeFilterValue`, `decodeFilterValueOfType`, `defaultFilterState`, `encodeFilterValue`, `filterHref`, `isFilterActive`, `numberBound`, `numberFilter`, `resolveFilter`, `rowMatches`, `selectFilter`, `textFilter`, _`ColumnFilter`_, _`DataTableKeyFilter`_, _`FilterValue`_ |
-| `components/data-table-pagination` | `PAGE_SIZE_OPTIONS`, `Pagination` |
-| `components/data-table-filter-popover` | `FilterPopover` |
+| `components/data-table-pagination` | `PAGE_SIZE_OPTIONS`, `Pagination`, _`PaginationProps`_ |
+| `components/data-table-filter-popover` | `FilterPopover`, _`FilterPopoverProps`_ |
 | `components/data-table` | `DataTable`, `DEFAULT_DATA_TABLE_SORT_LABELS`, _`DataTableCellProps`_, _`DataTableChrome`_, _`DataTableColumn`_, _`DataTableDensity`_, _`DataTableDesktopSwipeActions`_, _`DataTableHeadProps`_, _`DataTableProps`_, _`DataTableRowAction`_, _`DataTableSortLabels`_, _`FilterState`_, _`MobileSwipeActions`_, _`ServerPagination`_ |
 | `components/data-table-groups` | _`DataTableGroupBy`_, _`DataTableLoadMore`_ |
 | `components/data-table-virtual` | _`DataTableVirtualize`_ |
@@ -1000,14 +1000,14 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 
 | Module | Exports |
 |---|---|
-| `shell/topbar-controls` | `LanguageMenu`, `ThemeToggle`, `TOPBAR_MENU_ITEM_CLASS`, `TOPBAR_TRIGGER_CLASS`, _`LanguageMenuTrigger`_, _`LanguageOption`_ |
+| `shell/topbar-controls` | `LanguageMenu`, `ThemeToggle`, `TOPBAR_MENU_ITEM_CLASS`, `TOPBAR_TRIGGER_CLASS`, _`LanguageMenuProps`_, _`LanguageMenuTrigger`_, _`LanguageOption`_, _`ThemeToggleProps`_ |
 | `shell/top-bar` | `TopBar`, _`TopBarProps`_ |
 | `shell/app-shell` | `AppShell`, `DEFAULT_APP_SHELL_MORE_LABELS`, `DEFAULT_MOBILE_MAX_ITEMS`, _`AppShellMoreLabels`_, _`AppShellNavItem`_, _`AppShellProps`_, _`AppShellSidebarFooterItem`_, _`AppShellSubItem`_ |
 | `shell/side-nav` | `SideNav`, _`SideNavFrom`_, _`SideNavProps`_ |
 | `shell/nav-drawer` | `NavDrawer`, `NavDrawerButton`, _`NavDrawerButtonProps`_, _`NavDrawerProps`_ |
 | `shell/nav-match` | `navTargetMatches`, _`NavLocation`_, _`NavTarget`_ |
-| `shell/option-switcher-menu` | `OptionSwitcherMenu`, _`OptionSwitcherOption`_ |
-| `shell/topbar-action-menu` | `TopBarActionMenu`, _`TopBarMenuEntry`_, _`TopBarMenuHeader`_ |
+| `shell/option-switcher-menu` | `OptionSwitcherMenu`, _`OptionSwitcherMenuProps`_, _`OptionSwitcherOption`_ |
+| `shell/topbar-action-menu` | `TopBarActionMenu`, _`TopBarActionMenuProps`_, _`TopBarMenuEntry`_, _`TopBarMenuHeader`_ |
 | `shell/top-bar-brand` | `TopBarBrand`, _`TopBarBrandProps`_ |
 | `shell/auth-layout` | `AuthLayout`, _`AuthLayoutProps`_ |
 | `shell/fill-height` | `FILL_HEIGHT_CLASS`, `FillHeight`, _`FillHeightProps`_ |
@@ -1062,7 +1062,7 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 |---|---|
 | `feedback/feedback-attachment` | `DEFAULT_FEEDBACK_ATTACHMENT_LABELS`, `FeedbackAttachmentField`, `pastedName`, _`FeedbackAttachmentError`_, _`FeedbackAttachmentErrorInfo`_, _`FeedbackAttachmentFieldLabels`_, _`FeedbackAttachmentFieldMultipleProps`_, _`FeedbackAttachmentFieldProps`_, _`FeedbackAttachmentFieldRefsProps`_, _`FeedbackAttachmentFieldSingleProps`_, _`FeedbackAttachmentRef`_, _`FeedbackAttachmentRefsError`_ |
 | `feedback/feedback-dialog` | `DEFAULT_FEEDBACK_DIALOG_LABELS`, `FeedbackDialog`, _`FeedbackAttachmentLabels`_, _`FeedbackCategoryOption`_, _`FeedbackDialogLabels`_, _`FeedbackDialogMultipleProps`_, _`FeedbackDialogProps`_, _`FeedbackDialogSingleProps`_, _`FeedbackDialogTextLabels`_, _`FeedbackMultipleSubmission`_, _`FeedbackSubmission`_, _`FeedbackSubmitHint`_ |
-| `feedback/feedback-inbox` | `FeedbackCategoryBadge`, `FeedbackDetail`, `FeedbackDetailSection`, `FeedbackNoteEditor`, `FeedbackProse`, `FeedbackStatusBadge`, `FeedbackStatusTransitions`, _`FeedbackNoteAttachment`_ |
+| `feedback/feedback-inbox` | `FeedbackCategoryBadge`, `FeedbackDetail`, `FeedbackDetailSection`, `FeedbackNoteEditor`, `FeedbackProse`, `FeedbackStatusBadge`, `FeedbackStatusTransitions`, _`FeedbackCategoryBadgeProps`_, _`FeedbackDetailProps`_, _`FeedbackDetailSectionProps`_, _`FeedbackNoteAttachment`_, _`FeedbackNoteEditorProps`_, _`FeedbackProseProps`_, _`FeedbackStatusBadgeProps`_, _`FeedbackStatusTransitionsProps`_ |
 | `feedback/feedback-thread` | `ChatComposer`, `DEFAULT_FEEDBACK_COMPOSER_LABELS`, `DEFAULT_FEEDBACK_THREAD_LABELS`, `FeedbackThread`, _`ChatComposerHandle`_, _`ChatComposerLabels`_, _`ChatComposerProps`_, _`ChatComposerSlotContext`_, _`FeedbackComposerAttachment`_, _`FeedbackThreadAttachment`_, _`FeedbackThreadEvent`_, _`FeedbackThreadItem`_, _`FeedbackThreadLabels`_, _`FeedbackThreadMessage`_, _`FeedbackThreadProps`_ |
 | `feedback/feedback-record` | `appendRework`, `attachmentName`, `DEFAULT_ATTACHMENT_ACCEPT`, `DEFAULT_MAX_ATTACHMENT_BYTES`, `DEFAULT_MAX_ATTACHMENTS`, `FEEDBACK_ATTACHMENT_ACCEPT`, `FEEDBACK_AUTHOR_EDITABLE_STATUSES`, `FEEDBACK_AWAITING_STATUSES`, `FEEDBACK_COMMENT_MAX`, `FEEDBACK_DECIDED_STATUSES`, `FEEDBACK_PICKABLE_CATEGORIES`, `FEEDBACK_QUEUE_STATUSES`, `FEEDBACK_REPLY_MAX`, `FEEDBACK_REWORKABLE_STATUSES`, `feedbackReworkCount`, `isImageAttachment`, `replaceDescription`, `reworkCount`, `splitBodyAttachments`, `splitDescription`, _`FeedbackContext`_, _`FeedbackEnvironment`_, _`FeedbackRecord`_ |
 | `feedback/feedback-labels` | `DEFAULT_FEEDBACK_CATEGORY_LABELS`, `DEFAULT_FEEDBACK_STATUS_LABELS`, `DEFAULT_FEEDBACK_TOAST_LABELS`, `useFeedbackCategoryLabels`, `useFeedbackStatusLabels`, `useFeedbackToastLabels`, _`FeedbackCategoryLabels`_, _`FeedbackStatusLabels`_, _`FeedbackToastLabels`_ |
@@ -1099,14 +1099,14 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `wizard/wizard-context` | `useOptionalWizardContext`, `useWizardContext`, `useWizardNextGate`, `useWizardStepValidate`, `WizardContextProvider`, _`WizardContextValue`_ |
 | `wizard/validation` | `requiredFieldsValidator`, _`RequiredFieldSpec`_ |
 | `wizard/wizard-step` | `WizardStep`, _`WizardStepProps`_ |
-| `wizard/wizard-summary` | `WizardSummary` |
-| `wizard/stepper-nav` | `StepperNav` |
+| `wizard/wizard-summary` | `WizardSummary`, _`WizardSummaryProps`_ |
+| `wizard/stepper-nav` | `StepperNav`, _`StepperNavProps`_ |
 
 ### tour
 
 | Module | Exports |
 |---|---|
-| `tour/tour` | `DEFAULT_TOUR_LABELS`, `TourProvider`, `useTour`, `useTourOptional`, _`TourAt`_, _`TourCompletion`_, _`TourEngine`_, _`TourLabels`_, _`TourLauncher`_, _`TourPlacement`_, _`TourStart`_, _`TourStep`_, _`TourStepContext`_ |
+| `tour/tour` | `DEFAULT_TOUR_LABELS`, `TourProvider`, `useTour`, `useTourOptional`, _`TourAt`_, _`TourCompletion`_, _`TourEngine`_, _`TourLabels`_, _`TourLauncher`_, _`TourPlacement`_, _`TourProviderProps`_, _`TourStart`_, _`TourStep`_, _`TourStepContext`_ |
 | `tour/tour-catalogue` | `DEFAULT_TOUR_CATALOGUE_LABELS`, `TourCatalogue`, `TourCatalogueCard`, _`TourCatalogueCardProps`_, _`TourCatalogueLabels`_, _`TourCatalogueProps`_ |
 | `tour/tour-info` | `doneCount`, `earnedPoints`, `isTourDone`, `isTourNew`, `isTourReset`, _`TourCompletions`_, _`TourGroup`_, _`TourInfo`_, _`TourUpdate`_ |
 | `tour/use-tour-progress` | `completeTour`, `resetTourProgress`, `signOutTourProgress`, `useTourProgress`, _`TourProgress`_, _`TourProgressAccount`_, _`TourProgressAdopt`_, _`TourProgressBody`_, _`UseTourProgressOptions`_ |
@@ -1118,7 +1118,7 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 
 | Module | Exports |
 |---|---|
-| `search/command-palette` | `CommandPalette`, `DEFAULT_COMMAND_PALETTE_LABELS`, _`CommandItem`_, _`CommandPaletteDensity`_, _`CommandPaletteLabels`_ |
+| `search/command-palette` | `CommandPalette`, `DEFAULT_COMMAND_PALETTE_LABELS`, _`CommandItem`_, _`CommandPaletteDensity`_, _`CommandPaletteLabels`_, _`CommandPaletteProps`_ |
 | `search/search-index` | `createSearchIndex`, _`SearchEntry`_, _`SearchHit`_, _`SearchIndex`_, _`SearchIndexOptions`_, _`SearchMatchField`_ |
 | `search/global-search` | `DEFAULT_GLOBAL_SEARCH_LABELS`, `GlobalSearch`, _`GlobalSearchLabels`_, _`GlobalSearchProps`_, _`GlobalSearchSource`_, _`GlobalSearchSourceGroup`_, _`GlobalSearchSuggestion`_, _`GlobalSearchTriggerProps`_ |
 | `search/use-command-key` | `useCommandKey` |
@@ -1143,7 +1143,7 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 
 | Module | Exports |
 |---|---|
-| `account/account-settings` | `PasswordSetting`, `ProfileSetting`, `TwoFactorSetting`, _`PasswordSettingStrength`_, _`ProfileNameValues`_, _`ProfileSettingDisplayNameProps`_, _`ProfileSettingNamesProps`_, _`ProfileSettingProps`_, _`TwoFactorSetupData`_ |
+| `account/account-settings` | `PasswordSetting`, `ProfileSetting`, `TwoFactorSetting`, _`PasswordSettingProps`_, _`PasswordSettingStrength`_, _`ProfileNameValues`_, _`ProfileSettingDisplayNameProps`_, _`ProfileSettingNamesProps`_, _`ProfileSettingProps`_, _`TwoFactorSettingProps`_, _`TwoFactorSetupData`_ |
 | `account/passkeys-setting` | `PasskeysSetting`, _`PasskeyDataAttributes`_, _`PasskeyId`_, _`PasskeyItem`_, _`PasskeysSettingProps`_ |
 | `account/email-change-setting` | `DEFAULT_EMAIL_CHANGE_LABELS`, `EmailChangeSetting`, _`EmailChangeAction`_, _`EmailChangeLabels`_, _`EmailChangeSettingProps`_, _`EmailChangeValues`_ |
 | `account/sessions-setting` | `DEFAULT_SESSIONS_LABELS`, `SessionsSetting`, _`SessionId`_, _`SessionItem`_, _`SessionsAction`_, _`SessionsLabels`_, _`SessionsSettingProps`_ |
@@ -1583,6 +1583,10 @@ translation built at runtime, assert in the app's own test:
 expect(missingKitLabels(de, DEFAULT_UI_KIT_LABELS)).toEqual([]);
 ```
 
+It checks every depth (since 0.72; it stopped two levels below a namespace before), so an
+optional key tsc does not ask for, such as a privacy page's `standardEntries` line, is
+named too.
+
 **Reviewing the kit's words in an app.** A missing key is a machine's question; whether
 a sentence reads right is a person's. `kitLabelStrings(labels)` turns a label tree into
 `key → text` rows for an app's translation review (keksdose's /translations): string
@@ -1730,9 +1734,11 @@ bootstrap joins the device settings: a reset forgets the pick and shows what a n
 starts in. The hooks read the instance the tree renders under (`useTranslation`), so a test's
 own `I18nextProvider` instance is the one they see. `getKitLabels()` is `useKitLabels()` for
 code outside React — an API client's failure sentence: the language on screen's catalogue,
-else the fallback's, `undefined` only before init, as the hook (`?? DEFAULT_UI_KIT_LABELS`
-where a test may call it first; `languages.kitLabels(i18n.language)` where a module cannot
-import the bootstrap). `loadBundle(code)` is one language's whole
+else the fallback's, `undefined` only before init, as the hook (`?.apiFailure ??
+DEFAULT_API_FAILURE_LABELS` where a test may call it first: the namespace's own English,
+never `DEFAULT_UI_KIT_LABELS`, whose static import puts the whole English tree, about 80 kB,
+into the caller's chunk whether the fallback runs or not; `languages.kitLabels(i18n.language)`
+where a module cannot import the bootstrap). `loadBundle(code)` is one language's whole
 catalogue for a translation review, its namespaces in the file's order when `order` gives it
 (a catalogue cut into parts at build time lost it); a code no offered language matches is
 refused.

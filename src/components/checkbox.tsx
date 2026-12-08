@@ -11,6 +11,8 @@ import {
   mergeDescribedBy,
   RequiredStarOnLegend,
   useDisabledReasonLine,
+  useKeepChecked,
+  useLockFocusHandover,
   useLockReason,
   type DisabledReasonDisplay,
 } from "./field-parts";
@@ -125,7 +127,8 @@ export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement
    * changes nothing and fires no `onChange` / `onCheckedChange`, the reason is in the
    * kit {@link Tooltip} on the box and on its `aria-describedby`, and the row fades as a
    * disabled one does. It wins over `disabled`. Changing the lock mounts the box anew (it
-   * moves in or out of the Tooltip), as a locked Button is.
+   * moves in or out of the Tooltip), as a locked Button is; a box that held the focus keeps
+   * it, and an uncontrolled one its tick (refactor audit 2026-12-08, FLD-1).
    */
   disabledReason?: ReactNode;
   /**
@@ -205,6 +208,13 @@ export function Checkbox({
     },
     [ref],
   );
+  // The lock moves the box in or out of its reason's frame, which mounts it anew: a box
+  // that held the focus hands it to its new self, as Button does (refactor audit
+  // 2026-12-08, FLD-1: keksdose's shopping-list and shop rows under DoneListLock, when
+  // another member's Done arrives by sync, dropped a keyboard user to <body>). An
+  // uncontrolled box hands on its tick too, which its `defaultChecked` put back.
+  const keepTick = useKeepChecked(rest.checked === undefined, setRef);
+  const ownRef = useLockFocusHandover(locked, keepTick);
   // After EVERY render, not only when the prop changes: a click clears the property
   // in the DOM, and a controlled caller that keeps `indeterminate` true expects the
   // dash back on the next render even though the prop never changed.
@@ -239,7 +249,7 @@ export function Checkbox({
       )}
     >
       <input
-        ref={setRef}
+        ref={ownRef}
         id={bare ? id : inputId}
         // A reason wins over `disabled`, as on Button: the point of giving one is that
         // the box stays reachable.

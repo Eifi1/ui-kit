@@ -128,6 +128,17 @@ describe("AccountTeamsSection", () => {
     expect(await screen.findByText("There is already a team called Rig crew.")).toBeInTheDocument();
   });
 
+  it("says an uncoded refusal in the server's own sentence (refactor audit 2026-12-08, ACC-1)", async () => {
+    const { user } = mount(<AccountTeamsSection />, {
+      "get /admin/teams": () => adminList([]),
+      "post /admin/teams": () => ({ status: 400, data: { detail: "A team name can be at most 80 characters." } }),
+    });
+    expect(await screen.findByText("No teams yet.")).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Team name"), "Pit crew");
+    await user.click(screen.getByRole("button", { name: "Create team" }));
+    expect(await screen.findByText("A team name can be at most 80 characters.")).toBeInTheDocument();
+  });
+
   it("renames a team against the version read", async () => {
     const { calls, user } = mount(<AccountTeamsSection />, {
       "get /admin/teams": () => adminList(),

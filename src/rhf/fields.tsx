@@ -50,7 +50,16 @@
  * {@link RhfField} is the shell they are all built on, for a control the kit does not
  * ship (an address autocomplete): it takes a `render` and wires the rest.
  */
-import { useLayoutEffect, useMemo, useRef, type FocusEvent, type ReactElement, type ReactNode } from "react";
+import {
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FocusEvent,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import {
   useController,
   type ControllerFieldState,
@@ -97,7 +106,7 @@ import {
   type InlineEntityComboboxProps,
 } from "../components/combobox";
 import type { ComboClearValue } from "../components/combobox-core";
-import { fieldHelpMark, mergeRefs, useInlineHint } from "../components/field-parts";
+import { ERROR_TYPE, fieldHelpMark, mergeRefs, useInlineHint } from "../components/field-parts";
 import { useKitLocale } from "../i18n/kit-labels";
 import { cn } from "../lib/cn";
 import { decimalMark, readTyped } from "../lib/decimal-marks";
@@ -789,16 +798,27 @@ function MoneyControl({
   // only when its value moves away from what the draft says, and a lone "-" back on the
   // stored amount when the figure settles.
   const money = useMoneyDraft(field.value, valueAs);
-  const input = useRef<HTMLInputElement | null>(null);
   // AmountInput reports no blur, and react-hook-form needs one to mark the field
-  // touched: listen on its <input>.
+  // touched: listen on its <input> — the one that is there. Held in state, not a ref read
+  // once: a first `disabledReason` mounts AmountInput's input anew (LockFrame frames a field
+  // without `commit` only at its first lock), and the listener stayed on the old node, so
+  // no blur marked the field touched again and `mode: "onBlur"` / `"onTouched"` stopped
+  // validating it (refactor audit 2026-12-08, FLD-6).
+  const [input, setInput] = useState<HTMLInputElement | null>(null);
+  const fieldRef = field.ref;
+  const setRefs = useCallback(
+    (el: HTMLInputElement | null) => {
+      setInput(el);
+      fieldRef(el);
+    },
+    [fieldRef],
+  );
   const onBlur = field.onBlur;
   useLayoutEffect(() => {
-    const el = input.current;
-    if (!el) return;
-    el.addEventListener("blur", onBlur);
-    return () => el.removeEventListener("blur", onBlur);
-  }, [onBlur]);
+    if (!input) return;
+    input.addEventListener("blur", onBlur);
+    return () => input.removeEventListener("blur", onBlur);
+  }, [input, onBlur]);
   return (
     <div>
       <AmountInput
@@ -806,10 +826,7 @@ function MoneyControl({
         id={id}
         aria-describedby={describedBy}
         aria-required={required || undefined}
-        ref={(el) => {
-          input.current = el;
-          field.ref(el);
-        }}
+        ref={setRefs}
         value={money.draft}
         disabled={field.disabled}
         invalid={invalid}
@@ -1191,7 +1208,7 @@ function RangeBody({
       {messages.map((message, i) => (
         // FormMessage's look and its rule: no `role="alert"` — read when focus reaches
         // the trigger, which names these in its description.
-        <p key={message} id={messageIds[i]} data-slot="form-message" className="text-caption leading-tight text-danger">
+        <p key={message} id={messageIds[i]} data-slot="form-message" className={ERROR_TYPE}>
           {message}
         </p>
       ))}

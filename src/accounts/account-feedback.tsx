@@ -22,9 +22,7 @@ import { useFeedbackRenderDate } from "../feedback/feedback-table";
 import { useKitLocale } from "../i18n/kit-labels";
 import { useFeedbackCommentsQuery } from "../offline/feedback-comments-query";
 import { personLabel } from "../admin/admin-parts";
-import { errorBodyWithCode } from "../auth/auth-errors";
-import { httpStatusOf } from "../lib/http-status";
-import { useDescribeAccountFailure } from "./account-failure";
+import { useKitPartFailure } from "./account-failure";
 import { accountFeedbackApi } from "./account-feedback-api";
 import type { AccountFeedbackApi } from "./account-feedback-api";
 import type { AccountMe } from "./accounts-api";
@@ -71,34 +69,19 @@ function useAccount(): AccountMe | undefined {
   return me.data ?? stored ?? undefined;
 }
 
-const isBag = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
-
-/** An uncoded 4xx's own sentence: a FastAPI `detail` that is a string (a validation 422's list
- *  is not one), wherever `authErrorCode` reads a body. English on every locale — but the
- *  server's reason, which the apps showed before, where the part's own words say only that it
- *  failed. */
-function serverSentence(error: unknown): string | undefined {
-  const status = httpStatusOf(error);
-  if (status === undefined || status < 400 || status >= 500 || !isBag(error)) return undefined;
-  if (errorBodyWithCode(error, (code) => typeof code === "string") !== undefined) return undefined;
-  const response = error.response;
-  for (const body of [isBag(response) ? response.data : undefined, error.data, error.body]) {
-    if (isBag(body) && typeof body.detail === "string" && body.detail.trim() !== "") return body.detail;
-  }
-  return undefined;
-}
-
 /** The app's `describeError`: its words for a refusal, or `undefined` for the kit's. */
 type DescribeError = (error: unknown) => ReactNode | undefined;
 
 /**
- * A refusal's words on the feedback pages, in this order (0.64, Kurvenschmiede):
+ * A refusal's words on the feedback pages (0.64, Kurvenschmiede), in the kit parts' one order
+ * (`useKitPartFailure`, refactor audit 2026-12-08, ACC-1):
  *
  *  1. the app's `describeError`;
  *  2. the coded `legacy_rework_append` (a tab older than the server) → `feedbackToast`'s
  *     `legacyReworkAppend`;
  *  3. the account words, where they know more than "That didn't work";
- *  4. an uncoded 4xx → the server's `detail` sentence;
+ *  4. an uncoded 4xx → the server's `detail` sentence — axios's own `ERR_BAD_REQUEST` beside
+ *     it is no refusal's code (it hid the sentence from every axios app before 0.72);
  *  5. the part's own fallback ("Could not send the reply.").
  *
  * `say` is for the page's own toasts; `text` for a kit part that toasts a string
@@ -106,21 +89,14 @@ type DescribeError = (error: unknown) => ReactNode | undefined;
  * when it is a string and the kit's words otherwise.
  */
 function useFailureWords(describeError?: DescribeError) {
-  const describe = useDescribeAccountFailure();
   const { legacyReworkAppend } = useFeedbackToastLabels();
-  const unknown = describe(undefined);
-  const kit = (error: unknown, fallback: string): string => {
-    if (errorBodyWithCode(error, (code) => code === "legacy_rework_append")) return legacyReworkAppend;
-    const said = describe(error);
-    if (said !== unknown) return said;
-    return serverSentence(error) ?? fallback;
-  };
+  const describe = useKitPartFailure({
+    describeError,
+    partCodes: (code) => (code === "legacy_rework_append" ? legacyReworkAppend : undefined),
+  });
   return {
-    say: (error: unknown, fallback: string): ReactNode => describeError?.(error) ?? kit(error, fallback),
-    text: (error: unknown, fallback: string): string => {
-      const own = describeError?.(error);
-      return typeof own === "string" ? own : kit(error, fallback);
-    },
+    say: (error: unknown, fallback: string): ReactNode => describe(error, { fallback }),
+    text: (error: unknown, fallback: string): string => describe.text(error, { fallback }),
   };
 }
 

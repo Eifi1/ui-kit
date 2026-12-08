@@ -226,44 +226,7 @@ function keepTabInsidePanel(e: ReactKeyboardEvent<HTMLUListElement>) {
   if (stops.some((el) => el !== from && from.compareDocumentPosition(el) & way)) e.stopPropagation();
 }
 
-/**
- * A top-bar icon button that opens a {@link HoverMenu} of actions and/or links,
- * with an optional uppercase heading and divider rules. Generic glue over the
- * shared top-bar chrome — e.g. the feedback launcher or the guided-tours menu —
- * so those call sites describe their rows as data instead of rebuilding the
- * trigger + list markup. For a checkmarked value-switcher use
- * {@link OptionSwitcherMenu} instead.
- *
- * It is also the ACCOUNT menu kastlan and keksdose each hand-build on `HoverMenu`: a
- * custom `trigger` (the avatar), a `header` (name + role / email), the rows, and a
- * free-content `footer` (the legal links).
- *
- * A long menu is grouped by topic with `{ kind: "heading" }` entries (0.23) — see
- * {@link TopBarMenuEntry}. There is no separate phone layout: the panel is the same
- * hover panel at 390px, kept inside the viewport by `HoverMenu`, and a heading wraps
- * rather than widening it. A menu that can grow taller than a phone's glass passes
- * `scrollable` (0.51), since that clamp is sideways only.
- */
-export function TopBarActionMenu({
-  icon,
-  iconBadge,
-  trigger,
-  triggerClassName,
-  href,
-  "aria-label": ariaLabel,
-  heading,
-  header,
-  entries,
-  leading,
-  children,
-  footer,
-  footerLabel,
-  align,
-  panelClassName,
-  scrollable = false,
-  columns = false,
-  triggerAttributes,
-}: {
+export interface TopBarActionMenuProps {
   /** The trigger's face for the usual icon button. Ignored when `trigger` is given. */
   icon?: ReactNode;
   /**
@@ -361,7 +324,46 @@ export function TopBarActionMenu({
   /** `data-*` attributes for the trigger itself — a tour's anchor (`data-tour`), a test
    *  hook. The parts built on this menu (`TourMenu`) pass theirs through here. */
   triggerAttributes?: { [key: `data-${string}`]: string | number | boolean | undefined };
-}) {
+}
+
+/**
+ * A top-bar icon button that opens a {@link HoverMenu} of actions and/or links,
+ * with an optional uppercase heading and divider rules. Generic glue over the
+ * shared top-bar chrome — e.g. the feedback launcher or the guided-tours menu —
+ * so those call sites describe their rows as data instead of rebuilding the
+ * trigger + list markup. For a checkmarked value-switcher use
+ * {@link OptionSwitcherMenu} instead.
+ *
+ * It is also the ACCOUNT menu kastlan and keksdose each hand-build on `HoverMenu`: a
+ * custom `trigger` (the avatar), a `header` (name + role / email), the rows, and a
+ * free-content `footer` (the legal links).
+ *
+ * A long menu is grouped by topic with `{ kind: "heading" }` entries (0.23) — see
+ * {@link TopBarMenuEntry}. There is no separate phone layout: the panel is the same
+ * hover panel at 390px, kept inside the viewport by `HoverMenu`, and a heading wraps
+ * rather than widening it. A menu that can grow taller than a phone's glass passes
+ * `scrollable` (0.51), since that clamp is sideways only.
+ */
+export function TopBarActionMenu({
+  icon,
+  iconBadge,
+  trigger,
+  triggerClassName,
+  href,
+  "aria-label": ariaLabel,
+  heading,
+  header,
+  entries,
+  leading,
+  children,
+  footer,
+  footerLabel,
+  align,
+  panelClassName,
+  scrollable = false,
+  columns = false,
+  triggerAttributes,
+}: TopBarActionMenuProps) {
   // Names the groups' headings for `aria-labelledby`. Positional rather than from the
   // entry's `key`, which is the caller's text and may hold a space — and a space in
   // `aria-labelledby` is a list separator.

@@ -1,9 +1,22 @@
-import { useLayoutEffect, useRef, useState } from "react";
-import type { ReactNode, RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type {
+  ChangeEvent,
+  ComponentProps,
+  FocusEvent,
+  InputHTMLAttributes,
+  KeyboardEvent,
+  ReactNode,
+  Ref,
+  RefCallback,
+  RefObject,
+} from "react";
 import { usePhoneLayout } from "../hooks/use-breakpoint";
+import { NUMPAD_HOST, refusesReturnFocus, watchReturns } from "../hooks/use-numpad-room";
 import { useKitLocale } from "../i18n/kit-labels";
 import { decimalMark, localizeMark, readTyped, showsTyped } from "../lib/decimal-marks";
+import { isImeEnter } from "../lib/ime";
 import {
+  assignRef,
   mergeDescribedBy,
   useFieldError,
   useFieldHint,
@@ -12,6 +25,7 @@ import {
   type FieldHintParts,
   type LockReason,
 } from "./field-parts";
+import type { NumberPadSheet } from "./numpad-sheet";
 import type { CommitScope } from "./write-lock";
 
 /**
@@ -23,9 +37,15 @@ import type { CommitScope } from "./write-lock";
  * took a `locale`, AmountInput did neither; the 0.32 FieldHint caption reached
  * AmountInput two releases late.
  *
+ * And the `<input>` that hosts it (refactor audit 2026-12-08, FLD-3): the engine shared
+ * the number logic but not the host, and both December fixes to it had to be written
+ * twice — IME's Enter (78acf548) and the focus Android hands back on return (#544,
+ * e73de18b) — while the locked Enter drifted apart. `host`, `enterKey` and `pad` are that
+ * wiring, written once.
+ *
  * Each field keeps what is its own: the settle (money's minor unit and `min`/`max`
- * against NumberInput's "what was typed"), the caller-owned sign, and its trailing
- * controls. Package-private — not re-exported from the barrel.
+ * against NumberInput's "what was typed"), the caller-owned sign, its trailing controls,
+ * and NumberInput's step keys. Package-private — not re-exported from the barrel.
  */
 
 /** The props both fields take and this engine reads. */
@@ -45,7 +65,16 @@ export interface NumericFieldProps extends FieldHelpProps {
   "aria-label"?: string;
   "aria-describedby"?: string;
   "aria-invalid"?: boolean | "true" | "false";
+  /** The `<input>`; the engine merges it with its own (the numpad's Done blurs it). */
+  ref?: Ref<HTMLInputElement>;
 }
+
+/** What the host `<input>` spreads: its ref, the keyboard it asks for, the lock, the
+ *  description, and the change, focus and blur under the lock. */
+export type NumericHostProps = InputHTMLAttributes<HTMLInputElement> & {
+  ref: RefCallback<HTMLInputElement>;
+  [NUMPAD_HOST]?: string;
+};
 
 export interface NumericFieldOptions {
   /** The field's own settle, dot-decimal in and out — AmountInput's minor unit and
@@ -92,6 +121,21 @@ export interface NumericField {
    *  grouping off, dot-decimal. */
   read: (raw: string) => string;
   settle: (text: string) => string;
+  /** The host `<input>`'s wiring, given what a keystroke and a commit do in this field. */
+  host: (on: { typed: (raw: string) => void; commit: () => void }) => NumericHostProps;
+  /** Enter in the host, one rule for both fields: a locked field swallows every Enter,
+   *  an IME's too — it submits no form and commits nothing; else the Enter that confirms
+   *  an IME candidate is the IME's, and any other commits. True when the key was Enter. */
+  enterKey: (e: KeyboardEvent<HTMLInputElement>, commit: () => void) => boolean;
+  /** The phone's NumberPadSheet: keys are typing, "=" a result, Done blurs the host
+   *  (which commits). */
+  pad: (on: {
+    value: string;
+    typed: (raw: string) => void;
+    result: (value: string) => void;
+    label?: ReactNode;
+    labels?: ComponentProps<typeof NumberPadSheet>["labels"];
+  }) => ComponentProps<typeof NumberPadSheet>;
 }
 
 export function useNumericField(props: NumericFieldProps, { settle, display }: NumericFieldOptions): NumericField {
@@ -118,10 +162,25 @@ export function useNumericField(props: NumericFieldProps, { settle, display }: N
   const [focused, setFocused] = useState(false);
   const mark = decimalMark(useKitLocale(props.locale));
   const [draft, setDraft] = useState<string | null>(null);
+  // The app's comings and goings, for the focus Android hands back on return (#544).
+  useEffect(() => {
+    if (isMobile) watchReturns();
+  }, [isMobile]);
+  // The numpad's Done blurs the host; the caller's `ref` gets the same element.
+  const inputRef = useRef<HTMLInputElement>(null);
+  const callerRef = props.ref;
+  const setInput = useCallback(
+    (node: HTMLInputElement | null) => {
+      inputRef.current = node;
+      assignRef(callerRef, node);
+    },
+    [callerRef],
+  );
+  const off = Boolean(props.disabled) && !locked;
   return {
     lock,
     locked,
-    off: Boolean(props.disabled) && !locked,
+    off,
     hint,
     isInvalid: field.isInvalid,
     describedBy: field.describedBy,
@@ -142,6 +201,54 @@ export function useNumericField(props: NumericFieldProps, { settle, display }: N
       return readTyped(raw, mark);
     },
     settle,
+    host: ({ typed, commit }) => ({
+      ref: setInput,
+      // A phone suppresses the OS keyboard so the numpad sheet owns entry (#334); the
+      // field keeps its focus and caret. A desktop keeps the native decimal keypad.
+      inputMode: isMobile ? "none" : "decimal",
+      ...(isMobile ? { [NUMPAD_HOST]: "" } : {}),
+      autoComplete: "off",
+      disabled: off,
+      // Locked: focusable, `readOnly`, `aria-disabled` — see `disabledReason`.
+      readOnly: locked || undefined,
+      "aria-disabled": locked || undefined,
+      "aria-invalid": field.isInvalid || undefined,
+      "aria-describedby": field.describedBy,
+      onChange: (e: ChangeEvent<HTMLInputElement>) => {
+        if (!locked) typed(e.target.value);
+      },
+      onFocus: (e: FocusEvent<HTMLInputElement>) => {
+        // A focus Android hands back when the app returns opens no pad (#544).
+        if (isMobile && refusesReturnFocus()) {
+          e.currentTarget.blur();
+          return;
+        }
+        setFocused(true);
+      },
+      onBlur: () => {
+        // Nothing commits under the lock — not even a draft typed before it arrived,
+        // which stays in the field for when it lifts.
+        if (!locked) commit();
+        setFocused(false);
+      },
+    }),
+    // The lock first: AmountInput checked the IME first, so a locked AmountInput let an
+    // IME's Enter through unprevented while NumberInput swallowed it (FLD-3's drift).
+    enterKey: (e, commit) => {
+      if (e.key !== "Enter") return false;
+      if (locked) e.preventDefault();
+      else if (!isImeEnter(e)) commit();
+      return true;
+    },
+    pad: ({ value, typed, result, label, labels }) => ({
+      value,
+      onChange: typed,
+      onResult: result,
+      onDone: () => inputRef.current?.blur(),
+      label,
+      labels,
+      decimalMark: mark,
+    }),
   };
 }
 

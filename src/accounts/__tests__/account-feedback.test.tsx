@@ -6,7 +6,7 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Toaster } from "../../components/toast";
-import { fakeFetch, fakeHttp } from "../../test/fake-axios";
+import { fakeFetch, fakeHttp, httpError } from "../../test/fake-axios";
 import { drainTasks } from "../../test/tasks";
 import { DESKTOP_WIDTH, stubViewportWidth } from "../../test/viewport";
 import type { Answer, Cfg } from "../../test/fake-axios";
@@ -329,6 +329,26 @@ describe("a refusal's words (Kurvenschmiede, 0.64.0-dev.6)", () => {
     expect(await screen.findByText("This report is closed to replies.")).toBeInTheDocument();
   });
 
+  it("says it from an axios client too, whose own ERR_BAD_REQUEST is no refusal's code (refactor audit 2026-12-08, ACC-1)", async () => {
+    const { calls } = mount(<AccountFeedbackPage mine={false} />, {
+      entry: "/feedback?row=2",
+      routes: {
+        "get /feedback": () => ({ status: 200, data: [report(2, "Die Pendelwelle")] }),
+        // As axios 1.x rejects a 4xx: its own code on the error, beside the answer.
+        "post /feedback/2/replies": (config) => {
+          throw Object.assign(httpError(400, config, { detail: "This report is closed to replies." }), {
+            code: "ERR_BAD_REQUEST",
+          });
+        },
+      },
+    });
+    const field = await screen.findByRole("textbox", { name: "Write a reply" });
+    fireEvent.change(field, { target: { value: "Geplant." } });
+    fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+    await waitFor(() => expect(calls.map((c) => c.route)).toContain("post /feedback/2/replies"));
+    expect(await screen.findByText("This report is closed to replies.")).toBeInTheDocument();
+  });
+
   it("keeps the part's own words for an uncoded 4xx with no sentence", async () => {
     await replyRefused({ status: 422, data: { detail: [{ loc: ["body"], msg: "field required" }] } });
     expect(await screen.findByText("Could not send the reply.")).toBeInTheDocument();
@@ -401,6 +421,57 @@ describe("the writes (refactor audit 2026-11-22, TST-4)", () => {
   it("a refused PATCH says the update-failed words", async () => {
     await setStatus("Won't do", () => ({ status: 422, data: { detail: [{ loc: ["body"], msg: "invalid" }] } }));
     expect(await screen.findByText("Could not save that change.")).toBeInTheDocument();
+  });
+
+  describe("the author's rework (refactor audit 2026-12-08, ACC-4)", () => {
+    const NOTE = "Bitte mit Schwerkraftregler.";
+    /** The rework's box: the line above it, saying what to write, is its name. */
+    const noteBox = () => screen.getByRole("textbox", { name: /What still needs refinement/ });
+    /** Ben's own answered report 2, sent back with `answer`. */
+    async function rework(answer: (c: Cfg) => Answer) {
+      const sent: Cfg[] = [];
+      let reads = 0;
+      const view = mount(<AccountFeedbackPage mine />, {
+        user: ben,
+        entry: "/feedback?row=2",
+        routes: {
+          // The first read answers; the one the answer starts never does, so a report in the
+          // list that reads REWORK can only be the answer's.
+          "get /feedback/my": () =>
+            (reads += 1) === 1
+              ? { status: 200, data: [report(2, "Die Pendelwelle", { status: "DONE" })] }
+              : new Promise<Answer>(() => {}),
+          "post /feedback/2/rework": (config) => {
+            sent.push(config);
+            return answer(config);
+          },
+        },
+      });
+      fireEvent.click(await screen.findByRole("button", { name: "Rework" }));
+      fireEvent.change(noteBox(), { target: { value: NOTE } });
+      fireEvent.click(screen.getByRole("button", { name: "Send rework" }));
+      await waitFor(() => expect(sent).toHaveLength(1));
+      return { ...view, sent };
+    }
+
+    it("sends the note to the rework route and puts the answer into the list", async () => {
+      const { sent, queryClient } = await rework(() => ({
+        status: 200,
+        data: report(2, "Die Pendelwelle", { status: "REWORK" }),
+      }));
+      expect(sent[0].data).toEqual({ body: NOTE });
+      await waitFor(() =>
+        expect(queryClient.getQueryData<Array<{ status: string }>>(accountQueryKeys.feedbackMine)?.[0].status).toBe(
+          "REWORK",
+        ),
+      );
+    });
+
+    it("says a refused rework in the update-failed words, and keeps the note in the box", async () => {
+      await rework(() => ({ status: 422, data: { detail: [{ loc: ["body", "body"], msg: "too long" }] } }));
+      expect(await screen.findByText("Could not save that change.")).toBeInTheDocument();
+      expect(noteBox()).toHaveValue(NOTE);
+    });
   });
 
   it("puts a reply's answer into the list before the list is read again", async () => {

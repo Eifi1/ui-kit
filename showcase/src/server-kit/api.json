@@ -1,7 +1,7 @@
 {
   "format": "eifi1-server-kit-api",
   "version": 1,
-  "kit_version": "0.36.0",
+  "kit_version": "0.37.0",
   "modules": [
     {
       "name": "eifi1_server_kit.auth",
@@ -3508,8 +3508,8 @@
             },
             {
               "name": "reset_two_factor",
-              "signature": "async reset_two_factor(user: UserT) -> bool",
-              "doc": "An administrator's reset (0.32, ``user_admin``'s ``two-factor-reset``): every field\ncleared, and the account told by mail after the commit. ``False``, with nothing\nchanged and nobody told, when it was off. The caller checks who may."
+              "signature": "async reset_two_factor(user: UserT, *, pending_only: bool = False) -> bool",
+              "doc": "An administrator's reset (0.32, ``user_admin``'s ``two-factor-reset``): every field\ncleared, and the account told by mail after the commit. ``False``, nobody told, when it\nwas off: nothing live was reset. A setup left pending goes all the same (0.37, keksdose)\n— one this server cannot open stops the rotation at its row, and only its owner could\nreplace it — and with none pending nothing is written. The caller checks who may.\n\n``pending_only`` (0.37): only that, never a live factor — for a caller that found 2FA\noff and asked no confirmation. A factor switched on since is left as it is, pending\nsetup and all, and the answer is ``False``: it goes only with the confirmation. Decided\nunder the row's lock, as the reset."
             },
             {
               "name": "disable_two_factor",
@@ -8061,7 +8061,7 @@
             {
               "name": "reset_two_factor",
               "signature": "async reset_two_factor(admin: UserT, target: UserT, body: ActionConfirmation) -> UserT",
-              "doc": "``POST /admin/users/{id}/two-factor-reset`` (0.32, Marcel 2026-11-14): another\naccount's second factor off — never one's own (``self_action``: one's own goes through\nthe settings or a backup code) — the scope's account-wide refusal, acknowledged; every\nfield cleared, its row logged, the account told by mail. Off already: nothing."
+              "doc": "``POST /admin/users/{id}/two-factor-reset`` (0.32, Marcel 2026-11-14): another\naccount's second factor off — never one's own (``self_action``: one's own goes through\nthe settings or a backup code) — the scope's account-wide refusal, acknowledged; every\nfield cleared, its row logged, the account told by mail. Off already: no confirmation,\nno row, nobody told, the sign-in as it was — but a setup left pending goes (0.37,\nkeksdose: one this server cannot open stops the rotation, and only its owner could\nreplace it), with ``pending_only``: a factor switched on since the check is left as it\nis, for a live factor goes only with the confirmation."
             },
             {
               "name": "send_mail",
@@ -20200,7 +20200,7 @@
             {
               "name": "queue",
               "type": "Collection[FeedbackStatus]",
-              "default": "frozenset({<FeedbackStatus.IN_PROGRESS: 'IN_PROGRESS'>, <FeedbackStatus.REWORK: 'REWORK'>, <FeedbackStatus.READY: 'READY'>})",
+              "default": "frozenset({<FeedbackStatus.REWORK: 'REWORK'>, <FeedbackStatus.IN_PROGRESS: 'IN_PROGRESS'>, <FeedbackStatus.READY: 'READY'>})",
               "doc": "The statuses a bare run lists."
             },
             {
@@ -24155,7 +24155,7 @@
           "kind": "constant",
           "signature": "RUN_TOKEN = f\"p{os.getpid()}\"",
           "doc": "This process's token in every database name it builds: unique across concurrent runs, and\nanswerable afterwards — a crashed run's database names a pid that is gone.",
-          "value": "p3476"
+          "value": "p3486"
         },
         {
           "name": "URL_VARIABLE",
@@ -25055,7 +25055,7 @@
               "name": "data_keys",
               "type": "SecretStr | None",
               "default": "None",
-              "doc": "``kid:base64key[,kid:base64key…]``, the sealing key first\n(:func:`~eifi1_server_kit.at_rest.parse_key_ring`): Secret Manager on a deployment, never a\ndeploy literal. Unset on a laptop, :func:`key_ring_spec` answers the development ring."
+              "doc": "``kid:base64key[,kid:base64key…]``, the sealing key first\n(:func:`~eifi1_server_kit.at_rest.parse_key_ring`): Secret Manager on a deployment, never a\ndeploy literal. Unset on a laptop, :func:`key_ring_spec` answers the development ring. A new\nkey goes on AFTER the current one, and first only a deploy later\n(:mod:`~eifi1_server_kit.at_rest.rotation`): every instance must open it before one seals\nwith it."
             }
           ]
         },
@@ -25270,7 +25270,7 @@
           "name": "new_key_entry",
           "kind": "function",
           "signature": "new_key_entry(kid: str | None = None, *, today: date | None = None) -> str",
-          "doc": "A ring entry with a fresh key, ``kid:base64key``; the id ``k<YYYYMMDD>`` unless given\n(Kurvenschmiede's ``reencrypt --new-key``: a ring reads in the order keys were added, and a\ndate says which is the old one)."
+          "doc": "A ring entry with a fresh key, ``kid:base64key``; the id ``k<YYYYMMDD>`` unless given\n(Kurvenschmiede's ``reencrypt --new-key``: a date says which key is the newer, while it\nwaits after the current one for a deploy and once it is first). It goes on AFTER the current\nkey; to the front a deploy later (:mod:`eifi1_server_kit.at_rest.rotation`)."
         },
         {
           "name": "parse_key_ring",
@@ -25424,7 +25424,7 @@
     {
       "name": "eifi1_server_kit.at_rest.rotation",
       "summary": "Rotation: re-seal every stored value under the ring's current key, as a job the app runs.",
-      "doc": "Rotation: re-seal every stored value under the ring's current key, as a job the app runs.\n\nKurvenschmiede ``reencrypt.py`` (step 2d), and kastlan ``encrypt_at_rest.py``'s start-up pass\nand ``check_data_key``. **Rotating is three steps, and this is the middle one**: put the new key\nFIRST on the ring and keep the old one after it, so the app seals under the new key and still\nopens the old; run :func:`rotate`; take the old key off. Until it has run, dropping the old key\nmakes every value it sealed unreadable — :func:`key_status` says how many that still is.\n\n**The same run moves an app onto the ring.** A value in a legacy format (kastlan's ``enc1:``,\nthe seal's ``enc:v1:``) is not under the current key either: with its reader on the ring\n(``legacy=``), the rotation opens it and seals it in the ring's envelope. Once the status counts\nno ``(legacy)`` value, the reader comes off.\n\n**A page at a time, only what is stale.** Each column is walked by its primary key in pages of\n``batch``, each page in a transaction of its own (``transaction``: the app's unit of work —\n``database.unit_of_work``, or kastlan's with its row-level-security bypass), and a page holds\nonly the values whose header is not the current key's — compared in SQL on the first bytes, so\nnothing else is read and no value opened that needs nothing. Values are read and written raw,\nbeside the column's type, so one that does not open stops the run with its table, column and row.\nIdempotent: a second run finds nothing to do.\n\n**A write made while it runs is kept** (Kurvenschmiede's third plan, F31): every write-back is a\ncompare-and-set on the value that was read, so one the app changed in between — under the new\nkey already — is left as the app wrote it and counted as skipped. A second run re-seals what is\nstill stale.\n\n**A column whose seal still writes the box's ``enc:v1:`` is held back** (0.35): a\n:class:`~eifi1_server_kit.at_rest.sql.SealedColumn` with ``writes=\"secret_box\"`` — built by\n:meth:`RingSeal.column <eifi1_server_kit.at_rest.formats.RingSeal.column>` in release N of the\nmove onto the ring — is neither re-sealed nor counted, in a run or a dry run: re-sealed in\n``ring:v1:``, its values would be lost to a rollback to the release before. :class:`Rotation`\nnames it in ``held_back`` with the reason, :func:`rotation_command` prints that, and\n:func:`key_status` still counts its values ``(legacy)``: the rotation N+1 has to run. Flipping\nthe seal to ``writes=\"ring\"`` (N+1) rotates the same column list.\n\n:func:`rotation_command` is the command line around it (``--new-key``, ``--status``,\n``--dry-run``), for an app's ``python -m <app>.reencrypt``; :func:`stored_key_problems` is\nkastlan's start-up proof that the ring opens what is stored.",
+      "doc": "Rotation: re-seal every stored value under the ring's current key, as a job the app runs.\n\nKurvenschmiede ``reencrypt.py`` (step 2d), and kastlan ``encrypt_at_rest.py``'s start-up pass\nand ``check_data_key``. **Rotating takes two deploys, then this run** (keksdose, 0.37):\n\n1. add the new key AFTER the current one and deploy — every instance opens it, none seals with\n   it yet;\n2. once every instance runs that ring, move the new key FIRST, the old one after it, and deploy;\n   then run :func:`rotate`;\n3. take the old key off once :func:`key_status` counts none under it.\n\nNever the new key straight to the front: while a deploy rolls out, or wherever an instance reads\nthe ring when it starts (Cloud Run's ``latest`` secret), an instance on the new ring seals under a\nkey that one still on the old ring cannot open, and that value fails there\n(:class:`~eifi1_server_kit.at_rest.DecryptionError`). Until the run, dropping the old key makes\nevery value it sealed unreadable — :func:`key_status` says how many that still is.\n\n**The same run moves an app onto the ring.** A value in a legacy format (kastlan's ``enc1:``,\nthe seal's ``enc:v1:``) is not under the current key either: with its reader on the ring\n(``legacy=``), the rotation opens it and seals it in the ring's envelope. Once the status counts\nno ``(legacy)`` value, the reader comes off.\n\n**A page at a time, only what is stale.** Each column is walked by its primary key in pages of\n``batch``, each page in a transaction of its own (``transaction``: the app's unit of work —\n``database.unit_of_work``, or kastlan's with its row-level-security bypass), and a page holds\nonly the values whose header is not the current key's — compared in SQL on the first bytes, so\nnothing else is read and no value opened that needs nothing. Values are read and written raw,\nbeside the column's type, so one that does not open stops the run with its table, column and row.\nIdempotent: a second run finds nothing to do.\n\n**A write made while it runs is kept** (Kurvenschmiede's third plan, F31): every write-back is a\ncompare-and-set on the value that was read, so one the app changed in between — under the new\nkey already — is left as the app wrote it and counted as skipped. A second run re-seals what is\nstill stale.\n\n**A column whose seal still writes the box's ``enc:v1:`` is held back** (0.35): a\n:class:`~eifi1_server_kit.at_rest.sql.SealedColumn` with ``writes=\"secret_box\"`` — built by\n:meth:`RingSeal.column <eifi1_server_kit.at_rest.formats.RingSeal.column>` in release N of the\nmove onto the ring — is neither re-sealed nor counted, in a run or a dry run: re-sealed in\n``ring:v1:``, its values would be lost to a rollback to the release before. :class:`Rotation`\nnames it in ``held_back`` with the reason, :func:`rotation_command` prints that, and\n:func:`key_status` still counts its values ``(legacy)``: the rotation N+1 has to run. Flipping\nthe seal to ``writes=\"ring\"`` (N+1) rotates the same column list.\n\n:func:`rotation_command` is the command line around it (``--new-key``, ``--status``,\n``--dry-run``), for an app's ``python -m <app>.reencrypt``, and tells a ring function that takes\n``writes`` whether the run writes (:class:`RingForRun`, 0.37); :func:`stored_key_problems` is\nkastlan's start-up proof that the ring opens what is stored.",
       "members": [
         {
           "name": "BATCH",
@@ -25446,6 +25446,19 @@
           "signature": "LEGACY = \"(legacy)\"",
           "doc": ":func:`key_status`'s name for values in no envelope of the ring: a legacy format, or garbage.\nParenthesised, so no key id is ever spelt the same.",
           "value": "(legacy)"
+        },
+        {
+          "name": "RingForRun",
+          "kind": "protocol",
+          "signature": "class RingForRun(Protocol)",
+          "doc": "A ring function :func:`rotation_command` tells whether the run writes (0.37, keksdose):\n``writes`` is ``True`` for the run itself, ``False`` for ``--status`` and ``--dry-run``,\nwhich change nothing. keksdose refuses a run that would re-seal a deployed database under\nthe repository's development ring, and still lets both look::\n\n    def ring_for_run(*, writes: bool) -> KeyRing:\n        if writes and not local_database() and key_ring_is_shipped(active_ring_spec(), (DEV_DATA_KEYS,)):\n            raise KeyRingError(\"KEKSDOSE_DATA_KEYS holds only the repository's keys: …\")  # exit 1\n        return active_ring()\n\n``writes`` is the command's own reading of its flags, abbreviations included, so the app\nparses ``argv`` no second time. A function without a ``writes`` parameter is called with\nnothing, as before.",
+          "methods": [
+            {
+              "name": "__call__",
+              "signature": "__call__(*, writes: bool) -> KeyRing",
+              "doc": ""
+            }
+          ]
         },
         {
           "name": "Rotation",
@@ -25529,8 +25542,8 @@
         {
           "name": "rotation_command",
           "kind": "function",
-          "signature": "rotation_command(argv: Sequence[str] | None = None, *, ring: Callable[[], KeyRing], columns: Callable[[], Iterable[SealedColumn]], database: Callable[[], RotationDatabase], variable: str, hint: str = '', prog: str | None = None, out: TextIO | None = None) -> int",
-          "doc": "The command line around :func:`rotate` (Kurvenschmiede's ``python -m\nkurvenschmiede.reencrypt``), the exit status as its answer::\n\n    # <app>/reencrypt.py\n    def main() -> int:\n        return rotation_command(\n            ring=active_ring,\n            columns=lambda: sealed_columns(Base.metadata),\n            database=lambda: Database(get_settings(), hide_parameters=True),\n            variable=\"KURVENSCHMIEDE_DATA_KEYS\",\n            hint=\"Run once: npm run db:setup\",\n            prog=\"python -m kurvenschmiede.reencrypt\",\n        )\n\n    if __name__ == \"__main__\":\n        raise SystemExit(main())\n\n``--new-key [KID]`` prints a fresh ring entry and touches nothing (no ring, no database);\n``--status`` counts the values per key; ``--dry-run`` says what a run would re-seal; with\nneither, the run. Exit **0** done; **1** the database unreachable, the ring unreadable, or a\nvalue that does not open (the sentence on stderr); **2** a bad flag (argparse's). ``ring``,\n``columns`` and ``database`` are called only when needed, so ``--new-key`` works with nothing\nconfigured."
+          "signature": "rotation_command(argv: Sequence[str] | None = None, *, ring: Callable[[], KeyRing] | RingForRun, columns: Callable[[], Iterable[SealedColumn]], database: Callable[[], RotationDatabase], variable: str, hint: str = '', prog: str | None = None, out: TextIO | None = None) -> int",
+          "doc": "The command line around :func:`rotate` (Kurvenschmiede's ``python -m\nkurvenschmiede.reencrypt``), the exit status as its answer::\n\n    # <app>/reencrypt.py\n    def main() -> int:\n        return rotation_command(\n            ring=active_ring,\n            columns=lambda: sealed_columns(Base.metadata),\n            database=lambda: Database(get_settings(), hide_parameters=True),\n            variable=\"KURVENSCHMIEDE_DATA_KEYS\",\n            hint=\"Run once: npm run db:setup\",\n            prog=\"python -m kurvenschmiede.reencrypt\",\n        )\n\n    if __name__ == \"__main__\":\n        raise SystemExit(main())\n\n``--new-key [KID]`` prints a fresh ring entry and touches nothing (no ring, no database);\n``--status`` counts the values per key; ``--dry-run`` says what a run would re-seal; with\nneither, the run. Exit **0** done; **1** the database unreachable, the ring unreadable, or a\nvalue that does not open (the sentence on stderr); **2** a bad flag (argparse's). ``ring``,\n``columns`` and ``database`` are called only when needed, so ``--new-key`` works with nothing\nconfigured.\n\n``ring`` may take ``writes`` by keyword (:class:`RingForRun`, 0.37): it is told whether this\nrun writes — ``False`` for ``--status`` and ``--dry-run`` — and may refuse only a run that\nwould (a :class:`~eifi1_server_kit.at_rest.KeyRingError`, exit 1). A function that takes\nnothing is called with nothing, as before."
         },
         {
           "name": "stored_key_problems",

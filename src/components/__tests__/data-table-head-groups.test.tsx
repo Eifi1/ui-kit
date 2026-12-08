@@ -445,3 +445,150 @@ describe("DataTable headGroups under virtualize", () => {
     expect(labels.indexOf("Day 2026-11-20")).toBe(labels.indexOf("Day 2026-11-21") + 1);
   });
 });
+
+/**
+ * Refactor audit 2026-12-08, TBL-1: "is this the head of the list" per layout. A server page's
+ * `pageFrom` is 0 on every page, and the phone's cards start at row 0 whatever page the
+ * desktop's pager is on.
+ */
+describe("DataTable headGroups at the head of the list only (0.72)", () => {
+  const LEVELS: [DataTableGroupBy<Tx>, DataTableGroupBy<Tx>] = [
+    { key: (r) => r.date.slice(0, 7), label: (k) => `Period ${k}` },
+    { key: (r) => r.date, label: (k) => `Day ${k}`, empty: () => null },
+  ];
+  // Today 25 Nov back to the newest booked day, 22 Nov.
+  const HEAD = [
+    ["2026-11", "2026-11-25"],
+    ["2026-11", "2026-11-24"],
+    ["2026-11", "2026-11-23"],
+    ["2026-11", "2026-11-22"],
+  ];
+  const bands = (c: HTMLElement) =>
+    Array.from(c.querySelectorAll("th[data-group-band] span.min-w-0")).map((e) => e.textContent);
+  const sections = (c: HTMLElement) =>
+    Array.from(c.querySelectorAll("li.sticky span.min-w-0")).map((e) => e.textContent);
+  // Server page 2 (0-based 1) of a register: October's rows, far below the head.
+  const PAGE2: Tx[] = [
+    { id: "o1", date: "2026-10-14", payee: "A" },
+    { id: "o2", date: "2026-10-12", payee: "B" },
+  ];
+  const server = (page: number, isLoading = false) => ({
+    page,
+    pageSize: 2,
+    total: 6,
+    onPageChange: () => {},
+    isLoading,
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("a later server page draws none of the head's days (desktop)", () => {
+    const { container } = render(
+      <MemoryRouter>
+        <DataTable
+          rows={PAGE2}
+          columns={COLUMNS}
+          rowKey={(r) => r.id}
+          groupBy={LEVELS}
+          headGroups={HEAD}
+          serverPagination={server(1)}
+        />
+      </MemoryRouter>,
+    );
+    expect(bands(container)).toEqual(["Period 2026-10", "Day 2026-10-14", "Day 2026-10-12"]);
+  });
+
+  it("the first server page draws them", () => {
+    const PAGE1: Tx[] = [
+      { id: "n1", date: "2026-11-22", payee: "A" },
+      { id: "n2", date: "2026-11-20", payee: "B" },
+    ];
+    const { container } = render(
+      <MemoryRouter>
+        <DataTable
+          rows={PAGE1}
+          columns={COLUMNS}
+          rowKey={(r) => r.id}
+          groupBy={LEVELS}
+          headGroups={HEAD}
+          serverPagination={server(0)}
+        />
+      </MemoryRouter>,
+    );
+    expect(bands(container).slice(0, 5)).toEqual([
+      "Period 2026-11",
+      "Day 2026-11-25",
+      "Day 2026-11-24",
+      "Day 2026-11-23",
+      "Day 2026-11-22",
+    ]);
+  });
+
+  it("the first server load says Loading, with no head's bands over it", () => {
+    const { container } = render(
+      <MemoryRouter>
+        <DataTable
+          rows={[]}
+          columns={COLUMNS}
+          rowKey={(r) => r.id}
+          groupBy={LEVELS}
+          headGroups={HEAD}
+          serverPagination={server(0, true)}
+        />
+      </MemoryRouter>,
+    );
+    expect(container.textContent).toContain("Loading…");
+    expect(bands(container)).toEqual([]);
+  });
+
+  it("a later server page draws none of them on the phone either", () => {
+    stubPhone();
+    const { container } = render(
+      <MemoryRouter>
+        <DataTable
+          rows={PAGE2}
+          columns={COLUMNS}
+          rowKey={(r) => r.id}
+          groupBy={LEVELS}
+          mobileGroupBy={LEVELS[1]}
+          headGroups={HEAD}
+          serverPagination={server(1)}
+        />
+      </MemoryRouter>,
+    );
+    expect(sections(container)).toEqual(["Day 2026-10-14", "Day 2026-10-12"]);
+  });
+
+  it("the phone draws them under a link to page 2 too: its cards start at row 0", () => {
+    const ROWS: Tx[] = [
+      { id: "n1", date: "2026-11-22", payee: "A" },
+      { id: "n2", date: "2026-11-22", payee: "B" },
+      { id: "n3", date: "2026-11-20", payee: "C" },
+      { id: "n4", date: "2026-11-18", payee: "D" },
+    ];
+    const phone = (entry: string) => {
+      stubPhone();
+      return render(
+        <MemoryRouter initialEntries={[entry]}>
+          <DataTable
+            rows={ROWS}
+            columns={COLUMNS}
+            rowKey={(r) => r.id}
+            defaultPageSize={2}
+            urlSync
+            groupBy={LEVELS}
+            mobileGroupBy={LEVELS[1]}
+            headGroups={HEAD}
+          />
+        </MemoryRouter>,
+      );
+    };
+    const top = phone("/");
+    const fromTop = sections(top.container);
+    expect(fromTop).toEqual(["Day 2026-11-25", "Day 2026-11-24", "Day 2026-11-23", "Day 2026-11-22"]);
+    top.unmount();
+    const { container } = phone("/?p=2");
+    expect(container.querySelectorAll("li[data-row-index]")).toHaveLength(2);
+    expect(sections(container)).toEqual(fromTop);
+  });
+});

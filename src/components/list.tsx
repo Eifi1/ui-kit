@@ -21,7 +21,13 @@ import { toneTextClass } from "./signed-amount";
 import type { TextTone } from "./signed-amount";
 import { useKitLabels, useKitLink } from "../i18n/kit-labels";
 import { externalRel, pickLinkRenderer } from "./text-link";
-import { LockedReason, mergeDescribedBy, useLockReason, type DisabledReasonDisplay } from "./field-parts";
+import {
+  LockedReason,
+  mergeDescribedBy,
+  useLockFocusHandover,
+  useLockReason,
+  type DisabledReasonDisplay,
+} from "./field-parts";
 import type { CommitScope } from "./write-lock";
 import { DEFAULT_LIST_LABELS } from "./list-labels";
 import { Button } from "./button";
@@ -725,6 +731,11 @@ export function ListItem({
   // hook runs on every row so the hook order never depends on which kind of row this is.
   const lock = useLockReason(commit, disabledReason);
   const locked = lock.locked && isButton && !expandable;
+  // The lock moves the row's button in or out of its reason's frame, which mounts it anew:
+  // a row that held the focus hands it to its new self, as Button does (refactor audit
+  // 2026-12-08, FLD-1: keksdose's checkable shop rows under DoneListLock). Only the button
+  // takes it; a link or a plain row is never locked.
+  const ownButtonRef = useLockFocusHandover(locked, ref as Ref<HTMLButtonElement> | undefined);
   const inert = disabled || loading || locked;
   // `hasContent` (refactor audit 2026-10-30, DUP-14): a `""` body opened an empty line.
   const hasBody = hasContent(children);
@@ -913,7 +924,7 @@ export function ListItem({
       <button
         {...(targetExtras as HTMLAttributes<HTMLButtonElement>)}
         {...rest}
-        ref={ref as Ref<HTMLButtonElement>}
+        ref={ownButtonRef}
         type="button"
         // A `<button>` may be a checkbox (ARIA in HTML): focusable, `disabled`, and Space
         // clicks it, which is all a checkbox needs from the element.

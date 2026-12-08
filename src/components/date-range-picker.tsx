@@ -6,7 +6,8 @@ import type { ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { useKitLocale, type DatePickerLabels } from "../i18n/kit-labels";
 import { Button } from "./button";
-import { FieldBox, LockFrame, useFieldMessages, useLockReason } from "./field-parts";
+import { FieldGroup, keepsBelowBox } from "./field-base";
+import { LockFrame, useFieldMessages, useLockReason } from "./field-parts";
 import type { CommitScope } from "./write-lock";
 import { usePhoneLayout } from "../hooks/use-breakpoint";
 import {
@@ -458,8 +459,9 @@ export function DateRangePicker(props: DateRangePickerProps) {
       panelLabel={text.rangePanel}
       disabled={disabled}
       locked={locked}
-      // Locked, the caller's classes are the reason's frame's (below).
-      className={locked ? undefined : className}
+      // Framed for a lock, the caller's classes are the reason's frame's (below), locked or
+      // not (refactor audit 2026-12-08, FLD-2).
+      className={lock.framed ? undefined : className}
       invalid={messages.isInvalid}
       // Widen so the preset column sits beside the calendar (default otherwise).
       width={hasPresets ? "27.5rem" : undefined}
@@ -503,13 +505,13 @@ export function DateRangePicker(props: DateRangePickerProps) {
   );
   const box = withEndHint(field, label === undefined ? messages.labelHint : undefined);
   return (
-    <FieldBox below={messages.below} reserve={"error" in props || "hint" in props}>
+    <FieldGroup below={messages.below} reserve={keepsBelowBox(props)}>
       {/* DatePicker's frame: the line under the field, or the Tooltip with a hidden copy
           for `aria-describedby`; while locked the outermost box, so it takes the caller's
           classes. */}
       <LockFrame lock={lock} display={disabledReasonDisplay} className={className}>
         {box}
       </LockFrame>
-    </FieldBox>
+    </FieldGroup>
   );
 }

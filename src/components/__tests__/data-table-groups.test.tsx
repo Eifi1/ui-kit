@@ -383,3 +383,86 @@ describe("DataTable loadMore (0.48, keksdose dev #605)", () => {
     expect(onLoadMore).toHaveBeenCalledTimes(1);
   });
 });
+
+/**
+ * Refactor audit 2026-12-08, TBL-2: a filter the table holds but neither applies nor reports
+ * (server rows, no `onFiltersChange`: a stale saved view) narrows nothing. It hid the declared
+ * empty groups and the head's days, with no line saying why and no way to clear it.
+ */
+describe("DataTable groups under a filter not in force (0.72)", () => {
+  interface Row {
+    id: string;
+    group: string;
+    day: string;
+    payee: string;
+  }
+  const ROWS: Row[] = [
+    { id: "a1", group: "a", day: "2026-11-22", payee: "Ann" },
+    { id: "b1", group: "b", day: "2026-11-20", payee: "Bob" },
+  ];
+  const COLS: DataTableColumn<Row>[] = [
+    { key: "payee", header: "Payee", cell: (r) => r.payee, filter: { type: "text", getValue: (r) => r.payee } },
+  ];
+  const LEVEL: DataTableGroupBy<Row> = { key: (r) => r.group, label: (k) => `Group ${k}`, keys: ["a", "b", "c"] };
+  const memoryStorage = (init: Record<string, string>): Storage => {
+    const m = new Map(Object.entries(init));
+    return {
+      get length() {
+        return m.size;
+      },
+      clear: () => m.clear(),
+      getItem: (k) => m.get(k) ?? null,
+      key: (i) => Array.from(m.keys())[i] ?? null,
+      removeItem: (k) => void m.delete(k),
+      setItem: (k, v) => void m.set(k, v),
+    };
+  };
+  const STALE = {
+    "hbui-table:t": JSON.stringify({ sort: [], filters: { payee: { type: "text", q: "zzz" } }, pageSize: 25 }),
+  };
+  const bands = (c: HTMLElement) =>
+    Array.from(c.querySelectorAll("th[data-group-band] span.min-w-0")).map((e) => e.textContent);
+  const table = (stored: Record<string, string>, extra: Partial<Parameters<typeof DataTable<Row>>[0]> = {}) =>
+    render(
+      <MemoryRouter>
+        <DataTable
+          rows={ROWS}
+          columns={COLS}
+          rowKey={(r) => r.id}
+          paginated={false}
+          groupBy={LEVEL}
+          loadMore={{ hasMore: false, onLoadMore: () => {} }}
+          storageKey="t"
+          storage={memoryStorage(stored)}
+          {...extra}
+        />
+      </MemoryRouter>,
+    );
+
+  it("without a stored filter, the declared empty group is drawn", () => {
+    const { container } = table({});
+    expect(bands(container)).toEqual(["Group a", "Group b", "Group c"]);
+  });
+
+  it("a stale stored filter neither narrows the rows nor hides the declared empty group", () => {
+    const { container } = table(STALE);
+    expect(container.querySelectorAll("tr[data-row-index]")).toHaveLength(2);
+    expect(bands(container)).toEqual(["Group a", "Group b", "Group c"]);
+    // Not in force, so nothing says it is on, and the header offers no filter.
+    expect(container.querySelector("[data-hidden-filter]")).toBeNull();
+    expect(container.querySelector("thead button[aria-haspopup]")).toBeNull();
+  });
+
+  it("nor does it hide the head's days", () => {
+    const { container } = table(STALE, {
+      groupBy: { key: (r) => r.day, label: (k) => `Day ${k}`, empty: () => null },
+      headGroups: [["2026-11-25"], ["2026-11-24"], ["2026-11-23"], ["2026-11-22"]],
+    });
+    expect(bands(container).slice(0, 4)).toEqual([
+      "Day 2026-11-25",
+      "Day 2026-11-24",
+      "Day 2026-11-23",
+      "Day 2026-11-22",
+    ]);
+  });
+});

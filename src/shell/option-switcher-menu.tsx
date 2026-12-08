@@ -9,6 +9,20 @@ export interface OptionSwitcherOption<T extends string> {
   label: ReactNode;
 }
 
+export interface OptionSwitcherMenuProps<T extends string> {
+  icon: ReactNode;
+  /** Names the trigger and the menu. Required: the trigger is an icon (refactor audit
+   *  2026-10, API-1 — the `ariaLabel` spelling went in 0.35). */
+  "aria-label": string;
+  /** The trigger's tooltip. Default: `aria-label` (0.48) — the name, shown on hover and
+   *  focus. A different text also describes the trigger (`aria-describedby`). */
+  title?: string;
+  heading?: string;
+  options: OptionSwitcherOption<T>[];
+  value: T;
+  onSelect: (value: T) => void;
+}
+
 /**
  * A top-bar hover menu that switches between a small set of options, with a
  * check on the active one and an optional heading. Generic glue over
@@ -23,19 +37,7 @@ export function OptionSwitcherMenu<T extends string>({
   options,
   value,
   onSelect,
-}: {
-  icon: ReactNode;
-  /** Names the trigger and the menu. Required: the trigger is an icon (refactor audit
-   *  2026-10, API-1 — the `ariaLabel` spelling went in 0.35). */
-  "aria-label": string;
-  /** The trigger's tooltip. Default: `aria-label` (0.48) — the name, shown on hover and
-   *  focus. A different text also describes the trigger (`aria-describedby`). */
-  title?: string;
-  heading?: string;
-  options: OptionSwitcherOption<T>[];
-  value: T;
-  onSelect: (value: T) => void;
-}) {
+}: OptionSwitcherMenuProps<T>) {
   return (
     <HoverMenu
       aria-label={ariaLabel}

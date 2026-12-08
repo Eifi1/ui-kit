@@ -42,7 +42,9 @@ import * as i18nZh from "../i18n/locales/zh";
  *
  * Three consumers pin `^0.5.0`. A name leaving this list is a breaking change for them and
  * has to be a decision, not a diff nobody read. Updating the count below is that decision;
- * the failure message tells you exactly which names moved.
+ * the failure message prints the entry's whole sorted list. A swap, one name out and one in,
+ * keeps the count: `check:api` names the one gone at release (refactor audit 2026-12-08,
+ * API-6).
  *
  * 187 -> 189: `DEFAULT_PASSWORD_REVEAL_LABELS` and `resolvePasswordRevealLabels`, so the
  * password reveal toggle's two strings can be translated the same way every other string
@@ -408,9 +410,10 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // and never exported until now.
   // 0.65 (+1, keksdose's budget page, dev #679): `SortStrip`, DataTable's phone sort row
   // for any list; `TableHeaderCell` gains `sort` (a prop, not a name).
-  // 0.66 (+1, Staunlabor's public pages): `StatStrip`, a quiet row of StatTiles.
-  // 0.66 (+2, Staunlabor's public site, via `/shell`): `TopBarNav`, TopBar's page links, and
-  // its words, `DEFAULT_TOP_BAR_NAV_LABELS`.
+  // 0.66 (+1, general; first for Staunlabor's public pages): `StatStrip`, a quiet row of
+  // StatTiles.
+  // 0.66 (+2, general, via `/shell`; first for Staunlabor's public site): `TopBarNav`, TopBar's
+  // and PublicHeader's page links, and its words, `DEFAULT_TOP_BAR_NAV_LABELS`.
   // 0.66 (+3, the AttachButton draft, Marcel 2026-11-16): `AttachButton`,
   // `DEFAULT_ATTACH_LABELS` and `attachDropzoneProps` — one way in for attachments.
   // 0.66 (+1, here and in /feedback; refactor audit 2026-11-22, FLW-2): `isFeedbackBulkPatch`,
@@ -445,23 +448,27 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.68 (+6, kit round B, the explainers): `useFrameLoop`, `RunPauseButton`, `RestartButton`,
   // `DEFAULT_PLAY_CONTROLS_LABELS`, `svgPoint` and `holdTouch` (Staunlabor's play.ts,
   // play-controls.tsx, svg-point.ts and grab.ts).
-  // 0.68 (+2, kit round C, the i18n bootstrap): `createAppLanguages`, an app's languages
-  // decided once (all four apps), and `primeUiKitLabels`, the fallback's bundled kit
+  // 0.68 (+2, general; kit round C, the i18n bootstrap): `createAppLanguages`, an app's
+  // languages decided once (all four apps), and `primeUiKitLabels`, the fallback's bundled kit
   // catalogue handed to the loader (Kurvenschmiede, Staunlabor).
-  // 0.68 (+1, kit round B): `landingSessionOf`, the three apps' `useLandingSession` rule.
+  // 0.68 (+1, general; kit round B): `landingSessionOf`, the three apps' `useLandingSession` rule.
   // 0.68.1 (+1, Staunlabor's checks): `splitPowerOfTen`, formatPowerOfTen's two halves.
-  // 0.69 (+4, fields in a taller row): `FIELD_BOX` and `LABEL_ABOVE_BOX`, the box a composed
-  // field's parts hang off (keksdose's sunk chevron); `BesideField` and `FIELD_FRAME_HEIGHT`, a
-  // control level with the labelled fields beside it (Kurvenschmiede).
+  // 0.69 (+4, general, fields in a taller row): `FIELD_BOX` and `LABEL_ABOVE_BOX`, the box a
+  // composed field's parts hang off (first for keksdose's sunk chevron); `BesideField` and
+  // `FIELD_FRAME_HEIGHT`, a control level with the labelled fields beside it (Kurvenschmiede).
   // 0.70 (+4, Staunlabor's sidebar): `SideNav`, AppShell's sidebar on its own; `NavDrawer` and
   // `NavDrawerButton`, the same entries below it; `navTargetMatches`, an entry's highlight with a
   // query in `to` or an `isActive`.
-  // 0.71 (+10, keksdose's "Simple / Enhanced"): `defineFeatureCatalog`, `resolveFeatureSettings`,
-  // `levelReaches`, `featureOn`; `FeatureProvider`, `FeatureGate`, `useFeature`,
-  // `useFeatureSettings`; `FeatureLevelSetting` and `DEFAULT_FEATURE_LEVEL_SETTING_LABELS`.
+  // 0.71 (+10, general; first for keksdose's "Simple / Enhanced"): `defineFeatureCatalog`,
+  // `resolveFeatureSettings`, `levelReaches`, `featureOn`; `FeatureProvider`, `FeatureGate`,
+  // `useFeature`, `useFeatureSettings`; `FeatureLevelSetting` and
+  // `DEFAULT_FEATURE_LEVEL_SETTING_LABELS`.
   // 0.71 (+2, keksdose's setup checklist): `OnboardingChecklist`,
   // `DEFAULT_ONBOARDING_CHECKLIST_LABELS`.
   // 0.71 (+1, keksdose's tour launcher): `useOptionalFeatureSettings`.
+  // 0.72 (±0, refactor audit 2026-12-08, API-4): the palette chooser's leftovers, deprecated
+  // for 0.73 (−8 then) — `derivePalette`, `auditPalette`, `deriveChartRamp`, `auditChartRamp`,
+  // `describe`, `DERIVED_PRESETS`, `PALETTES`, `presetById`; the chooser went in 0.60.
   ["@eifi1/ui-kit", barrel, 1102],
   // 0.8.0 series-chart marks (+5 here and in the barrel): `anchoredBand`,
   // `visibleSeries`, `seriesLegendEntries`, `axisExtent`, `defaultZoomAxes`.
@@ -480,6 +487,8 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.52: `compareSortValues`, the client sort's order (+1).
   // 0.53 (−2, breaking): what 0.52 deprecated — `swipePlanRowActions`, `readTableUrlState` (API-4).
   // 0.54: `numberBound`, a server-side number filter's bounds (kastlan proposal 7) (+1).
+  // 0.72 (±0, refactor audit 2026-12-08, API-5): the entry is deprecated, every name tagged;
+  // removed in 0.73. The barrel names its modules itself.
   ["@eifi1/ui-kit/data-table", dataTable, 27],
   // 0.12.0: `FeedbackThread`, `FeedbackComposer` and the `DEFAULT_*_LABELS` of their two
   // namespaces and of `feedbackDialog` (+5 here and in the barrel).
@@ -504,6 +513,7 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   ["@eifi1/ui-kit/feedback", feedback, 99],
   // 0.53 (−3, breaking): what 0.52 deprecated — `SEARCH_TIER_POINTS`, `matchEntries`,
   // `normalizeSearchText` (API-4).
+  // 0.72 (±0, API-5): the entry is deprecated, as /data-table; removed in 0.73.
   ["@eifi1/ui-kit/search", search, 6],
   // 0.31.0 (+26): the settings shell and its route, focus, context, heading and
   // catalogue helpers; PublicHeader, RootEntry, RedirectIfAuthed and the
@@ -728,12 +738,11 @@ describe("public surface", () => {
     expect(names, `${name} gained or lost an export:\n  ${names.join("\n  ")}`).toHaveLength(count);
   });
 
-  it("exports no name twice under a different spelling of the same thing", () => {
-    // A star-export collision is silent in ESM: the later module wins and the earlier
-    // name disappears. Catching it needs the *source* modules, not the merged namespace.
-    const names = Object.keys(barrel);
-    expect(new Set(names).size).toBe(names.length);
-  });
+  // No test here for a star-export collision: `Object.keys` of a namespace never repeats a
+  // name, and ESM drops an ambiguous `export *` name without a word, so a test of the merged
+  // namespace cannot fail; the one that stood here never could. The typecheck stops it:
+  // TS2308, "Module … has already exported a member named …" (refactor audit 2026-12-08,
+  // API-6).
 
   it("every subpath is a strict subset of the barrel", () => {
     // The subpaths are a re-slicing of the main barrel, not a second API. If one grows a
@@ -763,13 +772,19 @@ describe("standalone entries", () => {
  * types — and the drift the audit found was type-only: the barrel typed out its own copy
  * of `/data-table`'s list and had `DataTableCellProps` and `DataTableHeadProps`, which
  * `/data-table` did not. Since 0.34 the barrel re-exports each slice whole
- * (`export * from "./data-table"`); these hold that shape. Read from the source, the way
- * a bundler reads it — no type checker, which would load the whole kit for a list of names.
+ * (`export * from "./chart"`; since 0.72 not the two deprecated ones, below); these hold
+ * that shape. Read from the source, the way a bundler reads it — no type checker, which
+ * would load the whole kit for a list of names.
  */
 const SRC = join(process.cwd(), "src");
 // `currencies` is one module that re-exports nothing, so only the second rule bites:
 // `CurrencyOption`, a type, has to reach the barrel too (0.35).
-const SLICES = ["chart", "currencies", "data-table", "feedback", "search", "shell", "tour", "wizard"];
+const SLICES = ["chart", "currencies", "feedback", "shell", "tour", "wizard"];
+// The two entries 0.72 deprecates, removed in 0.73 (refactor audit 2026-12-08, API-5): the
+// barrel names their modules itself, because a tag on a slice's specifier strikes the
+// barrel's name through too while the barrel re-exports the slice whole. Until they go, they
+// are still subsets of the barrel, types included.
+const LEAVING = ["data-table", "search"];
 
 const sourceOf = (base: string) =>
   [".ts", ".tsx", "/index.ts", "/index.tsx"].map((ext) => base + ext).find((f) => existsSync(f));
@@ -789,11 +804,21 @@ function reExported(file: string): string[] {
 
 /** Every name `file` exports, value or type: its own declarations, the names it re-exports,
  *  and, through `export *`, every name of the modules it re-exports whole. */
+/** Each source file parsed once for the whole file: the props guard walks every entry's module
+ *  graph, the barrel's reaching nearly all of src/, and parsing it again per entry ran past the
+ *  test timeout under the full check's load. */
+const PARSED = new Map<string, ts.SourceFile>();
+function parsed(file: string): ts.SourceFile {
+  let sf = PARSED.get(file);
+  if (!sf) PARSED.set(file, (sf = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true)));
+  return sf;
+}
+
 function exportedNames(file: string, seen = new Set<string>()): Set<string> {
   const names = new Set<string>();
   if (seen.has(file)) return names;
   seen.add(file);
-  const sf = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest);
+  const sf = parsed(file);
   for (const st of sf.statements) {
     if (ts.isExportDeclaration(st)) {
       if (st.exportClause && ts.isNamedExports(st.exportClause)) {
@@ -827,10 +852,15 @@ describe("the slices are the barrel's, types included (MOD-5)", () => {
 
   it("every name a slice exports, types included, is the barrel's too", () => {
     const inBarrel = exportedNames(join(SRC, "index.ts"));
-    for (const slice of SLICES) {
+    for (const slice of [...SLICES, ...LEAVING]) {
       const missing = [...exportedNames(join(SRC, `${slice}.ts`))].filter((name) => !inBarrel.has(name));
       expect(missing, `/${slice} exports names the barrel does not: ${missing.join(", ")}`).toEqual([]);
     }
+  });
+
+  it("the barrel does not re-export a deprecated entry, so its tags stay the entry's (API-5)", () => {
+    const barrelModules = new Set(reExported(join(SRC, "index.ts")));
+    for (const slice of LEAVING) expect(barrelModules.has(join(SRC, `${slice}.ts`)), slice).toBe(false);
   });
 
   it("is not vacuous: it reads the types, and the slices' modules", () => {
@@ -839,5 +869,137 @@ describe("the slices are the barrel's, types included (MOD-5)", () => {
     expect(names.has("DataTableCellProps") && names.has("DataTableHeadProps")).toBe(true);
     expect(names.size).toBeGreaterThan(Object.keys(dataTable).length);
     expect(reExported(join(SRC, "chart.ts")).length).toBeGreaterThan(5);
+  });
+});
+
+/**
+ * Every public component's props are exported, from the entry that exports the component
+ * (CONTRIBUTING rule 4's checklist: "Its props are exported as `<Name>Props`").
+ *
+ * The rule was checked by hand, one audit at a time: 2026-10's API-9 and 2026-11-22's API-5(c)
+ * each exported a batch, and 2026-12-08 found 30 more (23 inline, 7 named but private), 15 of
+ * them read by an app (refactor audit 2026-12-08, API-2). Read from the source, like the MOD-5
+ * test above: each exported function with a capitalised name, from every entry but the two
+ * leaving in 0.73, must take as its first parameter a type that entry exports, types
+ * included (or `ComponentProps*<…>`, or `PropsWithChildren<…>` of an exported one). An inline
+ * `{ … }` fails.
+ */
+const UNEXPORTED_PROPS: Record<string, string> = {};
+
+/** The source file behind each entry of package.json's `exports` (`./dist/x.d.ts` → `src/x`). */
+function entrySources(): Array<[entry: string, file: string]> {
+  const { exports } = JSON.parse(readFileSync(join(process.cwd(), "package.json"), "utf8")) as {
+    exports: Record<string, string | { types?: string }>;
+  };
+  return Object.entries(exports).flatMap(([key, target]) => {
+    if (typeof target !== "object" || !target.types || key.includes("*")) return [];
+    const file = sourceOf(join(process.cwd(), target.types.replace(/^\.\/dist\//, "src/").replace(/\.d\.ts$/, "")));
+    return file ? [[key, file] as [string, string]] : [];
+  });
+}
+
+type Declared = ts.FunctionLikeDeclaration | ts.VariableDeclaration;
+
+/** The function-like declarations `file` exports by name, followed through its re-exports. */
+/** Shared across entries: a file's exported functions do not depend on who asks. */
+const FUNCTIONS = new Map<string, Map<string, Declared>>();
+function exportedFunctions(file: string, seen = FUNCTIONS): Map<string, Declared> {
+  const cached = seen.get(file);
+  if (cached) return cached;
+  const out = new Map<string, Declared>();
+  seen.set(file, out);
+  const sf = parsed(file);
+  const local = new Map<string, Declared>();
+  for (const st of sf.statements) {
+    if (ts.isFunctionDeclaration(st) && st.name) local.set(st.name.text, st);
+    if (ts.isVariableStatement(st))
+      for (const d of st.declarationList.declarations) if (ts.isIdentifier(d.name)) local.set(d.name.text, d);
+  }
+  const exported = (st: ts.Statement) =>
+    ts.canHaveModifiers(st) && ts.getModifiers(st)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
+  for (const st of sf.statements) {
+    if (ts.isExportDeclaration(st) && !st.isTypeOnly) {
+      const from = st.moduleSpecifier
+        ? exportedFunctions(sourceOf(resolve(file, "..", (st.moduleSpecifier as ts.StringLiteral).text))!, seen)
+        : local;
+      if (!st.exportClause) for (const [name, d] of from) out.set(name, d);
+      else if (ts.isNamedExports(st.exportClause))
+        for (const el of st.exportClause.elements) {
+          const d = !el.isTypeOnly && from.get((el.propertyName ?? el.name).text);
+          if (d) out.set(el.name.text, d);
+        }
+    } else if (exported(st) && ts.isFunctionDeclaration(st) && st.name) out.set(st.name.text, st);
+    else if (exported(st) && ts.isVariableStatement(st))
+      for (const d of st.declarationList.declarations) if (ts.isIdentifier(d.name)) out.set(d.name.text, d);
+  }
+  return out;
+}
+
+/** The props parameter's type as written: a function's first parameter's, an arrow's. */
+function propsType(d: Declared): ts.TypeNode | "none" | undefined {
+  let fn: ts.Node | undefined = d;
+  if (ts.isVariableDeclaration(d)) {
+    fn = d.initializer;
+    // `memo(function X(props: P) …)` and the like: the function inside the call.
+    while (fn && ts.isCallExpression(fn)) fn = fn.arguments.find((a) => ts.isFunctionLike(a)) ?? undefined;
+  }
+  if (!fn || !ts.isFunctionLike(fn)) return undefined;
+  const [first] = (fn as ts.SignatureDeclaration).parameters;
+  return first ? first.type : "none";
+}
+
+/** Why `type` is not a props type an app can name from `exported`; `null` when it is. */
+function unnamedProps(type: ts.TypeNode | undefined, exported: Set<string>): string | null {
+  if (!type) return "no annotation";
+  if (ts.isUnionTypeNode(type) || ts.isIntersectionTypeNode(type)) {
+    for (const part of type.types) {
+      const why = unnamedProps(part, exported);
+      if (why) return why;
+    }
+    return null;
+  }
+  if (ts.isParenthesizedTypeNode(type)) return unnamedProps(type.type, exported);
+  if (!ts.isTypeReferenceNode(type)) return `inline ${type.getText().slice(0, 40).replace(/\s+/g, " ")}…`;
+  const name = ts.isIdentifier(type.typeName) ? type.typeName.text : type.typeName.right.text;
+  if (/^ComponentProps/.test(name)) return null;
+  if (name === "PropsWithChildren") return unnamedProps(type.typeArguments?.[0], exported);
+  return exported.has(name) ? null : `${name} is not exported`;
+}
+
+describe("every public component's props are exported (refactor audit 2026-12-08, API-2)", () => {
+  const entries = entrySources().filter(([key]) => !LEAVING.includes(key.slice(2)));
+
+  it("from the entry that exports the component", () => {
+    const missing: string[] = [];
+    for (const [entry, file] of entries) {
+      const exported = exportedNames(file);
+      for (const [name, d] of exportedFunctions(file)) {
+        if (!/^[A-Z]/.test(name) || name in UNEXPORTED_PROPS) continue;
+        const type = propsType(d);
+        if (type === "none") continue;
+        // A constant that is no function (`ChartLegend = RechartsLegend`, `DEFAULT_*`).
+        if (type === undefined && !(ts.isFunctionLike(d) || (ts.isVariableDeclaration(d) && d.initializer))) continue;
+        const why = type === undefined ? null : unnamedProps(type, exported);
+        if (why) missing.push(`${entry === "." ? "@eifi1/ui-kit" : `@eifi1/ui-kit/${entry.slice(2)}`} ${name}: ${why}`);
+      }
+    }
+    expect([...new Set(missing)].sort()).toEqual([]);
+  }, 60_000);
+
+  it("keeps its exceptions to components that still need one", () => {
+    const all = new Map(entries.flatMap(([, file]) => [...exportedFunctions(file)]));
+    for (const name of Object.keys(UNEXPORTED_PROPS)) {
+      const d = all.get(name);
+      expect(d, `${name} is no exported component`).toBeDefined();
+      expect(unnamedProps(propsType(d!) as ts.TypeNode, exportedNames(join(SRC, "index.ts"))), name).not.toBeNull();
+    }
+  });
+
+  it("is not vacuous: it reads the components behind `export *`, and finds an inline props type", () => {
+    const barrel = exportedFunctions(join(SRC, "index.ts"));
+    expect(barrel.has("Button") && barrel.has("DataTable") && barrel.has("ThemeToggle")).toBe(true);
+    const sf = ts.createSourceFile("x.tsx", "function X(props: { a: string }) {}", ts.ScriptTarget.Latest, true);
+    const fn = sf.statements[0] as ts.FunctionDeclaration;
+    expect(unnamedProps(fn.parameters[0].type, new Set())).toMatch(/^inline/);
   });
 });

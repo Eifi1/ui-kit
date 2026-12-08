@@ -6,6 +6,7 @@ import { Button } from "../components/button";
 import { Textarea } from "../components/textarea";
 import type { ButtonSize, ButtonVariant } from "../components/button-look";
 import { Tooltip } from "../components/tooltip";
+import { useLockFocusHandover } from "../components/field-parts";
 import { useCommitReason, useWriteLock, type CommitScope } from "../components/write-lock";
 import { FeedbackAttachmentField, type FeedbackAttachmentErrorInfo } from "./feedback-attachment";
 import type { FeedbackAttachmentLabels } from "./feedback-dialog";
@@ -67,6 +68,15 @@ export {
 } from "./feedback-vocabulary";
 export type { FeedbackCategory, FeedbackStatus } from "./feedback-vocabulary";
 
+export interface FeedbackCategoryBadgeProps {
+  category: FeedbackCategory;
+  /** Over the `feedbackCategory` label (0.27.0: optional — before, every app passed
+   *  its own translation). */
+  label?: ReactNode;
+  compact?: boolean;
+  className?: string;
+}
+
 /**
  * The category as a badge.
  *
@@ -77,19 +87,7 @@ export type { FeedbackCategory, FeedbackStatus } from "./feedback-vocabulary";
  * namespace's word (0.27.0), and for a value it has no word for, what OTHER is
  * called.
  */
-export function FeedbackCategoryBadge({
-  category,
-  label,
-  compact = false,
-  className,
-}: {
-  category: FeedbackCategory;
-  /** Over the `feedbackCategory` label (0.27.0: optional — before, every app passed
-   *  its own translation). */
-  label?: ReactNode;
-  compact?: boolean;
-  className?: string;
-}) {
+export function FeedbackCategoryBadge({ category, label, compact = false, className }: FeedbackCategoryBadgeProps) {
   const names = useFeedbackCategoryLabels();
   // Annotated `| undefined` because the Record's index signature promises a hit
   // for every FeedbackCategory, and at runtime the API can hand us one that is not.
@@ -112,20 +110,18 @@ export function FeedbackCategoryBadge({
   );
 }
 
-/** Where a report stands, as a badge — for the places that only *report* the
- *  status rather than offering to change it. Named by the `feedbackStatus`
- *  namespace unless `label` says otherwise (0.27.0); a status this build has never
- *  heard of shows OPEN's look and its own raw value, never OPEN's name. */
-export function FeedbackStatusBadge({
-  status,
-  label,
-  className,
-}: {
+export interface FeedbackStatusBadgeProps {
   status: FeedbackStatus;
   /** Over the `feedbackStatus` label (0.27.0: optional). */
   label?: ReactNode;
   className?: string;
-}) {
+}
+
+/** Where a report stands, as a badge — for the places that only *report* the
+ *  status rather than offering to change it. Named by the `feedbackStatus`
+ *  namespace unless `label` says otherwise (0.27.0); a status this build has never
+ *  heard of shows OPEN's look and its own raw value, never OPEN's name. */
+export function FeedbackStatusBadge({ status, label, className }: FeedbackStatusBadgeProps) {
   const names = useFeedbackStatusLabels();
   const meta = FEEDBACK_STATUS_META[status] ?? FEEDBACK_STATUS_META.OPEN;
   const name: string | undefined = names[status];
@@ -143,6 +139,32 @@ export function FeedbackStatusBadge({
       {label ?? name ?? status}
     </span>
   );
+}
+
+export interface FeedbackStatusTransitionsProps {
+  status: FeedbackStatus;
+  statuses: FeedbackStatus[];
+  canEdit: boolean;
+  onPick: (status: FeedbackStatus) => void;
+  variant: "icon" | "pill";
+  /** What each status is called. Default (0.27.0): the `feedbackStatus` namespace —
+   *  before, every app passed its own translation. */
+  label?: (status: FeedbackStatus) => string;
+  /**
+   * Every button here SAVES the moment it is pressed (0.27.0) — opt in and, under a
+   * locked {@link WriteLockProvider}, the row stays as it is and says why: each status
+   * the row could move to is `aria-disabled` but focusable, the click does nothing, and
+   * the lock's reason is in the kit Tooltip and the button's description — the
+   * `disabledReason` path `Button` takes. Off by default: a feedback inbox is not what
+   * every app's lock is about (keksdose's shell lock is a read-only demo BUDGET, and a
+   * report is not budget data).
+   */
+  commit?: CommitScope;
+  /** Why the statuses cannot be changed right now, the same way (a lock's own reason
+   *  wins over it). Only read while `canEdit`: a read-only row is a picture of the
+   *  workflow, not a refused action. */
+  disabledReason?: ReactNode;
+  className?: string;
 }
 
 /**
@@ -170,31 +192,7 @@ export function FeedbackStatusTransitions({
   commit,
   disabledReason: ownDisabledReason,
   className,
-}: {
-  status: FeedbackStatus;
-  statuses: FeedbackStatus[];
-  canEdit: boolean;
-  onPick: (status: FeedbackStatus) => void;
-  variant: "icon" | "pill";
-  /** What each status is called. Default (0.27.0): the `feedbackStatus` namespace —
-   *  before, every app passed its own translation. */
-  label?: (status: FeedbackStatus) => string;
-  /**
-   * Every button here SAVES the moment it is pressed (0.27.0) — opt in and, under a
-   * locked {@link WriteLockProvider}, the row stays as it is and says why: each status
-   * the row could move to is `aria-disabled` but focusable, the click does nothing, and
-   * the lock's reason is in the kit Tooltip and the button's description — the
-   * `disabledReason` path `Button` takes. Off by default: a feedback inbox is not what
-   * every app's lock is about (keksdose's shell lock is a read-only demo BUDGET, and a
-   * report is not budget data).
-   */
-  commit?: CommitScope;
-  /** Why the statuses cannot be changed right now, the same way (a lock's own reason
-   *  wins over it). Only read while `canEdit`: a read-only row is a picture of the
-   *  workflow, not a refused action. */
-  disabledReason?: ReactNode;
-  className?: string;
-}) {
+}: FeedbackStatusTransitionsProps) {
   const names = useFeedbackStatusLabels();
   const nameOf = label ?? ((value: FeedbackStatus) => names[value]);
   const reason = useCommitReason(commit, ownDisabledReason);
@@ -216,86 +214,174 @@ export function FeedbackStatusTransitions({
         </span>
       )}
       {statuses.map((value) => {
-        const meta = FEEDBACK_STATUS_META[value];
-        const Icon = meta.icon;
         const active = status === value;
-        const name = nameOf(value);
-        // Locked: focusable and described, never firing (see `commit`). The current
-        // status stays natively disabled — it was never something to press.
-        const refused = locked && !active;
-        const button = (
-          <button
+        return (
+          <StatusTransitionButton
             key={value}
-            type="button"
-            disabled={refused ? undefined : !canEdit || active}
-            aria-disabled={refused || undefined}
-            aria-describedby={refused ? reasonId : undefined}
-            onClick={() => {
-              if (!refused) onPick(value);
-            }}
-            aria-label={name}
-            aria-pressed={active}
-            className={cn(
-              "transition-colors",
-              variant === "icon"
-                ? cn(
-                    "flex size-7 items-center justify-center rounded",
-                    active ? cn(meta.activeBg, meta.activeText) : "text-placeholder hover:text-secondary",
-                  )
-                : cn(
-                    "inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium",
-                    active
-                      ? cn(meta.activeBg, meta.activeText, "border-transparent")
-                      : // The translucent ink on hover (0.33, B′), as Button's secondary:
-                        // the well is the page in light, and these pills sit on either.
-                        "border-subtle bg-transparent text-primary hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)]",
-                  ),
-              // Both stay unclickable, but only the read-only case is DIMMED: the
-              // current status is the one thing in the row that has to be legible
-              // at a glance, and among eight pills a faded active one reads as
-              // "unavailable" rather than as "this is where the row stands".
-              (!canEdit || active) && "cursor-default",
-              !canEdit && "opacity-60",
-              refused && "cursor-not-allowed opacity-50",
-            )}
-          >
-            <Icon className={variant === "icon" ? "size-4" : "size-3.5"} aria-hidden />
-            {variant === "pill" && name}
-          </button>
-        );
-        // Locked, the bubble says WHY in both variants; the icon's name is still its
-        // `aria-label`, and the reason its description — the hidden copy above, which
-        // stays put, rather than the bubble (as on `Button`: the FRAGMENT keeps Tooltip
-        // from adding the bubble as a second, coming-and-going description).
-        if (refused) {
-          return (
-            <Tooltip key={value} label={reason} side="top" portal={variant === "icon" || undefined}>
-              <>{button}</>
-            </Tooltip>
-          );
-        }
-        // The icon row has no visible label, so it needs the tooltip; the pills
-        // carry theirs inline.
-        //
-        // ⚠️ ABOVE, and portalled (Keksdose live #339). `side="bottom"` put the bubble
-        // straight over the NEXT ROW's icons — in a queue you triage by running down it
-        // with the pointer, that is the row you are about to reach, and it was covered
-        // every time you paused on one. Above covers the row you have just left instead.
-        //
-        // `portal` is not cosmetic here. An absolutely-positioned bubble is clipped by
-        // any ancestor that scrolls — this cell lives inside the DataTable's own
-        // scroller — and it cannot flip: `placeTooltip` is what moves the bubble below
-        // the icon for the FIRST row, where there is no room above it, instead of
-        // painting it off the top of the list.
-        return variant === "icon" ? (
-          <Tooltip key={value} label={name} side="top" portal>
-            {button}
-          </Tooltip>
-        ) : (
-          button
+            value={value}
+            name={nameOf(value)}
+            active={active}
+            canEdit={canEdit}
+            // Locked: focusable and described, never firing (see `commit`). The current
+            // status stays natively disabled — it was never something to press.
+            refused={locked && !active}
+            reason={reason}
+            reasonId={reasonId}
+            variant={variant}
+            onPick={onPick}
+          />
         );
       })}
     </div>
+  );
+}
+
+export interface FeedbackNoteEditorProps {
+  initial: string;
+  pending: boolean;
+  onSave: (value: string, attachment?: File | null) => void;
+  onCancel: () => void;
+  saveLabel: ReactNode;
+  cancelLabel: ReactNode;
+  /** A line above the field saying what to write, not an in-field placeholder:
+   *  a hint that disappears the moment somebody starts typing is a hint that is
+   *  gone exactly when it is being followed. */
+  placeholder?: ReactNode;
+  /** The box's accessible name (0.34). Without it the `placeholder` line names the
+   *  box, and without that the `feedbackDetail` namespace's `note` ("Note") does —
+   *  a box with neither was read out as just "edit text" (the showcase's axe check).
+   *  Given with a `placeholder`, this names the box and the line describes it. */
+  label?: string;
+  rows?: number;
+  /** Offer a picture with the note (Steering Design feedback #128). Omitted,
+   *  the editor is exactly the text box it always was — which is what the
+   *  *outcome* editor beside it wants, since an outcome is the answer rather
+   *  than the evidence. */
+  attachment?: FeedbackNoteAttachment;
+  /** Change this to say "the editor is now editing something ELSE", and the draft
+   *  and its attachment are dropped and re-seeded from `initial`. For call sites
+   *  that cannot put a `key` on the editor (see the note above). Leave it out and
+   *  the draft is never thrown away behind the user's back. */
+  resetKey?: string | number;
+  /**
+   * A blank note cannot be saved (0.27.0): Save stays disabled — and Ctrl/⌘+Enter does
+   * nothing — until the trimmed text is non-empty, and the box is `aria-required`. For
+   * the rework note, which the feedback contract requires (§3.4: a file alone cannot
+   * be sent; keksdose `feedback-page.tsx:577` dropped the click silently instead, so a
+   * press on Send with an empty box looked like a lost send). Default `false`: an
+   * outcome or a description may be cleared on purpose.
+   */
+  required?: boolean;
+  /** Save COMMITS (0.27.0): under a locked `WriteLockProvider` it is disabled the
+   *  `disabledReason` way, with the lock's reason, and Ctrl/⌘+Enter saves nothing. The
+   *  text box stays editable — nothing in it reaches the server until the save. */
+  commit?: CommitScope;
+}
+
+/**
+ * One status of {@link FeedbackStatusTransitions}, in the frame its state asks for: the
+ * reason's bubble while refused, its name's bubble on the icon row, bare as a pill.
+ *
+ * A lock arriving or lifting moves a pill between bare and the reason's bubble, which
+ * mounts it anew: a button that held the focus hands it to its new self, as Button does
+ * (refactor audit 2026-12-08, FLD-1; found by the guard in lock-keeps-focus-buttons). An
+ * icon keeps its place, in one bubble or the other.
+ */
+function StatusTransitionButton({
+  value,
+  name,
+  active,
+  canEdit,
+  refused,
+  reason,
+  reasonId,
+  variant,
+  onPick,
+}: {
+  value: FeedbackStatus;
+  name: string;
+  active: boolean;
+  canEdit: boolean;
+  refused: boolean;
+  reason: ReactNode;
+  /** The row's hidden copy of the reason, which a refused button is described by. */
+  reasonId: string;
+  variant: "icon" | "pill";
+  onPick: (status: FeedbackStatus) => void;
+}) {
+  const ref = useLockFocusHandover<HTMLButtonElement>(refused);
+  const meta = FEEDBACK_STATUS_META[value];
+  const Icon = meta.icon;
+  const button = (
+    <button
+      ref={ref}
+      type="button"
+      disabled={refused ? undefined : !canEdit || active}
+      aria-disabled={refused || undefined}
+      aria-describedby={refused ? reasonId : undefined}
+      onClick={() => {
+        if (!refused) onPick(value);
+      }}
+      aria-label={name}
+      aria-pressed={active}
+      className={cn(
+        "transition-colors",
+        variant === "icon"
+          ? cn(
+              "flex size-7 items-center justify-center rounded",
+              active ? cn(meta.activeBg, meta.activeText) : "text-placeholder hover:text-secondary",
+            )
+          : cn(
+              "inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium",
+              active
+                ? cn(meta.activeBg, meta.activeText, "border-transparent")
+                : // The translucent ink on hover (0.33, B′), as Button's secondary:
+                  // the well is the page in light, and these pills sit on either.
+                  "border-subtle bg-transparent text-primary hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)]",
+            ),
+        // Both stay unclickable, but only the read-only case is DIMMED: the
+        // current status is the one thing in the row that has to be legible
+        // at a glance, and among eight pills a faded active one reads as
+        // "unavailable" rather than as "this is where the row stands".
+        (!canEdit || active) && "cursor-default",
+        !canEdit && "opacity-60",
+        refused && "cursor-not-allowed opacity-50",
+      )}
+    >
+      <Icon className={variant === "icon" ? "size-4" : "size-3.5"} aria-hidden />
+      {variant === "pill" && name}
+    </button>
+  );
+  // Locked, the bubble says WHY in both variants; the icon's name is still its
+  // `aria-label`, and the reason its description — the row's hidden copy, which
+  // stays put, rather than the bubble (as on `Button`: the FRAGMENT keeps Tooltip
+  // from adding the bubble as a second, coming-and-going description).
+  if (refused) {
+    return (
+      <Tooltip label={reason} side="top" portal={variant === "icon" || undefined}>
+        <>{button}</>
+      </Tooltip>
+    );
+  }
+  // The icon row has no visible label, so it needs the tooltip; the pills
+  // carry theirs inline.
+  //
+  // ⚠️ ABOVE, and portalled (Keksdose live #339). `side="bottom"` put the bubble
+  // straight over the NEXT ROW's icons — in a queue you triage by running down it
+  // with the pointer, that is the row you are about to reach, and it was covered
+  // every time you paused on one. Above covers the row you have just left instead.
+  //
+  // `portal` is not cosmetic here. An absolutely-positioned bubble is clipped by
+  // any ancestor that scrolls — this cell lives inside the DataTable's own
+  // scroller — and it cannot flip: `placeTooltip` is what moves the bubble below
+  // the icon for the FIRST row, where there is no room above it, instead of
+  // painting it off the top of the list.
+  return variant === "icon" ? (
+    <Tooltip label={name} side="top" portal>
+      {button}
+    </Tooltip>
+  ) : (
+    button
   );
 }
 
@@ -341,47 +427,7 @@ export function FeedbackNoteEditor({
   resetKey,
   required = false,
   commit,
-}: {
-  initial: string;
-  pending: boolean;
-  onSave: (value: string, attachment?: File | null) => void;
-  onCancel: () => void;
-  saveLabel: ReactNode;
-  cancelLabel: ReactNode;
-  /** A line above the field saying what to write, not an in-field placeholder:
-   *  a hint that disappears the moment somebody starts typing is a hint that is
-   *  gone exactly when it is being followed. */
-  placeholder?: ReactNode;
-  /** The box's accessible name (0.34). Without it the `placeholder` line names the
-   *  box, and without that the `feedbackDetail` namespace's `note` ("Note") does —
-   *  a box with neither was read out as just "edit text" (the showcase's axe check).
-   *  Given with a `placeholder`, this names the box and the line describes it. */
-  label?: string;
-  rows?: number;
-  /** Offer a picture with the note (Steering Design feedback #128). Omitted,
-   *  the editor is exactly the text box it always was — which is what the
-   *  *outcome* editor beside it wants, since an outcome is the answer rather
-   *  than the evidence. */
-  attachment?: FeedbackNoteAttachment;
-  /** Change this to say "the editor is now editing something ELSE", and the draft
-   *  and its attachment are dropped and re-seeded from `initial`. For call sites
-   *  that cannot put a `key` on the editor (see the note above). Leave it out and
-   *  the draft is never thrown away behind the user's back. */
-  resetKey?: string | number;
-  /**
-   * A blank note cannot be saved (0.27.0): Save stays disabled — and Ctrl/⌘+Enter does
-   * nothing — until the trimmed text is non-empty, and the box is `aria-required`. For
-   * the rework note, which the feedback contract requires (§3.4: a file alone cannot
-   * be sent; keksdose `feedback-page.tsx:577` dropped the click silently instead, so a
-   * press on Send with an empty box looked like a lost send). Default `false`: an
-   * outcome or a description may be cleared on purpose.
-   */
-  required?: boolean;
-  /** Save COMMITS (0.27.0): under a locked `WriteLockProvider` it is disabled the
-   *  `disabledReason` way, with the lock's reason, and Ctrl/⌘+Enter saves nothing. The
-   *  text box stays editable — nothing in it reaches the server until the save. */
-  commit?: CommitScope;
-}) {
+}: FeedbackNoteEditorProps) {
   const [draft, setDraft] = useState(initial);
   const [file, setFile] = useState<File | null>(null);
   // Adjusted during render rather than in an effect: an effect would paint the old
@@ -509,6 +555,13 @@ export interface FeedbackNoteAttachment {
   buttonSize?: ButtonSize;
 }
 
+export interface FeedbackDetailSectionProps {
+  title: ReactNode;
+  /** Something on the title's own line — an edit button, a resolved-at date. */
+  action?: ReactNode;
+  children: ReactNode;
+}
+
 /**
  * One labelled block of an opened report.
  *
@@ -519,16 +572,7 @@ export interface FeedbackNoteAttachment {
  * shared is what a section *looks* like — and that is all that made the two
  * panels read as different products.
  */
-export function FeedbackDetailSection({
-  title,
-  action,
-  children,
-}: {
-  title: ReactNode;
-  /** Something on the title's own line — an edit button, a resolved-at date. */
-  action?: ReactNode;
-  children: ReactNode;
-}) {
+export function FeedbackDetailSection({ title, action, children }: FeedbackDetailSectionProps) {
   return (
     <div>
       <div className="mb-1 flex items-center justify-between gap-2">
@@ -540,10 +584,20 @@ export function FeedbackDetailSection({
   );
 }
 
+export interface FeedbackDetailProps {
+  children: ReactNode;
+  className?: string;
+}
+
 /** The stack a detail panel is. Here so the spacing between sections is decided
  *  once rather than by whichever app was written second. */
-export function FeedbackDetail({ children, className }: { children: ReactNode; className?: string }) {
+export function FeedbackDetail({ children, className }: FeedbackDetailProps) {
   return <div className={cn("space-y-3 text-sm", className)}>{children}</div>;
+}
+
+export interface FeedbackProseProps {
+  children?: string;
+  empty?: ReactNode;
 }
 
 /** Prose inside a section — a body, an outcome, a note.
@@ -551,7 +605,7 @@ export function FeedbackDetail({ children, className }: { children: ReactNode; c
  *  `whitespace-pre-wrap` is the whole component: a report is written in
  *  paragraphs, and a note appended to it later is separated by blank lines that
  *  carry the entire "this arrived after the answer" reading. */
-export function FeedbackProse({ children, empty }: { children?: string; empty?: ReactNode }) {
+export function FeedbackProse({ children, empty }: FeedbackProseProps) {
   if (!children) return <p className="text-placeholder">{empty ?? "—"}</p>;
   return <p className="whitespace-pre-wrap text-secondary">{children}</p>;
 }

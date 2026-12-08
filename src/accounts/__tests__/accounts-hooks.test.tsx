@@ -38,7 +38,7 @@ const KEY = "app.session";
 const ada = { id: 1, email: "ada@example.com", first_name: "Ada", last_name: "L" };
 const record = () => JSON.parse(localStorage.getItem(KEY) ?? "null") as { token: string; user: unknown } | null;
 
-type Routes = Record<string, (config: Cfg) => Answer>;
+type Routes = Record<string, (config: Cfg) => Answer | Promise<Answer>>;
 const clients: Array<{ detach(): void }> = [];
 
 function setup(routes: Routes = {}) {
@@ -99,6 +99,22 @@ describe("useCurrentUser", () => {
     await act(async () => undefined);
     expect(result.current.fetchStatus).toBe("idle");
     expect(calls).toEqual([]);
+  });
+
+  it("an answer asked as Ada and landing after a sign-in as Bob leaves Bob's account alone (refactor audit 2026-12-08, ACC-2)", async () => {
+    let answer: (value: Answer) => void = () => undefined;
+    const { wrapper, client, calls } = setup({
+      "get /auth/me": () => new Promise<Answer>((resolve) => (answer = resolve)),
+    });
+    renderHook(() => useCurrentUser(), { wrapper });
+    await waitFor(() => expect(calls).toEqual(["get /auth/me"]));
+    const bob = { id: 2, email: "bob@example.com", first_name: "Bob", last_name: "B" };
+    // The account change drops the `/me` query, but not its answer's continuation.
+    act(() => client.storeSession(tokens("b1", "rb", bob)));
+    await act(async () => answer({ status: 200, data: { ...ada, first_name: "Augusta" } }));
+    await act(async () => undefined);
+    expect(record()).toMatchObject({ token: "b1", user: bob });
+    expect(client.useSession.getState().user).toEqual(bob);
   });
 });
 

@@ -1,17 +1,25 @@
 import { useId, useState, useRef } from "react";
+import type { ComponentType } from "react";
 import {
+  AmountInput,
   BesideField,
   Checkbox,
   cn,
   Combobox,
+  CountrySelect,
   DatePicker,
+  EntityCombobox,
   FieldChevron,
   FieldHint,
   FieldSuggestion,
   FieldLabel,
   FloatingField,
   HelpPopover,
+  InlineEntityCombobox,
   Input,
+  MonthPicker,
+  MultiSelect,
+  NumberInput,
   SearchField,
   Select,
   Textarea,
@@ -1165,6 +1173,268 @@ export function FieldsTallerRowDemo() {
           message under it does not belong in such a row; the bottom edge would be its text.
         </Note>
       </div>
+    </Example>
+  );
+}
+
+/** One specimen of {@link FieldPartsCentredDemo}: named by a label above or in the field,
+ *  or by `aria-label` alone; with `commit` or without; its `className` is the row's. */
+interface PartSpecimen {
+  label?: string;
+  name: string;
+  commit?: true;
+  className?: string;
+}
+
+const PART_OPTIONS = [
+  { value: "food", label: "Food" },
+  { value: "rent", label: "Rent" },
+];
+
+/** Each field family with an absolute part (`data-field-part`) — a chevron, a clear ×, a
+ *  reveal toggle, a calendar glyph, a number field's end track — with a value, so the ×
+ *  shows where a field has one. */
+const PART_FAMILIES: [string, ComponentType<PartSpecimen>][] = [
+  [
+    "Select",
+    function SelectPart({ label, name, commit, className }) {
+      const [value, setValue] = useState("food");
+      return (
+        <Select
+          label={label}
+          aria-label={label ? undefined : name}
+          commit={commit}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          className={className}
+        >
+          <option value="food">Food</option>
+          <option value="rent">Rent</option>
+        </Select>
+      );
+    },
+  ],
+  [
+    "Input (password)",
+    function PasswordPart({ label, name, commit, className }) {
+      return (
+        <Input
+          type="password"
+          label={label}
+          aria-label={label ? undefined : name}
+          commit={commit}
+          defaultValue="hunter2"
+          className={className}
+        />
+      );
+    },
+  ],
+  [
+    "NumberInput",
+    function NumberPart({ label, name, commit, className }) {
+      const [value, setValue] = useState("12");
+      return (
+        <NumberInput
+          label={label}
+          aria-label={label ? undefined : name}
+          commit={commit}
+          value={value}
+          onChange={setValue}
+          suffix="km/h"
+          className={className}
+        />
+      );
+    },
+  ],
+  [
+    "AmountInput",
+    function AmountPart({ label, name, commit, className }) {
+      const [value, setValue] = useState("12.50");
+      return (
+        <AmountInput
+          label={label}
+          aria-label={label ? undefined : name}
+          commit={commit}
+          value={value}
+          onChange={setValue}
+          currency="CHF"
+          className={className}
+        />
+      );
+    },
+  ],
+  [
+    "DatePicker",
+    function DatePart({ label, name, commit, className }) {
+      const [value, setValue] = useState("2026-12-01");
+      return (
+        <DatePicker
+          label={label}
+          aria-label={label ? undefined : name}
+          commit={commit}
+          value={value}
+          onChange={setValue}
+          clearable
+          locale="en-GB"
+          className={className}
+        />
+      );
+    },
+  ],
+  [
+    "MonthPicker",
+    function MonthPart({ label, name, commit, className }) {
+      const [value, setValue] = useState("2026-12");
+      return (
+        <MonthPicker
+          label={label}
+          aria-label={label ? undefined : name}
+          commit={commit}
+          value={value}
+          onChange={setValue}
+          locale="en-GB"
+          className={className}
+        />
+      );
+    },
+  ],
+  [
+    "Combobox",
+    function ComboboxPart({ label, name, commit, className }) {
+      const [value, setValue] = useState("Food");
+      return (
+        <Combobox
+          label={label}
+          aria-label={label ? undefined : name}
+          commit={commit}
+          value={value}
+          onChange={setValue}
+          options={["Food", "Rent"]}
+          className={className}
+        />
+      );
+    },
+  ],
+  [
+    "InlineEntityCombobox",
+    function InlinePart({ label, name, commit, className }) {
+      const [value, setValue] = useState<string | null>("food");
+      return (
+        <InlineEntityCombobox<string>
+          label={label}
+          aria-label={label ? undefined : name}
+          commit={commit}
+          value={value}
+          onChange={(next) => setValue(next as string | null)}
+          options={PART_OPTIONS}
+          clearable
+          className={className}
+        />
+      );
+    },
+  ],
+  [
+    "EntityCombobox",
+    function EntityPart({ label, name, commit, className }) {
+      const [value, setValue] = useState<string | null>("food");
+      return (
+        <EntityCombobox<string>
+          label={label}
+          aria-label={label ? undefined : name}
+          commit={commit}
+          value={value}
+          onChange={(next) => setValue(next as string | null)}
+          options={PART_OPTIONS}
+          clearable
+          className={className}
+        />
+      );
+    },
+  ],
+  [
+    "CountrySelect",
+    function CountryPart({ label, name, commit, className }) {
+      const [value, setValue] = useState<string | null>("CH");
+      return (
+        <CountrySelect
+          label={label}
+          aria-label={label ? undefined : name}
+          commit={commit}
+          value={value}
+          onChange={setValue}
+          clearable
+          className={className}
+        />
+      );
+    },
+  ],
+  [
+    "MultiSelect",
+    function MultiPart({ label, name, commit, className }) {
+      const [value, setValue] = useState<string[]>(["food"]);
+      return (
+        <MultiSelect<string>
+          label={label}
+          aria-label={label ? undefined : name}
+          commit={commit}
+          value={value}
+          onChange={setValue}
+          options={PART_OPTIONS}
+          className={className}
+        />
+      );
+    },
+  ],
+];
+
+/** The three ways a field stands in a row: labelled, labelled with `commit` (in its lock's
+ *  frame), and unlabelled with `commit`. */
+const PART_SPECIMENS: { key: string; label?: string; commit?: true }[] = [
+  { key: "labelled", label: "Field" },
+  { key: "commit", label: "Field", commit: true },
+  { key: "bare", commit: true },
+];
+
+/**
+ * Every field family with an absolute part, in a flex row and in a grid row, beside a
+ * field whose two-line hint makes the row taller. The size sweep measures each part
+ * against its control's middle here at every text size (OFF-CENTRE, `data-field-part`).
+ */
+export function FieldPartsCentredDemo() {
+  const neighbour = <Input label="Note" defaultValue="" hint="A hint that runs to a second line under its field." />;
+  return (
+    <Example
+      label="Every field's parts on its control's middle"
+      hint="a chevron, a clear ×, a reveal toggle, a calendar glyph or an end track stays on its control's middle in a row a neighbour makes taller"
+    >
+      <div className="space-y-6">
+        {(["flex", "grid"] as const).map((layout) => (
+          <div key={layout} className="space-y-3">
+            <p className="text-sm font-medium text-primary">{layout === "flex" ? "In a flex row" : "In a grid row"}</p>
+            {PART_FAMILIES.map(([family, Specimen]) =>
+              PART_SPECIMENS.map(({ key, label, commit }) =>
+                layout === "flex" ? (
+                  <div key={`${family}-${key}`} className="flex gap-3">
+                    <Specimen label={label} name={family} commit={commit} className="min-w-0 flex-1" />
+                    <div className="w-24 shrink-0">{neighbour}</div>
+                  </div>
+                ) : (
+                  <div key={`${family}-${key}`} className="grid grid-cols-[minmax(0,1fr)_6rem] gap-3">
+                    <Specimen label={label} name={family} commit={commit} />
+                    {neighbour}
+                  </div>
+                ),
+              ),
+            )}
+          </div>
+        ))}
+      </div>
+      <Note>
+        Each row: a field, labelled, labelled with {code("commit")} (in its lock&apos;s frame) or named by{" "}
+        {code("aria-label")} alone, beside a field with a hint under it. A field with no hint keeps a box of its own
+        height ({code("FIELD_BOX")}), so the row does not stretch it, and its parts stay on the control&apos;s middle
+        whether they hang off the field&apos;s box, a box round the input, or the trigger itself.
+      </Note>
     </Example>
   );
 }

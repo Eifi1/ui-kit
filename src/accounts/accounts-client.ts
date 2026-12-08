@@ -264,6 +264,13 @@ export interface AccountsClientOptions<U extends AccountUser = AccountUser> {
  * still fits `AccountsProvider`. `useAccountsClient<U>()` asserts `U` (an unchecked cast from
  * the context's client): an app with its own user type names it at both doors,
  * `createAccountsClient<User>` and `useAccountsClient<User>()`.
+ *
+ * Only the kit builds one, so check:api compares it as what an app receives: a member gone
+ * or narrowed is a change, a member new is not (0.71's `lastNameRequired` needed an adopt-doc
+ * paragraph that named no app; refactor audit 2026-12-08, API-1). A mock client an app's test
+ * writes by hand learns of a new member from its own typecheck.
+ *
+ * @sealed
  */
 export interface AccountsClient<U extends AccountUser = AccountMe> {
   /** The routes of server-kit's `auth_router` and the admin's invitations, typed, on `http`
@@ -324,7 +331,8 @@ export interface AccountsClient<U extends AccountUser = AccountMe> {
    */
   storeSession(answer: AccountTokens<U>): void;
   /** A newer copy of the account (`GET /auth/me`, `PATCH /auth/me`), kept beside the tokens.
-   *  Nothing while signed out. */
+   *  Nothing while signed out, and nothing for another account than the session's: a late
+   *  answer asked before a sign-in as someone else (refactor audit 2026-12-08, ACC-2). */
   setUser(user: U): void;
   /**
    * Sign out (§6.3, §2.15, §2.16), in this order, while the token still holds:
@@ -542,11 +550,10 @@ export function createAccountsClient<U extends AccountUser = AccountMe>(
       store.keep({ token, refreshToken: refreshToken ?? store.read()?.refreshToken ?? null, user }),
     currentToken: () => store.token(),
     isDemo,
-    // Another host's 401 is about that host, never this session: it refreshes nothing and is
-    // never replayed, so the renewed token cannot go out to it either.
-    // Another host's 401 is no step of this session's: refreshed for nothing, and replayed
-    // with the renewed token stamped on (FLW-4). Judged by the request's own base URL too,
-    // as the bearer is: a relative url under another host's baseURL is that host's.
+    // Another host's 401 is no step of this session's: it refreshes nothing and is never
+    // replayed, so the renewed token cannot go out to it either (FLW-4). Judged by the
+    // request's own base URL too, as the bearer is: a relative url under another host's
+    // baseURL is that host's.
     isSignedOutStep: (url, config) => !forApi(url, config?.baseURL) || isSignedOutStep(url),
     onEnded: ({ demo }) => {
       // The sign-out's own revoke found the session over: the sign-out ends it, once.

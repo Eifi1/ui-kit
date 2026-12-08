@@ -678,10 +678,32 @@ function FeatureNav({ hasDepot }: { hasDepot: boolean }) {
   );
 }
 
+/**
+ * A hidden page's "Turn on" (keksdose's): the level and the area the depots need, chosen
+ * with 0.72's `setChoice` — one `onChange`, one `PATCH /auth/me` with both fields, where
+ * `setLevel` and then `setAreas` were two.
+ */
+function TurnOnDepots() {
+  const { level, areas, setChoice } = useFeatureSettings();
+  const on = level === "enhanced" && areas.includes("assets");
+  return (
+    <Button
+      size="sm"
+      variant="secondary"
+      disabled={on}
+      onClick={() => void setChoice({ level: "enhanced", areas: [...areas, "assets"] })}
+    >
+      Turn on depots
+    </Button>
+  );
+}
+
 function FeatureLevelRow() {
   // The account's stored values, as `/auth/me` would answer them: never chosen at first.
   const [me, setMe] = useState<{ level: string | null; areas: string[] | null }>({ level: null, areas: null });
   const [hasDepot, setHasDepot] = useState(false);
+  // The body of the last write, to show that "Turn on depots" sends both fields at once.
+  const [sent, setSent] = useState("none yet");
   return (
     <Example
       label="FeatureLevelSetting — how much of the app shows"
@@ -692,6 +714,7 @@ function FeatureLevelRow() {
         level={me.level}
         areas={me.areas}
         onChange={async (patch) => {
+          setSent(JSON.stringify(patch));
           await beat(BEAT_MS);
           setMe((current) => ({
             level: "feature_level" in patch ? patch.feature_level : current.level,
@@ -729,6 +752,12 @@ function FeatureLevelRow() {
           <div className="space-y-3">
             <Switch label="The account has a depot" checked={hasDepot} onCheckedChange={setHasDepot} />
             <FeatureNav hasDepot={hasDepot} />
+            <div className="flex flex-wrap items-center gap-2">
+              <TurnOnDepots />
+              <p className="text-xs text-muted">
+                Last <code>PATCH /auth/me</code>: <code>{sent}</code>
+              </p>
+            </div>
             <FeatureGate id="nav.rules" fallback={<p className="text-xs text-muted">Rules: hidden at Simple.</p>}>
               <p className="text-xs">Rules: a page of the Enhanced level.</p>
             </FeatureGate>
@@ -739,7 +768,11 @@ function FeatureLevelRow() {
         {"`defineFeatureCatalog` lists the app's features, each with the level it needs and, for an opt-in part of " +
           "the app, its area. `FeatureProvider` takes the account's stored `feature_level` and `feature_areas` " +
           "(server-kit's `FeatureColumns`; never chosen reads as the catalogue's defaults) and writes a choice with " +
-          "`onChange` — `PATCH /auth/me`, in force at once and taken back if the write fails. `useFeature(id, " +
+          "`onChange` — `PATCH /auth/me`, in force at once and taken back if the write fails. The writes go " +
+          "one at a time, each once the one before has answered, so the account ends at the last choice " +
+          "(pick quickly here: this answer takes a beat), and a choice is given up for the stored value of its own " +
+          'field only, once no write of that field is on its way. A page\'s "Turn on" that needs both, the level ' +
+          "and an area, calls `setChoice({ level, areas })`: one patch with both fields. `useFeature(id, " +
           "usedWhen)` and `FeatureGate` answer whether a feature shows: its level reached and its area on, or " +
           "`usedWhen`, so a depot the account already has never disappears. An area shows at every level; the level " +
           "decides how much of it. With the kit's account client, `AccountFeatureProvider` (/accounts) reads and " +

@@ -6,6 +6,16 @@ import type { SummarySection, WizardLabels } from "./types";
 import { DEFAULT_WIZARD_LABELS } from "./types";
 import { useKitLabels, type LabelOverride } from "../i18n/kit-labels";
 
+export interface WizardSummaryProps {
+  sections: SummarySection[];
+  /** Called with the section's `stepIndex`. Optional only for a summary whose
+   *  sections name no step at all. */
+  onEditStep?: (stepIndex: number) => void;
+  /** Disable every edit button (e.g. `wizard.isSubmitting`). */
+  disabled?: boolean;
+  labels?: LabelOverride<WizardLabels>;
+}
+
 /**
  * The review step: one card per section, each row a label/value pair, each card
  * carrying an edit button back to the step it came from.
@@ -18,20 +28,7 @@ import { useKitLabels, type LabelOverride } from "../i18n/kit-labels";
  * edit button. `disabled` greys every edit button at once — while the commit runs,
  * when jumping back would show a step whose edits can no longer reach the request.
  */
-export function WizardSummary({
-  sections,
-  onEditStep,
-  disabled = false,
-  labels,
-}: {
-  sections: SummarySection[];
-  /** Called with the section's `stepIndex`. Optional only for a summary whose
-   *  sections name no step at all. */
-  onEditStep?: (stepIndex: number) => void;
-  /** Disable every edit button (e.g. `wizard.isSubmitting`). */
-  disabled?: boolean;
-  labels?: LabelOverride<WizardLabels>;
-}) {
+export function WizardSummary({ sections, onEditStep, disabled = false, labels }: WizardSummaryProps) {
   const l = useKitLabels("wizard", DEFAULT_WIZARD_LABELS, labels);
 
   return (

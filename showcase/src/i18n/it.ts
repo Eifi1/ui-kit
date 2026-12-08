@@ -124,7 +124,7 @@ export const it: Dictionary = {
       title: "Abbonamento",
       short: "Fatturazione",
       blurb:
-        "Pagare un’app: la scelta del piano in due valute e su due periodi, lo stato dell’abbonamento, i banner dalla prova alla scadenza, l’avviso e il toast di limite del piano, il blocco di sola lettura e i tipi di blocco, il portale del fornitore, il ritorno dal checkout, la pagina di pagamento e l’avvertenza commerciale delle note legali.",
+        "Pagare un’app: la scelta del piano in due valute e su due periodi, lo stato dell’abbonamento e la sua situazione in una riga, quanto si è usato di ogni limite, i banner dalla prova alla scadenza, l’avviso e il toast di limite del piano, il blocco di sola lettura e i tipi di blocco, il portale del fornitore, il ritorno dal checkout, la pagina di pagamento e l’avvertenza commerciale delle note legali.",
     },
     offline: {
       title: "Offline",
@@ -382,7 +382,7 @@ export const it: Dictionary = {
       title: "Grafico a serie: barre, aree e tempo",
       short: "Barre e aree",
       blurb:
-        "Lo stesso grafico che disegna barre, aree e pile, su categorie e sul tempo reale, con linee di riferimento, marcatori, punti e clic — e una legenda i cui colori restano fermi.",
+        "Lo stesso grafico che disegna barre, aree e pile, su categorie e sul tempo reale, con linee di riferimento, marcatori, punti e clic — una legenda i cui colori restano fermi, e il grafico con la sua legenda come un tutt’uno.",
     },
     stats: {
       title: "Statistiche e sparkline",
@@ -548,7 +548,7 @@ export const it: Dictionary = {
       title: "Demo",
       short: "Demo",
       blurb:
-        "L’account demo usa e getta: le sue impostazioni, i controlli d’ingresso nel loro ordine, i rifiuti e i loro codici, la regola di sola lettura e la sua unica durata.",
+        "L’account demo usa e getta: le sue impostazioni, i controlli d’ingresso nel loro ordine, i rifiuti e i loro codici, la regola di sola lettura e la sua unica durata. E l’interruttore di ruolo e piano, solo in locale.",
     },
     "server-billing": {
       title: "Fatturazione",

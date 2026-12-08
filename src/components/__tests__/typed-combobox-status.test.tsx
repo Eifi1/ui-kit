@@ -141,3 +141,25 @@ describe("the phone sheets take the list's keys", () => {
     expect(within(sheet).getByRole("status")).toHaveTextContent("3 results");
   });
 });
+
+/**
+ * Refactor audit 2026-12-08, CBX-4: Combobox's sheet named its search box only by
+ * `searchPlaceholder ?? placeholder`, so a field with neither (keksdose's PayeeField on the
+ * transaction form, KS's scope fields) had an unnamed textbox. InlineEntityCombobox and every
+ * panel picker fall back to the kit's "Search".
+ */
+describe("the sheet's search box has a name with no placeholder", () => {
+  it.each([
+    ["Combobox", () => <Combobox label="Project" value="" onChange={() => {}} options={["A", "B"]} />, /Project/],
+    [
+      "InlineEntityCombobox",
+      () => <InlineEntityCombobox<number> label="Account" value={null} onChange={() => {}} options={ACCOUNTS} />,
+      /Account/,
+    ],
+  ] as const)("%s", (_, Field, name) => {
+    stubPhone();
+    render(<Field />);
+    act(() => screen.getByRole("combobox", { name }).focus());
+    expect(within(screen.getByRole("dialog")).getByRole("textbox")).toHaveAccessibleName("Search");
+  });
+});

@@ -354,9 +354,21 @@ describe("ToggleGroup commit / disabledReason (keksdose K3, dev#496)", () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it("keeps the unlocked group's DOM: segments are the group's own children", () => {
-    render(<ToggleGroup aria-label="Status" value="a" onChange={vi.fn()} options={OPTIONS} />);
-    expect(screen.getByRole("radio", { name: "Any" }).parentElement).toBe(screen.getByRole("radiogroup"));
+  // The segments sit in ONE row inside the group in every state, the bubble's frame, so a
+  // lock arriving or lifting re-renders them rather than mounting them anew (refactor audit
+  // 2026-12-08, FLD-1). Until 0.72 the row was there only while locked, and the segments
+  // were the unlocked group's own children.
+  it("keeps the segments in one row inside the group, locked or not", () => {
+    const at = (reason?: string) => (
+      <ToggleGroup aria-label="Status" value="a" onChange={vi.fn()} options={OPTIONS} disabledReason={reason} />
+    );
+    const { rerender } = render(at());
+    const segment = screen.getByRole("radio", { name: "Any" });
+    const row = segment.parentElement!;
+    expect(row.parentElement).toBe(screen.getByRole("radiogroup"));
+    rerender(at("No."));
+    expect(screen.getByRole("radio", { name: "Any" })).toBe(segment);
+    expect(segment.parentElement).toBe(row);
   });
 
   it("locks the field chrome as well, dimmed", () => {

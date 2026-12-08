@@ -10,7 +10,6 @@ import {
   createThemeStore,
   DEFAULT_PRESET,
   isTextSize,
-  presetById,
   readStored,
   readStoredJson,
   registerDeviceSetting,
@@ -21,6 +20,9 @@ import {
   type ThemeMode,
   type TokenSet,
 } from "@eifi1/ui-kit";
+// The kit's module, not its surface: 0.72 deprecates the lookup's export (refactor audit
+// 2026-12-08, API-4).
+import { presetById } from "../../src/theme/palette-presets";
 
 /**
  * The showcase's own theme + palette stores.
@@ -42,8 +44,8 @@ export const { useTheme, useApplyTheme } = createThemeStore(THEME_KEY);
  * The top bar's preset switcher: the kit's own showcase only. No app offers a palette
  * choice; an app paints its one palette with `createFixedPalette` (the Tokens page). The
  * showcase keeps a choice so every page can be read under each of `PALETTES`, built here
- * from the public parts (`presetById`, `applyTokenSet`, the device registry): the kit has
- * no store for a palette choice.
+ * from the kit's parts (`presetById` from its module since 0.72 deprecated the export,
+ * `applyTokenSet`, the device registry): the kit has no store for a palette choice.
  */
 interface PresetChoice {
   id: string;

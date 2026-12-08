@@ -13,6 +13,7 @@ import { Combobox } from "../combobox";
 import { MultiSelect } from "../multi-select";
 import { DatePicker } from "../date-picker";
 import { MonthPicker } from "../month-picker";
+import { DateRangePicker } from "../date-range-picker";
 import { OneTimeCodeInput } from "../one-time-code-input";
 import { CountrySelect } from "../country-select";
 import { IbanInput } from "../iban-input";
@@ -51,6 +52,13 @@ const FIELDS: Array<[string, (hint: string | undefined) => ReactElement]> = [
   ],
   ["DatePicker", (hint) => <DatePicker label="Due" value="2026-09-06" onChange={noop} locale="en-GB" hint={hint} />],
   ["MonthPicker", (hint) => <MonthPicker label="Month" value="2026-09" onChange={noop} locale="en-GB" hint={hint} />],
+  // The third of FieldBox's users, which this list missed (refactor audit 2026-12-08, FLD-5).
+  [
+    "DateRangePicker",
+    (hint) => (
+      <DateRangePicker label="Period" from="2026-09-01" to="2026-09-07" onChange={noop} locale="en-GB" hint={hint} />
+    ),
+  ],
   ["OneTimeCodeInput", (hint) => <OneTimeCodeInput label="Code" value="" onChange={noop} hint={hint} />],
   ["CountrySelect", (hint) => <CountrySelect label="Country" value={null} onChange={noop} hint={hint} />],
   ["IbanInput", (hint) => <IbanInput label="IBAN" value="" hint={hint} />],

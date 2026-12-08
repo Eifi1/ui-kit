@@ -7,7 +7,7 @@ import { currentDate, monthKey, pad } from "../lib/dates";
 import { returnFocus } from "../lib/focus-left";
 import { upperFirst } from "../lib/text-case";
 import { Button } from "./button";
-import { FIELD_FLOATING_PAD, FIELD_INVALID, FIELD_TRIGGER } from "./field-base";
+import { FIELD_FLOATING_PAD, FIELD_INVALID, FIELD_TRIGGER, FieldGroup, keepsBelowBox } from "./field-base";
 import { IconButton } from "./icon-button";
 import { FOCUS_RING, FOCUS_RING_WIDTH } from "./focus-ring";
 import { Popover } from "./popover";
@@ -17,7 +17,6 @@ import { useKitDateFormatter, useKitLabels, useKitLocale, type LabelOverride } f
 import { hasContent } from "../lib/presence";
 import {
   FIELD_BOX,
-  FieldBox,
   FieldLabelLine,
   LABEL_ABOVE_BOX,
   LockFrame,
@@ -838,10 +837,10 @@ export function MonthPicker(props: MonthPickerProps) {
     ...ownAria,
     "aria-describedby": mergeDescribedBy(ownAria["aria-describedby"], reasonId),
   };
-  // Locked, the field (or the stepper) sits in the reason's frame — the line, or the
-  // Tooltip — which becomes the outermost box and takes the caller's classes, as on
-  // Select, so a lock does not reflow the page.
-  const rootClass = locked ? undefined : className;
+  // Framed for a lock, the field (or the stepper) sits in the reason's frame, its
+  // outermost box locked or not, which takes the caller's classes, as on Select, so a lock
+  // does not reflow the page (refactor audit 2026-12-08, FLD-2).
+  const rootClass = lock.framed ? undefined : className;
   const withReason = (box: ReactNode) => (
     <LockFrame lock={lock} display={disabledReasonDisplay} className={className}>
       {box}
@@ -1064,6 +1063,8 @@ export function MonthPicker(props: MonthPickerProps) {
       </Popover>
       <Calendar
         aria-hidden
+        // Centred on the trigger: the size sweep measures it (FieldChevron's note).
+        data-field-part="calendar"
         className="pointer-events-none absolute end-2.5 top-1/2 size-4 -translate-y-1/2 text-placeholder"
       />
     </div>
@@ -1072,7 +1073,7 @@ export function MonthPicker(props: MonthPickerProps) {
   // box, as on an unlabelled Select.
   const endHint = label === undefined ? messages.labelHint : undefined;
   return (
-    <FieldBox below={messages.below} reserve={"error" in props || "hint" in props}>
+    <FieldGroup below={messages.below} reserve={keepsBelowBox(props)}>
       {withReason(
         endHint === undefined ? (
           field
@@ -1083,6 +1084,6 @@ export function MonthPicker(props: MonthPickerProps) {
           </div>
         ),
       )}
-    </FieldBox>
+    </FieldGroup>
   );
 }

@@ -5,8 +5,9 @@ import type { LucideProps } from "lucide-react";
 import { cn } from "../lib/cn";
 import { IconButton } from "../components/icon-button";
 import { Tooltip } from "../components/tooltip";
-import { useBillingLabels } from "../billing/billing-labels";
+import { DEFAULT_BILLING_WAITING_LABELS } from "../billing/billing-waiting-labels";
 import { useKitLocale, useKitTimeZone, type LabelOverride } from "../i18n/kit-labels";
+import { useKitLabelPick } from "../i18n/label-pick";
 import { clockTime } from "../lib/date-format";
 import { useTopBarPartsLabels, type SyncStatusLabels } from "./top-bar-parts-labels";
 
@@ -165,7 +166,9 @@ export function SyncStatusIndicator({
   ...rest
 }: SyncStatusIndicatorProps) {
   const words = useTopBarPartsLabels(labelsProp ? { sync: labelsProp } : undefined).sync;
-  const billing = useBillingLabels();
+  // `billing.waitingChanges` alone: the whole namespace's English is all of billing, in every
+  // app's first load for one line (refactor audit 2026-12-08, I18N-3).
+  const billing = useKitLabelPick("billing", DEFAULT_BILLING_WAITING_LABELS);
   const locale = useKitLocale(localeProp);
   const timeZone = useKitTimeZone();
   // The tap's own round, local rather than in the app's store: the store's phase belongs

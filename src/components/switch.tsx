@@ -7,6 +7,8 @@ import {
   LockedReason,
   mergeDescribedBy,
   useDisabledReasonLine,
+  useKeepChecked,
+  useLockFocusHandover,
   useLockReason,
   type DisabledReasonDisplay,
 } from "./field-parts";
@@ -104,7 +106,9 @@ export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
    * Space flips nothing and fires no `onChange` / `onCheckedChange`, the reason is in
    * the kit {@link Tooltip} on the track and on its `aria-describedby`, and the row
    * fades as a disabled one does. It wins over `disabled`. Changing the lock mounts the
-   * switch anew (it moves in or out of the Tooltip), as a locked Button is.
+   * switch anew (it moves in or out of the Tooltip), as a locked Button is; a switch that
+   * held the focus keeps it, and an uncontrolled one its state (refactor audit 2026-12-08,
+   * FLD-1).
    */
   disabledReason?: ReactNode;
   /**
@@ -163,11 +167,17 @@ export function Switch({
   const showDescription = hasContent(description);
   const bare = label === undefined && !showDescription;
   const geometry = SIZES[size];
+  // The lock moves the track in or out of its reason's frame, which mounts it anew: a
+  // switch that held the focus hands it to its new self, as Button does (refactor audit
+  // 2026-12-08, FLD-1: the notification switches when billing's lock flips). An
+  // uncontrolled switch hands on its state too, which its `defaultChecked` put back.
+  const keepState = useKeepChecked(rest.checked === undefined, ref);
+  const ownRef = useLockFocusHandover(locked, keepState);
 
   const track = (
     <span className={cn("relative inline-flex shrink-0", bare && !locked && className)}>
       <input
-        ref={ref}
+        ref={ownRef}
         id={bare ? id : inputId}
         // A reason wins over `disabled`, as on Button: the switch stays reachable.
         disabled={locked ? undefined : disabled}

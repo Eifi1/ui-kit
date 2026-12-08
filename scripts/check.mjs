@@ -23,7 +23,13 @@
  * first failure, naming the groups it did not run: a type error should not cost eight
  * minutes of tests before it is reported. For the same reason static ends with
  * `check:meta`, the repository's bookkeeping tests (META_TESTS), which vitest's
- * longest-first order ran last of all.
+ * longest-first order ran last of all, and the label rules (I18N_TESTS).
+ *
+ * Side by side stops at the first failure too: the first group to fail has the others
+ * stopped (SIGTERM to each one's process group) and reported as stopped. It waited for all
+ * three, so a static or build failure after a minute still cost the test group's six and a
+ * half (refactor audit 2026-12-08, I18N-1). `CHECK_KEEP_GOING=1` lets every group finish;
+ * the cost of stopping is one extra short round when build and test fail for two causes.
  *
  * The test group runs on at most 6 workers here (VITEST_MAX_WORKERS, unless you set it):
  * measured on this suite, 6 workers took 169 s at a 4.7 GB peak against 160 s at 5.1 GB
@@ -61,18 +67,40 @@ export const GROUPS = ["check:static", "check:build", "check:test"];
 export const RELEASE_TESTS = ["src/__tests__/deprecations.test.ts", "src/lib/__tests__/changelog.test.ts"];
 
 /**
+ * `check:i18n`: every rule a new label can break — the catalogues' keys and counts,
+ * English's `n()`, the review samples, the French typography, the English graph, the legal
+ * fingerprints and the showcase's dictionaries. Pure data, about 3 s of tests; they all ran
+ * only in the test group, so 0.71 spent three full-check rounds on them (7960194e,
+ * 0194dc7b). They are in META_TESTS, so check:static runs them in its first minute, and
+ * `npm run check:i18n` runs them alone: the pre-commit hook does, for a commit that stages
+ * labels (refactor audit 2026-12-08, I18N-1).
+ */
+export const I18N_TESTS = [
+  "src/i18n/__tests__/locales.test.ts",
+  "src/i18n/__tests__/review.test.ts",
+  "src/i18n/__tests__/locale-en.test.tsx",
+  "src/i18n/__tests__/french-typography.test.ts",
+  "src/i18n/__tests__/french-singular-zero.test.ts",
+  "src/i18n/__tests__/english-catalogue-graph.test.ts",
+  "src/components/__tests__/legal-wording.test.ts",
+  "showcase/src/__tests__/dictionaries.test.ts",
+];
+
+/**
  * `check:meta`, the last step of check:static: the tests of the repository's own bookkeeping
  * — the docs index and contracts, the showcase's component index, the gate lists,
  * deprecations and the changelog. Each takes well under 2 s, but in the test group vitest
  * schedules the longest files first, so they failed after a 7–10 minute run: the 0.54 adopt
  * link (8921b88) and the 0.56 gate lists (aaffb5b5). Here they fail in the first minute, and
- * run again, cheaply, in the test group (refactor audit 2026-11-22, TST-6).
+ * run again, cheaply, in the test group (refactor audit 2026-11-22, TST-6). The label
+ * rules joined them in 0.72 (I18N_TESTS above).
  */
 export const META_TESTS = [
   ...RELEASE_TESTS,
   "src/__tests__/contracts.test.ts",
   "src/__tests__/gate-lists.test.ts",
   "showcase/src/__tests__/component-index.test.ts",
+  ...I18N_TESTS,
 ];
 const ROOT = resolve(import.meta.dirname, "..");
 export const STAMPS = join(ROOT, "node_modules", ".cache", "check");
@@ -84,22 +112,42 @@ const seconds = (ms) => `${Math.round(ms / 1000)}s`;
 /** Side by side only when asked for; `CHECK_SERIAL`, the old opt-in, changes nothing. */
 export const isParallel = (env) => Boolean(env.CHECK_PARALLEL) && env.CHECK_PARALLEL !== "0";
 
+/** Side by side, every group finishes only when asked for (I18N-1). */
+export const isKeepGoing = (env) => Boolean(env.CHECK_KEEP_GOING) && env.CHECK_KEEP_GOING !== "0";
+
 /**
  * Run `groups` through `run(group) → Promise<boolean>`. Serial stops at the first
- * failure and reports the groups it skipped; parallel runs them all.
+ * failure and reports the groups it skipped. Parallel starts them all; the first to fail
+ * has the ones still running told to stop, `stop(group)`, after which their `run` settles,
+ * and they are reported as stopped rather than failed. `keepGoing` lets them all finish
+ * (refactor audit 2026-12-08, I18N-1).
  */
-export async function runGroups(groups, run, { parallel }) {
+export async function runGroups(groups, run, { parallel, keepGoing = false, stop = () => {} }) {
   if (parallel) {
-    const oks = await Promise.all(groups.map(run));
-    return { results: groups.map((group, i) => ({ group, ok: oks[i] })), skipped: [] };
+    const running = new Set(groups);
+    const stopped = [];
+    const oks = await Promise.all(
+      groups.map(async (group) => {
+        const ok = await run(group);
+        // A group stopped meanwhile left `running`: what it returns is not a result.
+        if (running.delete(group) && !ok && !keepGoing) {
+          stopped.push(...running);
+          running.clear();
+          for (const other of stopped) stop(other);
+        }
+        return ok;
+      }),
+    );
+    const results = groups.map((group, i) => ({ group, ok: oks[i] }));
+    return { results: results.filter(({ group }) => !stopped.includes(group)), skipped: [], stopped };
   }
   const results = [];
   for (const [i, group] of groups.entries()) {
     const ok = await run(group);
     results.push({ group, ok });
-    if (!ok) return { results, skipped: groups.slice(i + 1) };
+    if (!ok) return { results, skipped: groups.slice(i + 1), stopped: [] };
   }
-  return { results, skipped: [] };
+  return { results, skipped: [], stopped: [] };
 }
 
 /** vitest's default is one worker per core but one; this caps it and never raises it. */
@@ -129,7 +177,33 @@ export function writeStamp(tree, dir = STAMPS) {
   for (const { name } of old) rmSync(join(dir, name), { force: true });
 }
 
-const children = new Set();
+/** The running groups' npm processes, by script. */
+const children = new Map();
+/** The groups told to stop: their exit is not a failure to report. */
+const stopping = new Set();
+/** Off Windows, each group is its own process group, so a signal reaches what npm runs. */
+const OWN_GROUP = process.platform !== "win32";
+
+/**
+ * `signal` to a group's whole process tree. To npm alone it did not reach the commands of
+ * an `&&` chain (check:static, check:build), which ran on after their shell had gone.
+ */
+function kill(child, signal) {
+  try {
+    if (OWN_GROUP) process.kill(-child.pid, signal);
+    else child.kill(signal);
+  } catch {
+    // Already gone.
+  }
+}
+
+/** Stop a running group: a failure elsewhere made its result moot (I18N-1). */
+function stop(script) {
+  const child = children.get(script);
+  if (!child) return;
+  stopping.add(script);
+  kill(child, "SIGTERM");
+}
 
 function run(script, env) {
   return new Promise((resolve) => {
@@ -137,13 +211,19 @@ function run(script, env) {
     const child = spawn("npm", ["run", "-s", script], {
       env: { ...env, FORCE_COLOR: process.stdout.isTTY ? "1" : "0" },
       stdio: ["ignore", "pipe", "pipe"],
+      detached: OWN_GROUP,
     });
-    children.add(child);
+    children.set(script, child);
     let output = "";
     child.stdout.on("data", (d) => (output += d));
     child.stderr.on("data", (d) => (output += d));
     child.on("close", (code) => {
-      children.delete(child);
+      children.delete(script);
+      if (stopping.has(script)) {
+        console.log(`■ ${script} stopped ${seconds(Date.now() - t0)}`);
+        resolve(false);
+        return;
+      }
       const ok = code === 0;
       console.log(`${ok ? "✓" : "✗"} ${script} ${seconds(Date.now() - t0)}`);
       if (!ok) process.stdout.write(`\n── ${script} output ──\n${output}\n`);
@@ -158,8 +238,9 @@ function runTests(files) {
   return result.status ?? 1;
 }
 
-/** `--release`: the pre-push hook's release commit runs RELEASE_TESTS; `--meta` is check:meta. */
-const ONLY = { "--release": RELEASE_TESTS, "--meta": META_TESTS };
+/** `--release`: the pre-push hook's release commit runs RELEASE_TESTS; `--meta` is check:meta;
+ *  `--i18n` is check:i18n. */
+const ONLY = { "--release": RELEASE_TESTS, "--meta": META_TESTS, "--i18n": I18N_TESTS };
 
 async function main() {
   const only = process.argv.slice(2).find((arg) => Object.hasOwn(ONLY, arg));
@@ -169,7 +250,7 @@ async function main() {
   // Ctrl-C stops every running group, not just the terminal's foreground one.
   for (const signal of ["SIGINT", "SIGTERM"]) {
     process.on(signal, () => {
-      for (const child of children) child.kill(signal);
+      for (const child of children.values()) kill(child, signal);
       process.exit(130);
     });
   }
@@ -177,7 +258,11 @@ async function main() {
   const parallel = isParallel(process.env);
   const env = { ...process.env, VITEST_MAX_WORKERS: testWorkers(process.env) };
   const tree = cleanTree();
-  const { results, skipped } = await runGroups(GROUPS, (group) => run(group, env), { parallel });
+  const { results, skipped, stopped } = await runGroups(GROUPS, (group) => run(group, env), {
+    parallel,
+    keepGoing: isKeepGoing(process.env),
+    stop,
+  });
   const failed = results.filter((r) => !r.ok).map((r) => r.group);
   const took = seconds(Date.now() - started);
 
@@ -192,6 +277,12 @@ async function main() {
     console.log(
       `  Stopped there: ${skipped.join(", ")} did not run. Serial mode stops at the first ` +
         "failing group; CHECK_PARALLEL=1 runs all three side by side.",
+    );
+  }
+  if (stopped.length) {
+    console.log(
+      `  Stopped there: ${stopped.join(", ")} did not finish. Side by side stops at the first ` +
+        "failing group too; CHECK_KEEP_GOING=1 lets every group finish.",
     );
   }
   process.exit(1);

@@ -1,9 +1,14 @@
 import { useId } from "react";
 import type { ReactNode } from "react";
 import { QuantityRow, DEFAULT_QUANTITY_LABELS, type QuantityInputProps } from "./quantity-input";
-import { FIELD_CAPTION_CLASS, mergeDescribedBy, useFieldMessages, type FieldHelpProps } from "./field-parts";
+import {
+  FIELD_CAPTION_CLASS,
+  mergeDescribedBy,
+  SUGGESTION_BUTTON_CLASS,
+  useFieldMessages,
+  type FieldHelpProps,
+} from "./field-parts";
 import { useKitLabels, useKitLocale } from "../i18n/kit-labels";
-import { cn } from "../lib/cn";
 import { dataAttributes } from "../lib/data-attributes";
 import { hasContent } from "../lib/presence";
 import { formatQuantity, type Quantity } from "../lib/quantity";
@@ -137,13 +142,8 @@ export function QuantityFieldBody(props: QuantityFieldProps & { fieldName?: stri
             onClick={take}
             disabled={rest.disabled}
             aria-label={labels.takeSuggestion(shown)}
-            // FieldSuggestion's text button: the caption's type, underlined as the kit's
-            // secondary TextLink is; the focus outline follows a wrapped line.
-            className={cn(
-              "rounded-sm font-medium text-secondary underline underline-offset-2 transition-colors hover:text-primary",
-              "focus-visible:outline-focus focus-visible:outline-offset-2 focus-visible:outline-brand",
-              "disabled:cursor-default disabled:no-underline disabled:opacity-50",
-            )}
+            // FieldSuggestion's text button.
+            className={SUGGESTION_BUTTON_CLASS}
           >
             {shown}
           </button>

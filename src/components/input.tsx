@@ -30,6 +30,7 @@ import {
   FLOATING_PLACEHOLDER_ON_FOCUS,
   fieldBelow,
   hasPlaceholderText,
+  keepsBelowBox,
   useCharacterCountLabels,
   useTypedLength,
   type CharacterCountLabels,
@@ -170,7 +171,7 @@ export function Input(props: InputProps) {
   // Passed at all — even as `undefined` — the field keeps its box; see FieldGroup. The
   // same for `hint` and `showCount` (keksdose, 0.22): a caption coming and going under
   // the control must not rebuild it, or focus and the caret are lost mid-edit.
-  const reserve = "error" in props || "hint" in props || "showCount" in props;
+  const reserve = keepsBelowBox(props);
   const generated = useId();
   const fieldId = id ?? generated;
   const countId = useId();
@@ -220,11 +221,11 @@ export function Input(props: InputProps) {
         onKeyDown: swallowEnter(rest.onKeyDown),
       }
     : undefined;
-  // While locked the field sits in the reason's frame (the line, or the Tooltip), which
-  // becomes its outermost box — so `className` (a width, a flex or grid cell) moves onto
-  // that, as on Select, and the form keeps its layout. `block` so a full-width field
-  // stays full width in it.
-  const boxClass = locked ? undefined : className;
+  // A field a lock can reach sits in the reason's frame (LockFrame), its outermost box
+  // locked or not — so `className` (a width, a flex or grid cell) is the frame's whenever
+  // there is one, as on Select, and a lock does not move it (refactor audit 2026-12-08,
+  // FLD-2: it moved at every flip). `block` so a full-width field stays full width in it.
+  const boxClass = lock.framed ? undefined : className;
   const withReason = (box: ReactNode) => (
     <LockFrame lock={lock} display={disabledReasonDisplay} className={className}>
       {box}
@@ -263,6 +264,8 @@ export function Input(props: InputProps) {
       disabled={rest.disabled || locked}
       aria-label={revealed ? passwordText.hide : passwordText.show}
       aria-pressed={revealed}
+      // Centred on the input: the size sweep measures it (FieldChevron's note).
+      data-field-part="reveal"
       className={cn(
         "absolute inset-y-0 end-0 flex items-center rounded-e-md px-2.5 text-placeholder transition-colors hover:text-secondary focus:outline-none disabled:cursor-default disabled:opacity-50",
         FOCUS_RING,
@@ -278,7 +281,7 @@ export function Input(props: InputProps) {
     const ownClass = endHint === undefined ? boxClass : undefined;
     if (!isPassword) {
       return (
-        <FieldGroup errorEl={below} reserve={reserve}>
+        <FieldGroup below={below} reserve={reserve}>
           {withReason(
             <EndHintRow hint={endHint} className={boxClass}>
               <input
@@ -311,7 +314,7 @@ export function Input(props: InputProps) {
       );
     }
     return (
-      <FieldGroup errorEl={below} reserve={reserve}>
+      <FieldGroup below={below} reserve={reserve}>
         {withReason(
           <EndHintRow hint={endHint} className={boxClass}>
             <div className={cn(FIELD_BOX, ownClass)}>
@@ -342,7 +345,7 @@ export function Input(props: InputProps) {
   }
   const ownPlaceholder = hasPlaceholderText(placeholder);
   return (
-    <FieldGroup errorEl={below} reserve={reserve}>
+    <FieldGroup below={below} reserve={reserve}>
       {withReason(
         <FloatingField
           className={boxClass}
