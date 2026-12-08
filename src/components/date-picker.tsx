@@ -263,8 +263,9 @@ export function DatePicker(props: DatePickerProps) {
       invalid={messages.isInvalid}
       // In the row, the field fills what the buttons leave and the caller's classes are
       // the row's — with `today` alone too: dressed on `step` alone, a today-only row put
-      // them on both (refactor audit 2026-10-30, INP-13). Locked, they are the frame's.
-      className={wrapped ? "min-w-0 flex-1" : locked ? undefined : className}
+      // them on both (refactor audit 2026-10-30, INP-13). Framed for a lock, they are the
+      // frame's, locked or not (refactor audit 2026-12-08, FLD-2).
+      className={wrapped ? "min-w-0 flex-1" : lock.framed ? undefined : className}
       // Named for STEP_ROW_STACK_AT_LARGE; only in the row, so a caller's own
       // `data-slot` on a bare field is left alone.
       {...(wrapped ? { "data-slot": "date-step-field" } : {})}

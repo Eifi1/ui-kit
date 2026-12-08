@@ -770,10 +770,12 @@ export function LockedReason({
  * DateRangePicker, NumberInput, MultiSelect, CountrySelect and CurrencySelect, and
  * AmountInput's `LockedOrNot` — so a change to the frame's box had to be made in each.
  *
- * The frame is `block`, so a full-width field stays full width in it, then `className`. A
- * field whose root it is while locked moves the caller's layout classes (a width, a grid
- * cell) here, so a lock does not reflow the form; a display class there replaces `block`
- * (CountrySelect's `flex w-full items-stretch`, so its trigger keeps the full width).
+ * The frame is `block h-fit`, so a full-width field stays full width in it and a row does
+ * not stretch it (FIELD_BOX's rule, as it is the item the row lays out), then `className`.
+ * A field whose root it is moves the caller's layout classes (a width, a grid cell) here
+ * whenever it is framed, locked or not, so a lock does not reflow the form; a display class
+ * there replaces `block` (CountrySelect's `flex w-full items-stretch`, so its trigger keeps
+ * the full width).
  */
 export function LockFrame({
   lock,
@@ -795,11 +797,11 @@ export function LockFrame({
   // another place in the tree, and React remounted it: a field that held the focus lost
   // it to <body>, with its caret — keksdose's add-item field when another member's Done
   // arrives by sync, kastlan's offline lock on every connection drop. So a field a lock can
-  // reach (`framed`: it takes `commit`, or was locked once) keeps one frame: the Tooltip's wrapper (`keepFrame`, an empty label while there is no
-  // bubble to show), `contents` while unlocked so the layout does not see it, and
-  // LockedReason's box while locked — the same classes, the line or the hidden copy after
-  // the field. The cost: every such field asks the text size and the pointer for the form
-  // it would take, where only a locked one did.
+  // reach (`framed`: it takes `commit`, or was locked once) keeps one frame: the Tooltip's
+  // wrapper (`keepFrame`, an empty label while there is no bubble to show), the same box in
+  // both states, the line or the hidden copy after the field while locked. The cost: every
+  // such field asks the text size and the pointer for the form it would take, where only a
+  // locked one did.
   const locked = lock.locked;
   const framed = locked || lock.framed;
   // A field with no `commit` is bare until its first lock (its own `disabledReason`), and
@@ -957,7 +959,11 @@ function FramedLock({
       label={locked && !line ? lock.reason : null}
       data-lock-frame={locked ? "" : undefined}
       data-slot={locked && line ? "disabled-reason" : undefined}
-      className={locked ? cn("block", line && "max-w-full", className) : "contents"}
+      // One box in both states (refactor audit 2026-12-08, FLD-2). `contents` while unlocked
+      // took no margin and no border, so a parent's `space-y`/`divide-y` skipped the field,
+      // and the caller's classes sat on the field while unlocked and here while locked: the
+      // form jumped at every flip — the trade-off FieldGroup's doc had rejected.
+      className={cn("block h-fit", locked && line && "max-w-full", className)}
     >
       {/* A fragment, so the Tooltip does not clone its bubble's id into the description —
           the hidden copy is it (see LockedReason). */}

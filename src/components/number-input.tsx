@@ -425,12 +425,12 @@ export function NumberInput(props: NumberInputProps) {
     stepBy(count);
   };
 
-  // While locked the field sits in the reason's frame (line or Tooltip), its outermost
-  // box — so `className` (a width, a flex or grid cell) moves onto that, and the form
-  // keeps its layout, as on Select.
+  // A field a lock can reach sits in the reason's frame (LockFrame), its outermost box
+  // locked or not — so `className` (a width, a flex or grid cell) is the frame's whenever
+  // there is one, as on Select (refactor audit 2026-12-08, FLD-2).
   const field = (
     <FloatingField
-      className={cn("w-full", !locked && className)}
+      className={cn("w-full", !lock.framed && className)}
       htmlFor={fieldId}
       label={label}
       srOnlyLabel={asDisplay}

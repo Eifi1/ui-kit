@@ -182,10 +182,11 @@ export function Select(props: SelectProps) {
         onChange: () => {},
       }
     : { onMouseDown, onKeyDown, onChange };
-  // While locked the field sits in the reason's frame (the line, or the Tooltip), which
-  // becomes the outermost box — so `className` (a width, a grid cell) moves onto it, and
-  // the form keeps its layout. `block` so a full-width field stays full width inside it.
-  const boxClass = locked ? undefined : className;
+  // A field a lock can reach sits in the reason's frame (LockFrame), its outermost box
+  // locked or not — so `className` (a width, a grid cell) is the frame's whenever there is
+  // one, and a lock does not move it (refactor audit 2026-12-08, FLD-2). `block` so a
+  // full-width field stays full width inside it.
+  const boxClass = lock.framed ? undefined : className;
   const withReason = (box: ReactNode) => (
     <LockFrame lock={lock} display={disabledReasonDisplay} className={className}>
       {box}

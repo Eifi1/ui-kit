@@ -458,8 +458,9 @@ export function DateRangePicker(props: DateRangePickerProps) {
       panelLabel={text.rangePanel}
       disabled={disabled}
       locked={locked}
-      // Locked, the caller's classes are the reason's frame's (below).
-      className={locked ? undefined : className}
+      // Framed for a lock, the caller's classes are the reason's frame's (below), locked or
+      // not (refactor audit 2026-12-08, FLD-2).
+      className={lock.framed ? undefined : className}
       invalid={messages.isInvalid}
       // Widen so the preset column sits beside the calendar (default otherwise).
       width={hasPresets ? "27.5rem" : undefined}

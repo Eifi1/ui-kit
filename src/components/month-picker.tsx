@@ -838,10 +838,10 @@ export function MonthPicker(props: MonthPickerProps) {
     ...ownAria,
     "aria-describedby": mergeDescribedBy(ownAria["aria-describedby"], reasonId),
   };
-  // Locked, the field (or the stepper) sits in the reason's frame — the line, or the
-  // Tooltip — which becomes the outermost box and takes the caller's classes, as on
-  // Select, so a lock does not reflow the page.
-  const rootClass = locked ? undefined : className;
+  // Framed for a lock, the field (or the stepper) sits in the reason's frame, its
+  // outermost box locked or not, which takes the caller's classes, as on Select, so a lock
+  // does not reflow the page (refactor audit 2026-12-08, FLD-2).
+  const rootClass = lock.framed ? undefined : className;
   const withReason = (box: ReactNode) => (
     <LockFrame lock={lock} display={disabledReasonDisplay} className={className}>
       {box}

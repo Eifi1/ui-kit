@@ -220,11 +220,11 @@ export function Input(props: InputProps) {
         onKeyDown: swallowEnter(rest.onKeyDown),
       }
     : undefined;
-  // While locked the field sits in the reason's frame (the line, or the Tooltip), which
-  // becomes its outermost box — so `className` (a width, a flex or grid cell) moves onto
-  // that, as on Select, and the form keeps its layout. `block` so a full-width field
-  // stays full width in it.
-  const boxClass = locked ? undefined : className;
+  // A field a lock can reach sits in the reason's frame (LockFrame), its outermost box
+  // locked or not — so `className` (a width, a flex or grid cell) is the frame's whenever
+  // there is one, as on Select, and a lock does not move it (refactor audit 2026-12-08,
+  // FLD-2: it moved at every flip). `block` so a full-width field stays full width in it.
+  const boxClass = lock.framed ? undefined : className;
   const withReason = (box: ReactNode) => (
     <LockFrame lock={lock} display={disabledReasonDisplay} className={className}>
       {box}
