@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { OnboardingChecklist, type OnboardingChecklistProps, type OnboardingStep } from "../onboarding-checklist";
 import { deviceSettings, resetDeviceSettings } from "../../lib/device-settings";
+import { createMemoryStorage } from "../../lib/safe-storage";
 import { UiKitProvider } from "../../i18n/kit-labels";
 import { UI_KIT_LABELS_DE_CH } from "../../i18n/locales/de-CH";
 
@@ -110,6 +111,31 @@ describe("OnboardingChecklist", () => {
     await user.click(screen.getByRole("button", { name: "Hide" }));
     expect(localStorage.getItem("app.onboarding.1")).toBe("1");
     expect(localStorage.length).toBe(1);
+  });
+
+  it("keeps Hide in the storage it is handed, never the device's (0.72)", async () => {
+    const user = userEvent.setup();
+    // keksdose's shared-computer session: its `accountStorage()` is the page's memory.
+    const page = createMemoryStorage();
+    // The device's own "1" under the same key is another storage's: it does not hide the card.
+    localStorage.setItem("app.onboarding.1", "1");
+    const { unmount } = mount({ steps: steps([false, false, false]), storage: page });
+    expect(card()).toBeInTheDocument();
+    localStorage.clear();
+    await user.click(screen.getByRole("button", { name: "Hide" }));
+    expect(screen.queryByRole("region")).toBeNull();
+    expect(page.getItem("app.onboarding.1")).toBe("1");
+    expect(localStorage.length).toBe(0);
+    unmount();
+
+    mount({ steps: steps([false, false, false]), storage: page });
+    expect(screen.queryByRole("region")).toBeNull();
+    act(() => {
+      resetDeviceSettings();
+    });
+    expect(card()).toBeInTheDocument();
+    expect(page.getItem("app.onboarding.1")).toBeNull();
+    expect(localStorage.length).toBe(0);
   });
 
   it("without a storage key, Hide holds for the page's life and joins no reset", async () => {
