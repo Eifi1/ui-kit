@@ -290,6 +290,11 @@ export function StaticLegend({
   );
 }
 
+export interface LegendColumnProps {
+  children: ReactNode;
+  className?: string;
+}
+
 /**
  * The column a vertical legend stands in: beside the charts, on their horizontal
  * centre line. `h-full` + `justify-center`, so it centres in a grid cell or a flex row
@@ -303,7 +308,7 @@ export function StaticLegend({
  * caller's own `max-sm:flex-row …` for the phone keeps working; the caller's width
  * (`sm:w-40`) gives way to the full row, because a size wins over a breakpoint.
  */
-export function LegendColumn({ children, className }: { children: ReactNode; className?: string }) {
+export function LegendColumn({ children, className }: LegendColumnProps) {
   return (
     <div
       className={cn(
@@ -318,6 +323,11 @@ export function LegendColumn({ children, className }: { children: ReactNode; cla
   );
 }
 
+export interface LegendGroupProps {
+  title: ReactNode;
+  children: ReactNode;
+}
+
 /**
  * A legend and what it is a legend OF, as a headed column.
  *
@@ -325,7 +335,7 @@ export function LegendColumn({ children, className }: { children: ReactNode; cla
  * channel — so the entries are read down a group and the groups across. Wrapped rows
  * would put the second half of one group on a line under the first half of the next.
  */
-export function LegendGroup({ title, children }: { title: ReactNode; children: ReactNode }) {
+export function LegendGroup({ title, children }: LegendGroupProps) {
   return (
     <div className="flex min-w-0 flex-col items-start gap-1">
       <span className="text-micro font-semibold uppercase tracking-wide text-muted">{title}</span>

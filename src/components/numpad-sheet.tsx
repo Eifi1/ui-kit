@@ -91,15 +91,7 @@ const PAD_BTN = `flex h-14 items-center justify-center rounded-lg text-lg font-m
 const PAD_DIGIT = "bg-surface-2 text-primary active:bg-active";
 const PAD_ACCENT = "bg-active text-primary active:bg-surface-2";
 
-export function NumberPadSheet({
-  value,
-  onChange,
-  onDone,
-  label,
-  labels,
-  decimalMark = ".",
-  onResult,
-}: {
+export interface NumberPadSheetProps {
   value: string;
   /** Fired with the raw (sanitised) field text on every key — same contract as
    * the host field's own `onChange`. */
@@ -124,7 +116,17 @@ export function NumberPadSheet({
    * on a phone, and one translation covers both. Digits need no name — their glyph
    * IS the name; the operators do (see {@link CalculatorLabels.plus}). */
   labels?: NumberPadSheetLabels;
-}) {
+}
+
+export function NumberPadSheet({
+  value,
+  onChange,
+  onDone,
+  label,
+  labels,
+  decimalMark = ".",
+  onResult,
+}: NumberPadSheetProps) {
   // `pad` is this sheet's older spelling of `panel`, so it is folded in as that.
   const fromProps = useMemo(() => {
     if (!labels) return undefined;

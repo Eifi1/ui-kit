@@ -15,7 +15,7 @@ function sizeOptions(pageSize: number): number[] {
   return [...steps, pageSize].sort((a, b) => a - b);
 }
 
-interface PaginationProps {
+export interface PaginationProps {
   page: number;
   totalPages: number;
   pageSize: number;

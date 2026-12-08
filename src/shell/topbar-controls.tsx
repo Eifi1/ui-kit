@@ -21,24 +21,7 @@ function MenuHeading({ children }: { children: string }) {
   return <li className="px-3 py-1 text-micro font-semibold uppercase tracking-wide text-placeholder">{children}</li>;
 }
 
-/**
- * Sun/Moon toggle for the light/dark theme. Controlled: the app owns the mode, and the
- * toggle keeps no storage key of its own (docs/top-bar-harmonization.md §6.4).
- *
- * `mode` is the theme ON SCREEN — the resolved one, so with a "system" preference it is
- * whatever the OS gives. A tap asks for the opposite of that: `onChange("light")` while
- * dark is shown, `onChange("dark")` while light is. The app writes it as its theme
- * preference (an explicit light or dark), where Settings → Appearance keeps the three-way
- * choice. `onToggle` is the older way to hear the tap, without the next mode; both fire.
- */
-export function ThemeToggle({
-  mode,
-  onToggle,
-  onChange,
-  "aria-label": ariaLabel,
-  title,
-  className,
-}: {
+export interface ThemeToggleProps {
   /** The resolved light/dark on screen (`useThemeStore`'s `mode`, not its preference). */
   mode: ThemeMode;
   /** Hears a tap. Kept for 0.41's callers; `onChange` says what to switch to. */
@@ -49,7 +32,19 @@ export function ThemeToggle({
   "aria-label"?: string;
   title?: string;
   className?: string;
-}) {
+}
+
+/**
+ * Sun/Moon toggle for the light/dark theme. Controlled: the app owns the mode, and the
+ * toggle keeps no storage key of its own (docs/top-bar-harmonization.md §6.4).
+ *
+ * `mode` is the theme ON SCREEN — the resolved one, so with a "system" preference it is
+ * whatever the OS gives. A tap asks for the opposite of that: `onChange("light")` while
+ * dark is shown, `onChange("dark")` while light is. The app writes it as its theme
+ * preference (an explicit light or dark), where Settings → Appearance keeps the three-way
+ * choice. `onToggle` is the older way to hear the tap, without the next mode; both fire.
+ */
+export function ThemeToggle({ mode, onToggle, onChange, "aria-label": ariaLabel, title, className }: ThemeToggleProps) {
   // This had no default at all, so a toggle rendered without `aria-label` was an
   // icon button with no name — a reader heard "button" and nothing else.
   const labels = useKitLabels("topBar", DEFAULT_TOP_BAR_LABELS, { theme: ariaLabel });
@@ -92,6 +87,21 @@ const LANGUAGE_TRIGGER_WIDE_CLASS = TOPBAR_TRIGGER_CLASS.replace("size-9", "h-9 
 
 const FLAG_CLASS = "inline-block h-[0.9375rem] w-5 shrink-0 rounded-sm shadow-[0_0_0_1px_rgba(0,0,0,0.08)]";
 
+export interface LanguageMenuProps {
+  options: LanguageOption[];
+  current: string | undefined;
+  onChange: (code: string) => void;
+  /** The menu's name, and the trigger's as given. Default: the menu `topBar.language`,
+   *  the trigger `topBar.languageCurrent(<the active label>)`, from the
+   *  {@link UiKitProvider}, else English. */
+  "aria-label"?: string;
+  /** Optional small heading row above the list — as on `TopBarActionMenu` and
+   *  `OptionSwitcherMenu`. */
+  heading?: string;
+  /** What the trigger shows: `"flag+code"` (default), `"code"` or `"flag"`. */
+  trigger?: LanguageMenuTrigger;
+}
+
 /** Language switcher: a hover menu of options with flags and a check on the
  *  active one. Controlled — the app owns the current code and change handler.
  *
@@ -110,20 +120,7 @@ export function LanguageMenu({
   "aria-label": ariaLabel,
   heading,
   trigger = "flag+code",
-}: {
-  options: LanguageOption[];
-  current: string | undefined;
-  onChange: (code: string) => void;
-  /** The menu's name, and the trigger's as given. Default: the menu `topBar.language`,
-   *  the trigger `topBar.languageCurrent(<the active label>)`, from the
-   *  {@link UiKitProvider}, else English. */
-  "aria-label"?: string;
-  /** Optional small heading row above the list — as on `TopBarActionMenu` and
-   *  `OptionSwitcherMenu`. */
-  heading?: string;
-  /** What the trigger shows: `"flag+code"` (default), `"code"` or `"flag"`. */
-  trigger?: LanguageMenuTrigger;
-}) {
+}: LanguageMenuProps) {
   const labels = useKitLabels("topBar", DEFAULT_TOP_BAR_LABELS, { language: ariaLabel });
   const active = options.find((o) => o.code === current);
   const triggerName = ariaLabel ?? (active ? labels.languageCurrent(active.label) : labels.language);

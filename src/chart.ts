@@ -88,7 +88,7 @@ export * from "./components/chart-zoom";
 // The same binding, named from the module that holds it and the drag layer (recharts): the
 // packaging contract reads this entry's own imports to know which modules may import
 // recharts, so chart-zoom-core has to be one of them (MOD-6).
-export { SharedXZoom } from "./components/chart-zoom-core";
+export { SharedXZoom, type SharedXZoomProps } from "./components/chart-zoom-core";
 export {
   strokeDash,
   STEP_DASH,
@@ -100,6 +100,8 @@ export {
   type LegendEntry,
   type ToggleLegendProps,
   type StaticLegendProps,
+  type LegendColumnProps,
+  type LegendGroupProps,
 } from "./components/toggle-legend";
 export * from "./components/facing-pair";
 export * from "./components/series-chart-labels";

@@ -858,3 +858,137 @@ describe("the slices are the barrel's, types included (MOD-5)", () => {
     expect(reExported(join(SRC, "chart.ts")).length).toBeGreaterThan(5);
   });
 });
+
+/**
+ * Every public component's props are exported, from the entry that exports the component
+ * (CONTRIBUTING rule 4's checklist: "Its props are exported as `<Name>Props`").
+ *
+ * The rule was checked by hand, one audit at a time: 2026-10's API-9 and 2026-11-22's API-5(c)
+ * each exported a batch, and 2026-12-08 found 30 more (23 inline, 7 named but private), 15 of
+ * them read by an app (refactor audit 2026-12-08, API-2). Read from the source, like the MOD-5
+ * test above: each exported function with a capitalised name, from every entry but the two
+ * leaving in 0.73, must take as its first parameter a type that entry exports, types
+ * included (or `ComponentProps*<…>`, or `PropsWithChildren<…>` of an exported one). An inline
+ * `{ … }` fails.
+ */
+const UNEXPORTED_PROPS: Record<string, string> = {
+  // The other worktree's field work owns field-parts.tsx: until the field work merges (0.72).
+  CompactControls: "until the field work merges (0.72)",
+  DisabledReasonLine: "until the field work merges (0.72)",
+};
+
+/** The source file behind each entry of package.json's `exports` (`./dist/x.d.ts` → `src/x`). */
+function entrySources(): Array<[entry: string, file: string]> {
+  const { exports } = JSON.parse(readFileSync(join(process.cwd(), "package.json"), "utf8")) as {
+    exports: Record<string, string | { types?: string }>;
+  };
+  return Object.entries(exports).flatMap(([key, target]) => {
+    if (typeof target !== "object" || !target.types || key.includes("*")) return [];
+    const file = sourceOf(join(process.cwd(), target.types.replace(/^\.\/dist\//, "src/").replace(/\.d\.ts$/, "")));
+    return file ? [[key, file] as [string, string]] : [];
+  });
+}
+
+type Declared = ts.FunctionLikeDeclaration | ts.VariableDeclaration;
+
+/** The function-like declarations `file` exports by name, followed through its re-exports. */
+function exportedFunctions(file: string, seen = new Map<string, Map<string, Declared>>()): Map<string, Declared> {
+  const cached = seen.get(file);
+  if (cached) return cached;
+  const out = new Map<string, Declared>();
+  seen.set(file, out);
+  const sf = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
+  const local = new Map<string, Declared>();
+  for (const st of sf.statements) {
+    if (ts.isFunctionDeclaration(st) && st.name) local.set(st.name.text, st);
+    if (ts.isVariableStatement(st))
+      for (const d of st.declarationList.declarations) if (ts.isIdentifier(d.name)) local.set(d.name.text, d);
+  }
+  const exported = (st: ts.Statement) =>
+    ts.canHaveModifiers(st) && ts.getModifiers(st)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
+  for (const st of sf.statements) {
+    if (ts.isExportDeclaration(st) && !st.isTypeOnly) {
+      const from = st.moduleSpecifier
+        ? exportedFunctions(sourceOf(resolve(file, "..", (st.moduleSpecifier as ts.StringLiteral).text))!, seen)
+        : local;
+      if (!st.exportClause) for (const [name, d] of from) out.set(name, d);
+      else if (ts.isNamedExports(st.exportClause))
+        for (const el of st.exportClause.elements) {
+          const d = !el.isTypeOnly && from.get((el.propertyName ?? el.name).text);
+          if (d) out.set(el.name.text, d);
+        }
+    } else if (exported(st) && ts.isFunctionDeclaration(st) && st.name) out.set(st.name.text, st);
+    else if (exported(st) && ts.isVariableStatement(st))
+      for (const d of st.declarationList.declarations) if (ts.isIdentifier(d.name)) out.set(d.name.text, d);
+  }
+  return out;
+}
+
+/** The props parameter's type as written: a function's first parameter's, an arrow's. */
+function propsType(d: Declared): ts.TypeNode | "none" | undefined {
+  let fn: ts.Node | undefined = d;
+  if (ts.isVariableDeclaration(d)) {
+    fn = d.initializer;
+    // `memo(function X(props: P) …)` and the like: the function inside the call.
+    while (fn && ts.isCallExpression(fn)) fn = fn.arguments.find((a) => ts.isFunctionLike(a)) ?? undefined;
+  }
+  if (!fn || !ts.isFunctionLike(fn)) return undefined;
+  const [first] = (fn as ts.SignatureDeclaration).parameters;
+  return first ? first.type : "none";
+}
+
+/** Why `type` is not a props type an app can name from `exported`; `null` when it is. */
+function unnamedProps(type: ts.TypeNode | undefined, exported: Set<string>): string | null {
+  if (!type) return "no annotation";
+  if (ts.isUnionTypeNode(type) || ts.isIntersectionTypeNode(type)) {
+    for (const part of type.types) {
+      const why = unnamedProps(part, exported);
+      if (why) return why;
+    }
+    return null;
+  }
+  if (ts.isParenthesizedTypeNode(type)) return unnamedProps(type.type, exported);
+  if (!ts.isTypeReferenceNode(type)) return `inline ${type.getText().slice(0, 40).replace(/\s+/g, " ")}…`;
+  const name = ts.isIdentifier(type.typeName) ? type.typeName.text : type.typeName.right.text;
+  if (/^ComponentProps/.test(name)) return null;
+  if (name === "PropsWithChildren") return unnamedProps(type.typeArguments?.[0], exported);
+  return exported.has(name) ? null : `${name} is not exported`;
+}
+
+describe("every public component's props are exported (refactor audit 2026-12-08, API-2)", () => {
+  const entries = entrySources().filter(([key]) => !LEAVING.includes(key.slice(2)));
+
+  it("from the entry that exports the component", () => {
+    const missing: string[] = [];
+    for (const [entry, file] of entries) {
+      const exported = exportedNames(file);
+      for (const [name, d] of exportedFunctions(file)) {
+        if (!/^[A-Z]/.test(name) || name in UNEXPORTED_PROPS) continue;
+        const type = propsType(d);
+        if (type === "none") continue;
+        // A constant that is no function (`ChartLegend = RechartsLegend`, `DEFAULT_*`).
+        if (type === undefined && !(ts.isFunctionLike(d) || (ts.isVariableDeclaration(d) && d.initializer))) continue;
+        const why = type === undefined ? null : unnamedProps(type, exported);
+        if (why) missing.push(`${entry === "." ? "@eifi1/ui-kit" : `@eifi1/ui-kit/${entry.slice(2)}`} ${name}: ${why}`);
+      }
+    }
+    expect([...new Set(missing)].sort()).toEqual([]);
+  });
+
+  it("keeps its exceptions to components that still need one", () => {
+    const all = new Map(entries.flatMap(([, file]) => [...exportedFunctions(file)]));
+    for (const name of Object.keys(UNEXPORTED_PROPS)) {
+      const d = all.get(name);
+      expect(d, `${name} is no exported component`).toBeDefined();
+      expect(unnamedProps(propsType(d!) as ts.TypeNode, exportedNames(join(SRC, "index.ts"))), name).not.toBeNull();
+    }
+  });
+
+  it("is not vacuous: it reads the components behind `export *`, and finds an inline props type", () => {
+    const barrel = exportedFunctions(join(SRC, "index.ts"));
+    expect(barrel.has("Button") && barrel.has("DataTable") && barrel.has("ThemeToggle")).toBe(true);
+    const sf = ts.createSourceFile("x.tsx", "function X(props: { a: string }) {}", ts.ScriptTarget.Latest, true);
+    const fn = sf.statements[0] as ts.FunctionDeclaration;
+    expect(unnamedProps(fn.parameters[0].type, new Set())).toMatch(/^inline/);
+  });
+});

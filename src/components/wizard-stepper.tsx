@@ -1,17 +1,15 @@
 import { cn } from "../lib/cn";
 
-/** Compact step indicator for the import wizards. Past steps are plain, the
- * current one is highlighted, future ones muted. */
-export function WizardStepper({
-  steps,
-  current,
-  "aria-label": ariaLabel,
-}: {
+export interface WizardStepperProps {
   steps: { key: string; label: string }[];
   current: string;
   /** Names the list of steps ("Import steps"). */
   "aria-label"?: string;
-}) {
+}
+
+/** Compact step indicator for the import wizards. Past steps are plain, the
+ * current one is highlighted, future ones muted. */
+export function WizardStepper({ steps, current, "aria-label": ariaLabel }: WizardStepperProps) {
   const currentIndex = steps.findIndex((s) => s.key === current);
   return (
     // `flex-wrap`: the steps flow onto a second line rather than past the screen

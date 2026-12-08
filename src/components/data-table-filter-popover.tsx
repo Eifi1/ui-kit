@@ -15,7 +15,7 @@ import type { DataTableLabels } from "./data-table-labels";
 import { resolveDataTableLabels } from "./data-table-shared";
 import { useKitLabelOverrides, useKitLocale } from "../i18n/kit-labels";
 
-interface FilterPopoverProps<T> {
+export interface FilterPopoverProps<T> {
   column: DataTableColumn<T>;
   state: FilterValue;
   onChange: (next: FilterValue) => void;

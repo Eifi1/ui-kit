@@ -13,7 +13,7 @@ import { DEFAULT_CALCULATOR_LABELS, useKitLabels, type CalculatorLabels } from "
  *  replaced, so every object that type-checked before still does. */
 export type CalculatorButtonLabels = Partial<CalculatorLabels>;
 
-interface CalculatorButtonProps {
+export interface CalculatorButtonProps {
   /** Current field text — seeds the keypad so the user can keep calculating
    * from what's already entered. */
   value: string;

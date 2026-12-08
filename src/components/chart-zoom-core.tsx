@@ -555,6 +555,10 @@ function lastInDocument(slots: readonly Element[]): Element | undefined {
   return last;
 }
 
+export interface SharedXZoomProps {
+  children: ReactNode;
+}
+
 /**
  * One x window for several charts.
  *
@@ -571,7 +575,7 @@ function lastInDocument(slots: readonly Element[]): Element | undefined {
  * last chart (see {@link ZoomTarget.zoomOverview}) — a strip under every chart would say
  * the same thing once per chart, between an upper chart and the one under it.
  */
-export function SharedXZoom({ children }: { children: ReactNode }) {
+export function SharedXZoom({ children }: SharedXZoomProps) {
   const [history, set] = useState<ZoomHistory>(NO_HISTORY);
   const [slots, setSlots] = useState<readonly Element[]>([]);
   const claim = useCallback((slot: Element) => {

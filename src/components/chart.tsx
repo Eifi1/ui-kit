@@ -31,7 +31,7 @@ export function useChart(): ChartConfig {
   return ctx;
 }
 
-interface ChartContainerProps extends ComponentProps<"div"> {
+export interface ChartContainerProps extends ComponentProps<"div"> {
   config: ChartConfig;
   children: ComponentProps<typeof ResponsiveContainer>["children"];
   /**
@@ -218,7 +218,7 @@ function tooltipValue(value: number | string | undefined): number | undefined {
   return Number.isFinite(n) ? n : undefined;
 }
 
-interface ChartTooltipContentProps {
+export interface ChartTooltipContentProps {
   active?: boolean;
   payload?: TooltipPayloadItem[];
   label?: string | number;
@@ -467,7 +467,7 @@ interface LegendPayloadItem {
   color?: string;
 }
 
-interface ChartLegendContentProps {
+export interface ChartLegendContentProps {
   payload?: LegendPayloadItem[];
   onItemClick?: (key: string) => void;
   /**

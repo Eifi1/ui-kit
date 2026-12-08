@@ -67,6 +67,15 @@ export {
 } from "./feedback-vocabulary";
 export type { FeedbackCategory, FeedbackStatus } from "./feedback-vocabulary";
 
+export interface FeedbackCategoryBadgeProps {
+  category: FeedbackCategory;
+  /** Over the `feedbackCategory` label (0.27.0: optional — before, every app passed
+   *  its own translation). */
+  label?: ReactNode;
+  compact?: boolean;
+  className?: string;
+}
+
 /**
  * The category as a badge.
  *
@@ -77,19 +86,7 @@ export type { FeedbackCategory, FeedbackStatus } from "./feedback-vocabulary";
  * namespace's word (0.27.0), and for a value it has no word for, what OTHER is
  * called.
  */
-export function FeedbackCategoryBadge({
-  category,
-  label,
-  compact = false,
-  className,
-}: {
-  category: FeedbackCategory;
-  /** Over the `feedbackCategory` label (0.27.0: optional — before, every app passed
-   *  its own translation). */
-  label?: ReactNode;
-  compact?: boolean;
-  className?: string;
-}) {
+export function FeedbackCategoryBadge({ category, label, compact = false, className }: FeedbackCategoryBadgeProps) {
   const names = useFeedbackCategoryLabels();
   // Annotated `| undefined` because the Record's index signature promises a hit
   // for every FeedbackCategory, and at runtime the API can hand us one that is not.
@@ -112,20 +109,18 @@ export function FeedbackCategoryBadge({
   );
 }
 
-/** Where a report stands, as a badge — for the places that only *report* the
- *  status rather than offering to change it. Named by the `feedbackStatus`
- *  namespace unless `label` says otherwise (0.27.0); a status this build has never
- *  heard of shows OPEN's look and its own raw value, never OPEN's name. */
-export function FeedbackStatusBadge({
-  status,
-  label,
-  className,
-}: {
+export interface FeedbackStatusBadgeProps {
   status: FeedbackStatus;
   /** Over the `feedbackStatus` label (0.27.0: optional). */
   label?: ReactNode;
   className?: string;
-}) {
+}
+
+/** Where a report stands, as a badge — for the places that only *report* the
+ *  status rather than offering to change it. Named by the `feedbackStatus`
+ *  namespace unless `label` says otherwise (0.27.0); a status this build has never
+ *  heard of shows OPEN's look and its own raw value, never OPEN's name. */
+export function FeedbackStatusBadge({ status, label, className }: FeedbackStatusBadgeProps) {
   const names = useFeedbackStatusLabels();
   const meta = FEEDBACK_STATUS_META[status] ?? FEEDBACK_STATUS_META.OPEN;
   const name: string | undefined = names[status];
@@ -143,6 +138,32 @@ export function FeedbackStatusBadge({
       {label ?? name ?? status}
     </span>
   );
+}
+
+export interface FeedbackStatusTransitionsProps {
+  status: FeedbackStatus;
+  statuses: FeedbackStatus[];
+  canEdit: boolean;
+  onPick: (status: FeedbackStatus) => void;
+  variant: "icon" | "pill";
+  /** What each status is called. Default (0.27.0): the `feedbackStatus` namespace —
+   *  before, every app passed its own translation. */
+  label?: (status: FeedbackStatus) => string;
+  /**
+   * Every button here SAVES the moment it is pressed (0.27.0) — opt in and, under a
+   * locked {@link WriteLockProvider}, the row stays as it is and says why: each status
+   * the row could move to is `aria-disabled` but focusable, the click does nothing, and
+   * the lock's reason is in the kit Tooltip and the button's description — the
+   * `disabledReason` path `Button` takes. Off by default: a feedback inbox is not what
+   * every app's lock is about (keksdose's shell lock is a read-only demo BUDGET, and a
+   * report is not budget data).
+   */
+  commit?: CommitScope;
+  /** Why the statuses cannot be changed right now, the same way (a lock's own reason
+   *  wins over it). Only read while `canEdit`: a read-only row is a picture of the
+   *  workflow, not a refused action. */
+  disabledReason?: ReactNode;
+  className?: string;
 }
 
 /**
@@ -170,31 +191,7 @@ export function FeedbackStatusTransitions({
   commit,
   disabledReason: ownDisabledReason,
   className,
-}: {
-  status: FeedbackStatus;
-  statuses: FeedbackStatus[];
-  canEdit: boolean;
-  onPick: (status: FeedbackStatus) => void;
-  variant: "icon" | "pill";
-  /** What each status is called. Default (0.27.0): the `feedbackStatus` namespace —
-   *  before, every app passed its own translation. */
-  label?: (status: FeedbackStatus) => string;
-  /**
-   * Every button here SAVES the moment it is pressed (0.27.0) — opt in and, under a
-   * locked {@link WriteLockProvider}, the row stays as it is and says why: each status
-   * the row could move to is `aria-disabled` but focusable, the click does nothing, and
-   * the lock's reason is in the kit Tooltip and the button's description — the
-   * `disabledReason` path `Button` takes. Off by default: a feedback inbox is not what
-   * every app's lock is about (keksdose's shell lock is a read-only demo BUDGET, and a
-   * report is not budget data).
-   */
-  commit?: CommitScope;
-  /** Why the statuses cannot be changed right now, the same way (a lock's own reason
-   *  wins over it). Only read while `canEdit`: a read-only row is a picture of the
-   *  workflow, not a refused action. */
-  disabledReason?: ReactNode;
-  className?: string;
-}) {
+}: FeedbackStatusTransitionsProps) {
   const names = useFeedbackStatusLabels();
   const nameOf = label ?? ((value: FeedbackStatus) => names[value]);
   const reason = useCommitReason(commit, ownDisabledReason);
@@ -299,6 +296,48 @@ export function FeedbackStatusTransitions({
   );
 }
 
+export interface FeedbackNoteEditorProps {
+  initial: string;
+  pending: boolean;
+  onSave: (value: string, attachment?: File | null) => void;
+  onCancel: () => void;
+  saveLabel: ReactNode;
+  cancelLabel: ReactNode;
+  /** A line above the field saying what to write, not an in-field placeholder:
+   *  a hint that disappears the moment somebody starts typing is a hint that is
+   *  gone exactly when it is being followed. */
+  placeholder?: ReactNode;
+  /** The box's accessible name (0.34). Without it the `placeholder` line names the
+   *  box, and without that the `feedbackDetail` namespace's `note` ("Note") does —
+   *  a box with neither was read out as just "edit text" (the showcase's axe check).
+   *  Given with a `placeholder`, this names the box and the line describes it. */
+  label?: string;
+  rows?: number;
+  /** Offer a picture with the note (Steering Design feedback #128). Omitted,
+   *  the editor is exactly the text box it always was — which is what the
+   *  *outcome* editor beside it wants, since an outcome is the answer rather
+   *  than the evidence. */
+  attachment?: FeedbackNoteAttachment;
+  /** Change this to say "the editor is now editing something ELSE", and the draft
+   *  and its attachment are dropped and re-seeded from `initial`. For call sites
+   *  that cannot put a `key` on the editor (see the note above). Leave it out and
+   *  the draft is never thrown away behind the user's back. */
+  resetKey?: string | number;
+  /**
+   * A blank note cannot be saved (0.27.0): Save stays disabled — and Ctrl/⌘+Enter does
+   * nothing — until the trimmed text is non-empty, and the box is `aria-required`. For
+   * the rework note, which the feedback contract requires (§3.4: a file alone cannot
+   * be sent; keksdose `feedback-page.tsx:577` dropped the click silently instead, so a
+   * press on Send with an empty box looked like a lost send). Default `false`: an
+   * outcome or a description may be cleared on purpose.
+   */
+  required?: boolean;
+  /** Save COMMITS (0.27.0): under a locked `WriteLockProvider` it is disabled the
+   *  `disabledReason` way, with the lock's reason, and Ctrl/⌘+Enter saves nothing. The
+   *  text box stays editable — nothing in it reaches the server until the save. */
+  commit?: CommitScope;
+}
+
 /**
  * A textarea and its two buttons — for an outcome, for a note sent back with a
  * report, for a body being corrected.
@@ -341,47 +380,7 @@ export function FeedbackNoteEditor({
   resetKey,
   required = false,
   commit,
-}: {
-  initial: string;
-  pending: boolean;
-  onSave: (value: string, attachment?: File | null) => void;
-  onCancel: () => void;
-  saveLabel: ReactNode;
-  cancelLabel: ReactNode;
-  /** A line above the field saying what to write, not an in-field placeholder:
-   *  a hint that disappears the moment somebody starts typing is a hint that is
-   *  gone exactly when it is being followed. */
-  placeholder?: ReactNode;
-  /** The box's accessible name (0.34). Without it the `placeholder` line names the
-   *  box, and without that the `feedbackDetail` namespace's `note` ("Note") does —
-   *  a box with neither was read out as just "edit text" (the showcase's axe check).
-   *  Given with a `placeholder`, this names the box and the line describes it. */
-  label?: string;
-  rows?: number;
-  /** Offer a picture with the note (Steering Design feedback #128). Omitted,
-   *  the editor is exactly the text box it always was — which is what the
-   *  *outcome* editor beside it wants, since an outcome is the answer rather
-   *  than the evidence. */
-  attachment?: FeedbackNoteAttachment;
-  /** Change this to say "the editor is now editing something ELSE", and the draft
-   *  and its attachment are dropped and re-seeded from `initial`. For call sites
-   *  that cannot put a `key` on the editor (see the note above). Leave it out and
-   *  the draft is never thrown away behind the user's back. */
-  resetKey?: string | number;
-  /**
-   * A blank note cannot be saved (0.27.0): Save stays disabled — and Ctrl/⌘+Enter does
-   * nothing — until the trimmed text is non-empty, and the box is `aria-required`. For
-   * the rework note, which the feedback contract requires (§3.4: a file alone cannot
-   * be sent; keksdose `feedback-page.tsx:577` dropped the click silently instead, so a
-   * press on Send with an empty box looked like a lost send). Default `false`: an
-   * outcome or a description may be cleared on purpose.
-   */
-  required?: boolean;
-  /** Save COMMITS (0.27.0): under a locked `WriteLockProvider` it is disabled the
-   *  `disabledReason` way, with the lock's reason, and Ctrl/⌘+Enter saves nothing. The
-   *  text box stays editable — nothing in it reaches the server until the save. */
-  commit?: CommitScope;
-}) {
+}: FeedbackNoteEditorProps) {
   const [draft, setDraft] = useState(initial);
   const [file, setFile] = useState<File | null>(null);
   // Adjusted during render rather than in an effect: an effect would paint the old
@@ -509,6 +508,13 @@ export interface FeedbackNoteAttachment {
   buttonSize?: ButtonSize;
 }
 
+export interface FeedbackDetailSectionProps {
+  title: ReactNode;
+  /** Something on the title's own line — an edit button, a resolved-at date. */
+  action?: ReactNode;
+  children: ReactNode;
+}
+
 /**
  * One labelled block of an opened report.
  *
@@ -519,16 +525,7 @@ export interface FeedbackNoteAttachment {
  * shared is what a section *looks* like — and that is all that made the two
  * panels read as different products.
  */
-export function FeedbackDetailSection({
-  title,
-  action,
-  children,
-}: {
-  title: ReactNode;
-  /** Something on the title's own line — an edit button, a resolved-at date. */
-  action?: ReactNode;
-  children: ReactNode;
-}) {
+export function FeedbackDetailSection({ title, action, children }: FeedbackDetailSectionProps) {
   return (
     <div>
       <div className="mb-1 flex items-center justify-between gap-2">
@@ -540,10 +537,20 @@ export function FeedbackDetailSection({
   );
 }
 
+export interface FeedbackDetailProps {
+  children: ReactNode;
+  className?: string;
+}
+
 /** The stack a detail panel is. Here so the spacing between sections is decided
  *  once rather than by whichever app was written second. */
-export function FeedbackDetail({ children, className }: { children: ReactNode; className?: string }) {
+export function FeedbackDetail({ children, className }: FeedbackDetailProps) {
   return <div className={cn("space-y-3 text-sm", className)}>{children}</div>;
+}
+
+export interface FeedbackProseProps {
+  children?: string;
+  empty?: ReactNode;
 }
 
 /** Prose inside a section — a body, an outcome, a note.
@@ -551,7 +558,7 @@ export function FeedbackDetail({ children, className }: { children: ReactNode; c
  *  `whitespace-pre-wrap` is the whole component: a report is written in
  *  paragraphs, and a note appended to it later is separated by blank lines that
  *  carry the entire "this arrived after the answer" reading. */
-export function FeedbackProse({ children, empty }: { children?: string; empty?: ReactNode }) {
+export function FeedbackProse({ children, empty }: FeedbackProseProps) {
   if (!children) return <p className="text-placeholder">{empty ?? "—"}</p>;
   return <p className="whitespace-pre-wrap text-secondary">{children}</p>;
 }

@@ -14,44 +14,7 @@ import type { UseWizardReturn, WizardFinishResult, WizardLabels } from "./types"
 import type { CommitScope } from "../components/write-lock";
 import { useTourGateRelease } from "../tour/tour-gates";
 
-/**
- * The chrome around a wizard: the step indicator, the step content, and the
- * Cancel / Back / Skip / Next / Finish bar — plus the cancel-confirmation
- * dialog, because "are you sure you want to lose this" is part of the wizard's
- * contract rather than something each app should re-decide.
- *
- * It is a component and not a set of parts for one reason: which button shows,
- * and whether it is enabled, is a function of `wizard` state that was getting
- * re-derived (and re-derived slightly differently) at every call site. Finish is
- * gated on `canFinish`, Next and Skip on `nextBlocked`, and Skip only appears on
- * an `optional` step that is not the last — that policy lives here now.
- *
- * The `<StepperNav>` is also what publishes {@link WizardContextProvider}, which
- * is how a mounted step registers its own validator. A step's
- * `useRhfWizardStep` / `useWizardStepValidate` therefore only works inside one.
- *
- * Which buttons show is read off `wizard` (`canCancel`, `canGoBack`, `canDone`,
- * `isCommitStep`), so the policy options — `cancellable`, `onExit`, `commits`,
- * `onDone` — are all set on `useWizard`. What is set HERE is how the Finish button
- * looks and what wraps it, because that is presentation and usually depends on
- * state the app holds (a "replace everything" toggle, a write lock — `finishCommit`).
- *
- * `TData`'s constraint is `UseWizardOptions`' (its mapped half is for `Parameters<>`).
- */
-export function StepperNav<TData extends object & { [K in keyof TData]: unknown }>({
-  wizard,
-  children,
-  title,
-  description,
-  className,
-  labels,
-  finishVariant = "accent",
-  finishDisabled = false,
-  finishCommit,
-  finishDisabledReason,
-  doneDisabled = false,
-  renderFinish,
-}: {
+export interface StepperNavProps<TData extends object & { [K in keyof TData]: unknown }> {
   wizard: UseWizardReturn<TData>;
   children: ReactNode;
   title?: ReactNode;
@@ -119,7 +82,46 @@ export function StepperNav<TData extends object & { [K in keyof TData]: unknown 
    * cloned with `commit` here keeps working the same way.
    */
   renderFinish?: (button: ReactElement) => ReactNode;
-}) {
+}
+
+/**
+ * The chrome around a wizard: the step indicator, the step content, and the
+ * Cancel / Back / Skip / Next / Finish bar — plus the cancel-confirmation
+ * dialog, because "are you sure you want to lose this" is part of the wizard's
+ * contract rather than something each app should re-decide.
+ *
+ * It is a component and not a set of parts for one reason: which button shows,
+ * and whether it is enabled, is a function of `wizard` state that was getting
+ * re-derived (and re-derived slightly differently) at every call site. Finish is
+ * gated on `canFinish`, Next and Skip on `nextBlocked`, and Skip only appears on
+ * an `optional` step that is not the last — that policy lives here now.
+ *
+ * The `<StepperNav>` is also what publishes {@link WizardContextProvider}, which
+ * is how a mounted step registers its own validator. A step's
+ * `useRhfWizardStep` / `useWizardStepValidate` therefore only works inside one.
+ *
+ * Which buttons show is read off `wizard` (`canCancel`, `canGoBack`, `canDone`,
+ * `isCommitStep`), so the policy options — `cancellable`, `onExit`, `commits`,
+ * `onDone` — are all set on `useWizard`. What is set HERE is how the Finish button
+ * looks and what wraps it, because that is presentation and usually depends on
+ * state the app holds (a "replace everything" toggle, a write lock — `finishCommit`).
+ *
+ * `TData`'s constraint is `UseWizardOptions`' (its mapped half is for `Parameters<>`).
+ */
+export function StepperNav<TData extends object & { [K in keyof TData]: unknown }>({
+  wizard,
+  children,
+  title,
+  description,
+  className,
+  labels,
+  finishVariant = "accent",
+  finishDisabled = false,
+  finishCommit,
+  finishDisabledReason,
+  doneDisabled = false,
+  renderFinish,
+}: StepperNavProps<TData>) {
   const l = useKitLabels("wizard", DEFAULT_WIZARD_LABELS, labels);
   const cancelTitleId = useId();
 

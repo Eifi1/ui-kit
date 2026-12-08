@@ -922,7 +922,7 @@ export * from "./components/data-table-labels";
 export * from "./components/data-table-sort";
 export * from "./components/data-table-filters";
 export * from "./components/data-table-pagination";
-export { FilterPopover } from "./components/data-table-filter-popover";
+export { FilterPopover, type FilterPopoverProps } from "./components/data-table-filter-popover";
 // `SortState` comes from data-table-sort above; re-exporting the module wholesale would
 // collide with it, which is why these are named.
 export { DataTable, DEFAULT_DATA_TABLE_SORT_LABELS } from "./components/data-table";

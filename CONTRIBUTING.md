@@ -288,7 +288,9 @@ them again (refactor audit 2026-10, API-5). The checklist:
 - [ ] **`className` goes on the root**, `inputClassName` (or `selectClassName`) on the
       control inside it.
 - [ ] **Its props are exported** as `<Name>Props`, the type the component is called with
-      (a union where it takes two shapes, like `ThemeSettingProps`).
+      (a union where it takes two shapes, like `ThemeSettingProps`), from the entry that
+      exports the component. public-surface.test.ts holds it since 0.72: each audit had
+      found another batch by hand (refactor audit 2026-12-08, API-2).
 
 Where the kit stands, so a reviewer knows which outliers are known (refactor audit
 2026-10, API.md, API-5). They are renamed only additively — an alias beside the old
