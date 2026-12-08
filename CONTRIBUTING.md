@@ -117,13 +117,21 @@ barrel is not part of the package, whatever it exports.
 entry point. The apps pin a `^0.x` range, so a name leaving that list is a breaking
 change for all of them and has to be a decision rather than a diff nobody read.
 
-**A name added for one app records that app, and is pruned when it stops reading it.** A
-name the kit adds because app X asked for it says so in its surface comment ("for X's …").
-X's next adoption confirms it reads the name; if it did not take it, or later moved off it,
-the name is deprecated in the next minor and removed in the one after (rule 4's window).
-Decision 4 of the 2026-10-30 audit pruned 67 unread names; by 2026-11-22 four more groups
-had lost their only reader unnoticed (`ConsentAgainNotice`, `releaseThisDevicePush`,
-`FEEDBACK_SWIPE_ACTIONS`, the focus helpers; refactor audit 2026-11-22, API-3/API-4).
+**A part goes into the kit once it is general enough that a second app likely needs it**,
+not only after a second app asks (the kit-candidate rule, Marcel 2026-11-04). So its surface
+comment says which kind of name it is: **"general"** for a part any app could use, even when
+X asked first ("general; first for X's …"), or **"for X's …"** for a name whose use depends
+on X — X's own rule or data, which no other app would read. X's next adoption confirms it
+reads a "for X" name; if it did not take it, or later moved off it, the name is deprecated
+in the next minor and removed in the one after (rule 4's window). A general part stays when
+X does not take it, takes it only through a composed part, or moves off it: it is what the
+kit offers the next app, and X's adopt-doc status line records what X did not take. Decision
+4 of the 2026-10-30 audit pruned 67 unread names; by 2026-11-22 four more groups had lost
+their only reader unnoticed (`ConsentAgainNotice`, `releaseThisDevicePush`,
+`FEEDBACK_SWIPE_ACTIONS`, the focus helpers; refactor audit 2026-11-22, API-3/API-4). The
+earlier wording pruned every name added for X; since 0.66 it fired six times on general
+parts (`TopBarNav`, `StatStrip`, `FIELD_BOX`, …) and nobody acted on it (refactor audit
+2026-12-08, API-3).
 
 **If you add a barrel export, update the count in the same change.** The failure message
 prints the full sorted list, so the diff tells you exactly which names moved. The same test

@@ -408,9 +408,10 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // and never exported until now.
   // 0.65 (+1, keksdose's budget page, dev #679): `SortStrip`, DataTable's phone sort row
   // for any list; `TableHeaderCell` gains `sort` (a prop, not a name).
-  // 0.66 (+1, Staunlabor's public pages): `StatStrip`, a quiet row of StatTiles.
-  // 0.66 (+2, Staunlabor's public site, via `/shell`): `TopBarNav`, TopBar's page links, and
-  // its words, `DEFAULT_TOP_BAR_NAV_LABELS`.
+  // 0.66 (+1, general; first for Staunlabor's public pages): `StatStrip`, a quiet row of
+  // StatTiles.
+  // 0.66 (+2, general, via `/shell`; first for Staunlabor's public site): `TopBarNav`, TopBar's
+  // and PublicHeader's page links, and its words, `DEFAULT_TOP_BAR_NAV_LABELS`.
   // 0.66 (+3, the AttachButton draft, Marcel 2026-11-16): `AttachButton`,
   // `DEFAULT_ATTACH_LABELS` and `attachDropzoneProps` — one way in for attachments.
   // 0.66 (+1, here and in /feedback; refactor audit 2026-11-22, FLW-2): `isFeedbackBulkPatch`,
@@ -445,20 +446,21 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.68 (+6, kit round B, the explainers): `useFrameLoop`, `RunPauseButton`, `RestartButton`,
   // `DEFAULT_PLAY_CONTROLS_LABELS`, `svgPoint` and `holdTouch` (Staunlabor's play.ts,
   // play-controls.tsx, svg-point.ts and grab.ts).
-  // 0.68 (+2, kit round C, the i18n bootstrap): `createAppLanguages`, an app's languages
-  // decided once (all four apps), and `primeUiKitLabels`, the fallback's bundled kit
+  // 0.68 (+2, general; kit round C, the i18n bootstrap): `createAppLanguages`, an app's
+  // languages decided once (all four apps), and `primeUiKitLabels`, the fallback's bundled kit
   // catalogue handed to the loader (Kurvenschmiede, Staunlabor).
-  // 0.68 (+1, kit round B): `landingSessionOf`, the three apps' `useLandingSession` rule.
+  // 0.68 (+1, general; kit round B): `landingSessionOf`, the three apps' `useLandingSession` rule.
   // 0.68.1 (+1, Staunlabor's checks): `splitPowerOfTen`, formatPowerOfTen's two halves.
-  // 0.69 (+4, fields in a taller row): `FIELD_BOX` and `LABEL_ABOVE_BOX`, the box a composed
-  // field's parts hang off (keksdose's sunk chevron); `BesideField` and `FIELD_FRAME_HEIGHT`, a
-  // control level with the labelled fields beside it (Kurvenschmiede).
+  // 0.69 (+4, general, fields in a taller row): `FIELD_BOX` and `LABEL_ABOVE_BOX`, the box a
+  // composed field's parts hang off (first for keksdose's sunk chevron); `BesideField` and
+  // `FIELD_FRAME_HEIGHT`, a control level with the labelled fields beside it (Kurvenschmiede).
   // 0.70 (+4, Staunlabor's sidebar): `SideNav`, AppShell's sidebar on its own; `NavDrawer` and
   // `NavDrawerButton`, the same entries below it; `navTargetMatches`, an entry's highlight with a
   // query in `to` or an `isActive`.
-  // 0.71 (+10, keksdose's "Simple / Enhanced"): `defineFeatureCatalog`, `resolveFeatureSettings`,
-  // `levelReaches`, `featureOn`; `FeatureProvider`, `FeatureGate`, `useFeature`,
-  // `useFeatureSettings`; `FeatureLevelSetting` and `DEFAULT_FEATURE_LEVEL_SETTING_LABELS`.
+  // 0.71 (+10, general; first for keksdose's "Simple / Enhanced"): `defineFeatureCatalog`,
+  // `resolveFeatureSettings`, `levelReaches`, `featureOn`; `FeatureProvider`, `FeatureGate`,
+  // `useFeature`, `useFeatureSettings`; `FeatureLevelSetting` and
+  // `DEFAULT_FEATURE_LEVEL_SETTING_LABELS`.
   // 0.71 (+2, keksdose's setup checklist): `OnboardingChecklist`,
   // `DEFAULT_ONBOARDING_CHECKLIST_LABELS`.
   // 0.71 (+1, keksdose's tour launcher): `useOptionalFeatureSettings`.
