@@ -295,11 +295,12 @@ export interface FieldSuggestionProps {
  * Clear and QuantityField's take-the-suggestion button (refactor audit 2026-12-08, FLD-5:
  * QuantityField had copied it).
  */
-export const SUGGESTION_BUTTON_CLASS = cn(
-  "rounded-sm font-medium text-secondary underline underline-offset-2 transition-colors hover:text-primary",
-  "focus-visible:outline-focus focus-visible:outline-offset-2 focus-visible:outline-brand",
-  "disabled:cursor-default disabled:no-underline disabled:opacity-50",
-);
+// A plain string, not a `cn(…)` call: a call at module level is kept in every bundle that
+// imports this module (Button's among them), used or not; a string is dropped where unused.
+export const SUGGESTION_BUTTON_CLASS =
+  "rounded-sm font-medium text-secondary underline underline-offset-2 transition-colors hover:text-primary " +
+  "focus-visible:outline-focus focus-visible:outline-offset-2 focus-visible:outline-brand " +
+  "disabled:cursor-default disabled:no-underline disabled:opacity-50";
 
 /**
  * A field's "suggested from" caption (0.55, keksdose dev #638): the line under a field
