@@ -566,4 +566,151 @@ describe("AccountUserRosterSection", () => {
       }),
     );
   });
+
+  // Refactor audit 2026-12-08, ACC-4: the roster's paths both apps run that no case ran —
+  // Kurvenschmiede's erase, the level of each way back, the role sent, the withdrawal, and a
+  // mail the server did not send (FLW-1's subject).
+  describe("what no case ran before (refactor audit 2026-12-08, ACC-4)", () => {
+    const asked = { is_active: false, deletion_requested_at: "2026-11-10T00:00:00Z" };
+    const openMenu = async (user: ReturnType<typeof userEvent.setup>, name: string) => {
+      await user.click((await screen.findAllByRole("button", { name: `Actions for ${name}` }))[0]);
+      return screen.findByRole("dialog", { name: `Actions for ${name}` });
+    };
+
+    it("erases an account that asked to be deleted once its address is typed, and says so", async () => {
+      const { calls, user } = mount(
+        <>
+          <Toaster />
+          <AccountUserRosterSection roles={roles} erase />
+        </>,
+        {
+          "get /admin/users": () =>
+            page([person(1, "Ada", { role: "ADMIN" }), person(7, "Ben", asked)], { levels: { erase: "type_email" } }),
+          "post /admin/users/7/erase": () => ({ status: 200, data: { feedback_anonymised: 2 } }),
+        },
+      );
+      await user.click(within(await openMenu(user, "Ben Example")).getByRole("button", { name: "Erase now" }));
+      const dialog = await screen.findByRole("alertdialog", { name: "Erase the account of Ben Example now?" });
+      expect(within(dialog).getByText(/erased for good/)).toBeInTheDocument();
+      await user.type(within(dialog).getByLabelText(/ben@example\.com/), "ben@example.com");
+      await user.click(within(dialog).getByRole("button", { name: "Erase now" }));
+      expect(await screen.findByText("ben@example.com is erased.")).toBeInTheDocument();
+      expect(calls.find((c) => c.route === "post /admin/users/7/erase")?.data).toEqual({
+        acknowledged: true,
+        confirm_email: "ben@example.com",
+      });
+    });
+
+    it("keeps an account that asked to be deleted at `deletion_cancel`, and reactivates another at `reactivate`", async () => {
+      const { calls, user } = mount(
+        <>
+          <Toaster />
+          <AccountUserRosterSection roles={roles} />
+        </>,
+        {
+          "get /admin/users": () =>
+            page(
+              [person(1, "Ada", { role: "ADMIN" }), person(7, "Ben", asked), person(8, "Cleo", { is_active: false })],
+              {
+                levels: { deletion_cancel: "type_email", reactivate: "acknowledge" },
+              },
+            ),
+          "post /admin/users/7/active": () => ({ status: 200, data: person(7, "Ben") }),
+          "post /admin/users/8/active": () => ({ status: 200, data: person(8, "Cleo") }),
+        },
+      );
+      // The deletion's way back asks for the address: a swapped level would ask for a tick.
+      await user.click(
+        within(await openMenu(user, "Ben Example")).getByRole("button", { name: "Cancel the deletion" }),
+      );
+      let dialog = await screen.findByRole("alertdialog", { name: "Keep the account of Ben Example?" });
+      await user.type(within(dialog).getByLabelText(/ben@example\.com/), "ben@example.com");
+      await user.click(within(dialog).getByRole("button", { name: "Cancel the deletion" }));
+      expect(await screen.findByText("ben@example.com is kept and active again.")).toBeInTheDocument();
+      expect(calls.find((c) => c.route === "post /admin/users/7/active")?.data).toEqual({
+        active: true,
+        acknowledged: true,
+        confirm_email: "ben@example.com",
+      });
+      // A plain deactivation's way back asks for the tick.
+      await user.click(within(await openMenu(user, "Cleo Example")).getByRole("button", { name: "Reactivate" }));
+      dialog = await screen.findByRole("alertdialog", { name: "Reactivate Cleo Example?" });
+      expect(within(dialog).queryByLabelText(/cleo@example\.com/)).not.toBeInTheDocument();
+      await user.click(within(dialog).getByRole("checkbox"));
+      await user.click(within(dialog).getByRole("button", { name: "Reactivate" }));
+      expect(await screen.findByText("cleo@example.com is active again.")).toBeInTheDocument();
+      expect(calls.find((c) => c.route === "post /admin/users/8/active")?.data).toEqual({
+        active: true,
+        acknowledged: true,
+        confirm_email: undefined,
+      });
+    });
+
+    it("sends a role change at the list's level, and says the new role in the app's words", async () => {
+      const { calls, user } = mount(
+        <>
+          <Toaster />
+          <AccountUserRosterSection roles={roles} />
+        </>,
+        {
+          "get /admin/users": () => page([person(1, "Ada", { role: "ADMIN" }), person(7, "Ben")]),
+          "post /admin/users/7/role": () => ({ status: 200, data: person(7, "Ben", { role: "ADMIN" }) }),
+        },
+      );
+      await user.selectOptions((await screen.findAllByLabelText("Role of Ben Example"))[0]!, "ADMIN");
+      const dialog = await screen.findByRole("alertdialog", { name: "Change the role of Ben Example to “Admin”?" });
+      await user.click(within(dialog).getByRole("checkbox"));
+      await user.click(within(dialog).getByRole("button", { name: "Change role" }));
+      expect(await screen.findByText("ben@example.com now has the role “Admin”.")).toBeInTheDocument();
+      expect(calls.find((c) => c.route === "post /admin/users/7/role")?.data).toEqual({
+        role: "ADMIN",
+        acknowledged: true,
+        confirm_email: undefined,
+      });
+    });
+
+    it("withdraws a required password change, and says so", async () => {
+      const { calls, user } = mount(
+        <>
+          <Toaster />
+          <AccountUserRosterSection roles={roles} />
+        </>,
+        {
+          "get /admin/users": () =>
+            page([
+              person(1, "Ada", { role: "ADMIN" }),
+              person(7, "Ben", { password_change_required_at: "2026-11-12T08:00:00Z" }),
+            ]),
+          "delete /admin/users/7/password-change": () => ({ status: 200, data: person(7, "Ben") }),
+        },
+      );
+      const menu = await openMenu(user, "Ben Example");
+      expect(within(menu).queryByRole("button", { name: "Require a new password" })).not.toBeInTheDocument();
+      await user.click(within(menu).getByRole("button", { name: "Withdraw the new password requirement" }));
+      expect(await screen.findByText("ben@example.com no longer has to choose a new password.")).toBeInTheDocument();
+      expect(calls.filter((c) => c.route === "delete /admin/users/7/password-change")).toEqual([
+        { route: "delete /admin/users/7/password-change", params: undefined, data: {} },
+      ]);
+    });
+
+    it("says a mail the server did not send, and never that it went", async () => {
+      // Dora, whom no other case mails: the toasts of a case before may still be up.
+      const { calls, user } = mount(
+        <>
+          <Toaster />
+          <AccountUserRosterSection roles={roles} />
+        </>,
+        {
+          "get /admin/users": () => page([person(1, "Ada", { role: "ADMIN" }), person(9, "Dora")]),
+          "post /admin/users/9/mail": () => ({ status: 200, data: { sent: false, mail_backend: "resend" } }),
+        },
+      );
+      await user.click(
+        within(await openMenu(user, "Dora Example")).getByRole("button", { name: "Send a password reset mail" }),
+      );
+      expect(await screen.findByText("The email could not be sent. Please try again later.")).toBeInTheDocument();
+      expect(screen.queryByText("Password reset mail sent to dora@example.com.")).not.toBeInTheDocument();
+      expect(calls.find((c) => c.route === "post /admin/users/9/mail")?.data).toEqual({ kind: "password_reset" });
+    });
+  });
 });

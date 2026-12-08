@@ -427,6 +427,109 @@ describe("AccountPasskeysSection's add, rename and delete", () => {
   });
 });
 
+// Refactor audit 2026-12-08, ACC-4: the refusals no case ran — what the reader is told, and
+// what stays as it was.
+describe("the settings' refusals (refactor audit 2026-12-08, ACC-4)", () => {
+  it("says a refused turn-off of two-factor sign-in in the account words, and it stays on", async () => {
+    const { calls, user } = mount(
+      <>
+        <Toaster />
+        <AccountTwoFactorSection />
+      </>,
+      {
+        "get /auth/me": () => ({ status: 200, data: { ...ada, totp_enabled: true } }),
+        "get /auth/me/2fa": () => ({ status: 200, data: { enabled: true, backup_codes_left: 3 } }),
+        "post /auth/me/2fa/disable": () => ({ status: 400, data: { code: "two_factor_invalid" } }),
+      },
+    );
+    expect(await screen.findByText("On")).toBeInTheDocument();
+    await fill(user, screen.getByLabelText("Current password"), "pw");
+    const codes = screen.getAllByLabelText("Verification code");
+    await user.type(codes[codes.length - 1]!, "000000");
+    await user.click(screen.getByRole("button", { name: "Turn off" }));
+    expect(await screen.findByText(/That code isn’t right, or it was used already/)).toBeInTheDocument();
+    expect(calls.find((c) => c.route === "post /auth/me/2fa/disable")?.data).toEqual({
+      password: "pw",
+      code: "000000",
+    });
+    // The card is left as it was; a toast of an earlier case may still be up, so the
+    // success's absence is not asked here.
+    expect(screen.getByText("On")).toBeInTheDocument();
+  });
+
+  describe("AccountPasskeysSection", () => {
+    const laptop = { id: 3, name: "Laptop", created_at: "2026-11-01T09:00:00Z" };
+    function passkeys(routes: Record<string, (config: Cfg) => Answer>) {
+      vi.stubGlobal("isSecureContext", true);
+      vi.stubGlobal("PublicKeyCredential", function PublicKeyCredential() {});
+      const buf = (values: number[]) => new Uint8Array(values).buffer;
+      const create = vi.fn(async () => ({
+        id: "cred",
+        rawId: buf([1]),
+        type: "public-key",
+        getClientExtensionResults: () => ({}),
+        response: { clientDataJSON: buf([2]), attestationObject: buf([3]) },
+      }));
+      vi.stubGlobal("navigator", { ...navigator, credentials: { get: vi.fn(), create } });
+      return mount(
+        <>
+          <Toaster />
+          <AccountPasskeysSection />
+        </>,
+        {
+          "get /auth/passkeys": () => ({ status: 200, data: [laptop] }),
+          "post /auth/passkey/register/begin": () => ({
+            status: 200,
+            data: {
+              challenge_token: "c1",
+              options: { challenge: "AQID", user: { id: "AQ", name: "a" }, rp: { name: "x" } },
+            },
+          }),
+          ...routes,
+        },
+      );
+    }
+
+    it("says a refused add, and keeps the typed name for another try", async () => {
+      const { calls, user } = passkeys({
+        "post /auth/passkey/register/finish": () => ({ status: 400, data: { code: "passkey_registration_refused" } }),
+      });
+      await screen.findByText("Laptop");
+      await fill(user, screen.getByLabelText("Name (optional)"), "Phone");
+      await user.click(screen.getByRole("button", { name: "Add passkey" }));
+      const dialog = await screen.findByRole("dialog");
+      await fill(user, within(dialog).getByLabelText("Current password"), "pw");
+      await user.click(within(dialog).getByRole("button", { name: "Continue" }));
+      expect(await screen.findByText("The passkey could not be added. Please try again.")).toBeInTheDocument();
+      expect(calls.map((c) => c.route)).toContain("post /auth/passkey/register/finish");
+      // The rejection reached the card: a sent name is cleared only once it was added.
+      expect(screen.getByLabelText("Name (optional)")).toHaveValue("Phone");
+    });
+
+    it("says a refused rename and a failed delete in the account words", async () => {
+      const { calls, user } = passkeys({
+        "patch /auth/passkeys/3": () => ({ status: 404, data: { code: "passkey_not_found" } }),
+        "delete /auth/passkeys/3": () => ({ status: 503, data: { detail: "Service Unavailable" } }),
+      });
+      await screen.findByText("Laptop");
+      await user.click(screen.getByRole("button", { name: "Rename Laptop" }));
+      const field = screen.getByLabelText("New name for Laptop");
+      await user.clear(field);
+      await fill(user, field, "Desk");
+      await user.click(screen.getByRole("button", { name: "Save" }));
+      expect(await screen.findByText("This passkey no longer exists.")).toBeInTheDocument();
+      expect(calls.find((c) => c.route === "patch /auth/passkeys/3")?.data).toEqual({ name: "Desk" });
+
+      await user.click(screen.getByRole("button", { name: "Delete Laptop" }));
+      await user.click(await screen.findByRole("button", { name: "Delete passkey" }));
+      expect(
+        await screen.findByText("Something went wrong on the server. Please try again later."),
+      ).toBeInTheDocument();
+      expect(calls.map((c) => c.route)).toContain("delete /auth/passkeys/3");
+    });
+  });
+});
+
 describe("AccountExportSection and AccountDeletionSection", () => {
   it("downloads the export", async () => {
     vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: vi.fn(() => "blob:x"), revokeObjectURL: vi.fn() }));
