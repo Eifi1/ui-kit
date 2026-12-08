@@ -1,52 +1,21 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode, TdHTMLAttributes, ThHTMLAttributes } from "react";
 import { Card } from "./card";
-import { isTableOwnColumn, useRowActionColumn } from "./data-table-row-actions";
-import { useColumnResize } from "./data-table-resize";
+import { useRowActionColumn } from "./data-table-row-actions";
 import { useRangeSelection } from "./data-table-selection";
-import {
-  columnLabel,
-  LoadingText,
-  logicalAlign,
-  resolveDataTableLabels,
-  type DataTableView,
-} from "./data-table-shared";
-import { keepsOwnClicks, mobileCardColumns, useCardColumnWarnings } from "./data-table-mobile";
+import { resolveDataTableLabels, type DataTableView } from "./data-table-shared";
+import { mobileCardColumns, useCardColumnWarnings } from "./data-table-mobile";
+import { DataTableDesktop, useDesktopLayout } from "./data-table-desktop";
 import { DataTablePhoneList } from "./data-table-phone-list";
-import { DataTableRow, type DataTableRowCtx } from "./data-table-row";
-import { DataTableHead } from "./data-table-head";
-import { HiddenFilterLine } from "./data-table-filter-popover";
-import { DataTableLeadingRow } from "./data-table-leading-row";
-import {
-  DataTableEmptyGroupLine,
-  DataTableGroupBand,
-  DataTableLoadMoreFooter,
-  emptyGroupLine,
-  groupBodyKeys,
-  groupLevels,
-  groupRows,
-  placeHeadGroups,
-  useGroupBandTops,
-  withEmptyGroups,
-  type DataTableGroupBy,
-  type DataTableLoadMore,
-  type RowGroup,
-} from "./data-table-groups";
+import type { DataTableRowCtx } from "./data-table-row";
+import { groupLevels, type DataTableGroupBy, type DataTableLoadMore } from "./data-table-groups";
 export type { DataTableGroupBy, DataTableLoadMore } from "./data-table-groups";
-import {
-  VIRTUAL_SELECT_COL,
-  rowNavTarget,
-  useRowWindow,
-  type DataTableVirtualize,
-  type VirtualGroup,
-} from "./data-table-virtual";
+import { rowNavTarget, type DataTableVirtualize } from "./data-table-virtual";
 export type { DataTableVirtualize } from "./data-table-virtual";
-import { ColumnSettingsPanel } from "./data-table-column-settings";
 import { useLargeText } from "../hooks/use-large-text";
 import { cn } from "../lib/cn";
 import type { ColumnFilter, DataTableKeyFilter, FilterValue } from "./data-table-filters";
 import type { SortCycle, SortDir, SortState } from "./data-table-sort";
-import { Pagination } from "./data-table-pagination";
 import type { SwipeAction } from "./swipeable-row";
 import type { RowActionsCollapse } from "./row-actions";
 import type { CommitScope } from "./write-lock";
@@ -60,7 +29,6 @@ import {
   useKitTableStorageKeyPrefix,
   type LabelOverride,
 } from "../i18n/kit-labels";
-import { useEdgeFade } from "../lib/strip-fade";
 import { useTableFocusReturn } from "./data-table-focus";
 import { useTableCommands, useTableRows } from "./data-table-model";
 
@@ -1069,14 +1037,6 @@ export interface DataTableDesktopSwipeActions<T> {
   header?: ReactNode | false;
 }
 
-/**
- * A totals-row cell: pinned to the scroller's bottom edge, on the header's surface.
- * The rule above it is an inset shadow rather than a `border-t`: the table collapses
- * its borders, and a collapsed border belongs to the TABLE, not the cell, so it stays
- * behind at the bottom of the rows while the sticky cell rides over them.
- */
-const FOOTER_CELL = "sticky bottom-0 z-10 bg-surface-2 shadow-[inset_0_2px_0_var(--border-strong)]";
-
 // ---------- Phone sort control (keksdose K10) ----------
 
 /**
@@ -1106,20 +1066,12 @@ export const DEFAULT_DATA_TABLE_SORT_LABELS: DataTableSortLabels = {
   sortDescending: DEFAULT_DATA_TABLE_LABELS.sortDescending,
 };
 
-// `virtualize`'s constants (0.48.2): the band levels a group's `<tbody>` opens with.
-const NO_BANDS: readonly (1 | 2)[] = [];
-const BAND_1: readonly (1 | 2)[] = [1];
-const BAND_2: readonly (1 | 2)[] = [2];
-const BAND_1_2: readonly (1 | 2)[] = [1, 2];
-const NO_VIRTUAL_OPTIONS: DataTableVirtualize = {};
-
 // `moveRowFocus` (the roving rows' Arrow/Home/End) lives with the row in data-table-row.tsx.
 
 // ---------- Main DataTable ----------
 
 import { DEFAULT_PERSIST_PREFIX, useTableState, type TableUrlSync } from "./use-table-state";
 import { useMobileReveal } from "./use-mobile-reveal";
-import { GROW_CELL_CLASS, GROW_PEER_CELL_CLASS, useColumnFit } from "./data-table-fit";
 
 /** The open row's look (`activeRowId`): the well, kept on hover, with a 1 px inside line — the
  *  selected-row recipe `rowClassName` documents, as one spelling (Kurvenschmiede's
@@ -1321,28 +1273,8 @@ export function DataTable<T>({
     locale,
     headGroups,
   });
-  const {
-    isServer,
-    serverRows,
-    isLoading,
-    columnSig,
-    keySetSig,
-    selectOptionsByKey,
-    filtered,
-    sorted,
-    slice,
-    unpaged,
-    paginationTotal,
-    paginationPageSize,
-    totalPages,
-    safePage,
-    pageFrom,
-    desktopAtHead,
-    activeFilterCols,
-    clearableFilterKeys,
-    heads,
-    emptyGroupsOf,
-  } = rowModel;
+  const { isServer, serverRows, keySetSig, filtered, sorted, slice, unpaged, paginationTotal, totalPages } = rowModel;
+  const { clearableFilterKeys } = rowModel;
 
   // `selection.onFilteredRowsChange` (0.57): the filtered set, told to the owner when its
   // KEYS change. The callback and `rowKey` are written inline at every call site, so they
@@ -1394,7 +1326,6 @@ export function DataTable<T>({
     shownCount: filtered.length,
     rowCount: rows.length,
   });
-  const { toggleSort, setFilterValue, clearFilter, goToPage, changePageSize } = commands;
 
   // The set's column and words, for its panel in the header and the phone's sheet (0.59),
   // and its line above the desktop table while that column is not drawn (0.60).
@@ -1402,96 +1333,20 @@ export function DataTable<T>({
     ? { column: keyFilter.column, label: keyFilter.label ?? labels.keyFilter(keyFilter.keys.length) }
     : undefined;
 
-  // 0.48 (keksdose live #451): the `fitPriority` columns the table's width leaves out
-  // (data-table-fit.ts). Desktop only; the scroller is read after render.
-  // Large and Extra large: read here, as the fit re-measures when it changes.
+  // Large and Extra large: read here, as the fit (useDesktopLayout) re-measures when it
+  // changes and the phone's cards change their structure with it.
   const large = useLargeText();
-  const { autoHidden, keep: keepColumn } = useColumnFit({
-    columns,
-    hiddenCols,
-    headRefs,
-    scroller: () => desktopScroller.current,
-    enabled: !usePhoneLayout(),
-    // Measured only when one of these changed (0.48.2): not on a ticked box. The columns
-    // by their keys (DSP-19): an inline `columns={…}` is a new array every render. The
-    // locale (0.52 code review, data-table.tsx): the cells' dates, numbers and the kit's
-    // words follow it under the same rows and keys; the fit adds the headers' drawn text.
-    content: [slice, columnSig, hiddenCols, widths, density, large, locale],
-  });
-  const visibleColumns = useMemo(
-    () => columns.filter((c) => !hiddenCols.has(c.key) && !autoHidden.has(c.key)),
-    [columns, hiddenCols, autoHidden],
-  );
-  // A filter whose column the desktop does not draw (0.60): hidden by the person, left out
-  // for width, or not among the columns. Only a column's header says its filter is on, so
-  // the rows stayed narrowed with no word and no Clear — the set under a notice's `?ids=`
-  // with the # column hidden, and any column's own filter: live #500's saved layout, DONE
-  // only with Status hidden, showed 2 of 5 reports and never said why. A line above the
-  // table says each instead. The filter loop runs over every column, drawn or not (hiding
-  // a column keeps its filter, as it keeps its width), so these are exactly the filters that
-  // narrow the rows unseen. A column filter counts where the loop applies it or the owner
-  // does (`serverRows` with `onFiltersChange`), as `clearAllFilters` counts them.
-  const drawn = (key: string) => visibleColumns.some((c) => c.key === key);
-  const keySetLine = keySet && !drawn(keySet.column) ? keySet : undefined;
-  const keySetLineCol = keySetLine ? columns.find((c) => c.key === keySetLine.column) : undefined;
   // The phone's Filters sheet lists every column, drawn on the card or not, so its section
   // says the set — unless the set's column is not among the columns at all (0.62): then the
   // set narrowed the cards with no section, no count and, with no other filterable column,
   // no Filters bar. The same line says it there, above the cards.
   const phoneKeySetLine = keySet && !columns.some((c) => c.key === keySet.column) ? keySet : undefined;
-  const hiddenFilterLineClass = frame ? cn("border-b border-subtle", compact ? "px-2 py-1.5" : "px-3 py-2") : "pb-3";
-  // Among the column filters in force and on (TBL-2, the row model's `activeFilterCols`),
-  // what the header cannot show.
-  const hiddenFilterCols = activeFilterCols.filter((c) => !drawn(c.key));
-  // With a `grow` column drawn, every other cell keeps one line at Normal (kastlan S2,
-  // 0.48): the `w-full` column squeezed them to their min-content width.
-  const growDrawn = visibleColumns.some((c) => c.grow);
-
-  // Which cell carries the row's link when `rowHref` is set (feedback #451). The
-  // `mobilePrimary` column is the row's headline by declaration, so it is both the
-  // widest target and the one the pointer is already over; falls back to the first
-  // column, and falls back again if the user has hidden the primary one from the
-  // column panel. Resolved from `visibleColumns` for exactly that reason — off a
-  // raw `columns` lookup a hidden headline would leave the row with no link at all.
-  //
-  // `noRowLink` (and `role: "actions"`) columns are skipped in BOTH steps: wrapping a
-  // cell that owns an anchor nests two links and disables the inner one (see the prop's
-  // note). If nothing visible is left to wrap, the row gets NO anchor — an anchor
-  // over the one cell there is would cancel that cell's own click and hand back
-  // nothing, and a row without a link still behaves exactly as it did before #451.
-  const linkColumn = rowHref
-    ? (visibleColumns.find((c) => c.mobilePrimary && !keepsOwnClicks(c)) ??
-      visibleColumns.find((c) => !keepsOwnClicks(c)))
-    : undefined;
-
-  // ---- Column resize ---- (data-table-resize.ts: pointer capture, one `setWidths` per
-  // drag, and the page's cursor and selection handed back on an unmount mid-drag)
-  const { startResize, moveResize, finishResize, autoSizeAll } = useColumnResize({
-    headRefs,
-    widths,
-    setWidths,
-    columns,
-    // The columns left out for width have no header to measure either.
-    hiddenCols: autoHidden.size > 0 ? new Set([...hiddenCols, ...autoHidden]) : hiddenCols,
-  });
-
-  const visibleCount = visibleColumns.length;
-  const totalCount = columns.length;
-  // Spans the full row width including the optional leading selection column.
-  const totalColSpan = visibleCount + (selection ? 1 : 0);
-
   // ---- Totals row ----
   // `sorted`, not `slice`: the totals are of everything the filters let through, so
   // paging does not move them — see `DataTableColumn.footer`. In server mode `sorted`
   // IS the page (the table holds nothing else), which the prop's note spells out.
   const hasFooterColumns = columns.some((c) => c.footer);
   const showFooter = footerProp !== false && hasFooterColumns && sorted.length > 0;
-  // The row header sits in the first visible column that has nothing of its own to
-  // show — so hiding the "Account" column moves "Total" into "Name" rather than
-  // dropping it — and on the first visible column when every one carries a value.
-  const footerLabelCol = showFooter
-    ? (visibleColumns.find((c) => !c.footer && !isTableOwnColumn(c.key)) ?? visibleColumns[0])
-    : undefined;
   // `footer` keeps its `T[]` parameters: narrowed to `readonly`, a caller's footer typed
   // `(rows: Row[]) => …` would no longer fit (API-7 only widens). The table hands over the
   // arrays it holds, as before, and changes neither.
@@ -1509,10 +1364,6 @@ export function DataTable<T>({
     hideCaption ? "sr-only-fixed" : cn("text-start text-muted", compact ? "text-xs" : "text-sm", pad);
   // Each open row's detail row, for its disclosure button's `aria-controls`.
   const detailIdBase = useId();
-  // The actions column is the table's own, not one the user can hide: out of the count.
-  const ownColumns = columns.filter((c) => isTableOwnColumn(c.key)).length;
-  const ownVisible = visibleColumns.filter((c) => isTableOwnColumn(c.key)).length;
-  const columnsCountLabel = labels.columnsCount(visibleCount - ownVisible, totalCount - ownColumns);
   // Match the `md:` breakpoint at the text size in force: we render either the table or
   // the card list — never both — so we don't double up DOM nodes that screen readers and
   // integration tests would have to disambiguate. `usePhoneLayout()` itself, not its twin
@@ -1522,43 +1373,13 @@ export function DataTable<T>({
   // keksdose's 0.32 report, where `md` and `max-md` both missed at 767.5 px). Without
   // `matchMedia` (SSR, jsdom) it is the table, as before.
   const isMdUp = !usePhoneLayout();
-  // `edgeFade` (0.25) on the desktop scroller; the phone list never scrolls sideways.
-  const desktopScroller = useRef<HTMLDivElement | null>(null);
-  // 0.47 (keksdose S4): the scroller's visible width, as `--dt-visible-w` on it, for the
-  // expansion row's pinned content (below). Set on the element, not in state: a resize
-  // re-renders nothing. Only a table that can expand a row measures.
-  // The group bands and the load-more footer pin their content the same way (0.48).
+  // `groupBy` as its levels, for both layouts' bands and sections.
   const levels = groupLevels(groupBy);
-  const measuresVisibleWidth = isMdUp && (!!expandedRow || levels.length > 0 || !!loadMore);
-  useEffect(() => {
-    const el = desktopScroller.current;
-    if (!measuresVisibleWidth || !el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => el.style.setProperty("--dt-visible-w", `${el.clientWidth}px`));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [measuresVisibleWidth]);
-  const edgeFadeProps = useEdgeFade(desktopScroller, edgeFade && isMdUp);
 
   // ---- Mobile card list (md:hidden) ---- (data-table-phone-list.tsx; refactor audit
   // 2026-12-08, TBL-4 step C): the list renders what is prepared here, and what must outlive
-  // a crossing of `md` is held here — the cards revealed, selection mode, the list element.
-  // Memoised on `visibleColumns`: the cards compare their columns by identity (0.48.2).
-  const mobileColumns = useMemo(
-    () => visibleColumns.filter((c) => !c.mobileHidden && c.mobile !== "hidden"),
-    [visibleColumns],
-  );
-  // The default card (0.49 KIT-7): the title, the status chips beside it, at most three
-  // fields — the ones marked `mobile: "secondary"`, else the first after the title — and
-  // the `role: "actions"` columns after them.
-  const cardColumns = useMemo(() => mobileCardColumns(mobileColumns), [mobileColumns]);
-  // A development build names a `noRowLink` column (a per-row delete) the card drops.
-  useCardColumnWarnings(
-    columns,
-    !mobileCard && !mobileDetailsInRow,
-    storageKey ?? (typeof urlSync === "object" ? urlSync.prefix : undefined),
-  );
-  // The phone's list: drawn by DataTablePhoneList, held here, where the focus return looks
-  // for a card (data-table-focus.ts).
+  // a crossing of `md` is held here — the cards revealed, selection mode, and the list
+  // element, where the focus return looks for a card (data-table-focus.ts).
   const phoneListRef = useRef<HTMLUListElement | null>(null);
 
   const { mobileSlice, canRevealMoreMobile, loadMoreRef } = useMobileReveal({
@@ -1670,90 +1491,64 @@ export function DataTable<T>({
     rowCtx.current = latestRowCtx;
   });
 
-  // The desktop's bands (0.48, keksdose dev #605), over the rows on screen: a level's declared
-  // empty groups among them (the row model's `emptyGroupsOf`), and the `headGroups` paths at
-  // the head of the list (`placeHeadGroups`, with the model's `desktopAtHead`, TBL-1).
-  const desktopGroups =
-    isMdUp && levels.length > 0
-      ? (() => {
-          const groups = withEmptyGroups(
-            groupRows(slice, levels),
-            virtualize ? [] : emptyGroupsOf(levels[0], pageFrom, pageFrom + slice.length),
-            pageFrom,
-          );
-          return heads ? placeHeadGroups(groups, heads, levels.length as 1 | 2, desktopAtHead) : groups;
-        })()
-      : null;
-  const desktopEmptyGroups = !!desktopGroups?.some((g) => g.empty || !!g.children?.some((c) => c.empty));
-  // Each group's `<tbody>` keys: its key and run, not its first row's index (DSP-1).
-  const bodyKeys = desktopGroups ? groupBodyKeys(desktopGroups) : null;
-  const bandTops = useGroupBandTops(
-    tableRef,
-    !!desktopGroups,
-    `${levels.length}:${leadingRowSticky && !!leadingRow}:${desktopGroups?.[0]?.key ?? ""}`,
-  );
-  // ---- Row windowing ---- (0.48.2, keksdose dev #632; data-table-virtual.ts)
-  // One run per innermost group, with its bands (`virtualOn` is above, with the rows' context).
-  const virtualGroups: VirtualGroup[] = [];
-  const virtualBands: { g1: RowGroup<T>; g2: RowGroup<T> | null }[] = [];
-  // In `virtualGroups`' order: one per first-level group without children, else per child.
-  const virtualBodyKeys = bodyKeys?.flat() ?? [];
-  if (virtualOn) {
-    if (!desktopGroups) virtualGroups.push({ start: 0, end: slice.length, bands: NO_BANDS, first: 0 });
-    else
-      for (const g1 of desktopGroups) {
-        const first = virtualGroups.length;
-        if (!g1.children) {
-          virtualGroups.push({ start: g1.start, end: g1.start + g1.rows.length, bands: BAND_1, first });
-          virtualBands.push({ g1, g2: null });
-          continue;
-        }
-        g1.children.forEach((g2, j) => {
-          virtualGroups.push({
-            start: g2.start,
-            end: g2.start + g2.rows.length,
-            bands: j === 0 ? BAND_1_2 : BAND_2,
-            first,
-          });
-          virtualBands.push({ g1, g2 });
-        });
-      }
-  }
-  const expandedIndices: number[] = [];
-  if (virtualOn && isExpanded && expandedRow) slice.forEach((r, i) => isExpanded(r) && expandedIndices.push(i));
-  const virtualColKeys = [...(selection ? [VIRTUAL_SELECT_COL] : []), ...visibleColumns.map((c) => c.key)];
-  const virtualLockable = new Set(
-    virtualColKeys.filter((k) => !widths[k] && !visibleColumns.some((c) => c.key === k && c.grow)),
-  );
-  const rowWindow = useRowWindow({
-    enabled: virtualOn,
-    rows: slice,
+  // ---- The desktop table's hooks ---- (data-table-desktop.tsx; refactor audit 2026-12-08,
+  // TBL-4 step D): the fit and the columns drawn, the resize, the scroller's visible width,
+  // the edge fade, the bands' offsets, the row window and its focus mover, in that order.
+  // Called here on both layouts, so the fit's keep outlives a crossing of `md`, and before
+  // the focus return's check, which uses the window's mover. After the focus return, whose
+  // tab stop the window keeps drawn: until 0.72 the fit's hooks came before the phone's, the
+  // selection's and the focus return's, which share nothing with them.
+  const desktop = useDesktopLayout({
+    isMdUp,
+    model: rowModel,
     rowKey,
-    groups: virtualGroups,
-    expanded: expandedIndices,
-    pinnedKeys: [tabRowKey],
-    scrollerRef: desktopScroller,
-    tableRef,
-    options: typeof virtualize === "object" ? virtualize : NO_VIRTUAL_OPTIONS,
+    columns,
+    hiddenCols,
+    widths,
+    setWidths,
+    headRefs,
+    levels,
+    density,
     compact,
-    rowsBefore: 1 + (leadingRow ? 1 : 0),
-    rowsAfter: showFooter ? 1 : 0,
-    colKeys: virtualColKeys,
-    lockable: virtualLockable,
-    resetKey: `${Object.entries(widths).join(";")}|${density}|${large}|${slice.length}:${
-      slice.length ? `${rowKey(slice[0])}:${rowKey(slice[slice.length - 1])}` : ""
-    }`,
+    large,
+    locale,
+    edgeFade,
+    expandedRow,
+    isExpanded,
+    loadMore,
+    leadingRow,
+    leadingRowSticky,
+    virtualize,
+    selectionColumn: !!selection,
+    showFooter,
+    virtualOn,
+    tableRef,
+    focusRowRef,
+    tabRowKey,
   });
-  // What `moveFocus` (in the rows' context, above) reaches: the window's focus mover.
-  const focusRowAt = rowWindow?.focusRow;
-  useLayoutEffect(() => {
-    focusRowRef.current = focusRowAt;
-  }, [focusRowAt]);
+  const { visibleColumns } = desktop;
   // Every commit, the focus return's check (data-table-focus.ts): here, after the window's
   // focus mover is set, which it may use.
   useLayoutEffect(() => {
     focusReturn.settle();
   });
+
+  // The phone's cards (data-table-phone-list.tsx), from the columns drawn.
+  // Memoised on `visibleColumns`: the cards compare their columns by identity (0.48.2).
+  const mobileColumns = useMemo(
+    () => visibleColumns.filter((c) => !c.mobileHidden && c.mobile !== "hidden"),
+    [visibleColumns],
+  );
+  // The default card (0.49 KIT-7): the title, the status chips beside it, at most three
+  // fields — the ones marked `mobile: "secondary"`, else the first after the title — and
+  // the `role: "actions"` columns after them.
+  const cardColumns = useMemo(() => mobileCardColumns(mobileColumns), [mobileColumns]);
+  // A development build names a `noRowLink` column (a per-row delete) the card drops.
+  useCardColumnWarnings(
+    columns,
+    !mobileCard && !mobileDetailsInRow,
+    storageKey ?? (typeof urlSync === "object" ? urlSync.prefix : undefined),
+  );
 
   // What both layouts render (data-table-shared.tsx' `DataTableView`; refactor audit
   // 2026-12-08, TBL-4): prepared here, where the hooks behind it stay.
@@ -1878,395 +1673,40 @@ export function DataTable<T>({
         />
       )}
       {isMdUp && (
-        <div className={cn("flex", fillHeight && "flex-1")}>
-          {/* Under `fillHeight` neither wrapper is `min-h-0`: a flex item's automatic
-            minimum is its content's, and the content's height counts the body at its
-            basis (`basis-48`, below), not at its rows — so the floor carries up. */}
-          <div className={cn("relative min-w-0 flex-1", fillHeight && "flex flex-col")}>
-            {keySetLine && (
-              <HiddenFilterLine
-                kind="set"
-                label={keySetLine.label}
-                name={keySetLineCol ? columnLabel(keySetLineCol, labels) : undefined}
-                // The column's own Clear, as its header's panel calls it: the set's
-                // `onClear`, and the column's filter with it.
-                onClear={() => clearFilter(keySetLine.column)}
-                labels={labels}
-                focusAfter={tableRef}
-                // Drawn as the toolbar's line is, framed or not.
-                className={hiddenFilterLineClass}
-              />
-            )}
-            {hiddenFilterCols.map((col) => (
-              <HiddenFilterLine
-                key={col.key}
-                kind="column"
-                // The column's filter button's own name, "Filter Status (active)": the line
-                // stands in for it, in words every catalogue has.
-                label={labels.filterColumn(columnLabel(col, labels), true)}
-                onClear={() => clearFilter(col.key)}
-                labels={labels}
-                focusAfter={tableRef}
-                className={hiddenFilterLineClass}
-              />
-            ))}
-            {/* scrollbar-gutter:stable reserves the vertical-scrollbar space up
-              front. Expanding a row adds height, which can bring the scrollbar
-              in, which narrows the content box — and in an `auto` table layout
-              that re-computes every column width. Reserving the gutter is the
-              other half of the `w-0 min-w-full` fix on the expansion cell below
-              (feedback #104: "expanding an item resizes the columns"). */}
-            <div
-              ref={desktopScroller}
-              // The scroller: marked for the Tooltip's auto-portal (see the root above).
-              data-clips=""
-              // Under `fillHeight` the body grows into the room from a 12rem basis (0.40,
-              // §1.3): about five rows is its floor. A window too short for the page's
-              // header and that much body scrolls `<main>` instead (keksdose's review).
-              className={cn("overflow-auto [scrollbar-gutter:stable]", fillHeight && "min-h-0 grow basis-48")}
-              // `edgeFade`: the mask, `data-overflow` and the focus handling; nothing
-              // while off. The height bound is merged over the mask, not replaced by it.
-              {...edgeFadeProps}
-              style={fillHeight ? edgeFadeProps.style : { ...edgeFadeProps.style, maxHeight: maxBodyHeight }}
-            >
-              {/* A table with no name is "table" in a screen reader's list of tables, and
-            an app renders several: `aria-labelledby`, `caption` or `aria-label` say which
-            (`nameProps`, above), `labels.table` where none does. */}
-              {/* `aria-busy` while a server page is in flight: a reader holds off announcing
-            the rows that are about to be replaced, and the dimmed body says the same
-            to the eye. The pager stays live — see `ServerPagination.isLoading`. */}
-              <table
-                ref={tableRef}
-                className={cn("w-full", compact ? "text-xs" : "text-sm")}
-                data-fit-grow={growDrawn ? "" : undefined}
-                {...nameProps}
-                // Focusable while empty: where the focus goes when the last row leaves (DSP-4).
-                tabIndex={slice.length === 0 ? -1 : undefined}
-                aria-busy={isLoading || undefined}
-                // `virtualize` (0.48.2): every row counted, rendered or not.
-                aria-rowcount={rowWindow?.rowCount}
-                data-virtualized={rowWindow ? "" : undefined}
-              >
-                {/* The first child, as HTML wants it; drawn at the top (the prop says why). */}
-                {hasCaption && (
-                  <caption
-                    id={captionId}
-                    className={cn("caption-top", captionClass(compact ? "px-2 py-1.5" : "px-3 py-2"))}
-                  >
-                    {caption}
-                  </caption>
-                )}
-                {/* The locked column widths (0.48.2, `virtualize`): rows coming and going no
-              longer move the columns. */}
-                {rowWindow && (
-                  <colgroup>
-                    {virtualColKeys.map((key) => {
-                      const w = rowWindow.colWidths?.[key];
-                      return <col key={key} style={w !== undefined ? { width: w } : undefined} />;
-                    })}
-                  </colgroup>
-                )}
-                {/* Sticky header. position:sticky pins to the nearest scroll-container
-              ancestor — so the header can only stick to THIS wrapper, never the
-              page. For that to actually hold the header in place, the wrapper
-              must be the thing that scrolls vertically: hence overflow-auto +
-              a bounded max-height (rather than overflow-x-auto, which scrolls
-              only sideways and lets the header ride away on page scroll). The
-              header then stays put as you scroll the rows. position:sticky on
-              <thead> isn't reliable across browsers, so we put it on each <th>
-              (see DataTableHead, data-table-head.tsx). */}
-                <DataTableHead
-                  visibleColumns={visibleColumns}
-                  selection={selection}
-                  compact={compact}
-                  labels={labels}
-                  locale={locale}
-                  isServer={serverRows}
-                  hasSortCallback={!!onSortsChange}
-                  hasFilterCallback={!!onFiltersChange}
-                  sorts={sorts}
-                  filters={filters}
-                  selectOptionsByKey={selectOptionsByKey}
-                  multiSort={multiSort}
-                  resizable={resizable}
-                  widths={widths}
-                  setWidths={setWidths}
-                  headRefs={headRefs}
-                  toggleSort={toggleSort}
-                  setFilterValue={setFilterValue}
-                  clearFilter={clearFilter}
-                  startResize={startResize}
-                  moveResize={moveResize}
-                  finishResize={finishResize}
-                  ariaRowIndex={rowWindow ? 1 : undefined}
-                  lockedWidths={rowWindow?.colWidths}
-                  selectionLockKey={VIRTUAL_SELECT_COL}
-                  keySet={keySet}
-                />
-                {(() => {
-                  const bodyClass = cn(isLoading && slice.length > 0 && "opacity-60 transition-opacity");
-                  const leading = leadingRow ? (
-                    <DataTableLeadingRow
-                      colSpan={totalColSpan}
-                      sticky={leadingRowSticky}
-                      ariaRowIndex={rowWindow ? 2 : undefined}
-                    >
-                      {leadingRow}
-                    </DataTableLeadingRow>
-                  ) : null;
-                  // One memoised row each (0.48.2, K-052-2; data-table-row.tsx): the table
-                  // derives each row's own inputs here, as primitives, so a tick re-renders
-                  // only the rows whose inputs changed.
-                  const renderRow = (row: T, rowIndex: number) => {
-                    const expanded = isExpanded?.(row) ?? false;
-                    const key = rowKey(row);
-                    return (
-                      <DataTableRow<T>
-                        key={key}
-                        row={row}
-                        rowIndex={rowIndex}
-                        rowKey={key}
-                        ctx={rowCtx}
-                        columns={visibleColumns}
-                        widths={widths}
-                        growDrawn={growDrawn}
-                        linkColumn={linkColumn}
-                        href={rowHref?.(row)}
-                        selectionColumn={!!selection}
-                        selectable={canSelect(row)}
-                        selected={!!selection && selection.isSelected(row)}
-                        expanded={expanded}
-                        expansion={expanded ? expandedRow?.(row) : null}
-                        disclosure={rowsFocusable && !!expandedRow}
-                        detailId={`${detailIdBase}-${rowIndex}`}
-                        rowsFocusable={rowsFocusable}
-                        rowInteractive={!!onRowClick || !!selection}
-                        tabbable={key === tabRowKey}
-                        className={
-                          cn(rowClassName?.(row), isActiveRow(key) && DATA_TABLE_ACTIVE_ROW_CLASS) || undefined
-                        }
-                        attrs={withCurrent(rowAttributes?.(row), isActiveRow(key))}
-                        compact={compact}
-                        totalColSpan={totalColSpan}
-                        rowDetailsLabel={labels.rowDetails}
-                        selectRowLabel={labels.selectRow}
-                        ariaRowIndex={rowWindow?.ariaRow(rowIndex)}
-                      />
-                    );
-                  };
-                  // The table's own empty state — unless declared groups stand there (0.59).
-                  const emptyRow =
-                    slice.length === 0 && !desktopEmptyGroups ? (
-                      <tr>
-                        <td
-                          colSpan={totalColSpan}
-                          className={cn("text-center text-muted", compact ? "px-2 py-2" : "px-3 py-4")}
-                        >
-                          {/* Nothing is not the same as not-yet: "no results" while the first
-                        page is still in flight is a claim the table cannot make. */}
-                          {isLoading ? <LoadingText label={labels.loading} /> : (empty ?? labels.empty)}
-                        </td>
-                      </tr>
-                    ) : null;
-                  const band = (
-                    level: 1 | 2,
-                    def: DataTableGroupBy<T>,
-                    g: { key: string; rows: T[] },
-                    ariaRowIndex?: number,
-                  ) => (
-                    <DataTableGroupBand
-                      level={level}
-                      colSpan={totalColSpan}
-                      top={level === 1 ? bandTops[0] : bandTops[1]}
-                      compact={compact}
-                      label={def.label ? def.label(g.key, g.rows) : g.key}
-                      end={def.end?.(g.key, g.rows)}
-                      action={def.action?.(g.key, g.rows)}
-                      ariaRowIndex={ariaRowIndex}
-                    />
-                  );
-                  if (rowWindow) {
-                    // Windowed (0.48.2): each group's own `<tbody>` with its bands and the
-                    // rendered rows, spacer rows between; one spacer `<tbody>` per run of groups
-                    // with nothing rendered. Spacers are hidden from the accessibility tree.
-                    const spacer = (key: string, height: number) => (
-                      <tr key={key} aria-hidden="true" data-vt-spacer="">
-                        <td colSpan={totalColSpan} style={{ height, padding: 0, border: 0 }} />
-                      </tr>
-                    );
-                    return (
-                      <>
-                        {leading && <tbody className={bodyClass}>{leading}</tbody>}
-                        {rowWindow.bodies.map((b) => {
-                          if (b.kind === "spacer")
-                            return (
-                              <tbody key={b.key} data-vt-body="" aria-hidden="true">
-                                {spacer("s", b.height)}
-                              </tbody>
-                            );
-                          const g = virtualGroups[b.group];
-                          const vb = virtualBands[b.group];
-                          return (
-                            <tbody
-                              key={vb ? `vg:${virtualBodyKeys[b.group]}` : "vg"}
-                              data-vt-body=""
-                              className={bodyClass}
-                            >
-                              {vb && g.bands.includes(1) && band(1, levels[0], vb.g1, rowWindow.ariaBand(b.group, 1))}
-                              {vb?.g2 && band(2, levels[1], vb.g2, rowWindow.ariaBand(b.group, 2))}
-                              {b.items.map((it) =>
-                                it.kind === "gap" ? spacer(it.key, it.height) : renderRow(slice[it.index], it.index),
-                              )}
-                            </tbody>
-                          );
-                        })}
-                      </>
-                    );
-                  }
-                  if (!desktopGroups) {
-                    return (
-                      <tbody className={bodyClass}>
-                        {leading}
-                        {slice.map(renderRow)}
-                        {emptyRow}
-                      </tbody>
-                    );
-                  }
-                  // Grouped (0.48, keksdose dev #605): one `<tbody>` per innermost group, its
-                  // band the row header; the leading row (and the empty state) in their own
-                  // before the first group.
-                  const rowsOf = (g: { rows: T[]; start: number }) => g.rows.map((r, i) => renderRow(r, g.start + i));
-                  // The row under an empty declared group's band, when it has a line.
-                  const emptyLineRow = (def: DataTableGroupBy<T>, key: string) => {
-                    const line = emptyGroupLine(def, key, labels.empty);
-                    return line == null ? null : (
-                      <DataTableEmptyGroupLine colSpan={totalColSpan} compact={compact}>
-                        {line}
-                      </DataTableEmptyGroupLine>
-                    );
-                  };
-                  return (
-                    <>
-                      {(leading || emptyRow) && (
-                        <tbody className={bodyClass}>
-                          {leading}
-                          {emptyRow}
-                        </tbody>
-                      )}
-                      {/* One flat list of keyed `<tbody>`s (DSP-1): a nested array is
-                        matched by its place, so a group inserted above re-mounted every
-                        two-level group below it whatever its key. */}
-                      {desktopGroups.flatMap((g1, i) =>
-                        g1.empty ? (
-                          // A declared group with no rows (0.59): its band and one line.
-                          <tbody key={`g:${bodyKeys![i][0]}`} className={bodyClass}>
-                            {band(1, levels[0], g1)}
-                            {emptyLineRow(levels[0], g1.key)}
-                          </tbody>
-                        ) : g1.children ? (
-                          g1.children.map((g2, j) => (
-                            <tbody key={`g:${bodyKeys![i][j]}`} className={bodyClass}>
-                              {j === 0 && band(1, levels[0], g1)}
-                              {band(2, levels[1], g2)}
-                              {/* A head day with no rows (0.66, `headGroups`): its line. */}
-                              {g2.empty ? emptyLineRow(levels[1], g2.key) : rowsOf(g2)}
-                            </tbody>
-                          ))
-                        ) : (
-                          <tbody key={`g:${bodyKeys![i][0]}`} className={bodyClass}>
-                            {band(1, levels[0], g1)}
-                            {rowsOf(g1)}
-                          </tbody>
-                        ),
-                      )}
-                    </>
-                  );
-                })()}
-                {showFooter && (
-                  // Sticky to the scroller's bottom edge for the same reason the header is
-                  // sticky to its top: the body scrolls inside a bounded wrapper, and a
-                  // total that scrolls away with the last row is a total nobody sees on a
-                  // 25-row page. Each cell carries its own background and its own `sticky`,
-                  // as the header's do — `position: sticky` on a `<tfoot>` is not reliable.
-                  <tfoot
-                    data-table-footer=""
-                    className={cn("font-semibold text-primary", isLoading && "opacity-60 transition-opacity")}
-                  >
-                    <tr aria-rowindex={rowWindow?.rowCount}>
-                      {/* The selection column has nothing to total: an empty cell keeps the
-                    values under their own headers. */}
-                      {selection && <td className={cn(FOOTER_CELL, compact ? "w-8 px-2 py-1" : "w-10 px-3 py-2")} />}
-                      {visibleColumns.map((col) => {
-                        const width = widths[col.key];
-                        const pinned = width ? { width, minWidth: width, maxWidth: width } : undefined;
-                        const isLabel = col === footerLabelCol;
-                        const Cell = isLabel ? "th" : "td";
-                        return (
-                          <Cell
-                            key={col.key}
-                            data-col={col.key}
-                            scope={isLabel ? "row" : undefined}
-                            style={pinned}
-                            className={cn(
-                              FOOTER_CELL,
-                              "align-top",
-                              compact ? "px-2 py-1" : "px-3 py-2",
-                              width && "overflow-hidden text-ellipsis",
-                              // A `<th>` centres by default; the label reads from the start
-                              // like the cells above it, unless the column says otherwise.
-                              isLabel && "text-start",
-                              col.grow ? GROW_CELL_CLASS : growDrawn && GROW_PEER_CELL_CLASS,
-                              logicalAlign(col.className),
-                            )}
-                          >
-                            {col.footer ? footerValue(col) : isLabel ? footerLabel : null}
-                          </Cell>
-                        );
-                      })}
-                    </tr>
-                  </tfoot>
-                )}
-              </table>
-              {/* In the scroller, after the rows (0.48): it comes into view as the last row
-            does, under `fillHeight` too, where the body is the scroller. */}
-              {loadMore && (
-                <DataTableLoadMoreFooter
-                  loadMore={loadMore}
-                  rowCount={sorted.length}
-                  labels={labels}
-                  compact={compact}
-                />
-              )}
-            </div>
-            {!unpaged && !loadMore && (
-              <Pagination
-                page={safePage}
-                totalPages={totalPages}
-                pageSize={paginationPageSize}
-                total={paginationTotal}
-                onPage={goToPage}
-                onPageSize={changePageSize}
-                labels={labels}
-                locale={locale}
-                density={density}
-              />
-            )}
-          </div>
-          {columnSettings && (
-            <ColumnSettingsPanel
-              columns={columns}
-              hiddenCols={hiddenCols}
-              setHiddenCols={setHiddenCols}
-              autoHidden={autoHidden}
-              keepColumn={keepColumn}
-              showSettings={showSettings}
-              setShowSettings={setShowSettings}
-              columnsCountLabel={columnsCountLabel}
-              labels={labels}
-              autoSizeAll={autoSizeAll}
-            />
-          )}
-        </div>
+        <DataTableDesktop<T>
+          view={view}
+          layout={desktop}
+          rowKey={rowKey}
+          onRowClick={onRowClick}
+          rowHref={rowHref}
+          expandedRow={expandedRow}
+          isExpanded={isExpanded}
+          selection={selection}
+          caption={caption}
+          empty={empty}
+          leadingRow={leadingRow}
+          loadMore={loadMore}
+          footerLabel={footerLabel}
+          onFiltersChange={onFiltersChange}
+          onSortsChange={onSortsChange}
+          fillHeight={fillHeight}
+          leadingRowSticky={leadingRowSticky}
+          maxBodyHeight={maxBodyHeight}
+          frame={frame}
+          tableRef={tableRef}
+          tabRowKey={tabRowKey}
+          detailIdBase={detailIdBase}
+          multiSort={multiSort}
+          resizable={resizable}
+          columnSettings={columnSettings}
+          widths={widths}
+          setWidths={setWidths}
+          headRefs={headRefs}
+          hiddenCols={hiddenCols}
+          setHiddenCols={setHiddenCols}
+          showSettings={showSettings}
+          setShowSettings={setShowSettings}
+        />
       )}
     </Root>
   );

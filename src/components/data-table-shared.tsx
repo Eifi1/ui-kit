@@ -348,7 +348,7 @@ export interface DataTableView<T> {
   /** The table's columns (the actions column among them), and the ones drawn: not hidden
    *  by the person, not left out for width. */
   columns: readonly DataTableColumn<T>[];
-  visibleColumns: readonly DataTableColumn<T>[];
+  visibleColumns: DataTableColumn<T>[];
   /** What the memoised rows' handlers read at event time (data-table-row.tsx). */
   rowCtx: RefObject<DataTableRowCtx<T>>;
   /** A row's class and attributes: the caller's, with the open row's look and
