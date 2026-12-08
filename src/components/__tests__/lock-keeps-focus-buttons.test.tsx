@@ -260,8 +260,8 @@ const LOCK_CALLERS: Record<string, string> = {
   "components/combobox.tsx": "LockFrame",
   "components/autocomplete.tsx": "LockFrame",
   "components/inline-entity-combobox.tsx": "LockFrame",
-  "components/entity-combobox.tsx": "LockFrame",
-  "components/multi-entity-combobox.tsx": "LockFrame",
+  // EntityCombobox's and MultiEntityCombobox's field (refactor audit 2026-12-08, CBX-7).
+  "components/picker-trigger-field.tsx": "LockFrame",
   "components/multi-select.tsx": "LockFrame",
   "components/country-select.tsx": "LockFrame",
   "components/currency-select.tsx": "LockFrame",
