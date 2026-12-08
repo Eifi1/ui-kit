@@ -104,7 +104,8 @@ export interface SessionStore<U extends AccountUser> {
   /** The same session renewed (a refresh, a password change's fresh pair): kept where it is;
    *  with none stored, where the box says. */
   keep(session: StoredSession<U>): void;
-  /** A newer copy of the account, the tokens as they are. Nothing without a session. */
+  /** A newer copy of the account, the tokens as they are. Nothing without a session, and
+   *  nothing for another account than the stored session's. */
   setUser(user: U): void;
   /** The session gone: from every place and from the state. */
   drop(): void;
@@ -167,8 +168,12 @@ export function createSessionStore<U extends AccountUser>(options: {
     begin: (session) => put(session, placeForSignIn()),
     keep: (session) => put(session, found()?.place ?? placeForSignIn()),
     setUser(user) {
+      // The stored session's own account only (refactor audit 2026-12-08, ACC-2): a `/me`
+      // asked as A and answered after a sign-in as B would otherwise leave B's tokens under
+      // A's name and role — and, written to the device, another tab's B session with A's
+      // caches on screen, its saves going to B.
       const now = found();
-      if (now) put({ ...now.session, user }, now.place);
+      if (now && String(now.session.user.id) === String(user.id)) put({ ...now.session, user }, now.place);
     },
     drop() {
       for (const place of ["memory", "tab", "local"] as const) writeAt(place, null);

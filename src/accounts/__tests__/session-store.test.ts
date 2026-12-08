@@ -116,6 +116,18 @@ describe("the session store", () => {
     expect(store.useSession.getState().user).toEqual({ id: 1, email: "ada@new.example" });
   });
 
+  it("writes no other account into the stored session: B's tokens never carry A's record (refactor audit 2026-12-08, ACC-2)", () => {
+    const store = createSessionStore<User>({ key: KEY });
+    store.begin(bob);
+    // Ada's `/me`, asked before the sign-in as Bob, answering after it.
+    store.setUser(ada.user);
+    expect(JSON.parse(local()!)).toEqual(bob);
+    expect(store.useSession.getState()).toEqual({ token: "b1", user: bob.user });
+    // An id the server sends as a string is the same account.
+    store.setUser({ id: "2", email: "bob@new.example" } as unknown as User);
+    expect(store.useSession.getState().user).toEqual({ id: "2", email: "bob@new.example" });
+  });
+
   it("keeps no account without a session, and takes up nothing when nothing is stored", () => {
     const store = createSessionStore<User>({ key: KEY });
     store.setUser(ada.user);

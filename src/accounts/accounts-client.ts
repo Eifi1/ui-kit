@@ -324,7 +324,8 @@ export interface AccountsClient<U extends AccountUser = AccountMe> {
    */
   storeSession(answer: AccountTokens<U>): void;
   /** A newer copy of the account (`GET /auth/me`, `PATCH /auth/me`), kept beside the tokens.
-   *  Nothing while signed out. */
+   *  Nothing while signed out, and nothing for another account than the session's: a late
+   *  answer asked before a sign-in as someone else (refactor audit 2026-12-08, ACC-2). */
   setUser(user: U): void;
   /**
    * Sign out (§6.3, §2.15, §2.16), in this order, while the token still holds:
