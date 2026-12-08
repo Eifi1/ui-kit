@@ -7,6 +7,7 @@ import { DEFAULT_COLUMN_MAPPER_LABELS } from "../../components/column-mapper";
 import { DEFAULT_POPOVER_LABELS } from "../../components/popover";
 import { DEFAULT_WIZARD_LABELS } from "../../wizard/types";
 import { DEFAULT_COMMON_LABELS, DEFAULT_FILE_LABELS } from "../kit-labels";
+import { ENGLISH_WORDS } from "../../../scripts/lib/english-words.mjs";
 
 /**
  * The English catalogue is words, as the other six are (0.34, KS U8).
@@ -21,17 +22,12 @@ import { DEFAULT_COMMON_LABELS, DEFAULT_FILE_LABELS } from "../kit-labels";
  */
 
 const SRC = join(process.cwd(), "src");
-/** Keep in step with `WORDS` in scripts/flatten-en.mjs. `kit-labels` is the provider:
- *  shared with every component rather than copied, but no component code either. It is
- *  reached for its hooks (`useKitLabels` in a few `*-labels.ts`), never for words: since
- *  0.34 it holds no `DEFAULT_*` (see the last test). `wizard/types` left the list then. */
-const WORDS = [
-  /\/src\/i18n\/locales\/en\.ts$/,
-  /\/src\/i18n\/defaults\.ts$/,
-  /\/src\/i18n\/kit-labels\.tsx$/,
-  /-labels\.ts$/,
-  /\/src\/auth\/auth-errors\.ts$/,
-];
+/** The words, as scripts/flatten-en.mjs admits them (scripts/lib/english-words.mjs; one list
+ *  since 0.72, I18N-8), and `kit-labels`, the provider: shared with every component rather
+ *  than copied, but no component code either. It is reached for its hooks (`useKitLabels`
+ *  in a few `*-labels.ts`), never for words: since 0.34 it holds no `DEFAULT_*` (see the
+ *  last test). `wizard/types` left the list then. */
+const WORDS = [...ENGLISH_WORDS, /\/src\/i18n\/kit-labels\.tsx$/];
 
 const sourceOf = (base: string) =>
   [".ts", ".tsx", "/index.ts", "/index.tsx"].map((ext) => base + ext).find((f) => existsSync(f));
@@ -96,6 +92,16 @@ describe("the English catalogue's module graph", () => {
     expect(DEFAULT_UI_KIT_LABELS.common).toBe(DEFAULT_COMMON_LABELS);
     expect(DEFAULT_UI_KIT_LABELS.file).toBe(DEFAULT_FILE_LABELS);
     expect(DEFAULT_UI_KIT_LABELS.wizard).toBe(DEFAULT_WIZARD_LABELS);
+  });
+
+  it("admits the words the build's flattener admits, from the one list", () => {
+    // Two copies with a "keep in step" comment drifted: flatten-en still admitted
+    // wizard/types.ts after this test dropped it in 0.34 (refactor audit 2026-12-08, I18N-8).
+    const flatten = readFileSync(join(process.cwd(), "scripts/flatten-en.mjs"), "utf8");
+    expect(flatten).toMatch(/^import \{ ENGLISH_WORDS \} from "\.\/lib\/english-words\.mjs";$/m);
+    // No list of its own: a path pattern is written `\/src\/…` in a regex literal.
+    expect(flatten).not.toContain("\\/src\\/");
+    expect(ENGLISH_WORDS.some((re) => re.test("/repo/src/wizard/types.ts"))).toBe(false);
   });
 
   it("keeps every DEFAULT_* in a *-labels.ts: the modules allowed for other reasons hold none", () => {
