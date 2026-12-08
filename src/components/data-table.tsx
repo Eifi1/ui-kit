@@ -5,7 +5,7 @@ import { Spinner } from "./spinner";
 import { isTableOwnColumn, useRowActionColumn } from "./data-table-row-actions";
 import { useColumnResize } from "./data-table-resize";
 import { useRangeSelection } from "./data-table-selection";
-import { columnLabel, filterInForce, logicalAlign, resolveDataTableLabels, sortInForce } from "./data-table-shared";
+import { columnLabel, logicalAlign, resolveDataTableLabels, sortInForce } from "./data-table-shared";
 import {
   MobileFilters,
   MobileLeadingRow,
@@ -49,10 +49,8 @@ export type { DataTableVirtualize } from "./data-table-virtual";
 import { ColumnSettingsPanel } from "./data-table-column-settings";
 import { useLargeText } from "../hooks/use-large-text";
 import { cn } from "../lib/cn";
-import { isFilterActive, resolveFilter, rowMatches } from "./data-table-filters";
-import { matchesSearch, searchWords } from "../lib/text-match";
 import type { ColumnFilter, DataTableKeyFilter, FilterValue } from "./data-table-filters";
-import { compareSortValues, nextSorts } from "./data-table-sort";
+import { nextSorts } from "./data-table-sort";
 import type { SortCycle, SortDir, SortState } from "./data-table-sort";
 import { Pagination } from "./data-table-pagination";
 import type { SwipeAction } from "./swipeable-row";
@@ -72,6 +70,7 @@ import {
 import { useEdgeFade } from "../lib/strip-fade";
 import { dirOf, type Direction } from "../lib/direction";
 import { useTableFocusReturn } from "./data-table-focus";
+import { useTableRows } from "./data-table-model";
 
 // ---------- Types ----------
 
@@ -1153,21 +1152,6 @@ function withCurrent(
   return current ? { ...attrs, "aria-current": "true" } : attrs;
 }
 
-/**
- * rowMatches for one column's filter state, the text filter's query folded once (0.52
- * code review, data-table-filters.ts): folded again for every row it tested, a 5000-row
- * table folded the same query 5000 times per keystroke. Module-private: data-table-filters
- * is re-exported whole by @eifi1/ui-kit/data-table, and this is no public API.
- */
-function rowMatcher<T>(col: DataTableColumn<T>, state: FilterValue, locale?: string): (row: T) => boolean {
-  const filter = resolveFilter(col);
-  if (filter?.type === "text" && state.type === "text" && state.q.trim()) {
-    const words = searchWords(state.q, locale);
-    return (row) => matchesSearch(words, [filter.getValue(row)], locale);
-  }
-  return (row) => rowMatches(col, row, state, locale);
-}
-
 export function DataTable<T>({
   rows,
   columns: columnsProp,
@@ -1243,12 +1227,6 @@ export function DataTable<T>({
   const columnSettings = columnSettingsProp ?? !minimal;
   const resizable = resizableProp ?? !minimal;
   const multiSort = multiSortProp ?? !minimal;
-  const isServer = !!serverPagination;
-  // The server filtered and sorted these rows (0.48.1, K-052-1): no client filter, sort
-  // or paging, and the sort/filter UI only reports to the owner. `isServer` keeps
-  // meaning "the server pages" (its pager, its page and page size).
-  const serverRows = isServer || (serverRowsProp ?? !!loadMore);
-  const isLoading = !!serverPagination?.isLoading;
   // prop > provider > English, through the table's own resolver rather than
   // `useKitLabels`: that resolver derives `columnsCount` from a translated `columns`,
   // and a plain merge would skip it. `presets` is a record and is merged key by key,
@@ -1312,7 +1290,7 @@ export function DataTable<T>({
     sortsProp,
     filtersProp,
     // Ignored in `serverPagination` mode, where the owner's is the page size.
-    pageSizeProp: isServer ? undefined : pageSizeProp,
+    pageSizeProp: serverPagination ? undefined : pageSizeProp,
     // A link's set (0.59): its view keeps the saved filters out, and gives them back.
     linkView: !!keyFilter,
   });
@@ -1339,75 +1317,49 @@ export function DataTable<T>({
     [columnSettings, storedHiddenCols],
   );
 
-  // Every call site builds `columns` inline — `columns={[{ key: "name", … }]}` right
-  // there in the JSX — so the array is a new object on every render of the page around
-  // the table, and a `useMemo` keyed on its identity memoises nothing. The three below
-  // walk all the rows; a sibling field being typed into re-filtered and re-sorted the
-  // whole dataset on every keystroke.
-  //
-  // What they actually need from `columns` is WHICH columns there are, so that is what
-  // they are keyed on. The trade-off is deliberate and narrow: swapping a column's
-  // `sortBy`/`filter`/`filterBy` FUNCTION while its `key` stays the same no longer
-  // invalidates on its own. A rule that changes is a different column — give it a
-  // different key — and anything the rule reads (rows, filters, sorts) is a dependency
-  // in its own right.
-  const columnSig = columns.map((c) => c.key).join("\u0000");
-  // The select filters' declared option lists are the one part of a column definition
-  // the memo below reads as DATA rather than as a rule, and a caller may recompute
-  // them (a lookup that arrived, a saved view applied) without the column set moving.
-  const selectOptionsSig = columns
-    .map((c) => {
-      const f = resolveFilter(c);
-      if (!f || f.type !== "select" || !f.options) return "";
-      return `${c.key}:${f.options.map((o) => `${o.value}=${o.label ?? ""}`).join(",")}`;
-    })
-    .join("\u0000");
-
-  const selectOptionsByKey = useMemo(() => {
-    const map: Record<string, { value: string; label: string }[]> = {};
-    for (const col of columns) {
-      const f = resolveFilter(col);
-      if (!f || f.type !== "select") continue;
-      if (f.options && f.options.length > 0) {
-        map[col.key] = f.options.map((o) => ({ value: o.value, label: o.label ?? o.value }));
-        continue;
-      }
-      const seen = new Set<string>();
-      for (const row of rows) {
-        const v = f.getValue(row);
-        if (v && !seen.has(v)) seen.add(v);
-      }
-      map[col.key] = Array.from(seen)
-        .sort((a, b) => compareSortValues(a, b, locale))
-        .map((v) => ({ value: v, label: v }));
-    }
-    return map;
-    // `columns` by signature — see the note above the signatures.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [columnSig, selectOptionsSig, rows, locale]);
-
-  // The set's keys as a signature (0.59): the owner builds `keyFilter` inline.
-  const keySetSig = keyFilter ? keyFilter.keys.map(String).join("\u0000") : null;
-  const keySetColumn = keyFilter?.column;
-  const filtered = useMemo(() => {
-    if (serverRows) return rows;
-    let result = rows;
-    if (keySetSig !== null) {
-      const set = new Set(keySetSig.split("\u0000"));
-      result = result.filter((row) => set.has(String(rowKey(row))));
-    }
-    for (const col of columns) {
-      // The set wins over its column's own filter (a link's `f.id` beside `ids`).
-      if (col.key === keySetColumn) continue;
-      const state = filters[col.key];
-      if (!state || !isFilterActive(state)) continue;
-      // One matcher per filter, its query folded once (0.52 code review, data-table-filters.ts).
-      result = result.filter(rowMatcher(col, state, locale));
-    }
-    return result;
-    // `rowKey` is written inline at every call site; the set by its signature.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rows, columnSig, filters, serverRows, locale, keySetSig, keySetColumn]);
+  // ---- The rows ---- (data-table-model.ts; refactor audit 2026-12-08, TBL-4 step A): the
+  // select options, the filtered, sorted and paged rows, the page geometry and the filters in
+  // force, memoised on the columns' and the set's signatures.
+  const {
+    isServer,
+    serverRows,
+    isLoading,
+    columnSig,
+    keySetSig,
+    selectOptionsByKey,
+    filtered,
+    sorted,
+    slice,
+    unpaged,
+    paginationTotal,
+    paginationPageSize,
+    totalPages,
+    safePage,
+    pageFrom,
+    desktopAtHead,
+    phoneAtHead,
+    activeFilterCols,
+    clearableFilterKeys,
+    declaresEmpty,
+    heads,
+  } = useTableRows({
+    rows,
+    columns,
+    rowKey,
+    serverPagination,
+    serverRows: serverRowsProp,
+    loadMore,
+    paginated,
+    page,
+    pageSize,
+    sorts,
+    filters,
+    filtersControlled: filtersProp !== undefined,
+    hasFilterCallback: !!onFiltersChange,
+    keyFilter,
+    locale,
+    headGroups,
+  });
 
   // `selection.onFilteredRowsChange` (0.57): the filtered set, told to the owner when its
   // KEYS change. The callback and `rowKey` are written inline at every call site, so they
@@ -1431,64 +1383,6 @@ export function DataTable<T>({
     reportedKeys.current = keys;
     notify(filtered);
   }, [filtered, notifyFiltered]);
-
-  const sorted = useMemo(() => {
-    if (serverRows) return filtered;
-    // Priority chain: the first sort key that distinguishes two rows wins;
-    // nulls sort last for that key regardless of direction (as before).
-    const chain = sorts
-      .map((s) => {
-        const col = columns.find((c) => c.key === s.key);
-        return col?.sortBy ? { sortBy: col.sortBy, dir: s.dir } : null;
-      })
-      .filter((c): c is { sortBy: (row: T) => string | number | null | undefined; dir: "asc" | "desc" } => c !== null);
-    if (!chain.length) return filtered;
-    const copy = [...filtered];
-    copy.sort((a, b) => {
-      for (const { sortBy, dir } of chain) {
-        const av = sortBy(a);
-        const bv = sortBy(b);
-        if (av == null && bv == null) continue;
-        if (av == null) return 1;
-        if (bv == null) return -1;
-        // The order `compareSortValues` exports (0.52): one rule, here and in an app's
-        // own list beside the table. Nulls are last above, in either direction.
-        const order = compareSortValues(av, bv, locale);
-        if (order !== 0) return dir === "asc" ? order : -order;
-      }
-      return 0;
-    });
-    return copy;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filtered, sorts, columnSig, serverRows, locale]);
-
-  // `paginated={false}` is expressed as "page size = everything" rather than as a
-  // second code path, so slicing, the page clamp and the range summary all keep
-  // exactly one definition.
-  const unpaged = !isServer && (!paginated || !!loadMore || serverRows);
-  const effectivePageSize = isServer
-    ? serverPagination!.pageSize
-    : unpaged || pageSize === Infinity
-      ? sorted.length || 1
-      : pageSize;
-  const paginationTotal = isServer ? serverPagination!.total : sorted.length;
-  const paginationPageSize = isServer ? serverPagination!.pageSize : pageSize;
-  const totalPages = isServer
-    ? Math.max(1, Math.ceil(serverPagination!.total / Math.max(1, serverPagination!.pageSize)))
-    : Math.max(1, Math.ceil(sorted.length / effectivePageSize));
-  const safePage = isServer
-    ? Math.min(Math.max(0, serverPagination!.page), totalPages - 1)
-    : Math.min(page, totalPages - 1);
-  // Memoised (refactor audit 2026-10-30, DSP-19): the fit, the rows' window and the
-  // range selection compare the page's rows by identity, and a fresh `slice(…)` on every
-  // render of a paginated table — the default — had the fit lay the whole table out on a
-  // ticked box, a keystroke, any parent render.
-  const wholeList = isServer || unpaged || pageSize === Infinity;
-  const slice = useMemo(
-    () =>
-      wholeList ? sorted : sorted.slice(safePage * effectivePageSize, safePage * effectivePageSize + effectivePageSize),
-    [wholeList, sorted, safePage, effectivePageSize],
-  );
 
   const toggleSort = (key: string, shiftKey: boolean) => {
     const col = columns.find((c) => c.key === key);
@@ -1556,7 +1450,7 @@ export function DataTable<T>({
   // "clear all"). Only touches keys the table actually exposes as filters.
   const clearAllFilters = () => {
     keyFilter?.onClear();
-    const keys = columns.filter((col) => !!filterInForce(col, serverRows, !!onFiltersChange)).map((col) => col.key);
+    const keys = clearableFilterKeys;
     if (!keys.length) return;
     if (onFiltersChange) {
       const rest = { ...filters };
@@ -1659,12 +1553,8 @@ export function DataTable<T>({
   // no Filters bar. The same line says it there, above the cards.
   const phoneKeySetLine = keySet && !columns.some((c) => c.key === keySet.column) ? keySet : undefined;
   const hiddenFilterLineClass = frame ? cn("border-b border-subtle", compact ? "px-2 py-1.5" : "px-3 py-2") : "pb-3";
-  // The column filters in force and on (TBL-2: one rule, `filterInForce`), the set's column
-  // aside: what narrows the rows, and, among them, what the header cannot show.
-  const activeFilterCols = columns.filter(
-    (c) =>
-      c.key !== keySet?.column && !!filterInForce(c, serverRows, !!onFiltersChange) && isFilterActive(filters[c.key]),
-  );
+  // Among the column filters in force and on (TBL-2, the row model's `activeFilterCols`),
+  // what the header cannot show.
   const hiddenFilterCols = activeFilterCols.filter((c) => !drawn(c.key));
   // With a `grow` column drawn, every other cell keeps one line at Normal (kastlan S2,
   // 0.48): the `w-full` column squeezed them to their min-content width.
@@ -2035,33 +1925,16 @@ export function DataTable<T>({
   // sections for the "assistance"-style list (feedback #317). Null unless the
   // caller opts in via `mobileGroupBy`.
   // The desktop's bands (0.48, keksdose dev #605), over the rows on screen.
-  // A level's declared groups with no rows (0.59, keksdose live #504; `DataTableGroupBy.keys`):
-  // only where the table knows they ARE empty — it holds every row and nothing narrows them
-  // (a filter, the set), and never under `virtualize`. Placed over ALL the rows, so a page
-  // draws the ones that fall on it (`emptyGroupsIn`) and a group on another page is no
-  // empty one here.
-  // A filter the table holds but neither applies nor reports (server rows, no
-  // `onFiltersChange`: a stale saved view) narrows nothing (TBL-2). One the owner hands in
-  // (`filters`) does, callback or none: the owner applies what it controls, on the server too.
-  const narrowed =
-    !!keyFilter ||
-    activeFilterCols.length > 0 ||
-    (filtersProp !== undefined && columns.some((c) => !!resolveFilter(c) && isFilterActive(filters[c.key])));
-  const declaresEmpty = !isServer && !loadMore?.hasMore && !narrowed;
+  // A level's declared groups with no rows (0.59, keksdose live #504; `DataTableGroupBy.keys`),
+  // where the row model's `declaresEmpty` says the table knows they ARE empty. Placed over ALL
+  // the rows, so a page draws the ones that fall on it (`emptyGroupsIn`) and a group on
+  // another page is no empty one here.
   const emptyGroupsOf = (level: DataTableGroupBy<T> | null | undefined, from: number, to: number) =>
     declaresEmpty && level?.keys
       ? emptyGroupsIn(placeEmptyGroups(sorted, level.key, level.keys), from, to, sorted.length)
       : [];
-  const pageFrom = wholeList ? 0 : safePage * effectivePageSize;
-  // `headGroups` (0.66, live #536): unless the rows are narrowed; on the page with the anchor,
-  // or the first. Development builds name the paths not drawn. Not over the first load's
-  // Loading row: "no rows" while the first page is in flight is no claim the table can make.
-  const heads = !narrowed && !(isLoading && slice.length === 0) && headGroups?.length ? headGroups : null;
-  // Whether the rows on screen start at the head of the list, per layout (refactor audit
-  // 2026-12-08, TBL-1): a server page is the head on its first page only (`pageFrom` is 0 on
-  // every one); the phone's cards start at row 0 whatever page the desktop's pager is on.
-  const desktopAtHead = isServer ? safePage === 0 : pageFrom === 0;
-  const phoneAtHead = !isServer || safePage === 0;
+  // `headGroups` (0.66, live #536): the row model's `heads`, placed at the head of the list
+  // (its `desktopAtHead` / `phoneAtHead`, TBL-1). Development builds name the paths not drawn.
   const withHeads = (groups: RowGroup<T>[], paths: readonly (readonly string[])[], depth: 1 | 2, atHead: boolean) => {
     const placed = withHeadGroups(groups, paths, depth, { head: atHead });
     if (!placed.anchored && !atHead) return groups;
