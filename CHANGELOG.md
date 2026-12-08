@@ -21,6 +21,61 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 (commit-and-tag-version); write the entry in the commit, not here.
 
 
+## [0.72.0](https://github.com/Eifi1/ui-kit/compare/v0.71.0...v0.72.0) (2026-12-08)
+
+### Added
+
+* **api:** CompactControls and DisabledReasonLine name their props too ([98d6277](https://github.com/Eifi1/ui-kit/commit/98d62773cbac15d4e5a99dab268899f35b00e036))
+* **api:** every public component's props exported, held by a test; TourEngine an interface ([3e4addb](https://github.com/Eifi1/ui-kit/commit/3e4addb40025f1ba2256b4de0097cdec39b80fcf))
+* **features:** OnboardingChecklist keeps "Hide" in the Storage it is handed ([7e6eae7](https://github.com/Eifi1/ui-kit/commit/7e6eae7152d7c394a6b5e7a7d79698f136cdea70))
+* **features:** useFeatureSettings' setChoice writes the level and the areas in one patch ([c55a2f5](https://github.com/Eifi1/ui-kit/commit/c55a2f5672de85d92077ecc3c2f03b5273763b8d))
+
+### Fixed
+
+* **accounts:** a bug's TypeError reads as a failure on the account cards, not "offline" ([e017eee](https://github.com/Eifi1/ui-kit/commit/e017eee7458b8c1aad0a186285913f5a903c7fff))
+* **accounts:** one ladder for the kit parts, an uncoded 4xx's own sentence on every one ([bfae0cf](https://github.com/Eifi1/ui-kit/commit/bfae0cfc790e63c1676e06be3ba7ce76218f0b36))
+* **accounts:** setUser writes only the stored session's own account ([7cb33fd](https://github.com/Eifi1/ui-kit/commit/7cb33fdde9ba8122a08602a459dcc20ce2d07e39))
+* **accounts:** the verify and confirm pages ask /auth/me instead of patching the signed-in account ([1f6e27a](https://github.com/Eifi1/ui-kit/commit/1f6e27a7335b3054cfadfd6d2445da22b6b34e08))
+* **build:** the count probes live in src/test, so the package ships no test helper ([23f3669](https://github.com/Eifi1/ui-kit/commit/23f3669299f8a449622ac7fdbeaf5a09d03c5eda))
+* **combobox:** a click on a focused InlineEntityCombobox or Autocomplete reopens its list ([a2c7e2b](https://github.com/Eifi1/ui-kit/commit/a2c7e2b9061acb815bcc4625a9e081abf0a42ac4))
+* **combobox:** Combobox's phone sheet names its search box "Search" with no placeholder ([1e7e384](https://github.com/Eifi1/ui-kit/commit/1e7e384d5bd2c4dab7a6032b237a6a00b7fe8ab4))
+* **combobox:** Enter with no row in Combobox's phone sheet hands the focus back to the field ([8acf5b6](https://github.com/Eifi1/ui-kit/commit/8acf5b6513573045e92906af04ac28f05d81fe4c))
+* **combobox:** InlineEntityCombobox draws an option's icon, and its sublabel in the sheet ([b480815](https://github.com/Eifi1/ui-kit/commit/b48081549a24a28598fd2097fa1548b6714a87dc))
+* **combobox:** the typed twins share one rule per aspect, as decided ([f1b7aa2](https://github.com/Eifi1/ui-kit/commit/f1b7aa211327fe975b72c18768d6ae30c9f793f3))
+* **data-table:** headGroups only at the head of the list, per layout ([83c6d3e](https://github.com/Eifi1/ui-kit/commit/83c6d3ec9f8e47b966bbf667d207d9ffbe2cfe24))
+* **data-table:** one rule for a filter in force; a stale saved one narrows nothing ([59d526a](https://github.com/Eifi1/ui-kit/commit/59d526a6502d4a6d00311e50569d0c4d4ba9bf2b))
+* **features:** FeatureProvider gives up a choice per field, and writes one at a time ([95e3c47](https://github.com/Eifi1/ui-kit/commit/95e3c47f0ca12bf5c3ba0b0e8143ae79379edfed))
+* **features:** OnboardingChecklist writes "Hide" only when pressed, and the reset removes it ([54fb0a4](https://github.com/Eifi1/ui-kit/commit/54fb0a4e4b22dc1b995f828d2e35df1e0dd85b54))
+* **fields:** a field a lock can reach keeps one box, with the caller's classes, locked or not ([20742d5](https://github.com/Eifi1/ui-kit/commit/20742d5cfcde69701314bd51d9bc1cc9f3cc1246))
+* **fields:** a hand-placed <label> stays out of LABEL_ABOVE_BOX's field row at Large ([c570d2e](https://github.com/Eifi1/ui-kit/commit/c570d2e0cec87b4d737d1c6703a5005f411471e0))
+* **fields:** a lock flip keeps the focus in Checkbox, Switch, ListItem, ToggleGroup, SwatchPicker ([84694c3](https://github.com/Eifi1/ui-kit/commit/84694c363009c8a50097c5910c6fd9af292ff09a))
+* **fields:** a lock flip keeps the focus in DangerConfirm, InlineEditField and the status pills ([b031f61](https://github.com/Eifi1/ui-kit/commit/b031f618eac6f8bea8cd7b91cbce46d402118986))
+* **fields:** a Tab through InlineEntityCombobox keeps a value whose option is not listed ([a00dced](https://github.com/Eifi1/ui-kit/commit/a00dced6257dccf52488aca4ac82bd61f2a2cda4))
+* **fields:** an uncontrolled Checkbox or Switch keeps its tick through a lock flip ([6b261db](https://github.com/Eifi1/ui-kit/commit/6b261db0c749b205ebe205cab51ca5765b5b96ff))
+* **i18n:** French no-break spaces inside « » and before ? and !, kit and showcase alike ([4fcc555](https://github.com/Eifi1/ui-kit/commit/4fcc555dbdd5755f27322abeedae137d143b640b))
+* **i18n:** missingKitLabels names a missing key at every depth ([65ab463](https://github.com/Eifi1/ui-kit/commit/65ab463ffd365a6488e5d7c3857e6d19ef92681c))
+* **rhf:** RhfMoneyField marks the field touched on blur after its first lock lifts ([277c3f3](https://github.com/Eifi1/ui-kit/commit/277c3f3b585a8d78fb5ec372b4df23e090551f69))
+* **showcase:** English page words come from routes.tsx; translations tied to their English ([a8a4d22](https://github.com/Eifi1/ui-kit/commit/a8a4d2294c9447f6fd1cc69cca2b41c28f44ade9))
+* **showcase:** no version history in the feature and checklist prose; the phone sort's chevron mark ([e05dcf4](https://github.com/Eifi1/ui-kit/commit/e05dcf4e6191b780a84ff0a2d8751cdaef0f2d16))
+
+### Changed
+
+* **accounts:** one reading of a failed request under every describer ([e0b03fc](https://github.com/Eifi1/ui-kit/commit/e0b03fc497ffe9e1e13146e453014cc34093bed3))
+* **api:** deprecate the palette chooser's leftovers and the /data-table and /search entries ([1e44614](https://github.com/Eifi1/ui-kit/commit/1e44614bb92b027d35efd3ceed9bd7de6c21e0bb))
+* **combobox:** Combobox stands on the typed twins' one core ([b73dbc0](https://github.com/Eifi1/ui-kit/commit/b73dbc081fecbbdacad8d75cf2820b38c73a0394))
+* **combobox:** CountrySelect stands on the trigger pickers' one trigger ([5c5840f](https://github.com/Eifi1/ui-kit/commit/5c5840ffb0ac0e6e04b15bedfd014dde005685aa))
+* **combobox:** EntityCombobox and MultiEntityCombobox share one trigger field ([6bef492](https://github.com/Eifi1/ui-kit/commit/6bef4921071ecaea23b41e7d5fcf55914b80b201))
+* **combobox:** InlineEntityCombobox stands on the typed twins' one core ([ce15faf](https://github.com/Eifi1/ui-kit/commit/ce15faf670335e783600939a17a0e05f58a4734c))
+* **combobox:** the typed twins draw one option row, create row, sheet and field frame ([d0e8701](https://github.com/Eifi1/ui-kit/commit/d0e87012bd3624087ef6d5fbf4b5a74be72cfe95))
+* **data-table:** the desktop table leaves DataTable for DataTableDesktop and useDesktopLayout ([90bab6c](https://github.com/Eifi1/ui-kit/commit/90bab6ca4b7c57cc0c9a0f98e24e29905b06320d))
+* **data-table:** the phone's card list leaves DataTable for DataTablePhoneList ([057fb9b](https://github.com/Eifi1/ui-kit/commit/057fb9b1b1dab12036a30c259e4b1e1f38a07d45))
+* **data-table:** the row model leaves DataTable for useTableRows ([88fd025](https://github.com/Eifi1/ui-kit/commit/88fd0254f434cee504126a88bedf06c2085eda66))
+* **data-table:** the sort, filter and page commands leave DataTable for useTableCommands ([61edd96](https://github.com/Eifi1/ui-kit/commit/61edd9657ddd92381bbae937ff7d0da8c93bbf42))
+* **fields:** one box under the field, one keep-the-box rule, one row per label shape ([56596a2](https://github.com/Eifi1/ui-kit/commit/56596a230f199570379a24af584830e0f8622598))
+* **fields:** SUGGESTION_BUTTON_CLASS is a plain string, so an unused import drops it ([ea2e89d](https://github.com/Eifi1/ui-kit/commit/ea2e89dcd7ee117baa3569d4904c1dbe43f0c1e3))
+* **fields:** the numeric engine hosts the `<input>` for NumberInput and AmountInput ([542610f](https://github.com/Eifi1/ui-kit/commit/542610f542fc91e613a70cd30318f7a6937980e0))
+* **shell:** LegalLinks and SyncStatusIndicator take only the words they show ([db86b9d](https://github.com/Eifi1/ui-kit/commit/db86b9d1d83e8628fe604161c965c70a8f4b1583))
+
 ## [0.71.0](https://github.com/Eifi1/ui-kit/compare/v0.70.0...v0.71.0) (2026-12-07)
 
 ### Added
