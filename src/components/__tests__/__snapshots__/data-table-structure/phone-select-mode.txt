@@ -1,0 +1,116 @@
+<body style="">
+  <div>
+    <div class="bg-surface border-y border-subtle md:rounded-lg md:border md:shadow-sm group/table overflow-clip" data-clips="" data-density="comfortable">
+      <span aria-atomic="true" aria-live="polite" class="sr-only-fixed" role="status">
+      <div class="">
+        <div class="flex items-center justify-between gap-2 border-b border-subtle px-4 py-2">
+          <button class="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium text-secondary hover:bg-hover" type="button">
+            <svg aria-hidden="true" class="lucide lucide-funnel lucide-filter size-4" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z">
+            <span>
+              "Filters"
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-subtle px-4 py-2" data-table-mobile-select="">
+          <div class="flex items-start gap-2">
+            <span class="flex h-5 shrink-0 items-center">
+              <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
+                <input class="peer size-4 shrink-0 rounded border shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed border-brand bg-brand" id="«id1»" type="checkbox" :checked=false :indeterminate=true>
+                <svg aria-hidden="true" class="lucide lucide-minus pointer-events-none absolute inset-0 m-auto size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M5 12h14">
+            <span class="min-w-0">
+              <label class="block text-sm leading-5 text-primary cursor-pointer select-none large:relative large:after:absolute large:after:-start-6 large:after:end-0 large:after:-inset-y-[max(0px,calc((48px-100%)/2))] large:after:content-['']" for="«id1»">
+                "Select all rows"
+          <button class="rounded-md px-2 py-1 text-sm text-muted hover:text-secondary focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand" type="button">
+            "Cancel"
+        <ul aria-label="Data table" class="divide-y divide-subtle">
+          <li class="" data-row-index="0">
+            <div aria-pressed="false" class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 [-webkit-tap-highlight-color:transparent] focus-visible:ring-inset focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand cursor-pointer select-none [-webkit-touch-callout:none]" data-card-selecting="" role="button" tabindex="0">
+              <span class="relative inline-flex cursor-pointer pointer-events-none shrink-0 self-center" data-slot="checkbox-box">
+                <input aria-hidden="true" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed pointer-events-none" readonly="" tabindex="-1" type="checkbox" :checked=false>
+                <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M20 6 9 17l-5-5">
+              <div class="flex min-w-0 flex-1 flex-col gap-2 large:gap-3 large:[&_.truncate]:whitespace-normal large:[&_.truncate]:[overflow-wrap:anywhere]">
+                <div class="flex min-w-0 items-start justify-between gap-2" data-card-head="">
+                  <div class="min-w-0 flex-1 break-words font-medium" data-card-title="">
+                    "Row 1"
+                <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+                  <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                    "Status"
+                  <dd class="min-w-0 text-secondary self-center">
+                    "paid"
+                  <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                    "Amount"
+                  <dd class="min-w-0 text-secondary self-center">
+                    "10.50"
+                  <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                    "Date"
+                  <dd class="min-w-0 text-secondary self-center">
+                    "2026-11-22"
+          <li class="" data-row-index="1" data-selected="">
+            <div aria-pressed="true" class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 [-webkit-tap-highlight-color:transparent] focus-visible:ring-inset focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand cursor-pointer bg-brand-soft select-none [-webkit-touch-callout:none]" data-card-selecting="" role="button" tabindex="0">
+              <span class="relative inline-flex cursor-pointer pointer-events-none shrink-0 self-center" data-slot="checkbox-box">
+                <input aria-hidden="true" checked="" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed pointer-events-none" readonly="" tabindex="-1" type="checkbox" :checked=true>
+                <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M20 6 9 17l-5-5">
+              <div class="flex min-w-0 flex-1 flex-col gap-2 large:gap-3 large:[&_.truncate]:whitespace-normal large:[&_.truncate]:[overflow-wrap:anywhere]">
+                <div class="flex min-w-0 items-start justify-between gap-2" data-card-head="">
+                  <div class="min-w-0 flex-1 break-words font-medium" data-card-title="">
+                    "Row 2"
+                <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+                  <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                    "Status"
+                  <dd class="min-w-0 text-secondary self-center">
+                    "open"
+                  <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                    "Amount"
+                  <dd class="min-w-0 text-secondary self-center">
+                    "21.00"
+                  <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                    "Date"
+                  <dd class="min-w-0 text-secondary self-center">
+                    "2026-11-22"
+          <li class="" data-row-index="2">
+            <div aria-pressed="false" class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 [-webkit-tap-highlight-color:transparent] focus-visible:ring-inset focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand cursor-pointer select-none [-webkit-touch-callout:none]" data-card-selecting="" role="button" tabindex="0">
+              <span class="relative inline-flex cursor-pointer pointer-events-none shrink-0 self-center" data-slot="checkbox-box">
+                <input aria-hidden="true" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed pointer-events-none" readonly="" tabindex="-1" type="checkbox" :checked=false>
+                <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M20 6 9 17l-5-5">
+              <div class="flex min-w-0 flex-1 flex-col gap-2 large:gap-3 large:[&_.truncate]:whitespace-normal large:[&_.truncate]:[overflow-wrap:anywhere]">
+                <div class="flex min-w-0 items-start justify-between gap-2" data-card-head="">
+                  <div class="min-w-0 flex-1 break-words font-medium" data-card-title="">
+                    "Row 3"
+                <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+                  <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                    "Status"
+                  <dd class="min-w-0 text-secondary self-center">
+                    "open"
+                  <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                    "Amount"
+                  <dd class="min-w-0 text-secondary self-center">
+                    "31.50"
+                  <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                    "Date"
+                  <dd class="min-w-0 text-secondary self-center">
+                    "2026-11-22"
+          <li class="" data-row-index="3">
+            <div aria-pressed="false" class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 [-webkit-tap-highlight-color:transparent] focus-visible:ring-inset focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand cursor-pointer select-none [-webkit-touch-callout:none]" data-card-selecting="" role="button" tabindex="0">
+              <span class="relative inline-flex cursor-pointer pointer-events-none shrink-0 self-center" data-slot="checkbox-box">
+                <input aria-hidden="true" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed pointer-events-none" readonly="" tabindex="-1" type="checkbox" :checked=false>
+                <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M20 6 9 17l-5-5">
+              <div class="flex min-w-0 flex-1 flex-col gap-2 large:gap-3 large:[&_.truncate]:whitespace-normal large:[&_.truncate]:[overflow-wrap:anywhere]">
+                <div class="flex min-w-0 items-start justify-between gap-2" data-card-head="">
+                  <div class="min-w-0 flex-1 break-words font-medium" data-card-title="">
+                    "Row 4"
+                <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+                  <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                    "Status"
+                  <dd class="min-w-0 text-secondary self-center">
+                    "paid"
+                  <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                    "Amount"
+                  <dd class="min-w-0 text-secondary self-center">
+                    "42.00"
+                  <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                    "Date"
+                  <dd class="min-w-0 text-secondary self-center">
+                    "2026-11-21"

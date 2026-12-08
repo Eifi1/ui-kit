@@ -6,7 +6,14 @@ import { DataTable } from "../data-table";
 import type { DataTableColumn } from "../data-table";
 import { GROW_PEER_CELL_CLASS, fitHideOrder } from "../data-table-fit";
 import { feedbackColumns } from "../../feedback/feedback-table";
-import { stubResizeObserver, type ResizeObserverStub } from "../../test/viewport";
+import {
+  DESKTOP_WIDTH,
+  PHONE_WIDTH,
+  setViewportWidth,
+  stubDesktop,
+  stubResizeObserver,
+  type ResizeObserverStub,
+} from "../../test/viewport";
 
 /**
  * 0.48 (keksdose live #451, "Compute the width selectively"): a `grow` column takes the
@@ -388,6 +395,28 @@ describe("DataTable fit (0.48, keksdose live #451)", () => {
     fireEvent.click(url);
     expect(heads(table)).not.toContain("url");
     expect(url.closest("label")).not.toHaveTextContent("hidden for width");
+  });
+
+  it("a ticked column stays drawn through a crossing to the phone and back (audit 2026-12-08 TBL-3 c)", () => {
+    // The keep lasts "for as long as the table is mounted", and DataTable stays mounted
+    // across `md`: the fit's state lives in it, not in a view mounted per layout, which
+    // would forget the tick on the way back and leave the column out for width again.
+    const undo = stubDesktop();
+    try {
+      avail = 900;
+      renderTable();
+      fireEvent.click(screen.getByRole("checkbox", { name: /url/ }));
+      expect(heads(screen.getByRole("table"))).toContain("url");
+      act(() => setViewportWidth(PHONE_WIDTH));
+      expect(screen.queryByRole("table")).toBeNull();
+      act(() => setViewportWidth(DESKTOP_WIDTH));
+      const table = screen.getByRole("table");
+      expect(heads(table)).toContain("url");
+      expect(heads(table)).not.toContain("email");
+      expect(screen.getByRole("checkbox", { name: /url/ })).toBeChecked();
+    } finally {
+      undo();
+    }
   });
 
   it("hide order: lowest number first, the later column first on a tie", () => {

@@ -1,0 +1,350 @@
+<body>
+  <div>
+    <div class="bg-surface border-y border-subtle md:rounded-lg md:border md:shadow-sm group/table overflow-clip" data-clips="" data-density="comfortable">
+      <span aria-atomic="true" aria-live="polite" class="sr-only-fixed" role="status">
+      <div class="flex">
+        <div class="relative min-w-0 flex-1">
+          <div class="overflow-auto [scrollbar-gutter:stable]" data-clips="" style="max-height: calc(100dvh - 12rem);">
+            <table aria-labelledby="«id1»" class="w-full text-sm">
+              <caption class="caption-top text-start text-muted text-sm px-3 py-2" id="«id1»">
+                "Invoices"
+              <thead class="bg-surface-2 text-secondary">
+                <tr class="text-start">
+                  <th class="sticky top-0 z-10 bg-surface-2 align-middle backdrop-blur-sm w-10 px-3 py-2" scope="col">
+                    <span class="relative inline-flex shrink-0 cursor-pointer align-middle" data-slot="checkbox-box">
+                      <input aria-label="Select all rows" class="peer size-4 shrink-0 rounded border shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed border-brand bg-brand" type="checkbox" :checked=false :indeterminate=true>
+                      <svg aria-hidden="true" class="lucide lucide-minus pointer-events-none absolute inset-0 m-auto size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M5 12h14">
+                  <th aria-sort="none" class="font-medium align-middle whitespace-nowrap px-3 py-2 sticky top-0 z-10 bg-surface-2 backdrop-blur-sm" scope="col">
+                    <div class="flex items-center gap-1">
+                      <span class="relative inline-flex">
+                        <button class="items-center gap-1 text-start hover:text-primary flex" type="button">
+                          <span>
+                            "Name"
+                          <svg aria-hidden="true" class="lucide lucide-arrow-up-down size-3 opacity-40" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="m21 16-4 4-4-4">
+                            <path d="M17 20V4">
+                            <path d="m3 8 4-4 4 4">
+                            <path d="M7 4v16">
+                      <button aria-expanded="false" aria-haspopup="dialog" aria-label="Filter Name" class="rounded p-1 transition-colors text-placeholder hover:text-secondary hover:bg-hover" type="button">
+                        <svg aria-hidden="true" class="lucide lucide-funnel lucide-filter size-3" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z">
+                    <span aria-orientation="vertical" class="absolute end-0 top-0 z-10 h-full w-1.5 -translate-x-1/2 rtl:translate-x-1/2 cursor-col-resize select-none touch-none hover:bg-brand-soft-hover" role="separator">
+                  <th class="font-medium align-middle whitespace-nowrap px-3 py-2 sticky top-0 z-10 bg-surface-2 backdrop-blur-sm" scope="col">
+                    <div class="flex items-center gap-1">
+                      <span class="text-start">
+                        "Status"
+                      <button aria-expanded="false" aria-haspopup="dialog" aria-label="Filter Status" class="rounded p-1 transition-colors text-placeholder hover:text-secondary hover:bg-hover" type="button">
+                        <svg aria-hidden="true" class="lucide lucide-funnel lucide-filter size-3" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z">
+                    <span aria-orientation="vertical" class="absolute end-0 top-0 z-10 h-full w-1.5 -translate-x-1/2 rtl:translate-x-1/2 cursor-col-resize select-none touch-none hover:bg-brand-soft-hover" role="separator">
+                  <th aria-sort="none" class="font-medium align-middle whitespace-nowrap px-3 py-2 sticky top-0 z-10 bg-surface-2 backdrop-blur-sm" scope="col">
+                    <div class="flex items-center gap-1">
+                      <span class="relative inline-flex">
+                        <button class="items-center gap-1 text-start hover:text-primary flex" type="button">
+                          <span>
+                            "Amount"
+                          <svg aria-hidden="true" class="lucide lucide-arrow-up-down size-3 opacity-40" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="m21 16-4 4-4-4">
+                            <path d="M17 20V4">
+                            <path d="m3 8 4-4 4 4">
+                            <path d="M7 4v16">
+                    <span aria-orientation="vertical" class="absolute end-0 top-0 z-10 h-full w-1.5 -translate-x-1/2 rtl:translate-x-1/2 cursor-col-resize select-none touch-none hover:bg-brand-soft-hover" role="separator">
+                  <th aria-sort="none" class="font-medium align-middle whitespace-nowrap px-3 py-2 sticky top-0 z-10 bg-surface-2 backdrop-blur-sm" scope="col">
+                    <div class="flex items-center gap-1">
+                      <span class="relative inline-flex">
+                        <button class="items-center gap-1 text-start hover:text-primary flex" type="button">
+                          <span>
+                            "Date"
+                          <svg aria-hidden="true" class="lucide lucide-arrow-up-down size-3 opacity-40" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="m21 16-4 4-4-4">
+                            <path d="M17 20V4">
+                            <path d="m3 8 4-4 4 4">
+                            <path d="M7 4v16">
+                      <button aria-expanded="false" aria-haspopup="dialog" aria-label="Filter Date" class="rounded p-1 transition-colors text-placeholder hover:text-secondary hover:bg-hover" type="button">
+                        <svg aria-hidden="true" class="lucide lucide-funnel lucide-filter size-3" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z">
+                    <span aria-orientation="vertical" class="absolute end-0 top-0 z-10 h-full w-1.5 -translate-x-1/2 rtl:translate-x-1/2 cursor-col-resize select-none touch-none hover:bg-brand-soft-hover" role="separator">
+                  <th class="font-medium align-middle whitespace-nowrap px-3 py-2 sticky top-0 z-10 bg-surface-2 backdrop-blur-sm" scope="col">
+                    <div class="flex items-center gap-1">
+                      <span class="text-start">
+                        "Email"
+                    <span aria-orientation="vertical" class="absolute end-0 top-0 z-10 h-full w-1.5 -translate-x-1/2 rtl:translate-x-1/2 cursor-col-resize select-none touch-none hover:bg-brand-soft-hover" role="separator">
+              <tbody class="">
+                <tr class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand text-muted" data-row-index="0" data-row-nav="" data-status="paid" tabindex="0">
+                  <td class="align-top w-10 px-3 py-2">
+                    <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 6 9 17l-5-5">
+                  <td class="align-top px-3 py-2" data-col="name">
+                    <button aria-controls="«id2»-0" aria-expanded="true" aria-label="Details" class="sr-only-fixed" tabindex="-1" type="button">
+                    <a class="block" data-row-link="" draggable="false" href="/rows/1">
+                      "Row 1"
+                  <td class="align-top px-3 py-2" data-col="status">
+                    "paid"
+                  <td class="align-top px-3 py-2 text-end" data-col="amount">
+                    "10.50"
+                  <td class="align-top px-3 py-2" data-col="date">
+                    "2026-11-22"
+                  <td class="align-top px-3 py-2" data-col="email">
+                    "row1@example.test"
+                <tr class="bg-surface-2 border-t border-subtle" id="«id2»-0">
+                  <td class="p-0" colspan="6">
+                    <div class="w-0 min-w-full">
+                      <div class="sticky start-0 w-[var(--dt-visible-w,100%)] max-w-full px-3 py-3">
+                        <p>
+                          "Details of "
+                          "Row 1"
+                <tr aria-current="true" class="border-t border-subtle cursor-pointer focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand bg-surface-2 hover:bg-surface-2 hover:outline hover:-outline-offset-1 hover:outline-strong" data-row-index="1" data-row-nav="" data-status="open" tabindex="-1">
+                  <td class="align-top w-10 px-3 py-2">
+                    <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
+                      <input aria-label="Select row" checked="" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=true>
+                      <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 6 9 17l-5-5">
+                  <td class="align-top px-3 py-2" data-col="name">
+                    <button aria-expanded="false" aria-label="Details" class="sr-only-fixed" tabindex="-1" type="button">
+                    <a class="block" data-row-link="" draggable="false" href="/rows/2">
+                      "Row 2"
+                  <td class="align-top px-3 py-2" data-col="status">
+                    "open"
+                  <td class="align-top px-3 py-2 text-end" data-col="amount">
+                    "21.00"
+                  <td class="align-top px-3 py-2" data-col="date">
+                    "2026-11-22"
+                  <td class="align-top px-3 py-2" data-col="email">
+                    "row2@example.test"
+                <tr class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand" data-row-index="2" data-row-nav="" data-status="open" tabindex="-1">
+                  <td class="align-top w-10 px-3 py-2">
+                    <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
+                      <input aria-label="Select row" checked="" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=true>
+                      <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 6 9 17l-5-5">
+                  <td class="align-top px-3 py-2" data-col="name">
+                    <button aria-expanded="false" aria-label="Details" class="sr-only-fixed" tabindex="-1" type="button">
+                    <a class="block" data-row-link="" draggable="false" href="/rows/3">
+                      "Row 3"
+                  <td class="align-top px-3 py-2" data-col="status">
+                    "open"
+                  <td class="align-top px-3 py-2 text-end" data-col="amount">
+                    "31.50"
+                  <td class="align-top px-3 py-2" data-col="date">
+                    "2026-11-22"
+                  <td class="align-top px-3 py-2" data-col="email">
+                    "row3@example.test"
+                <tr class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand text-muted" data-row-index="3" data-row-nav="" data-status="paid" tabindex="-1">
+                  <td class="align-top w-10 px-3 py-2">
+                    <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 6 9 17l-5-5">
+                  <td class="align-top px-3 py-2" data-col="name">
+                    <button aria-expanded="false" aria-label="Details" class="sr-only-fixed" tabindex="-1" type="button">
+                    <a class="block" data-row-link="" draggable="false" href="/rows/4">
+                      "Row 4"
+                  <td class="align-top px-3 py-2" data-col="status">
+                    "paid"
+                  <td class="align-top px-3 py-2 text-end" data-col="amount">
+                    "42.00"
+                  <td class="align-top px-3 py-2" data-col="date">
+                    "2026-11-21"
+                  <td class="align-top px-3 py-2" data-col="email">
+                    "row4@example.test"
+                <tr class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand" data-row-index="4" data-row-nav="" data-status="open" tabindex="-1">
+                  <td class="align-top w-10 px-3 py-2">
+                    <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 6 9 17l-5-5">
+                  <td class="align-top px-3 py-2" data-col="name">
+                    <button aria-expanded="false" aria-label="Details" class="sr-only-fixed" tabindex="-1" type="button">
+                    <a class="block" data-row-link="" draggable="false" href="/rows/5">
+                      "Row 5"
+                  <td class="align-top px-3 py-2" data-col="status">
+                    "open"
+                  <td class="align-top px-3 py-2 text-end" data-col="amount">
+                    "52.50"
+                  <td class="align-top px-3 py-2" data-col="date">
+                    "2026-11-21"
+                  <td class="align-top px-3 py-2" data-col="email">
+                    "row5@example.test"
+                <tr class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand" data-row-index="5" data-row-nav="" data-status="open" tabindex="-1">
+                  <td class="align-top w-10 px-3 py-2">
+                    <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 6 9 17l-5-5">
+                  <td class="align-top px-3 py-2" data-col="name">
+                    <button aria-expanded="false" aria-label="Details" class="sr-only-fixed" tabindex="-1" type="button">
+                    <a class="block" data-row-link="" draggable="false" href="/rows/6">
+                      "Row 6"
+                  <td class="align-top px-3 py-2" data-col="status">
+                    "open"
+                  <td class="align-top px-3 py-2 text-end" data-col="amount">
+                    "63.00"
+                  <td class="align-top px-3 py-2" data-col="date">
+                    "2026-11-20"
+                  <td class="align-top px-3 py-2" data-col="email">
+                    "row6@example.test"
+                <tr class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand text-muted" data-row-index="6" data-row-nav="" data-status="paid" tabindex="-1">
+                  <td class="align-top w-10 px-3 py-2">
+                    <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 6 9 17l-5-5">
+                  <td class="align-top px-3 py-2" data-col="name">
+                    <button aria-expanded="false" aria-label="Details" class="sr-only-fixed" tabindex="-1" type="button">
+                    <a class="block" data-row-link="" draggable="false" href="/rows/7">
+                      "Row 7"
+                  <td class="align-top px-3 py-2" data-col="status">
+                    "paid"
+                  <td class="align-top px-3 py-2 text-end" data-col="amount">
+                    "73.50"
+                  <td class="align-top px-3 py-2" data-col="date">
+                    "2026-10-30"
+                  <td class="align-top px-3 py-2" data-col="email">
+                    "row7@example.test"
+                <tr class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand" data-row-index="7" data-row-nav="" data-status="open" tabindex="-1">
+                  <td class="align-top w-10 px-3 py-2">
+                    <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 6 9 17l-5-5">
+                  <td class="align-top px-3 py-2" data-col="name">
+                    <button aria-expanded="false" aria-label="Details" class="sr-only-fixed" tabindex="-1" type="button">
+                    <a class="block" data-row-link="" draggable="false" href="/rows/8">
+                      "Row 8"
+                  <td class="align-top px-3 py-2" data-col="status">
+                    "open"
+                  <td class="align-top px-3 py-2 text-end" data-col="amount">
+                    "84.00"
+                  <td class="align-top px-3 py-2" data-col="date">
+                    "2026-10-30"
+                  <td class="align-top px-3 py-2" data-col="email">
+                    "row8@example.test"
+                <tr class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand" data-row-index="8" data-row-nav="" data-status="open" tabindex="-1">
+                  <td class="align-top w-10 px-3 py-2">
+                    <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 6 9 17l-5-5">
+                  <td class="align-top px-3 py-2" data-col="name">
+                    <button aria-expanded="false" aria-label="Details" class="sr-only-fixed" tabindex="-1" type="button">
+                    <a class="block" data-row-link="" draggable="false" href="/rows/9">
+                      "Row 9"
+                  <td class="align-top px-3 py-2" data-col="status">
+                    "open"
+                  <td class="align-top px-3 py-2 text-end" data-col="amount">
+                    "94.50"
+                  <td class="align-top px-3 py-2" data-col="date">
+                    "2026-10-29"
+                  <td class="align-top px-3 py-2" data-col="email">
+                    "row9@example.test"
+                <tr class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand text-muted" data-row-index="9" data-row-nav="" data-status="paid" tabindex="-1">
+                  <td class="align-top w-10 px-3 py-2">
+                    <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 6 9 17l-5-5">
+                  <td class="align-top px-3 py-2" data-col="name">
+                    <button aria-expanded="false" aria-label="Details" class="sr-only-fixed" tabindex="-1" type="button">
+                    <a class="block" data-row-link="" draggable="false" href="/rows/10">
+                      "Row 10"
+                  <td class="align-top px-3 py-2" data-col="status">
+                    "paid"
+                  <td class="align-top px-3 py-2 text-end" data-col="amount">
+                    "105.00"
+                  <td class="align-top px-3 py-2" data-col="date">
+                    "2026-10-29"
+                  <td class="align-top px-3 py-2" data-col="email">
+                    "row10@example.test"
+                <tr class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand" data-row-index="10" data-row-nav="" data-status="open" tabindex="-1">
+                  <td class="align-top w-10 px-3 py-2">
+                    <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 6 9 17l-5-5">
+                  <td class="align-top px-3 py-2" data-col="name">
+                    <button aria-expanded="false" aria-label="Details" class="sr-only-fixed" tabindex="-1" type="button">
+                    <a class="block" data-row-link="" draggable="false" href="/rows/11">
+                      "Row 11"
+                  <td class="align-top px-3 py-2" data-col="status">
+                    "open"
+                  <td class="align-top px-3 py-2 text-end" data-col="amount">
+                    "115.50"
+                  <td class="align-top px-3 py-2" data-col="date">
+                    "2026-10-29"
+                  <td class="align-top px-3 py-2" data-col="email">
+                    "row11@example.test"
+                <tr class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand" data-row-index="11" data-row-nav="" data-status="open" tabindex="-1">
+                  <td class="align-top w-10 px-3 py-2">
+                    <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 6 9 17l-5-5">
+                  <td class="align-top px-3 py-2" data-col="name">
+                    <button aria-expanded="false" aria-label="Details" class="sr-only-fixed" tabindex="-1" type="button">
+                    <a class="block" data-row-link="" draggable="false" href="/rows/12">
+                      "Row 12"
+                  <td class="align-top px-3 py-2" data-col="status">
+                    "open"
+                  <td class="align-top px-3 py-2 text-end" data-col="amount">
+                    "126.00"
+                  <td class="align-top px-3 py-2" data-col="date">
+                    "2026-10-28"
+                  <td class="align-top px-3 py-2" data-col="email">
+                    "row12@example.test"
+          <div class="flex flex-wrap items-center justify-between gap-2 border-t border-subtle text-xs text-secondary px-3 py-2" data-density="comfortable">
+            <div class="flex items-center gap-2">
+              <span>
+                "1–12 / 12"
+              <select aria-label="Rows per page" class="rounded border border-subtle bg-surface px-1 py-0.5 text-xs" :value="25">
+                <option value="10">
+                  "10"
+                <option value="25">
+                  "25"
+                <option value="50">
+                  "50"
+                <option value="100">
+                  "100"
+                <option value="200">
+                  "200"
+                <option value="all">
+                  "All"
+        <span class="relative inline-flex">
+          <button aria-controls="«id3»" aria-expanded="false" aria-label="Columns (5/5)" class="group flex shrink-0 items-start justify-center overflow-hidden pt-3 transition-[width] duration-200 ease-out border-s border-subtle hover:bg-hover w-8 cursor-pointer" tabindex="0" type="button">
+            <span class="whitespace-nowrap text-xs font-medium tracking-wide text-muted group-hover:text-secondary" style="writing-mode: vertical-rl; transform: rotate(180deg);">
+              "Columns (5/5)"
+        <div aria-label="Columns (5/5)" class="shrink-0 overflow-hidden transition-[width] duration-200 ease-out w-0" id="«id3»" inert="" role="group">
+          <div class="flex w-56 flex-col border-s border-subtle p-2">
+            <div class="mb-2 flex items-center justify-between gap-1">
+              <div class="text-xs font-medium uppercase tracking-wide text-muted">
+                "Columns (5/5)"
+              <span class="relative inline-flex">
+                <button aria-label="Close" class="rounded p-0.5 text-placeholder hover:bg-hover hover:text-secondary" type="button">
+                  <svg aria-hidden="true" class="lucide lucide-x size-4" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M18 6 6 18">
+                    <path d="m6 6 12 12">
+            <button class="mb-2 rounded border border-subtle px-2 py-1 text-xs font-medium text-secondary hover:bg-hover" type="button">
+              "Auto-size columns"
+            <div class="flex flex-col gap-0.5">
+              <label class="inline-flex cursor-pointer items-center gap-1.5 rounded px-1 py-0.5 text-xs hover:bg-hover">
+                <input checked="" class="size-3.5 shrink-0" type="checkbox" :checked=true>
+                <span class="min-w-0 truncate-until-large">
+                  "Name"
+              <label class="inline-flex cursor-pointer items-center gap-1.5 rounded px-1 py-0.5 text-xs hover:bg-hover">
+                <input checked="" class="size-3.5 shrink-0" type="checkbox" :checked=true>
+                <span class="min-w-0 truncate-until-large">
+                  "Status"
+              <label class="inline-flex cursor-pointer items-center gap-1.5 rounded px-1 py-0.5 text-xs hover:bg-hover">
+                <input checked="" class="size-3.5 shrink-0" type="checkbox" :checked=true>
+                <span class="min-w-0 truncate-until-large">
+                  "Amount"
+              <label class="inline-flex cursor-pointer items-center gap-1.5 rounded px-1 py-0.5 text-xs hover:bg-hover">
+                <input checked="" class="size-3.5 shrink-0" type="checkbox" :checked=true>
+                <span class="min-w-0 truncate-until-large">
+                  "Date"
+              <label class="inline-flex cursor-pointer items-center gap-1.5 rounded px-1 py-0.5 text-xs hover:bg-hover">
+                <input checked="" class="size-3.5 shrink-0" type="checkbox" :checked=true>
+                <span class="min-w-0 truncate-until-large">
+                  "Email"

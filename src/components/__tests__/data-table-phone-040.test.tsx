@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { BulkActionBar } from "../bulk-action-bar";
 import { DataTable } from "../data-table";
 import type { DataTableColumn, DataTableProps } from "../data-table";
-import { stubPhone } from "../../test/viewport";
+import { DESKTOP_WIDTH, PHONE_WIDTH, setViewportWidth, stubPhone } from "../../test/viewport";
 
 /**
  * DataTable's phone cards in 0.40 — keksdose run 78:
@@ -276,5 +276,60 @@ describe("selection on phone cards (live #421)", () => {
       vi.advanceTimersByTime(600);
     });
     expect(document.querySelector("[data-card-selecting]")).toBeNull();
+  });
+});
+
+/**
+ * The cards the phone has revealed survive a crossing to the desktop and back (refactor
+ * audit 2026-12-08, TBL-3 c): the reveal count lives in DataTable, which stays mounted across
+ * `md`, not in a phone view mounted per layout, which would start again at the first chunk.
+ */
+describe("the phone's revealed cards across a breakpoint crossing (audit 2026-12-08 TBL-3 c)", () => {
+  /** An IntersectionObserver whose targets come into view on `intersect()`. */
+  function stubIntersectionObserver() {
+    const live = new Set<IntersectionObserverCallback>();
+    class FakeIO {
+      private cb: IntersectionObserverCallback;
+      constructor(cb: IntersectionObserverCallback) {
+        this.cb = cb;
+        live.add(cb);
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {
+        live.delete(this.cb);
+      }
+      takeRecords() {
+        return [];
+      }
+    }
+    vi.stubGlobal("IntersectionObserver", FakeIO);
+    return {
+      intersect: () =>
+        act(() => {
+          for (const cb of [...live])
+            cb([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver);
+        }),
+    };
+  }
+
+  it("keeps the second chunk revealed through the desktop and back", () => {
+    const io = stubIntersectionObserver();
+    stubPhone();
+    const rows: Row[] = Array.from({ length: 12 }, (_, i) => ({ id: i + 1, name: `Card ${i + 1}` }));
+    render(
+      <MemoryRouter>
+        <DataTable rows={rows} columns={COLUMNS} rowKey={(r) => r.id} defaultPageSize={5} />
+      </MemoryRouter>,
+    );
+    const cards = () => screen.getAllByText(/^Card \d+$/).length;
+    expect(cards()).toBe(5);
+    io.intersect();
+    expect(cards()).toBe(10);
+    act(() => setViewportWidth(DESKTOP_WIDTH));
+    expect(screen.getByRole("table")).toBeInTheDocument();
+    act(() => setViewportWidth(PHONE_WIDTH));
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(cards()).toBe(10);
   });
 });
