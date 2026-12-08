@@ -133,10 +133,14 @@ earlier wording pruned every name added for X; since 0.66 it fired six times on 
 parts (`TopBarNav`, `StatStrip`, `FIELD_BOX`, …) and nobody acted on it (refactor audit
 2026-12-08, API-3).
 
-**If you add a barrel export, update the count in the same change.** The failure message
-prints the full sorted list, so the diff tells you exactly which names moved. The same test
-also asserts that no two star-exports collide (silent in ESM: the later module wins and the
-earlier name disappears) and that every subpath is a strict *subset* of the main barrel.
+**If you add a barrel export, update the count in the same change.** The count is what the
+test pins: its failure prints the entry's whole sorted list, not a diff, and a swap (one name
+out, one in) keeps the count and passes. Two other guards hold the rest. A star-export
+collision is `npm run typecheck`'s TS2308 ("Module … has already exported a member named
+…"): ESM drops an ambiguous `export *` name without a word, so no test of the merged
+namespace sees it. A name gone is `check:api`'s at release (rule 4). The same test asserts
+that every subpath is a strict *subset* of the main barrel (refactor audit 2026-12-08,
+API-6).
 
 Then regenerate the README's export inventory, which is generated from the build and not
 maintained by hand:

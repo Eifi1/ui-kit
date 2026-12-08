@@ -42,7 +42,9 @@ import * as i18nZh from "../i18n/locales/zh";
  *
  * Three consumers pin `^0.5.0`. A name leaving this list is a breaking change for them and
  * has to be a decision, not a diff nobody read. Updating the count below is that decision;
- * the failure message tells you exactly which names moved.
+ * the failure message prints the entry's whole sorted list. A swap, one name out and one in,
+ * keeps the count: `check:api` names the one gone at release (refactor audit 2026-12-08,
+ * API-6).
  *
  * 187 -> 189: `DEFAULT_PASSWORD_REVEAL_LABELS` and `resolvePasswordRevealLabels`, so the
  * password reveal toggle's two strings can be translated the same way every other string
@@ -736,12 +738,11 @@ describe("public surface", () => {
     expect(names, `${name} gained or lost an export:\n  ${names.join("\n  ")}`).toHaveLength(count);
   });
 
-  it("exports no name twice under a different spelling of the same thing", () => {
-    // A star-export collision is silent in ESM: the later module wins and the earlier
-    // name disappears. Catching it needs the *source* modules, not the merged namespace.
-    const names = Object.keys(barrel);
-    expect(new Set(names).size).toBe(names.length);
-  });
+  // No test here for a star-export collision: `Object.keys` of a namespace never repeats a
+  // name, and ESM drops an ambiguous `export *` name without a word, so a test of the merged
+  // namespace cannot fail; the one that stood here never could. The typecheck stops it:
+  // TS2308, "Module … has already exported a member named …" (refactor audit 2026-12-08,
+  // API-6).
 
   it("every subpath is a strict subset of the barrel", () => {
     // The subpaths are a re-slicing of the main barrel, not a second API. If one grows a
