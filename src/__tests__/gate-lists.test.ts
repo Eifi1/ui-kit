@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { GROUPS, META_TESTS, RELEASE_TESTS } from "../../scripts/check.mjs";
+import { GROUPS, I18N_TESTS, META_TESTS, RELEASE_TESTS } from "../../scripts/check.mjs";
 
 /**
  * The gates' own bookkeeping: the lists that name them, the release shortcut's tests, and
@@ -160,5 +160,32 @@ describe("check:meta (TST-6)", () => {
     ])
       expect(META_TESTS, file).toContain(file);
     for (const file of META_TESTS) expect(all.has(file), file).toBe(true);
+  });
+});
+
+/**
+ * I18N-1 (refactor audit 2026-12-08): every rule a new label can break ran only in the test
+ * group, about 6.5 minutes in, while its files take about 3 s: 0.71 spent three full-check
+ * rounds on them. check:meta runs them in check:static's first minute; check:i18n alone.
+ */
+describe("check:i18n (I18N-1)", () => {
+  it("runs the label rules, each of them in check:meta too, and each exists", () => {
+    expect(scripts["check:i18n"]).toBe("node scripts/check.mjs --i18n");
+    const all = new Set(testFiles());
+    for (const file of [
+      "src/i18n/__tests__/locales.test.ts",
+      "src/i18n/__tests__/review.test.ts",
+      "src/i18n/__tests__/locale-en.test.tsx",
+      "src/i18n/__tests__/french-colon-space.test.ts",
+      "src/i18n/__tests__/french-singular-zero.test.ts",
+      "src/i18n/__tests__/english-catalogue-graph.test.ts",
+      "src/components/__tests__/legal-wording.test.ts",
+      "showcase/src/__tests__/dictionaries.test.ts",
+    ])
+      expect(I18N_TESTS, file).toContain(file);
+    for (const file of I18N_TESTS) {
+      expect(META_TESTS, file).toContain(file);
+      expect(all.has(file), file).toBe(true);
+    }
   });
 });

@@ -154,6 +154,30 @@ translates the app's own words.
 German is written once, in `german.ts`, and respelled for `de-CH`). `locales.test.ts`
 fails on a catalogue that misses a key or prints a count another one formats.
 
+**Adding a label**, the files it touches (refactor audit 2026-12-08, I18N-1). tsc names a
+missed entry in the typed ones; the others fail in `npm run check:i18n`:
+
+- the labels module: the `<component>-labels.ts` beside the component, or
+  `src/i18n/shared-labels.ts` for the provider's own;
+- for a new namespace, its key in `UiKitLabels` (`src/i18n/kit-labels.tsx`) and its
+  `DEFAULT_*` in `src/i18n/defaults.ts`;
+- `src/i18n/german.ts` and the five other catalogues, `src/i18n/locales/{fr,it,es,hu,zh}.ts`;
+- `src/i18n/locales/en.ts` when the label prints a count: English formats it with `n()`, as
+  the other six do, and `locale-en.test.tsx` lists the labels it formats;
+- `KIT_LABEL_SAMPLES` in `src/i18n/review.ts` when the label is a function: the arguments
+  the translation review prints it with;
+- French typography: a no-break space before `:` (`\u00a0`), a narrow one before `;`, `!`,
+  `?` and inside « » (`\u202f`), written as escapes, never pasted. Every French string is
+  swept for a plain space there;
+- a `legal.*` text moves its page's fingerprint in `legal-wording.test.ts`: the release's
+  adoption note says so in a "Legal wording" line (see Documentation).
+
+`npm run check:i18n` runs the label rules alone (`I18N_TESTS` in `scripts/check.mjs`), about
+10 s, and the husky `pre-commit` hook runs it for every commit that stages a label module, a
+catalogue (`src/i18n/`) or the showcase's dictionaries or `routes.tsx`; `HUSKY=0 git commit`
+skips it. `check:static` runs the same tests at its end (`check:meta`), so `npm run check`
+and CI report a broken label in their first minute, not after the test group.
+
 A component with more than a string or two takes one `labels` object with **every key
 optional** (a `LabelOverride`, partial at every depth), merged over a `DEFAULT_*` constant
 by `useKitLabels` — see `ChipInput` and `DEFAULT_CHIP_INPUT_LABELS` for the shape to copy.
@@ -473,11 +497,17 @@ and on this 15 GB machine shared with three
 apps' sessions it was the one mode that failed: the 0.33.1 push ran 30 minutes, lost its
 build to the OOM killer and timed out 25 tests, while the serial runs that day passed in 6 to
 10 minutes. `CHECK_PARALLEL=1 npm run check` runs the three side by side on a machine with the
-memory for it; `CHECK_SERIAL`, the old opt-in, is still accepted and changes nothing. The
+memory for it; `CHECK_SERIAL`, the old opt-in, is still accepted and changes nothing. Side by
+side stops at the first failing group too (since 0.72, I18N-1): the groups still running are
+stopped and reported as such, where a static failure used to wait for the test group's six
+minutes. `CHECK_KEEP_GOING=1` lets every group finish, for the rare round with two
+independent failures. The
 test group runs on at most 6 vitest workers here (169 s at 4.7 GB, against 160 s at 5.1 GB
 with the default 7); set `VITEST_MAX_WORKERS` to choose.
 
-The husky `pre-push` hook runs it, with two exceptions (TST-2). A push of **only tags or
+The husky `pre-commit` hook runs only `npm run check:i18n`, and only for a commit that stages
+labels (house rule 1; I18N-1). The husky `pre-push` hook runs the full check, with two
+exceptions (TST-2). A push of **only tags or
 deletes** checks nothing: a release tag sits on a merge commit whose tree the branch push
 checked and CI tested, and `release.yml` will not stage a commit whose CI is red. And a green
 `npm run check` on a clean tree (nothing modified, nothing untracked) stamps that tree in
@@ -523,7 +553,7 @@ by hand:
 | `build:showcase` | The only place the kit is *rendered* outside jsdom. |
 | `check:tailwind` | That the documented Tailwind `@source` step works. A wrong `@source` is **silent**: the app builds, runs, and renders unstyled. README's and ADOPTING's `@source` lines are compiled as an app runs them, over this build's `dist/`: they must reach the kit's classes and scan no `.d.ts` or `.map`, whose comments become utilities (MOD-3). |
 | `check:security` | `eifi1-npm-audit` from source (`node npm-audit/bin.mjs`; README → The dependency audit): high and critical advisories block, one without a fix only by id with a reason. `check:package` runs the bin as installed from the tarball (TST-3). |
-| `check:meta` | The repository's own bookkeeping, early: `META_TESTS` in `scripts/check.mjs` (the docs index and contracts, the component index, the gate lists, deprecations, the changelog), run without coverage: 10–20 s, most of it the component index importing every entry (44 s with the machine at load 29). In the test group vitest runs the longest files first, so a missing adopt-doc link failed after 7–10 minutes (TST-6, refactor audit 2026-11-22). |
+| `check:meta` | The repository's own bookkeeping, early: `META_TESTS` in `scripts/check.mjs` (the docs index and contracts, the component index, the gate lists, deprecations, the changelog), run without coverage: 10–20 s, most of it the component index importing every entry (44 s with the machine at load 29). In the test group vitest runs the longest files first, so a missing adopt-doc link failed after 7–10 minutes (TST-6, refactor audit 2026-11-22). Since 0.72 it holds the label rules too, `I18N_TESTS`, which `npm run check:i18n` runs alone (house rule 1; I18N-1). |
 | `check:commits` | Conventional Commits over the range: locally every commit not yet on `origin/main`, in CI the pushed or PR range. The release tool derives the version and the changelog from these messages. |
 | `check:commit-rules` | The commit rules are the apps' SHARED ones: every file in `scripts/shared-commit-rules.json`'s `files[]` (`scripts/check-commit-msg.cjs`, and the pre-push hook's `scripts/check-pushed-commits.cjs`) is a byte-for-byte copy of `Eifi1/shared-workflows`' commit check, pinned to one commit. It fails when a copy drifts from the pin, and on any HTTP answer but 200 (a 404 is a wrong pin or a moved file). Offline (a network error, no answer at all), or while the pin waits for its tag ("(pending tag)", no commit yet), it says so and passes, except under CI, which always verifies (TST-7). `npm run sync:commit-rules -- --from ../shared-workflows` copies a local checkout and leaves the pin alone. A newer shared tag is reported; take it with `npm run sync:commit-rules -- <tag>`. A copy, not the shared action, because the husky hook and `npm run check` need the rules locally. |
 

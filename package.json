@@ -125,6 +125,7 @@
     "check:commits": "node scripts/check-commit-range.cjs",
     "check:commit-rules": "node scripts/check-commit-rules.mjs",
     "check:meta": "node scripts/check.mjs --meta",
+    "check:i18n": "node scripts/check.mjs --i18n",
     "sync:commit-rules": "node scripts/sync-commit-rules.mjs",
     "format": "prettier --write . --cache --cache-location node_modules/.cache/prettier/.prettier-cache --cache-strategy content",
     "format:check": "prettier --check . --cache --cache-location node_modules/.cache/prettier/.prettier-cache --cache-strategy content",
