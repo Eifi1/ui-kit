@@ -203,3 +203,23 @@ describe("a composing Enter does not commit a number field", () => {
     expect(onChange).toHaveBeenCalled();
   });
 });
+
+/**
+ * Refactor audit 2026-12-08, FLD-3: the two number fields wrote their `<input>` host twice,
+ * and the Enter had drifted — a locked AmountInput let an IME's Enter through without
+ * preventing it (the IME check came first), where a locked NumberInput swallowed every Enter.
+ * One host now, the lock first: a locked field submits no form, composing or not.
+ */
+describe("a locked number field swallows every Enter, an IME's too", () => {
+  it.each([
+    ["NumberInput", () => <NumberInput label="Count" value="12" onChange={vi.fn()} disabledReason="Locked." />],
+    ["AmountInput", () => <AmountInput label="Count" value="12" onChange={vi.fn()} disabledReason="Locked." />],
+  ] as const)("%s", (_, Field) => {
+    render(<Field />);
+    const field = screen.getByRole("textbox", { name: "Count" });
+    // `fireEvent` answers false when the event's default was prevented.
+    expect(fireEvent.keyDown(field, COMPOSING), "composing").toBe(false);
+    expect(fireEvent.keyDown(field, SAFARI), "Safari's 229").toBe(false);
+    expect(fireEvent.keyDown(field, { key: "Enter" }), "plain").toBe(false);
+  });
+});

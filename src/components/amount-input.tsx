@@ -1,15 +1,13 @@
-import { useEffect, useId, useMemo, useRef } from "react";
+import { useId, useMemo } from "react";
 import { ChevronDown } from "lucide-react";
 import type { ReactNode, Ref } from "react";
 import { CurrencyOptionList, getCurrency } from "./currency-option-list";
 import { useComboboxCore } from "./combobox-core";
 import { FIELD_BASE, FIELD_DISPLAY, FIELD_INVALID, FLOATING_INPUT_CLASS, FloatingField } from "./field-base";
 import { cn } from "../lib/cn";
-import { isImeEnter } from "../lib/ime";
 import { currencyMinorDigits } from "../lib/format";
 import { roundHalfAway } from "../lib/round";
 import { CalculatorButton, type CalculatorButtonLabels } from "./calculator";
-import { NUMPAD_HOST, refusesReturnFocus, watchReturns } from "../hooks/use-numpad-room";
 import { NumberPadSheet, type NumberPadSheetLabels } from "./numpad-sheet";
 import {
   DEFAULT_COMMON_LABELS,
@@ -27,7 +25,7 @@ import {
   sanitizeLive,
   splitLeadingSign,
 } from "../lib/calc";
-import { FieldCaption, LockFrame, mergeRefs, type DisabledReasonDisplay, type FieldHelpProps } from "./field-parts";
+import { FieldCaption, LockFrame, type DisabledReasonDisplay, type FieldHelpProps } from "./field-parts";
 import { useEndWidth, useNumericField } from "./numeric-field";
 import type { CommitScope } from "./write-lock";
 import { dataAttributes, type DataAttributes } from "../lib/data-attributes";
@@ -384,7 +382,6 @@ function isResultOf(previous: string, text: string, settle: (text: string) => st
 
 export function AmountInput(props: AmountInputProps) {
   const {
-    ref,
     value,
     onChange,
     currency,
@@ -453,12 +450,9 @@ export function AmountInput(props: AmountInputProps) {
     settle,
     display: (focused) => (focused ? shown : settleAmount(shown, digits)),
   });
-  const { lock, locked, off, isMobile, asDisplay, showCalc, showNumpad, setFocused, mark, draft, setDraft, derived } =
-    numeric;
-  // The app's comings and goings, for the focus Android hands back on return (#544).
-  useEffect(() => {
-    if (isMobile) watchReturns();
-  }, [isMobile]);
+  // The `<input>`'s wiring is the engine's too (refactor audit 2026-12-08, FLD-3), so a fix
+  // to it lands in both fields.
+  const { lock, locked, off, asDisplay, showCalc, showNumpad, draft, setDraft, derived } = numeric;
   const invalid = numeric.isInvalid;
   // A locked or disabled chip is a read-out: picking a currency is a change too.
   const editable = !!onCurrencyChange && !locked && !off;
@@ -488,8 +482,6 @@ export function AmountInput(props: AmountInputProps) {
           ? "pe-20"
           : "pe-14"
         : undefined;
-  const innerRef = useRef<HTMLInputElement>(null);
-  const setRefs = useMemo(() => mergeRefs(innerRef, ref), [ref]);
   // While the typist is typing, the field shows THEIR text ("1.234,5" stays exactly
   // that), not the value re-spelt: re-spelling turned a grouping "." into a "," under
   // their fingers, after which no rule could tell the two apart (keksdose G1). The
@@ -597,21 +589,14 @@ export function AmountInput(props: AmountInputProps) {
           hint={numeric.hint.labelHint}
         >
           <input
-            ref={setRefs}
+            // The ref, the keyboard, the lock, the description, and the change, focus and
+            // blur under the lock: the engine's host (FLD-3).
+            {...numeric.host({ typed, commit })}
             id={fieldId}
             aria-label={ariaLabel}
             type="text"
             // eslint-disable-next-line jsx-a11y/no-autofocus -- opt-in per call site (feedback #70)
             autoFocus={autoFocus}
-            // On mobile suppress the OS keyboard so our numpad sheet owns entry; the
-            // field keeps focus/caret. Desktop keeps the native decimal keypad.
-            inputMode={isMobile ? "none" : "decimal"}
-            {...(isMobile ? { [NUMPAD_HOST]: "" } : {})}
-            autoComplete="off"
-            disabled={off}
-            // Locked: focusable, `readOnly`, `aria-disabled` — see `disabledReason`.
-            readOnly={locked || undefined}
-            aria-disabled={locked || undefined}
             // The floating-label pattern needs a blank placeholder for its
             // peer-placeholder-shown trick. The display shape has no floating label,
             // so it spends the placeholder on what an empty borderless form actually
@@ -619,29 +604,10 @@ export function AmountInput(props: AmountInputProps) {
             // only the app knows the locale's decimal separator.
             placeholder={asDisplay ? (placeholder ?? "0") : label !== undefined ? " " : placeholder}
             value={display}
-            onChange={(e) => {
-              if (!locked) typed(e.target.value);
-            }}
-            onFocus={(e) => {
-              // A focus Android hands back when the app returns opens no pad (#544).
-              if (isMobile && refusesReturnFocus()) {
-                e.currentTarget.blur();
-                return;
-              }
-              setFocused(true);
-            }}
-            onBlur={() => {
-              // Nothing settles under the lock — not even a draft typed before it arrived,
-              // which stays in the field for when it lifts.
-              if (!locked) commit();
-              setFocused(false);
-            }}
+            // Enter: swallowed under the lock (an IME's too — FLD-3 ended the drift that let
+            // it through here), the IME's while it composes, else a commit.
             onKeyDown={(e) => {
-              // Not an IME candidate's Enter (NumberInput's rule, refactor audit 2026-11-22).
-              if (e.key !== "Enter" || isImeEnter(e)) return;
-              // Locked: Enter submits no form and settles nothing.
-              if (locked) e.preventDefault();
-              else commit();
+              numeric.enterKey(e, commit);
             }}
             className={cn(
               // With a label, use the floating-input padding (pt-4 pb-1) like every
@@ -675,8 +641,6 @@ export function AmountInput(props: AmountInputProps) {
             // its trailing controls' width, inline so it wins over every class (see
             // `trailingRoom`).
             style={hasEnd && endWidth != null ? { paddingInlineEnd: endWidth + (asDisplay ? 4 : 8) } : undefined}
-            aria-invalid={invalid || undefined}
-            aria-describedby={numeric.describedBy}
             aria-required={ariaRequired}
           />
           {/* The label is FloatingField's, after these children (the floating trick
@@ -786,20 +750,20 @@ export function AmountInput(props: AmountInputProps) {
       {numeric.errorEl}
       {showNumpad && (
         <NumberPadSheet
-          // Localised like the field it mirrors. Keys are typing, read by the
-          // locale's marks like the keyboard's; "=" is a result, dot-decimal.
-          value={display}
-          onChange={typed}
-          onResult={(result) => {
-            setDraft(null);
-            const settled = settle(result);
-            handleText(settled);
-            onCommit?.(settled);
-          }}
-          onDone={() => innerRef.current?.blur()}
-          label={label}
-          labels={labels?.pad}
-          decimalMark={mark}
+          // Localised like the field it mirrors. Keys are typing, read by the locale's
+          // marks like the keyboard's; "=" is a result, dot-decimal.
+          {...numeric.pad({
+            value: display,
+            typed,
+            result: (result) => {
+              setDraft(null);
+              const settled = settle(result);
+              handleText(settled);
+              onCommit?.(settled);
+            },
+            label,
+            labels: labels?.pad,
+          })}
         />
       )}
     </div>

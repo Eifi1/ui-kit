@@ -1,16 +1,14 @@
-import { useEffect, useId, useMemo, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import type { KeyboardEvent, ReactNode, Ref } from "react";
 import { CalculatorButton, type CalculatorButtonLabels } from "./calculator";
-import { NUMPAD_HOST, refusesReturnFocus, watchReturns } from "../hooks/use-numpad-room";
 import { NumberPadSheet, type NumberPadSheetLabels } from "./numpad-sheet";
 import { FIELD_BASE, FIELD_DISPLAY, FIELD_INVALID, FLOATING_INPUT_CLASS, FloatingField } from "./field-base";
 // The data alone (0.35): not the picker, which this field does not render.
 import { CURRENCIES } from "../currencies";
-import { FieldCaption, LockFrame, mergeRefs, type DisabledReasonDisplay, type FieldHelpProps } from "./field-parts";
+import { FieldCaption, LockFrame, type DisabledReasonDisplay, type FieldHelpProps } from "./field-parts";
 import { useEndWidth, useNumericField } from "./numeric-field";
 import type { CommitScope } from "./write-lock";
 import { cn } from "../lib/cn";
-import { isImeEnter } from "../lib/ime";
 import { commitExpression, formatResult } from "../lib/calc";
 import { dataAttributes, type DataAttributes } from "../lib/data-attributes";
 
@@ -303,7 +301,6 @@ function devWarnings(): boolean {
  */
 export function NumberInput(props: NumberInputProps) {
   const {
-    ref,
     value,
     onChange,
     onCommit,
@@ -328,13 +325,10 @@ export function NumberInput(props: NumberInputProps) {
   // changes or commits — see `disabledReason`), the hint — a FieldHint is its words at
   // Large and on touch, §4 — the error, the description's order, the typist's draft and
   // the locale's mark (see the component's note), the calculator and the numpad.
-  // NumberInput never rounds; it shows the value as it is.
+  // NumberInput never rounds; it shows the value as it is. The `<input>`'s wiring is the
+  // engine's too (refactor audit 2026-12-08, FLD-3), so a fix to it lands in both fields.
   const numeric = useNumericField(props, { settle: asTyped, display: () => value });
-  const { lock, locked, off, isMobile, asDisplay, showCalc, showNumpad, setFocused, mark, setDraft, derived } = numeric;
-  // The app's comings and goings, for the focus Android hands back on return (#544).
-  useEffect(() => {
-    if (isMobile) watchReturns();
-  }, [isMobile]);
+  const { lock, locked, asDisplay, showCalc, showNumpad, setDraft, derived } = numeric;
   const invalid = numeric.isInvalid;
   // Passed at all — even as `undefined` — the field keeps its box; see `error`.
   const reserve = "error" in props || "hint" in props;
@@ -350,12 +344,6 @@ export function NumberInput(props: NumberInputProps) {
   const suffixChars = typeof suffix === "string" || typeof suffix === "number" ? String(suffix).length : null;
   const estimatedEnd =
     suffixChars !== null ? `calc(${suffixChars}ch + 0.75rem${showCalc ? " + 2.25rem" : ""})` : undefined;
-  // On mobile, focusing opens the numpad bottom sheet instead of the native
-  // keyboard (#334); the ref lets its "Done" blur → commit + close. The caller's `ref`
-  // gets the same element.
-  const inputRef = useRef<HTMLInputElement>(null);
-  const setInput = useMemo(() => mergeRefs(inputRef, ref), [ref]);
-
   // `derived` is the value in the locale's mark — one character for one, no grouping —
   // and the draft the typist's own text, shown only while it still says what the value
   // says (see `showsTyped`).
@@ -406,15 +394,12 @@ export function NumberInput(props: NumberInputProps) {
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    // Locked: Enter submits no form and commits nothing, and no key steps the value.
-    // The arrows and Home/End stay the caret's, for a long value someone is reading.
-    if (locked) {
-      if (e.key === "Enter") e.preventDefault();
-      return;
-    }
-    // Not the Enter that confirms an IME candidate (a full-width digit): still typing
-    // (refactor audit 2026-11-22, the INP note on DUP-1).
-    if (e.key === "Enter" && !isImeEnter(e)) return commit();
+    // Enter is the engine's: swallowed under the lock, the IME's while it composes, else
+    // a commit (refactor audit 2026-11-22, the INP note on DUP-1; 2026-12-08, FLD-3).
+    if (numeric.enterKey(e, commit)) return;
+    // Locked: no key steps the value. The arrows and Home/End stay the caret's, for a
+    // long value someone is reading.
+    if (locked) return;
     // A zero, negative or non-finite step is no step: the keys stay the caret's.
     if (!step || !(step > 0) || !Number.isFinite(step) || e.altKey || e.ctrlKey || e.metaKey) return;
     const count =
@@ -437,46 +422,20 @@ export function NumberInput(props: NumberInputProps) {
       hint={numeric.hint.labelHint}
     >
       <input
-        ref={setInput}
+        // The ref, the keyboard, the lock, the description, and the change, focus and
+        // blur under the lock: the engine's host (FLD-3).
+        {...numeric.host({ typed, commit })}
         id={fieldId}
         aria-label={ariaLabel}
         type="text"
-        // Mobile: suppress the OS keyboard so the numpad sheet owns entry (field
-        // keeps focus/caret); desktop keeps the native decimal keypad.
-        inputMode={isMobile ? "none" : "decimal"}
-        {...(isMobile ? { [NUMPAD_HOST]: "" } : {})}
-        autoComplete="off"
         // eslint-disable-next-line jsx-a11y/no-autofocus -- a documented prop the caller opts into (off by default); the field never takes focus on its own.
         autoFocus={autoFocus}
-        disabled={off}
-        // Locked: focusable, `readOnly`, `aria-disabled` — see `disabledReason`.
-        readOnly={locked || undefined}
-        aria-disabled={locked || undefined}
         // Display mode has no floating label to feed the blank-placeholder trick,
         // and an empty borderless figure shows nothing — so it keeps whatever
         // placeholder the caller gave, falling back to a zero to aim at.
         placeholder={asDisplay ? (placeholder ?? "0") : labelled ? " " : placeholder}
         value={display}
-        onChange={(e) => {
-          if (!locked) typed(e.target.value);
-        }}
-        onFocus={(e) => {
-          // A focus Android hands back when the app returns opens no pad (#544).
-          if (isMobile && refusesReturnFocus()) {
-            e.currentTarget.blur();
-            return;
-          }
-          setFocused(true);
-        }}
-        onBlur={() => {
-          // Nothing commits under the lock — not even a draft typed before it arrived,
-          // which stays in the field for when it lifts.
-          if (!locked) commit();
-          setFocused(false);
-        }}
         onKeyDown={onKeyDown}
-        aria-invalid={invalid || undefined}
-        aria-describedby={numeric.describedBy}
         aria-required={ariaRequired}
         // The end padding sits last so it always wins over an inputClassName that
         // sets its own px. Both trailing controls can be on at once, so the room
@@ -537,17 +496,9 @@ export function NumberInput(props: NumberInputProps) {
         </div>
       )}
       {showNumpad && (
-        <NumberPadSheet
-          // Localised like the field it mirrors, as AmountInput's is: its keys are
-          // typing, read by the locale's marks like the keyboard's; "=" is a result.
-          value={display}
-          onChange={typed}
-          onResult={result}
-          onDone={() => inputRef.current?.blur()}
-          label={label}
-          labels={labels?.pad}
-          decimalMark={mark}
-        />
+        // Localised like the field it mirrors, as AmountInput's is: its keys are typing,
+        // read by the locale's marks like the keyboard's; "=" is a result.
+        <NumberPadSheet {...numeric.pad({ value: display, typed, result, label, labels: labels?.pad })} />
       )}
     </FloatingField>
   );

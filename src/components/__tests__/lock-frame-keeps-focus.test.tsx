@@ -8,6 +8,7 @@ import { Combobox } from "../combobox";
 import { Autocomplete } from "../autocomplete";
 import { InlineEntityCombobox } from "../inline-entity-combobox";
 import { AmountInput } from "../amount-input";
+import { NumberInput } from "../number-input";
 import { DatePicker } from "../date-picker";
 import type { DisabledReasonDisplay } from "../field-parts";
 
@@ -71,6 +72,11 @@ const FIELDS: Record<string, { field: (display: DisabledReasonDisplay) => ReactE
     field: (display) => (
       <AmountInput label="Item" commit value="12.50" onChange={noop} disabledReasonDisplay={display} />
     ),
+    role: "textbox",
+  },
+  // The other numeric twin (refactor audit 2026-12-08, FLD-3): one `<input>` host for both.
+  NumberInput: {
+    field: (display) => <NumberInput label="Item" commit value="12" onChange={noop} disabledReasonDisplay={display} />,
     role: "textbox",
   },
   DatePicker: {
