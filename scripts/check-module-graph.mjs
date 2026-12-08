@@ -273,7 +273,10 @@ const BUDGETS = [
   // flip no longer remounts the locked control (INP-4, refactor audit 2026-11-22) — meant growth.
   // 20,965 B later in 0.66: `useLockFocusHandover` (with focusQuietly) hands a focused Button's
   // focus to its new self when its lock flips (0.66 browser probe) — meant growth.
-  { label: "{ Button }", names: ["Button"], max: 21_200 },
+  // 21,260 B (8,000 gzip) in 0.72: the same hand-over serves Checkbox, Switch, ListItem,
+  // ToggleGroup, SwatchPicker, DangerConfirm and InlineEditField now (FLD-1, refactor audit
+  // 2026-12-08), +60 B — meant growth.
+  { label: "{ Button }", names: ["Button"], max: 21_500 },
   // 1,721 B in 0.48: the common labels Spinner reads gained showMore / showLess (AlertBanner
   // clampMobile, keksdose dev #611) — meant growth.
   { label: "{ Spinner }", names: ["Spinner"], max: 1_760 },
@@ -364,7 +367,10 @@ const BUDGETS = [
   // SyncStatusIndicator take only the words they show, where they took every legal page's
   // English and all of billing's (refactor audit 2026-12-08, I18N-3); the label modules the
   // set may carry are SHELL_LABEL_MODULES above. Lowered from 171,000.
-  { label: "the shell set", names: SHELL_SET, max: 159_000, labelModules: SHELL_LABEL_MODULES },
+  // 159,206 B (54,631 gzip) with the rest of 0.72 merged, +626 B: the focus kept through a lock
+  // in the shell's switches and list rows (FLD-1) and the typed comboboxes' one core (CBX-6) —
+  // meant growth. Still 10.9 kB under 0.71.
+  { label: "the shell set", names: SHELL_SET, max: 160_000, labelModules: SHELL_LABEL_MODULES },
   // 0.63 (auth §12.9): what `@eifi1/ui-kit/accounts`' session costs an app, which creates the
   // client at once beside its axios instance — the kit's code only, zustand outside the count.
   // 12,115 B (4,702 gzip): the client 9.1 kB, the session refresh's flight 6.7 kB, the store
