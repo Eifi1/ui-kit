@@ -107,7 +107,11 @@ export const LABEL_ABOVE_BOX =
   // `row-end-3` with it: an absolute part's grid area with an `auto` end runs to the box's
   // bottom edge, so in that taller box a chevron or a calculator sank below its field's
   // middle (the showcase's states grid). Lines 2 to 3 are the field's row and nothing more.
-  "large:grid large:grid-cols-[minmax(0,1fr)] large:content-start large:[&>.absolute:not([data-field-label])]:row-start-2 large:[&>.absolute:not([data-field-label])]:row-end-3";
+  // `:not(label)` (0.72, the size sweep's OFF-CENTRE gate, FLD-4): a field composed by hand
+  // labels a <select> with a plain <label className={FLOATING_LABEL_STATIC}>, which carries no
+  // `data-field-label`; it took the field's row, the field the next, and the chevron sat
+  // 35–41 px under its select at Large (the showcase's "composing your own").
+  "large:grid large:grid-cols-[minmax(0,1fr)] large:content-start large:[&>.absolute:not([data-field-label]):not(label)]:row-start-2 large:[&>.absolute:not([data-field-label]):not(label)]:row-end-3";
 
 /**
  * The box a field's absolute parts hang off — a select's chevron, a clear ×, a reveal
