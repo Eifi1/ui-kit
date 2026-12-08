@@ -24,7 +24,8 @@ describe("SliderField (0.67, A19)", () => {
     expect(slider).toHaveAttribute("aria-valuetext", "12.0 dB");
     fireEvent.change(slider, { target: { value: "20" } });
     expect(onChange).toHaveBeenLastCalledWith(20);
-    const typed = screen.getByRole("textbox", { name: "Gain" });
+    // The typed box says its unit too: the "dB" behind the digits is drawn, not read.
+    const typed = screen.getByRole("textbox", { name: "Gain (dB)" });
     fireEvent.change(typed, { target: { value: "12.5" } });
     expect(onChange).toHaveBeenCalledTimes(1);
     fireEvent.blur(typed);
@@ -38,7 +39,7 @@ describe("SliderField (0.67, A19)", () => {
     const spoken = () => screen.getByRole("slider", { name: "Gap" }).getAttribute("aria-valuetext");
     expect(spoken()).toBe("2.0\u202fmm");
     // The typed box keeps NumberField's rule: at most `digits`, trailing zeros trimmed.
-    expect(screen.getByRole("textbox", { name: "Gap" })).toHaveValue("2");
+    expect(screen.getByRole("textbox", { name: "Gap (mm)" })).toHaveValue("2");
     rerender(<SliderField label="Gap" unit="mm" value={2.345} min={0} max={5} onChange={() => {}} locale="fr" />);
     expect(spoken()).toBe("2,35\u202fmm");
     rerender(<SliderField label="Gap" unit="mm" value={2} min={0} max={5} onChange={() => {}} locale="fr" />);

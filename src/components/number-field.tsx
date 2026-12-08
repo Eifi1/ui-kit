@@ -61,8 +61,10 @@ export interface NumberFieldProps<Nullable extends boolean = boolean> extends Om
   /** The unit — "mm", "%", "km/h". */
   unit?: ReactNode;
   /** Where `unit` goes: `"suffix"` (default) is NumberInput's read-out at the
-   *  field's end edge; `"label"` appends it to the label as "Label (unit)", for rows
-   *  of narrow fields where a suffix would eat the digits. */
+   *  field's end edge, behind the digits, and named for a screen reader in the label
+   *  ("Label (unit)", visually hidden) or in a string `aria-label`; `"label"` appends
+   *  it to the visible label as "Label (unit)", for rows of narrow fields where a
+   *  suffix would eat the digits. */
   unitPlacement?: "suffix" | "label";
   /** BCP 47 tag for the decimal mark, else the `<UiKitProvider locale>`, else the
    *  runtime's. */
@@ -184,6 +186,7 @@ export function NumberField<Nullable extends boolean = false>(props: NumberField
     invalid,
     error,
     id,
+    "aria-label": ariaLabel,
     "aria-describedby": ariaDescribedBy,
     "aria-invalid": ariaInvalid,
     "aria-required": ariaRequired,
@@ -280,6 +283,11 @@ export function NumberField<Nullable extends boolean = false>(props: NumberField
   // on the DOM node from an effect, because NumberInput had no props for them.
   const required = ariaRequired === true || ariaRequired === "true";
 
+  // The suffix is `aria-hidden` (NumberInput reads its label as already naming the
+  // unit), so a unit drawn behind the digits is also named in the label, for a screen
+  // reader alone: "Target position (mm)". Without it the unit was on the screen and in
+  // nothing announced (Marcel, 2026-12-08: the units behind the numbers).
+  const suffixUnit = unitPlacement === "suffix" && unit !== undefined && unit !== null && unit !== "";
   const labelWithUnit =
     unit !== undefined && unitPlacement === "label" ? (
       label === undefined || label === "" ? (
@@ -291,14 +299,25 @@ export function NumberField<Nullable extends boolean = false>(props: NumberField
           {label} ({unit})
         </>
       )
+    ) : suffixUnit && label !== undefined && label !== "" ? (
+      // The space outside the span: a name computed from the content trims each
+      // element's own text, so " (mm)" inside it read as "Wheelbase(mm)".
+      <>
+        {label} <span className="sr-only">({unit})</span>
+      </>
     ) : (
       label
     );
+  const ariaLabelWithUnit =
+    suffixUnit && (label === undefined || label === "") && ariaLabel && typeof unit === "string"
+      ? `${ariaLabel} (${unit})`
+      : ariaLabel;
 
   return (
     <NumberInput
       {...rest}
       id={fieldId}
+      aria-label={ariaLabelWithUnit}
       aria-describedby={ariaDescribedBy}
       aria-required={required || undefined}
       label={labelWithUnit}
