@@ -2,10 +2,19 @@ import { useEffect, useId, useRef } from "react";
 import type { KeyboardEvent, ReactNode, Ref } from "react";
 import { CalculatorButton, type CalculatorButtonLabels } from "./calculator";
 import { NumberPadSheet, type NumberPadSheetLabels } from "./numpad-sheet";
-import { FIELD_BASE, FIELD_DISPLAY, FIELD_INVALID, FLOATING_INPUT_CLASS, FloatingField } from "./field-base";
+import {
+  FIELD_BASE,
+  FIELD_DISPLAY,
+  FIELD_INVALID,
+  FLOATING_INPUT_CLASS,
+  FieldGroup,
+  FloatingField,
+  fieldBelow,
+  keepsBelowBox,
+} from "./field-base";
 // The data alone (0.35): not the picker, which this field does not render.
 import { CURRENCIES } from "../currencies";
-import { FieldCaption, LockFrame, type DisabledReasonDisplay, type FieldHelpProps } from "./field-parts";
+import { LockFrame, type DisabledReasonDisplay, type FieldHelpProps } from "./field-parts";
 import { useEndWidth, useNumericField } from "./numeric-field";
 import type { CommitScope } from "./write-lock";
 import { cn } from "../lib/cn";
@@ -331,7 +340,7 @@ export function NumberInput(props: NumberInputProps) {
   const { lock, locked, asDisplay, showCalc, showNumpad, setDraft, derived } = numeric;
   const invalid = numeric.isInvalid;
   // Passed at all — even as `undefined` — the field keeps its box; see `error`.
-  const reserve = "error" in props || "hint" in props;
+  const reserve = keepsBelowBox(props);
   const labelled = label !== undefined;
   // The unit and the calculator's measured width, reserved as the field's end padding.
   const hasEnd = showCalc || suffix !== undefined;
@@ -508,18 +517,19 @@ export function NumberInput(props: NumberInputProps) {
     </LockFrame>
   );
   const data = dataAttributes(props);
-  if (numeric.hint.captionText === undefined && numeric.errorEl === null && !reserve) {
-    // Bare, unless the caller tags it: then the same plain root as below carries the tags.
-    return Object.keys(data).length > 0 ? <div {...data}>{box}</div> : box;
-  }
-  // Outside the field's own `relative` box, as Select's caption is: the calculator
-  // and the unit are `inset-y-0` in it and would stretch down over a second line.
-  // `className` stays on the field, so adding a caption cannot change what it styles.
+  // FieldGroup's box, which this field wrote out again (refactor audit 2026-12-08, FLD-5):
+  // bare unless something is under the field, `error` or `hint` was passed, or the caller
+  // tags it — then the plain root carries the tags. The caption and the message go outside
+  // the field's own `relative` box, as Select's do: the calculator and the unit are
+  // `inset-y-0` in it and would stretch down over a second line. `className` stays on the
+  // field, so adding a caption cannot change what it styles.
   return (
-    <div {...data}>
+    <FieldGroup
+      below={fieldBelow(numeric.hint, null, numeric.errorEl)}
+      reserve={reserve || Object.keys(data).length > 0}
+      {...data}
+    >
       {box}
-      <FieldCaption parts={numeric.hint} />
-      {numeric.errorEl}
-    </div>
+    </FieldGroup>
   );
 }

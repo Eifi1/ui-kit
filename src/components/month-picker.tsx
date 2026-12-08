@@ -7,7 +7,7 @@ import { currentDate, monthKey, pad } from "../lib/dates";
 import { returnFocus } from "../lib/focus-left";
 import { upperFirst } from "../lib/text-case";
 import { Button } from "./button";
-import { FIELD_FLOATING_PAD, FIELD_INVALID, FIELD_TRIGGER } from "./field-base";
+import { FIELD_FLOATING_PAD, FIELD_INVALID, FIELD_TRIGGER, FieldGroup, keepsBelowBox } from "./field-base";
 import { IconButton } from "./icon-button";
 import { FOCUS_RING, FOCUS_RING_WIDTH } from "./focus-ring";
 import { Popover } from "./popover";
@@ -17,7 +17,6 @@ import { useKitDateFormatter, useKitLabels, useKitLocale, type LabelOverride } f
 import { hasContent } from "../lib/presence";
 import {
   FIELD_BOX,
-  FieldBox,
   FieldLabelLine,
   LABEL_ABOVE_BOX,
   LockFrame,
@@ -1074,7 +1073,7 @@ export function MonthPicker(props: MonthPickerProps) {
   // box, as on an unlabelled Select.
   const endHint = label === undefined ? messages.labelHint : undefined;
   return (
-    <FieldBox below={messages.below} reserve={"error" in props || "hint" in props}>
+    <FieldGroup below={messages.below} reserve={keepsBelowBox(props)}>
       {withReason(
         endHint === undefined ? (
           field
@@ -1085,6 +1084,6 @@ export function MonthPicker(props: MonthPickerProps) {
           </div>
         ),
       )}
-    </FieldBox>
+    </FieldGroup>
   );
 }

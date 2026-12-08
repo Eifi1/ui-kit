@@ -3,6 +3,7 @@ import type { KeyboardEvent, MouseEvent, ReactNode, Ref, SelectHTMLAttributes } 
 import { cn } from "../lib/cn";
 import type { CommitScope } from "./write-lock";
 import {
+  EndHintRow,
   FIELD_BOX,
   LockFrame,
   mergeDescribedBy,
@@ -22,6 +23,7 @@ import {
   SELECT_MENU_DRESS,
   SELECT_SM,
   fieldBelow,
+  keepsBelowBox,
 } from "./field-base";
 
 export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, "size">, FieldHelpProps {
@@ -121,7 +123,7 @@ export function Select(props: SelectProps) {
     ...rest
   } = props;
   // See Input's `reserve`.
-  const reserve = "error" in props || "hint" in props || "showCount" in props;
+  const reserve = keepsBelowBox(props);
   const generated = useId();
   const lock = useLockReason(commit, disabledReason);
   const locked = lock.locked;
@@ -230,35 +232,24 @@ export function Select(props: SelectProps) {
     // by `aria-label` or a `<label>` of the caller's — dropped a non-text `hint`
     // without a trace, so the "?" a caller passed never rendered and a test looking
     // for its button found none. It goes at the end of the field instead, outside the
-    // box, as the label line's own hint goes at the end of the label.
-    if (hint !== undefined) {
-      return (
-        <FieldGroup errorEl={below} reserve={reserve}>
-          {withReason(
-            <div className={cn("flex h-fit items-center gap-1.5", boxClass)}>
-              <div className="relative min-w-0 flex-1">
-                {select}
-                {chevron}
-              </div>
-              <span className="flex shrink-0 items-center">{hint}</span>
-            </div>,
-          )}
-        </FieldGroup>
-      );
-    }
+    // box, as the label line's own hint goes at the end of the label: EndHintRow, which
+    // this branch wrote out again (refactor audit 2026-12-08, FLD-5). `className` is the
+    // row's with a "?", the field's without.
     return (
-      <FieldGroup errorEl={below} reserve={reserve}>
+      <FieldGroup below={below} reserve={reserve}>
         {withReason(
-          <div className={cn(FIELD_BOX, boxClass)}>
-            {select}
-            {chevron}
-          </div>,
+          <EndHintRow hint={hint} className={boxClass}>
+            <div className={cn(FIELD_BOX, hint === undefined && boxClass)}>
+              {select}
+              {chevron}
+            </div>
+          </EndHintRow>,
         )}
       </FieldGroup>
     );
   }
   return (
-    <FieldGroup errorEl={below} reserve={reserve}>
+    <FieldGroup below={below} reserve={reserve}>
       {withReason(
         <FloatingField className={boxClass} htmlFor={fieldId} label={label} staticLabel hint={hint}>
           <select

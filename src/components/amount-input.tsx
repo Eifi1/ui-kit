@@ -570,6 +570,9 @@ export function AmountInput(props: AmountInputProps) {
   const selected = getCurrency(currency);
 
   return (
+    // The one field with a root box of its own whatever is passed (FieldGroup's note): the
+    // caption, the message and the numpad hang under the field in it, and the caller's
+    // `className` is the root's, so a caption arriving changes nothing it styles.
     <div {...dataAttributes(props)} className={cn("w-full", className)}>
       {/* Inner relative box holds the input + its absolutely-positioned
           trailing controls (calculator / currency), so those stay anchored to

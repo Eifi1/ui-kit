@@ -30,6 +30,7 @@ import {
   FLOATING_PLACEHOLDER_ON_FOCUS,
   fieldBelow,
   hasPlaceholderText,
+  keepsBelowBox,
   useCharacterCountLabels,
   useTypedLength,
   type CharacterCountLabels,
@@ -170,7 +171,7 @@ export function Input(props: InputProps) {
   // Passed at all — even as `undefined` — the field keeps its box; see FieldGroup. The
   // same for `hint` and `showCount` (keksdose, 0.22): a caption coming and going under
   // the control must not rebuild it, or focus and the caret are lost mid-edit.
-  const reserve = "error" in props || "hint" in props || "showCount" in props;
+  const reserve = keepsBelowBox(props);
   const generated = useId();
   const fieldId = id ?? generated;
   const countId = useId();
@@ -280,7 +281,7 @@ export function Input(props: InputProps) {
     const ownClass = endHint === undefined ? boxClass : undefined;
     if (!isPassword) {
       return (
-        <FieldGroup errorEl={below} reserve={reserve}>
+        <FieldGroup below={below} reserve={reserve}>
           {withReason(
             <EndHintRow hint={endHint} className={boxClass}>
               <input
@@ -313,7 +314,7 @@ export function Input(props: InputProps) {
       );
     }
     return (
-      <FieldGroup errorEl={below} reserve={reserve}>
+      <FieldGroup below={below} reserve={reserve}>
         {withReason(
           <EndHintRow hint={endHint} className={boxClass}>
             <div className={cn(FIELD_BOX, ownClass)}>
@@ -344,7 +345,7 @@ export function Input(props: InputProps) {
   }
   const ownPlaceholder = hasPlaceholderText(placeholder);
   return (
-    <FieldGroup errorEl={below} reserve={reserve}>
+    <FieldGroup below={below} reserve={reserve}>
       {withReason(
         <FloatingField
           className={boxClass}

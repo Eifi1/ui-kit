@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import type { ComponentPropsWithRef, ReactNode } from "react";
+import type { ComponentPropsWithRef, HTMLAttributes, ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { useKitLabels } from "../i18n/kit-labels";
 import {
@@ -9,6 +9,7 @@ import {
   FLOATING_LABEL_STATIC,
   LABEL_ABOVE_AT_LARGE,
   LABEL_ABOVE_BOX,
+  LABEL_HINT_SLOT,
   STATIC_LABEL_TYPE,
   type FieldHintParts,
 } from "./field-parts";
@@ -298,8 +299,12 @@ const FLOATING_ROW_CLASS = cn(
   LABEL_FLOATED_AT_LARGE,
 );
 
-/** The static label's row with its "?" at the field's end, in the top strip — and at
- *  Large above the field (LABEL_ABOVE_AT_LARGE). */
+/** The static label's row and its "?", in the top strip — and at Large above the field
+ *  (LABEL_ABOVE_AT_LARGE). The "?" follows the label, and the row stops at the field's own
+ *  end padding (`inset-x-3`), where a long label truncates. Not at StaticLabelRow's
+ *  `end-9`: this row also names fields with nothing at the end edge (ToggleGroup's
+ *  chrome), and over a Select the strip stands above the chevron's middle, so a "?" in
+ *  the chevron's column clears its ink (refactor audit 2026-12-08, FLD-5: decided). */
 const STATIC_ROW_CLASS = cn(
   "pointer-events-none absolute inset-x-3 top-1 flex items-center gap-1",
   LABEL_ABOVE_AT_LARGE,
@@ -326,12 +331,12 @@ export interface FloatingFieldProps extends ComponentPropsWithRef<"div"> {
    *  with the label, so it is centred on the label's line by the layout instead
    *  of by a hand-tuned `top-…`, and it can never drift when the type changes.
    *
-   *  It rides an ANIMATED label too, and the two cases place it differently on
-   *  purpose. A static label has a field-wide strip to itself, so the hint sits
-   *  at the far end of it and a long label truncates into the gap. An animated
-   *  one belongs to a control with something at the end edge of the field — a
-   *  calculator, a stepper — so the hint follows the label instead, and it is
-   *  the label that gives way (steering-design feedback #48). */
+   *  It rides an ANIMATED label too. Either way the hint follows the label and keeps
+   *  its width, and it is the label that gives way; the rows differ in where they
+   *  stop. A static label's row spans the strip to the field's end padding, so a long
+   *  label truncates there. An animated one belongs to a control with something at the
+   *  end edge of the field — a calculator, a stepper — so its row stops 3rem short of
+   *  the end (steering-design feedback #48). */
   hint?: ReactNode;
   children: ReactNode;
 }
@@ -384,13 +389,12 @@ export function FloatingField({
       {children}
       {withHint ? (
         // Static: `inset-x-3` rather than `start-3`, so a long label truncates at
-        // the field's own end padding instead of running under the chevron.
-        // Animated: the row floats with the label and is only as wide as it needs
-        // to be. Either way the hint keeps its width (`shrink-0`) and the label
-        // is the one that gives way.
+        // the field's own end padding (see STATIC_ROW_CLASS). Animated: the row floats
+        // with the label and is only as wide as it needs to be. Either way the hint
+        // keeps its width and the label is the one that gives way.
         <div data-field-label="" className={atEnd ? STATIC_ROW_CLASS : FLOATING_ROW_CLASS}>
           {labelEl}
-          <span className="pointer-events-auto flex shrink-0 items-center">{hint}</span>
+          <span className={LABEL_HINT_SLOT}>{hint}</span>
         </div>
       ) : (
         labelEl
@@ -488,25 +492,47 @@ export function Label({ required, size = "md", disabled, className, children, ..
  * same box without one. Pass `error` only where a message can actually appear.
  *
  * `className` is NOT moved out here, for the same reason — it goes on the field, as it
- * always has, so the box cannot silently change what that prop styles.
+ * always has, so the box cannot silently change what that prop styles. AmountInput is the
+ * one field that keeps a root box of its own whatever is passed, and its `className` sits
+ * on that root.
+ *
+ * The one box for every field, the trigger pickers' too: DatePicker, DateRangePicker and
+ * MonthPicker drew the same box as `FieldBox`, and NumberInput as a third copy (refactor
+ * audit 2026-12-08, FLD-5). A caller's `data-*` on a field that has no box of its own is
+ * the box's reason to be there (NumberInput): `reserve` it, and pass the attributes.
  */
 export function FieldGroup({
-  errorEl,
+  below,
   reserve = false,
   children,
+  ...attributes
 }: {
-  errorEl: ReactNode;
-  /** The caller passed `error`: keep the box even while there is no message. */
+  /** The caption, a counter and the error, or `null` — see {@link fieldBelow}. */
+  below: ReactNode;
+  /** The caller passed `error` (or `hint`, `showCount`; see {@link keepsBelowBox}): keep
+   *  the box even while there is nothing under the field. */
   reserve?: boolean;
   children: ReactNode;
-}) {
-  if (errorEl === null && !reserve) return <>{children}</>;
+} & HTMLAttributes<HTMLDivElement>) {
+  if (below === null && !reserve) return <>{children}</>;
   return (
-    <div>
+    <div {...attributes}>
       {children}
-      {errorEl}
+      {below}
     </div>
   );
+}
+
+/**
+ * Whether a field keeps {@link FieldGroup}'s box for good: its caller passed `error`,
+ * `hint` or `showCount` — the key, whatever its value, even `undefined` — so a message, a
+ * caption or a counter coming and going never re-parents the control. The rule was
+ * restated in eight fields (refactor audit 2026-12-08, FLD-5), one of them asking for a
+ * `showCount` it does not take; a field without that prop never passes it, so the one rule
+ * fits all.
+ */
+export function keepsBelowBox(props: object): boolean {
+  return "error" in props || "hint" in props || "showCount" in props;
 }
 
 /** The two names the password reveal toggle can wear. See {@link Input}. */

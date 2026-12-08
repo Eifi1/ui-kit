@@ -97,7 +97,7 @@ import {
   type InlineEntityComboboxProps,
 } from "../components/combobox";
 import type { ComboClearValue } from "../components/combobox-core";
-import { fieldHelpMark, mergeRefs, useInlineHint } from "../components/field-parts";
+import { ERROR_TYPE, fieldHelpMark, mergeRefs, useInlineHint } from "../components/field-parts";
 import { useKitLocale } from "../i18n/kit-labels";
 import { cn } from "../lib/cn";
 import { decimalMark, readTyped } from "../lib/decimal-marks";
@@ -1191,7 +1191,7 @@ function RangeBody({
       {messages.map((message, i) => (
         // FormMessage's look and its rule: no `role="alert"` — read when focus reaches
         // the trigger, which names these in its description.
-        <p key={message} id={messageIds[i]} data-slot="form-message" className="text-caption leading-tight text-danger">
+        <p key={message} id={messageIds[i]} data-slot="form-message" className={ERROR_TYPE}>
           {message}
         </p>
       ))}

@@ -4,8 +4,8 @@ import { cn } from "../lib/cn";
 import { addDaysIso } from "../lib/dates";
 import { useKitLocale } from "../i18n/kit-labels";
 import { splitTriggerAria } from "./trigger-aria";
-import { FIELD_BASE } from "./field-base";
-import { FieldBox, LockFrame, useFieldMessages, useLockReason } from "./field-parts";
+import { FIELD_BASE, FieldGroup, keepsBelowBox } from "./field-base";
+import { LockFrame, useFieldMessages, useLockReason } from "./field-parts";
 import { Tooltip } from "./tooltip";
 import type { CommitScope } from "./write-lock";
 import { DateField, useDatePickerLabels, useTriggerFormat, withEndHint, type DatePickerBaseProps } from "./date-field";
@@ -292,8 +292,8 @@ export function DatePicker(props: DatePickerProps) {
       )}
     </DateField>
   );
-  // Passed at all — even as `undefined` — the field keeps its box; see FieldBox.
-  const reserve = "error" in props || "hint" in props;
+  // Passed at all — even as `undefined` — the field keeps its box; see FieldGroup.
+  const reserve = keepsBelowBox(props);
   const endHint = label === undefined ? messages.labelHint : undefined;
   // Locked, the field — or the whole row, whose buttons change the value too — sits in
   // the reason's frame (the line, or the Tooltip), which becomes the outermost box: the
@@ -305,9 +305,9 @@ export function DatePicker(props: DatePickerProps) {
   );
   if (!wrapped) {
     return (
-      <FieldBox below={messages.below} reserve={reserve}>
+      <FieldGroup below={messages.below} reserve={reserve}>
         {withReason(withEndHint(field, endHint))}
-      </FieldBox>
+      </FieldGroup>
     );
   }
 
@@ -395,8 +395,8 @@ export function DatePicker(props: DatePickerProps) {
   // Under the whole row, not under the field between the buttons: the message is about
   // the date, and the steppers are part of how it is entered.
   return (
-    <FieldBox below={messages.below} reserve={reserve}>
+    <FieldGroup below={messages.below} reserve={reserve}>
       {withReason(withEndHint(row, endHint))}
-    </FieldBox>
+    </FieldGroup>
   );
 }

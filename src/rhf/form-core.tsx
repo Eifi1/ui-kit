@@ -102,6 +102,7 @@ import {
   type FieldValues,
 } from "react-hook-form";
 import { Label, type LabelProps } from "../components/field-base";
+import { CAPTION_TYPE, ERROR_TYPE } from "../components/field-parts";
 import { cn } from "../lib/cn";
 
 /** The form's `useForm()` return, spread in: `<Form {...form}>`. react-hook-form's own
@@ -288,7 +289,8 @@ export function FormDescription({ className, ...rest }: FormDescriptionProps) {
       data-slot="form-description"
       {...rest}
       id={formDescriptionId}
-      className={cn("text-caption leading-tight text-muted", className)}
+      // The kit fields' caption type (refactor audit 2026-12-08, FLD-5: it was restated).
+      className={cn(CAPTION_TYPE, className)}
     />
   );
 }
@@ -316,7 +318,8 @@ export function FormMessage({ className, children, ...rest }: FormMessageProps) 
       data-slot="form-message"
       {...rest}
       id={formMessageId}
-      className={cn("text-caption leading-tight text-danger", className)}
+      // The kit fields' error type (refactor audit 2026-12-08, FLD-5: it was restated).
+      className={cn(ERROR_TYPE, className)}
     >
       {body}
     </p>

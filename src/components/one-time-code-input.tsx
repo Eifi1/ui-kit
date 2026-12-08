@@ -1,8 +1,17 @@
 import { useId, useState } from "react";
 import type { ChangeEvent, ClipboardEvent, FocusEvent, InputHTMLAttributes, ReactNode, Ref } from "react";
 import { cn } from "../lib/cn";
-import { EndHintRow, FieldCaption, useFieldError, useFieldHint, type FieldHelpProps } from "./field-parts";
-import { FIELD_BASE, FIELD_INVALID, FIELD_WRITABLE_LOOK, FLOATING_INPUT_CLASS, FloatingField } from "./field-base";
+import { EndHintRow, useFieldError, useFieldHint, type FieldHelpProps } from "./field-parts";
+import {
+  FIELD_BASE,
+  FIELD_INVALID,
+  FIELD_WRITABLE_LOOK,
+  FLOATING_INPUT_CLASS,
+  FieldGroup,
+  FloatingField,
+  fieldBelow,
+  keepsBelowBox,
+} from "./field-base";
 
 /**
  * The field for a verification code — the six digits an authenticator app shows, or the
@@ -157,7 +166,7 @@ export function OneTimeCodeInput(props: OneTimeCodeInputProps) {
   // Passed at all — even as `undefined` — the field keeps its box, so the `<input>` is
   // never re-parented (and never loses focus) when a message comes or goes. See
   // `FieldGroup` in field-base.tsx.
-  const reserve = "error" in props || "hint" in props;
+  const reserve = keepsBelowBox(props);
   const labelled = label !== undefined;
 
   // Focused once = in use; the guard is down for good from then on (see the prop).
@@ -259,12 +268,10 @@ export function OneTimeCodeInput(props: OneTimeCodeInputProps) {
     <EndHintRow hint={hintParts.labelHint}>{input}</EndHintRow>
   );
 
-  if (hintParts.captionText === undefined && errorEl === null && !reserve) return field;
+  // FieldGroup's box, which this field wrote out again (refactor audit 2026-12-08, FLD-5).
   return (
-    <div>
+    <FieldGroup below={fieldBelow(hintParts, null, errorEl)} reserve={reserve}>
       {field}
-      <FieldCaption parts={hintParts} />
-      {errorEl}
-    </div>
+    </FieldGroup>
   );
 }

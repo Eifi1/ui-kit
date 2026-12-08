@@ -290,6 +290,18 @@ export interface FieldSuggestionProps {
 }
 
 /**
+ * A suggestion line's text button: the caption's own type, underlined as the kit's
+ * secondary TextLink is; the focus outline follows a wrapped line. FieldSuggestion's
+ * Clear and QuantityField's take-the-suggestion button (refactor audit 2026-12-08, FLD-5:
+ * QuantityField had copied it).
+ */
+export const SUGGESTION_BUTTON_CLASS = cn(
+  "rounded-sm font-medium text-secondary underline underline-offset-2 transition-colors hover:text-primary",
+  "focus-visible:outline-focus focus-visible:outline-offset-2 focus-visible:outline-brand",
+  "disabled:cursor-default disabled:no-underline disabled:opacity-50",
+);
+
+/**
  * A field's "suggested from" caption (0.55, keksdose dev #638): the line under a field
  * the app filled in for the user, saying where the value came from — "From the memo",
  * "Last used" — and, with `onClear`, a button that takes it back out.
@@ -337,12 +349,7 @@ export function FieldSuggestion({ from, onClear, field, labels: labelsProp }: Fi
               onClear();
             }}
             aria-label={labels.clearName(field)}
-            // A text button in the caption's own type, underlined as the kit's secondary
-            // TextLink is; the focus outline follows a wrapped line.
-            className={cn(
-              "rounded-sm font-medium text-secondary underline underline-offset-2 transition-colors hover:text-primary",
-              "focus-visible:outline-focus focus-visible:outline-offset-2 focus-visible:outline-brand",
-            )}
+            className={SUGGESTION_BUTTON_CLASS}
           >
             {labels.clear}
           </button>
@@ -461,9 +468,14 @@ export function isTextHint(hint: ReactNode): hint is string | number {
   return (typeof hint === "string" && hint !== "") || typeof hint === "number";
 }
 
+/** The caption's type, without its place: {@link FIELD_CAPTION_CLASS} less the `mt-1`,
+ *  for a caption whose container spaces it — the bound form's FormDescription
+ *  (refactor audit 2026-12-08, FLD-5: it restated the string). */
+export const CAPTION_TYPE = "text-caption leading-tight text-muted";
+
 /** The caption under a field — Select's and NumberInput's type, so every field's
  *  standing advice reads alike. */
-export const FIELD_CAPTION_CLASS = "mt-1 text-caption leading-tight text-muted";
+export const FIELD_CAPTION_CLASS = `mt-1 ${CAPTION_TYPE}`;
 
 export interface FieldHintParts {
   /** The caller's `aria-describedby` with the caption's id appended — standing
@@ -511,9 +523,14 @@ export function useFieldHint(
   };
 }
 
+/** The error's type, without its place: {@link FIELD_ERROR_CLASS} less the `mt-1`, for
+ *  the bound form's FormMessage and RangeBody's messages (refactor audit 2026-12-08,
+ *  FLD-5: both restated the string). */
+export const ERROR_TYPE = "text-caption leading-tight text-danger";
+
 /** The error line under a field — one type for every field's message (DUP-8, refactor
  *  audit 2026-10: ChipInput and FileDropzone printed theirs in `text-xs`). */
-export const FIELD_ERROR_CLASS = "mt-1 text-caption leading-tight text-danger";
+export const FIELD_ERROR_CLASS = `mt-1 ${ERROR_TYPE}`;
 
 /**
  * The message under a field that is wrong, and the wiring that attaches it.
@@ -587,6 +604,12 @@ export function FieldCaption({ parts, className }: { parts: FieldHintParts; clas
  */
 export const LABEL_IN_ROW = "static min-w-0 large:mb-0";
 
+/** The "?" beside a label in its row: it takes the pointer the row passes through, keeps
+ *  its width while the label gives way, and centres on the label's line. One class for
+ *  the four rows that wrote it (refactor audit 2026-12-08, FLD-5): FloatingField's,
+ *  StaticLabelRow's (FieldLabelLine's too) and LabelStrip's. */
+export const LABEL_HINT_SLOT = "pointer-events-auto flex shrink-0 items-center";
+
 /**
  * A static label and its "?" on one line, in the top strip of a field that lays out its
  * own label — the combobox family, which cannot use {@link FloatingField} because the
@@ -606,7 +629,7 @@ export function StaticLabelRow({ hint, children }: { hint: ReactNode; children: 
       )}
     >
       {children}
-      <span className="pointer-events-auto flex shrink-0 items-center">{hint}</span>
+      <span className={LABEL_HINT_SLOT}>{hint}</span>
     </div>
   );
 }
@@ -628,7 +651,10 @@ export function EndHintRow({
 }) {
   if (hint === undefined) return <>{children}</>;
   return (
-    <div className={cn("flex items-center gap-1.5", className)}>
+    // `h-fit`: unboxed, the row is the item a flex or grid row lays out, and it keeps its
+    // own height as FIELD_BOX does (refactor audit 2026-12-08, FLD-5; Select's own copy of
+    // this row had it).
+    <div className={cn("flex h-fit items-center gap-1.5", className)}>
       <div className="min-w-0 flex-1">{children}</div>
       <span className="flex shrink-0 items-center">{hint}</span>
     </div>
@@ -1139,45 +1165,20 @@ export function useFieldMessages({
 }
 
 /**
- * The field and what is under it, as one box — `FieldGroup` in field-base.tsx, for the same
- * reasons written there. Nothing of its own while there is nothing under the field and
- * the caller passed no `error` key (the DOM is exactly what it was before these props);
- * once `error` is passed the box is kept even with no message, so the trigger is never
- * reparented — and remounted, losing focus — as the message comes and goes.
- */
-export function FieldBox({ below, reserve, children }: { below: ReactNode; reserve: boolean; children: ReactNode }) {
-  if (below === null && !reserve) return <>{children}</>;
-  return (
-    <div>
-      {children}
-      {below}
-    </div>
-  );
-}
-
-/**
  * The static label in a trigger field's top strip — a {@link FieldLabel}, or, with a
  * `FieldHint`, the label and its "?" laid out on ONE flex row (dev#468: two absolute
  * offsets guessing at the same baseline put the "?" three pixels above its word).
- * `FloatingField`'s static-label row, except that it stops at `end-9`: the date and
- * month triggers keep that column (`pe-9`) for the calendar glyph or the clear ×, and a
- * long label truncates before it rather than putting the "?" on top of it.
+ * {@link StaticLabelRow}, which stops at `end-9`: the date and month triggers keep that
+ * column (`pe-9`) for the calendar glyph or the clear ×, and a long label truncates before
+ * it rather than putting the "?" on top of it. It wrote the row's class string out again
+ * until refactor audit 2026-12-08, FLD-5.
  */
 export function FieldLabelLine({ label, hint }: { label: ReactNode; hint?: ReactNode }) {
   if (!hasContent(hint)) return <FieldLabel>{label}</FieldLabel>;
   return (
-    // `z-10` as FieldLabel has it: the trigger after it is `relative` and would paint
-    // over the row (and take the "?"'s hover) otherwise. Above the field at Large.
-    <div
-      data-field-label=""
-      className={cn(
-        "pointer-events-none absolute start-3 end-9 top-1 z-10 flex items-center gap-1",
-        LABEL_ABOVE_AT_LARGE,
-      )}
-    >
+    <StaticLabelRow hint={hint}>
       <FieldLabel className={cn(LABEL_IN_ROW, "max-w-full")}>{label}</FieldLabel>
-      <span className="pointer-events-auto flex shrink-0 items-center">{hint}</span>
-    </div>
+    </StaticLabelRow>
   );
 }
 
@@ -1255,7 +1256,7 @@ export function LabelStrip({
         <FieldLabel id={labelId} className={cn(LABEL_IN_ROW, "max-w-full", disabled && "opacity-50")}>
           {label}
         </FieldLabel>
-        {hasContent(hint) && <span className="pointer-events-auto flex shrink-0 items-center">{hint}</span>}
+        {hasContent(hint) && <span className={LABEL_HINT_SLOT}>{hint}</span>}
       </div>
       {children}
     </div>

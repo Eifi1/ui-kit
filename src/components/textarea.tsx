@@ -19,6 +19,7 @@ import {
   FLOATING_PLACEHOLDER_ON_FOCUS,
   fieldBelow,
   hasPlaceholderText,
+  keepsBelowBox,
   useCharacterCountLabels,
   useTypedLength,
   type CharacterCountLabels,
@@ -249,7 +250,7 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
 export function Textarea(props: TextareaProps) {
   const { ref, className, label, id, placeholder, invalid, error, hint, help, showCount, countLabels, ...rest } = props;
   // See Input's `reserve`.
-  const reserve = "error" in props || "hint" in props || "showCount" in props;
+  const reserve = keepsBelowBox(props);
   const generated = useId();
   const fieldId = id ?? generated;
   const countId = useId();
@@ -283,7 +284,7 @@ export function Textarea(props: TextareaProps) {
   if (label === undefined) {
     const endHint = hintParts.labelHint;
     return (
-      <FieldGroup errorEl={below} reserve={reserve}>
+      <FieldGroup below={below} reserve={reserve}>
         <EndHintRow hint={endHint} className={className}>
           <textarea
             ref={ref}
@@ -301,7 +302,7 @@ export function Textarea(props: TextareaProps) {
   }
   const ownPlaceholder = hasPlaceholderText(placeholder);
   return (
-    <FieldGroup errorEl={below} reserve={reserve}>
+    <FieldGroup below={below} reserve={reserve}>
       <FloatingField className={className} htmlFor={fieldId} label={label} hint={hintParts.labelHint}>
         <textarea
           ref={ref}
