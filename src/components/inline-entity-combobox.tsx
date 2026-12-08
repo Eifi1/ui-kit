@@ -401,8 +401,6 @@ export function InlineEntityCombobox<V extends string | number, C extends ComboC
     // the field is locked.
     if (o.disabled || locked) return;
     if (o.value !== value) onChange(o.value);
-    // Before `setText(null)`: the quiet focus runs this field's `onFocus`, which sets the
-    // text to the label it showed — the old one — and the later update has to win.
     backToField();
     setText(null);
     close();
@@ -606,7 +604,11 @@ export function InlineEntityCombobox<V extends string | number, C extends ComboC
                   quietRef.current = true;
                   return;
                 }
-                setText(shown);
+                // No loose text on focus either (refactor audit 2026-12-08, CBX-1): only
+                // typing starts it (`onChange`), so the blur, Tab and Escape judge typed
+                // text alone. Held at the label shown, a value whose option is not listed
+                // (keksdose: an archived category) held "", and a Tab through the field
+                // read that as "emptied" and cleared the answer.
                 e.currentTarget.select();
                 setOpen(true);
                 // The sheet has its own input; the field behind it must not also pull up
