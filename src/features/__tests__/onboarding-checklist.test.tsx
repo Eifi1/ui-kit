@@ -92,7 +92,24 @@ describe("OnboardingChecklist", () => {
       resetDeviceSettings();
     });
     expect(card()).toBeInTheDocument();
-    expect(localStorage.getItem("app.onboarding.1")).toBe("0");
+    // 0.72 (keksdose's audit, 2026-12-08): the key goes, rather than "0" taking its place.
+    expect(localStorage.getItem("app.onboarding.1")).toBeNull();
+  });
+
+  it("writes nothing until Hide is pressed (0.72)", async () => {
+    const user = userEvent.setup();
+    const { rerender } = mount({ steps: steps([false, false, false]) });
+    // A card nobody hid leaves no trace on the device: not on mount, not on a new render.
+    expect(localStorage.length).toBe(0);
+    rerender(
+      <MemoryRouter>
+        <OnboardingChecklist dismissStorageKey="app.onboarding.1" steps={steps([true, false, false])} />
+      </MemoryRouter>,
+    );
+    expect(localStorage.length).toBe(0);
+    await user.click(screen.getByRole("button", { name: "Hide" }));
+    expect(localStorage.getItem("app.onboarding.1")).toBe("1");
+    expect(localStorage.length).toBe(1);
   });
 
   it("without a storage key, Hide holds for the page's life and joins no reset", async () => {

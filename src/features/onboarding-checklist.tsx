@@ -8,7 +8,7 @@ import { IconButton } from "../components/icon-button";
 import { useKitLabels, type KitLinkComponent, type LabelOverride } from "../i18n/kit-labels";
 import { cn } from "../lib/cn";
 import { registerDeviceSetting } from "../lib/device-settings";
-import { readStored, writeStored } from "../lib/safe-storage";
+import { readStored, removeStored, writeStored } from "../lib/safe-storage";
 import { DEFAULT_ONBOARDING_CHECKLIST_LABELS, type OnboardingChecklistLabels } from "./onboarding-checklist-labels";
 
 export type { OnboardingChecklistLabels };
@@ -40,8 +40,10 @@ export interface OnboardingChecklistProps {
   description?: ReactNode;
   /**
    * Where "Hide" is kept on this device (`"1"`): a key the app lists on its privacy page,
-   * and "Reset this device's settings" shows the card again. Per account and device: put
-   * the account's id in it (`keksdose.onboarding.42`). `null` keeps it for the page's life.
+   * and "Reset this device's settings" removes it and shows the card again. Per account and
+   * device: put the account's id in it (`keksdose.onboarding.42`). `null` keeps it for the
+   * page's life. Since 0.72 it is written when "Hide" is pressed and at no other time: a
+   * card nobody hid leaves nothing on the device.
    */
   dismissStorageKey: string | null;
   /** Hidden by "Hide": for the app's own note of it. */
@@ -102,13 +104,20 @@ export function OnboardingChecklist({
   // Through the guarded helpers: storage throws where site data is blocked, and this runs
   // during render.
   const [dismissed, setDismissed] = useState(() => dismissStorageKey !== null && readStored(dismissStorageKey) === "1");
-  useEffect(() => {
-    if (dismissStorageKey !== null) writeStored(dismissStorageKey, dismissed ? "1" : "0");
-  }, [dismissed, dismissStorageKey]);
-  // Reset this device's settings (settings §11.4): the card comes back, live.
+  // Reset this device's settings (settings §11.4): the card comes back, live, and the key
+  // goes. The registry leaves the key to an entry with a `reset`, so it is removed here,
+  // not written "0": a card nobody hid leaves nothing on the device (keksdose's audit,
+  // 2026-12-08; until 0.72 an effect wrote "0" on every mount).
   useEffect(() => {
     if (dismissStorageKey === null) return;
-    return registerDeviceSetting({ key: dismissStorageKey, kind: "view", reset: () => setDismissed(false) });
+    return registerDeviceSetting({
+      key: dismissStorageKey,
+      kind: "view",
+      reset: () => {
+        removeStored(dismissStorageKey);
+        setDismissed(false);
+      },
+    });
   }, [dismissStorageKey]);
 
   const done = steps.filter((step) => step.done).length;
@@ -130,6 +139,8 @@ export function OnboardingChecklist({
           tone="muted"
           label={labels.dismiss}
           onClick={() => {
+            // Written here, when the reader hides it, and nowhere else (0.72, see above).
+            if (dismissStorageKey !== null) writeStored(dismissStorageKey, "1");
             setDismissed(true);
             onDismiss?.();
           }}
