@@ -391,13 +391,16 @@ const NOT_SHOWN: Record<string, string> = {
 /**
  * Hooks and helpers deprecated in src (a `@deprecated` JSDoc on the declaration, or on its
  * specifier in an entry's `export { … }` list, CONTRIBUTING rule 4): on their way out, so
- * they need no page (decision 4 of the refactor plan, 0.52).
+ * they need no page (decision 4 of the refactor plan, 0.52). Not the two entries 0.72
+ * deprecates whole, `/data-table` and `/search`: every name there is tagged, and every one
+ * stays the barrel's (refactor audit 2026-12-08, API-5).
  */
+const LEAVING_ENTRIES = new Set(["data-table.ts", "search.ts"].map((file) => join(process.cwd(), "src", file)));
 const DEPRECATED = (function scan(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) return name === "__tests__" || name === "test" ? [] : scan(path);
-    if (!/\.tsx?$/.test(name)) return [];
+    if (!/\.tsx?$/.test(name) || LEAVING_ENTRIES.has(path)) return [];
     const source = readFileSync(path, "utf8");
     return [
       // A specifier: the tag, then the name and its comma (0.66, API-3's focus helpers).

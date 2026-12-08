@@ -3,11 +3,13 @@
 // Domain-free UI + theme surface shared across apps (lead app: Keksdose). Consumers import
 // components/theme from "@eifi1/ui-kit" and the token stylesheet from "@eifi1/ui-kit/tokens.css".
 //
-// Grouped by folder. A subpath entry (chart, data-table, shell, feedback, wizard, tour,
-// search) is re-exported whole — `export * from "./chart"` — instead of its list typed out a
-// second time here: the two copies had drifted (refactor audit 2026-10, MOD-5). A name that
-// arrives twice that way is the same binding from the same module, which ESM does not count
-// as a clash.
+// Grouped by folder. A subpath entry (chart, shell, feedback, wizard, tour) is re-exported
+// whole — `export * from "./chart"` — instead of its list typed out a second time here: the
+// two copies had drifted (refactor audit 2026-10, MOD-5). A name that arrives twice that way
+// is the same binding from the same module, which ESM does not count as a clash. The two
+// entries 0.72 deprecates, data-table and search, are the exception: this file names their
+// modules itself, so the tags on their specifiers do not reach its names (refactor audit
+// 2026-12-08, API-5).
 
 // ── lib ────────────────────────────────────────────────────────────────────
 export * from "./lib/calc";
@@ -286,13 +288,57 @@ export { useLargeText, useCoarsePointer, useInlineFacts } from "./hooks/use-larg
 
 // ── theme / palettes ─────────────────────────────────────────────────────────
 // The chart palette (theme/chart-palette) comes with the chart kit, `./chart` below.
-// Colour maths (sRGB ↔ OKLCH, WCAG contrast, CVD simulation) and the palette deriver
-// that builds a whole, contrast-solved palette from one brand colour plus any colours
-// pinned by hand. `auditPalette` / `auditChartRamp` measure a palette rather than
-// trusting a comment about it.
+// Colour maths (sRGB ↔ OKLCH, WCAG contrast, CVD simulation), the default preset and the
+// token writer.
 export * from "./theme/color";
-export * from "./theme/palette-derive";
-export * from "./theme/palette-presets";
+// 0.72: the palette chooser's leftovers, deprecated (refactor audit 2026-12-08, API-4). The
+// chooser went in 0.60 and no app offers a palette choice, yet its machinery was still public
+// whole: the deriver (one function of it named `describe`, vitest's name, which an editor's
+// auto-import offers in every test file), the preset list and its lookup. Only the showcase's
+// palette generator and switcher read them, from the modules; the modules stay. Named here,
+// not `export *`, so each can carry its tag.
+export {
+  /** @deprecated 0.72 — none: the palette chooser went in 0.60; removed in 0.73 */
+  derivePalette,
+  /** @deprecated 0.72 — none: the palette chooser went in 0.60; removed in 0.73 */
+  auditPalette,
+  /** @deprecated 0.72 — none: the palette chooser went in 0.60; removed in 0.73 */
+  deriveChartRamp,
+  /** @deprecated 0.72 — none: the palette chooser went in 0.60; removed in 0.73 */
+  auditChartRamp,
+  /** @deprecated 0.72 — none: the palette chooser went in 0.60; removed in 0.73 */
+  describe,
+} from "./theme/palette-derive";
+export type {
+  /** @deprecated 0.72 — none: the palette chooser went in 0.60; removed in 0.73 */
+  AnchorRole,
+  /** @deprecated 0.72 — none: the palette chooser went in 0.60; removed in 0.73 */
+  PaletteAnchors,
+  /** @deprecated 0.72 — none: the palette chooser went in 0.60; removed in 0.73 */
+  DeriveOptions,
+  /** @deprecated 0.72 — none: the palette chooser went in 0.60; removed in 0.73 */
+  SemanticTokens,
+  /** @deprecated 0.72 — none: the palette chooser went in 0.60; removed in 0.73 */
+  ContrastCheck,
+  /** @deprecated 0.72 — none: the palette chooser went in 0.60; removed in 0.73 */
+  ContrastReport,
+  /** @deprecated 0.72 — none: the palette chooser went in 0.60; removed in 0.73 */
+  DerivedPalette,
+  /** @deprecated 0.72 — none: the palette chooser went in 0.60; removed in 0.73 */
+  ChartRampReport,
+} from "./theme/palette-derive";
+export {
+  DEFAULT_PRESET,
+  PAUL_TOL_PRESET,
+  applyTokenSet,
+  /** @deprecated 0.72 — `DEFAULT_PRESET`, `createFixedPalette`: the palette chooser went in 0.60; removed in 0.73 */
+  DERIVED_PRESETS,
+  /** @deprecated 0.72 — `DEFAULT_PRESET`, `createFixedPalette`: the palette chooser went in 0.60; removed in 0.73 */
+  PALETTES,
+  /** @deprecated 0.72 — `DEFAULT_PRESET`, `createFixedPalette`: the palette chooser went in 0.60; removed in 0.73 */
+  presetById,
+} from "./theme/palette-presets";
+export type { TokenSet, PalettePreset } from "./theme/palette-presets";
 export * from "./theme/theme-store";
 // 0.59: one palette and no choice of it (no app offers a chart palette since 2026-11-10).
 // The store that kept a choice per device, `createPaletteStore` with its pre-paint
@@ -867,10 +913,47 @@ export * from "./components/field-strip";
 export * from "./components/column-mapper";
 
 // ── data-table suite ─────────────────────────────────────────────────────────
-// Whole, from its subpath (`@eifi1/ui-kit/data-table`, which names its parts): DataTable,
-// its sort, filters, pagination and cells, and a server table's state held by its owner,
-// URL-synced.
-export * from "./data-table";
+// DataTable, its sort, filters, pagination and cells, and a server table's state held by its
+// owner, URL-synced. Named here since 0.72, which deprecates `@eifi1/ui-kit/data-table`: this
+// file re-exported that entry whole, and the tags on its specifiers would have struck these
+// names through as well (refactor audit 2026-12-08, API-5). A Router is needed only for a
+// table with `urlSync` (0.49, KIT-3).
+export * from "./components/data-table-labels";
+export * from "./components/data-table-sort";
+export * from "./components/data-table-filters";
+export * from "./components/data-table-pagination";
+export { FilterPopover } from "./components/data-table-filter-popover";
+// `SortState` comes from data-table-sort above; re-exporting the module wholesale would
+// collide with it, which is why these are named.
+export { DataTable, DEFAULT_DATA_TABLE_SORT_LABELS } from "./components/data-table";
+export type {
+  DataTableSortLabels,
+  DataTableColumn,
+  // The types of a column's `cellProps` and `headProps` (refactor audit 2026-10, MOD-5).
+  DataTableCellProps,
+  DataTableHeadProps,
+  DataTableProps,
+  ServerPagination,
+  FilterState,
+  MobileSwipeActions,
+  DataTableDensity,
+  DataTableChrome,
+  DataTableRowAction,
+  DataTableDesktopSwipeActions,
+} from "./components/data-table";
+// 0.48 (keksdose dev #605): a `groupBy` level (also `mobileGroupBy`'s) and the `loadMore` footer.
+export type { DataTableGroupBy, DataTableLoadMore } from "./components/data-table-groups";
+// 0.48.2 (keksdose dev #632): `virtualize`'s options.
+export type { DataTableVirtualize } from "./components/data-table-virtual";
+export * from "./components/data-table-cells";
+export { useTableUrlState } from "./components/use-table-state";
+export type {
+  TableUrlState,
+  TableUrlSync,
+  TableUrlStateProps,
+  UseTableUrlStateOptions,
+  UseTableUrlStateReturn,
+} from "./components/use-table-state";
 
 // ── shell (composable app chrome) ────────────────────────────────────────────
 // Whole, from `@eifi1/ui-kit/shell`: the top bar and its controls, AppShell, the switchers
@@ -915,8 +998,20 @@ export * from "./tour";
 
 // ── command palette / global search ──────────────────────────────────────────
 // The palette, its pure matcher and the ⌘K search on it. The list fold every search box
-// shares is lib/text-match, above.
-export * from "./search";
+// shares is lib/text-match, above. Named here since 0.72, which deprecates
+// `@eifi1/ui-kit/search` (API-5, as the data-table suite above).
+export * from "./search/command-palette";
+// Named, not `*`: 0.53 took `SEARCH_TIER_POINTS` and `normalizeSearchText` off the surface
+// (deprecated in 0.52, refactor audit 2026-10-30, API-4); the index keeps them.
+export {
+  createSearchIndex,
+  type SearchEntry,
+  type SearchMatchField,
+  type SearchHit,
+  type SearchIndexOptions,
+  type SearchIndex,
+} from "./search/search-index";
+export * from "./search/global-search";
 
 // ── auth ─────────────────────────────────────────────────────────────────────
 // 0.29.0 (docs/auth-harmonization.md): sign-in, sign-up and the signed-out pages — forms

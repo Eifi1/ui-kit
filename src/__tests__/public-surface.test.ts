@@ -462,6 +462,9 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.71 (+2, keksdose's setup checklist): `OnboardingChecklist`,
   // `DEFAULT_ONBOARDING_CHECKLIST_LABELS`.
   // 0.71 (+1, keksdose's tour launcher): `useOptionalFeatureSettings`.
+  // 0.72 (±0, refactor audit 2026-12-08, API-4): the palette chooser's leftovers, deprecated
+  // for 0.73 (−8 then) — `derivePalette`, `auditPalette`, `deriveChartRamp`, `auditChartRamp`,
+  // `describe`, `DERIVED_PRESETS`, `PALETTES`, `presetById`; the chooser went in 0.60.
   ["@eifi1/ui-kit", barrel, 1102],
   // 0.8.0 series-chart marks (+5 here and in the barrel): `anchoredBand`,
   // `visibleSeries`, `seriesLegendEntries`, `axisExtent`, `defaultZoomAxes`.
@@ -480,6 +483,8 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.52: `compareSortValues`, the client sort's order (+1).
   // 0.53 (−2, breaking): what 0.52 deprecated — `swipePlanRowActions`, `readTableUrlState` (API-4).
   // 0.54: `numberBound`, a server-side number filter's bounds (kastlan proposal 7) (+1).
+  // 0.72 (±0, refactor audit 2026-12-08, API-5): the entry is deprecated, every name tagged;
+  // removed in 0.73. The barrel names its modules itself.
   ["@eifi1/ui-kit/data-table", dataTable, 27],
   // 0.12.0: `FeedbackThread`, `FeedbackComposer` and the `DEFAULT_*_LABELS` of their two
   // namespaces and of `feedbackDialog` (+5 here and in the barrel).
@@ -504,6 +509,7 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   ["@eifi1/ui-kit/feedback", feedback, 99],
   // 0.53 (−3, breaking): what 0.52 deprecated — `SEARCH_TIER_POINTS`, `matchEntries`,
   // `normalizeSearchText` (API-4).
+  // 0.72 (±0, API-5): the entry is deprecated, as /data-table; removed in 0.73.
   ["@eifi1/ui-kit/search", search, 6],
   // 0.31.0 (+26): the settings shell and its route, focus, context, heading and
   // catalogue helpers; PublicHeader, RootEntry, RedirectIfAuthed and the
@@ -763,13 +769,19 @@ describe("standalone entries", () => {
  * types — and the drift the audit found was type-only: the barrel typed out its own copy
  * of `/data-table`'s list and had `DataTableCellProps` and `DataTableHeadProps`, which
  * `/data-table` did not. Since 0.34 the barrel re-exports each slice whole
- * (`export * from "./data-table"`); these hold that shape. Read from the source, the way
- * a bundler reads it — no type checker, which would load the whole kit for a list of names.
+ * (`export * from "./chart"`; since 0.72 not the two deprecated ones, below); these hold
+ * that shape. Read from the source, the way a bundler reads it — no type checker, which
+ * would load the whole kit for a list of names.
  */
 const SRC = join(process.cwd(), "src");
 // `currencies` is one module that re-exports nothing, so only the second rule bites:
 // `CurrencyOption`, a type, has to reach the barrel too (0.35).
-const SLICES = ["chart", "currencies", "data-table", "feedback", "search", "shell", "tour", "wizard"];
+const SLICES = ["chart", "currencies", "feedback", "shell", "tour", "wizard"];
+// The two entries 0.72 deprecates, removed in 0.73 (refactor audit 2026-12-08, API-5): the
+// barrel names their modules itself, because a tag on a slice's specifier strikes the
+// barrel's name through too while the barrel re-exports the slice whole. Until they go, they
+// are still subsets of the barrel, types included.
+const LEAVING = ["data-table", "search"];
 
 const sourceOf = (base: string) =>
   [".ts", ".tsx", "/index.ts", "/index.tsx"].map((ext) => base + ext).find((f) => existsSync(f));
@@ -827,10 +839,15 @@ describe("the slices are the barrel's, types included (MOD-5)", () => {
 
   it("every name a slice exports, types included, is the barrel's too", () => {
     const inBarrel = exportedNames(join(SRC, "index.ts"));
-    for (const slice of SLICES) {
+    for (const slice of [...SLICES, ...LEAVING]) {
       const missing = [...exportedNames(join(SRC, `${slice}.ts`))].filter((name) => !inBarrel.has(name));
       expect(missing, `/${slice} exports names the barrel does not: ${missing.join(", ")}`).toEqual([]);
     }
+  });
+
+  it("the barrel does not re-export a deprecated entry, so its tags stay the entry's (API-5)", () => {
+    const barrelModules = new Set(reExported(join(SRC, "index.ts")));
+    for (const slice of LEAVING) expect(barrelModules.has(join(SRC, `${slice}.ts`)), slice).toBe(false);
   });
 
   it("is not vacuous: it reads the types, and the slices' modules", () => {

@@ -6,10 +6,8 @@ import {
   CHART_ROLES,
   CVD_ORDER,
   DEFAULT_PRESET,
-  DERIVED_PRESETS,
   HEATMAP_HEX,
   Input,
-  PALETTES,
   PALETTE_HEX,
   PAUL_TOL_PRESET,
   Select,
@@ -19,10 +17,12 @@ import {
   chartEdge,
   lerpHex,
   paletteFor,
-  presetById,
   textOn,
 } from "@eifi1/ui-kit";
 import type { HeatStops, PalettePreset, TokenSet } from "@eifi1/ui-kit";
+// The preset list and its lookup are the kit's module, not its surface: 0.72 deprecates their
+// exports (refactor audit 2026-12-08, API-4).
+import { DERIVED_PRESETS, PALETTES, presetById } from "../../../src/theme/palette-presets";
 import { ConstList, Example, Note, OutTable, Row, Swatch } from "../lib/section";
 import { THEME_KEY, useActiveTokenSet, usePalette, useTheme } from "../stores";
 
