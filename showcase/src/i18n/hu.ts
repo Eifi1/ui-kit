@@ -133,7 +133,7 @@ export const hu: Dictionary = {
       title: "Előfizetés",
       short: "Számlázás",
       blurb:
-        "Fizetés egy alkalmazásért: a csomagválasztó két pénznemben és két időszakkal, az előfizetés állapota, a bannerek a próbaidőtől a lejáratig, a csomagkorlát-értesítés és -toast, a csak olvasható zár és a zárak fajtái, a szolgáltató portálja, a visszatérés a fizetésből, a fizetési oldal és az impresszum kereskedelmi nyilatkozata.",
+        "Fizetés egy alkalmazásért: a csomagválasztó két pénznemben és két időszakkal, az előfizetés állapota és helyzete egy sorban, az egyes korlátok kihasználtsága, a bannerek a próbaidőtől a lejáratig, a csomagkorlát-értesítés és -toast, a csak olvasható zár és a zárak fajtái, a szolgáltató portálja, a visszatérés a fizetésből, a fizetési oldal és az impresszum kereskedelmi nyilatkozata.",
     },
     offline: {
       title: "Offline",
@@ -390,7 +390,7 @@ export const hu: Dictionary = {
       title: "Adatsor-diagram: oszlopok, területek és idő",
       short: "Oszlopok",
       blurb:
-        "Ugyanaz a diagram oszlopokkal, területekkel és halmozással, kategóriák és valós idő felett, referenciavonalakkal, jelölőkkel, pontokkal és kattintásokkal — és egy jelmagyarázattal, amelynek színei nem változnak.",
+        "Ugyanaz a diagram oszlopokkal, területekkel és halmozással, kategóriák és valós idő felett, referenciavonalakkal, jelölőkkel, pontokkal és kattintásokkal — egy jelmagyarázat, amelynek színei nem változnak, és a diagram a jelmagyarázatával egy egységként.",
     },
     stats: {
       title: "Mutatók és sparkline-ok",
@@ -556,7 +556,7 @@ export const hu: Dictionary = {
       title: "Demó",
       short: "Demó",
       blurb:
-        "Az eldobható demófiók: a beállításai, az indítás előtti ellenőrzések sorrendje, az elutasítások és kódjaik, a csak olvasható mód szabálya és az egyetlen élettartama.",
+        "Az eldobható demófiók: a beállításai, az indítás előtti ellenőrzések sorrendje, az elutasítások és kódjaik, a csak olvasható mód szabálya és az egyetlen élettartama. És a csak helyben működő szerepkör- és csomagváltó.",
     },
     "server-billing": {
       title: "Számlázás",

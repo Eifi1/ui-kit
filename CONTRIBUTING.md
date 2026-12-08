@@ -457,6 +457,11 @@ group overview and the search's component results read it) and a `Body` that ren
 sections, each a `lazySection` fetched as its own chunk. A page holds one component family,
 about a dozen specimens, and a group about ten pages; the comment above `GROUPS` says why.
 A split page leaves its old slug in `RETIRED_SLUGS`.
+A page's title, short title and blurb are written once, in English, in `routes.tsx`
+(`i18n/en.ts` reads them, since 0.72); the six translations are in `i18n/{de,fr,it,es,hu,zh}.ts`.
+`dictionaries.test.ts` names a page or group whose English changed after they were written,
+from the hashes in `i18n/translated-from.ts`: retranslate it in all six, then update its hash
+(I18N-5).
 A release adds to the component's family file, not a new version file: no new `*-0NN-demo.tsx` (`demo-files.test.ts` lets their count only fall). A specimen and its notes describe current behaviour only — no "Since 0.NN.", no "before 0.x" or "went from": the history goes in the commit message, so in the CHANGELOG. The showcase names no app and no app's issue number either; only the Overview lists the consumers.
 
 **Adding a component to the kit means adding it to a page:** a section on its family's page,

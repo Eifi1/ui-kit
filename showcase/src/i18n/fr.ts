@@ -130,7 +130,7 @@ export const fr: Dictionary = {
       title: "Abonnement",
       short: "Facturation",
       blurb:
-        "Payer une application\u00a0: le choix de la formule en deux devises et sur deux périodes, l’état de l’abonnement, les bandeaux de l’essai à l’expiration, l’avis et le toast de limite de formule, le verrou de lecture seule et les sortes de verrous, le portail du prestataire, le retour depuis le paiement, la page de paiement et l’avertissement commercial des mentions légales.",
+        "Payer une application\u00a0: le choix de la formule en deux devises et sur deux périodes, l’état de l’abonnement et sa situation en une ligne, la part utilisée de chaque limite, les bandeaux de l’essai à l’expiration, l’avis et le toast de limite de formule, le verrou de lecture seule et les sortes de verrous, le portail du prestataire, le retour depuis le paiement, la page de paiement et l’avertissement commercial des mentions légales.",
     },
     offline: {
       title: "Hors ligne",
@@ -388,7 +388,7 @@ export const fr: Dictionary = {
       title: "Graphique de séries\u00a0: barres, aires et temps",
       short: "Barres et aires",
       blurb:
-        "Le même graphique qui dessine des barres, des aires et des empilements, sur des catégories et sur le temps réel, avec des lignes de référence, des repères, des points et des clics — et une légende dont les couleurs ne bougent pas.",
+        "Le même graphique qui dessine des barres, des aires et des empilements, sur des catégories et sur le temps réel, avec des lignes de référence, des repères, des points et des clics — une légende dont les couleurs ne bougent pas, et le graphique avec sa légende d’un seul tenant.",
     },
     stats: {
       title: "Indicateurs et sparklines",
@@ -554,7 +554,7 @@ export const fr: Dictionary = {
       title: "Démo",
       short: "Démo",
       blurb:
-        "Le compte de démo jetable\u00a0: ses paramètres, les vérifications d’accès dans leur ordre, les refus et leurs codes, la règle de lecture seule et son unique durée de vie.",
+        "Le compte de démo jetable\u00a0: ses paramètres, les vérifications d’accès dans leur ordre, les refus et leurs codes, la règle de lecture seule et son unique durée de vie. Et le sélecteur de rôle et de formule, en local seulement.",
     },
     "server-billing": {
       title: "Facturation",

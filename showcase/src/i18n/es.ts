@@ -127,7 +127,7 @@ export const es: Dictionary = {
       title: "Suscripción",
       short: "Facturación",
       blurb:
-        "Pagar por una aplicación: el selector de plan en dos monedas y dos periodos, el estado de la suscripción, los banners desde la prueba hasta el vencimiento, el aviso y el toast de límite del plan, el bloqueo de solo lectura y los tipos de bloqueo, el portal del proveedor, la vuelta desde el pago, la página de pago y la cláusula comercial del aviso legal.",
+        "Pagar por una aplicación: el selector de plan en dos monedas y dos periodos, el estado de la suscripción y su situación en una línea, cuánto se ha usado de cada límite, los banners desde la prueba hasta el vencimiento, el aviso y el toast de límite del plan, el bloqueo de solo lectura y los tipos de bloqueo, el portal del proveedor, la vuelta desde el pago, la página de pago y la cláusula comercial del aviso legal.",
     },
     offline: {
       title: "Sin conexión",
@@ -385,7 +385,7 @@ export const es: Dictionary = {
       title: "Gráfico de series: barras, áreas y tiempo",
       short: "Barras y áreas",
       blurb:
-        "El mismo gráfico dibujando barras, áreas y pilas, sobre categorías y tiempo real, con líneas de referencia, marcadores, puntos y clics — y una leyenda cuyos colores no cambian.",
+        "El mismo gráfico dibujando barras, áreas y pilas, sobre categorías y tiempo real, con líneas de referencia, marcadores, puntos y clics — una leyenda cuyos colores no cambian, y el gráfico con su leyenda como una sola pieza.",
     },
     stats: {
       title: "Estadísticas y sparklines",
@@ -551,7 +551,7 @@ export const es: Dictionary = {
       title: "Demo",
       short: "Demo",
       blurb:
-        "La cuenta de demo desechable: sus ajustes, las comprobaciones de entrada en su orden, los rechazos y sus códigos, la regla de solo lectura y su única duración.",
+        "La cuenta de demo desechable: sus ajustes, las comprobaciones de entrada en su orden, los rechazos y sus códigos, la regla de solo lectura y su única duración. Y el conmutador de rol y plan, solo en local.",
     },
     "server-billing": {
       title: "Facturación",
