@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { Save } from "lucide-react";
 import { Button } from "../button";
@@ -286,6 +286,78 @@ describe.each(["tooltip", "line"] as const)(
     });
   },
 );
+
+/**
+ * An UNCONTROLLED box through the same flip (refactor audit 2026-12-08, FLD-1): the box
+ * drawn anew took its `defaultChecked` back, so a tick the user had set was undone by a
+ * lock arriving — the native input's state is not React's to restore. The labelled box in
+ * line form never moves (its reason line sits under the words).
+ */
+const UNCONTROLLED: Record<
+  string,
+  {
+    ui: (props: { reason?: string; commit?: true; display: DisabledReasonDisplay }) => ReactElement;
+    role: string;
+  }
+> = {
+  "Checkbox (bare)": {
+    ui: ({ reason, commit, display }) => (
+      <Checkbox aria-label="Milk" disabledReason={reason} commit={commit} disabledReasonDisplay={display} />
+    ),
+    role: "checkbox",
+  },
+  "Checkbox (labelled)": {
+    ui: ({ reason, commit, display }) => (
+      <Checkbox label="Milk" disabledReason={reason} commit={commit} disabledReasonDisplay={display} />
+    ),
+    role: "checkbox",
+  },
+  "Switch (bare)": {
+    ui: ({ reason, commit, display }) => (
+      <Switch aria-label="Milk" disabledReason={reason} commit={commit} disabledReasonDisplay={display} />
+    ),
+    role: "switch",
+  },
+  "Switch (labelled)": {
+    ui: ({ reason, commit, display }) => (
+      <Switch label="Milk" disabledReason={reason} commit={commit} disabledReasonDisplay={display} />
+    ),
+    role: "switch",
+  },
+};
+
+describe.each(["tooltip", "line"] as const)("an uncontrolled box through a lock flip (%s)", (display) => {
+  it.each(Object.keys(UNCONTROLLED))("%s keeps its tick through a disabledReason", (key) => {
+    const { ui, role } = UNCONTROLLED[key];
+    const { rerender } = render(ui({ display }));
+    fireEvent.click(screen.getByRole(role, { name: "Milk" }));
+    expect(screen.getByRole(role, { name: "Milk" })).toBeChecked();
+    rerender(ui({ reason: "The list is done", display }));
+    expect(screen.getByRole(role, { name: "Milk" }), "ticked once locked").toBeChecked();
+    rerender(ui({ display }));
+    expect(screen.getByRole(role, { name: "Milk" }), "ticked once unlocked").toBeChecked();
+  });
+
+  it.each(Object.keys(UNCONTROLLED))("%s keeps its tick through a write lock", (key) => {
+    const { ui, role } = UNCONTROLLED[key];
+    const at = (locked: boolean) => (
+      <WriteLockProvider locked={locked} reason="The list is done">
+        {ui({ commit: true, display })}
+      </WriteLockProvider>
+    );
+    const { rerender } = render(at(false));
+    fireEvent.click(screen.getByRole(role, { name: "Milk" }));
+    rerender(at(true));
+    expect(screen.getByRole(role, { name: "Milk" }), "ticked once locked").toBeChecked();
+    // Locked, a click changes nothing, and the box drawn anew still says so.
+    fireEvent.click(screen.getByRole(role, { name: "Milk" }));
+    rerender(at(false));
+    expect(screen.getByRole(role, { name: "Milk" }), "ticked once unlocked").toBeChecked();
+    // And the box answers its next real change.
+    fireEvent.click(screen.getByRole(role, { name: "Milk" }));
+    expect(screen.getByRole(role, { name: "Milk" })).not.toBeChecked();
+  });
+});
 
 /**
  * Every module that resolves a lock's reason, and where its flip is pinned (refactor audit

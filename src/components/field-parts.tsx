@@ -914,6 +914,35 @@ function samePlace(node: HTMLElement, next: HTMLElement | null): HTMLElement | n
   return at < 0 ? null : (next?.querySelectorAll<HTMLElement>(CONTROL_SELECTOR)[at] ?? null);
 }
 
+/**
+ * The ref for an UNCONTROLLED box the kit may draw anew — Checkbox and Switch, which a lock
+ * moves in or out of its reason's frame (see {@link useLockFocusHandover}): the new box takes
+ * the old one's tick. Drawn with its `defaultChecked`, it undid what the user had set, so a
+ * lock arriving by sync unticked a box nobody touched (refactor audit 2026-12-08, FLD-1).
+ *
+ * Handed over as the PROPERTY, as the user's click set it, not as `defaultChecked`: a form's
+ * reset still goes back to the caller's default. React's own record of the value follows the
+ * property, so the box reports its next change. A controlled box is drawn with its `checked`
+ * and takes nothing. The ref is called with the new box after the old one has left the
+ * document, in the same commit, so no frame shows the default.
+ */
+export function useKeepChecked(uncontrolled: boolean, ref?: Ref<HTMLInputElement>): RefCallback<HTMLInputElement> {
+  // The box last drawn, kept when it leaves: the next one is its successor. A ref callback
+  // that only changed (a new `ref`) is handed the same box again and copies nothing.
+  const last = useRef<HTMLInputElement | null>(null);
+  return useCallback(
+    (node: HTMLInputElement | null) => {
+      if (node) {
+        const old = last.current;
+        if (uncontrolled && old && old !== node && !old.isConnected) node.checked = old.checked;
+        last.current = node;
+      }
+      assignRef(ref, node);
+    },
+    [uncontrolled, ref],
+  );
+}
+
 /** The focused control at a field's first lock: the node, its id, its caret, and the
  *  elements it sat in. */
 interface FocusSnapshot {
