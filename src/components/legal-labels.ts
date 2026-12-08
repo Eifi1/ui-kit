@@ -3,16 +3,12 @@
 // like the other languages (0.34, KS U8). ./legal re-exports them.
 
 import type { LegalLabels } from "./legal";
+import { DEFAULT_LEGAL_LINKS_LABELS } from "./legal-links-labels";
 
 export const DEFAULT_LEGAL_LABELS: LegalLabels = {
-  navLabel: "Legal",
-  links: {
-    impressum: "Imprint",
-    privacy: "Privacy Policy",
-    terms: "Terms",
-    security: "Security",
-    accessibility: "Accessibility",
-  },
+  // The link row's own module, so the shell's `LegalLinks` takes its words without the
+  // pages' (refactor audit 2026-12-08, I18N-3).
+  ...DEFAULT_LEGAL_LINKS_LABELS,
   titles: {
     impressum: "Imprint",
     privacy: "Privacy Policy",

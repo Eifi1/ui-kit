@@ -1,5 +1,6 @@
 import { useKitLabels } from "../i18n/kit-labels";
 import type { LabelOverride } from "../i18n/kit-labels";
+import { DEFAULT_BILLING_WAITING_LABELS } from "./billing-waiting-labels";
 
 /**
  * The subscription's status vocabulary (docs/billing-harmonization.md §3.2) — server-kit's
@@ -400,7 +401,9 @@ export const DEFAULT_BILLING_LABELS: BillingLabels = {
     "You have free access with no end date. A purchase won’t change your plan while the free access runs: you would pay for a plan that doesn’t apply.",
   grantWarningAction: "Buy anyway",
 
-  waitingChanges: (count) => (count === 1 ? "1 change waiting for a plan" : `${count} changes waiting for a plan`),
+  // `waitingChanges`, in a module of its own: the top bar shows it, and nothing else of billing
+  // (refactor audit 2026-12-08, I18N-3).
+  ...DEFAULT_BILLING_WAITING_LABELS,
   discardWaiting: "Discard waiting changes",
 
   notConfigured: "Payments aren't set up yet. Please try again later.",

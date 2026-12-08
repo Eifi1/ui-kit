@@ -143,6 +143,26 @@ describe("LegalLinks", () => {
     );
     expect(screen.getByRole("navigation", { name: "Rechtliches" })).toBeInTheDocument();
   });
+
+  // Refactor audit 2026-12-08, I18N-3: the row reads its own keys of `legal` only, with the
+  // merge order unchanged — English, then the provider, then its own `labels`.
+  it("takes its own labels over the provider's, and English for a link neither names", () => {
+    // An app's own German, written before the optional Security link (0.51.4).
+    const german = {
+      legal: { navLabel: "Rechtliches", links: { impressum: "Impressum", privacy: "Datenschutz", terms: "AGB" } },
+    };
+    render(
+      <UiKitProvider labels={german}>
+        <LegalLinks labels={{ links: { terms: "X" } }} securityHref="/security" />
+      </UiKitProvider>,
+    );
+    const nav = screen.getByRole("navigation", { name: "Rechtliches" });
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((a) => a.textContent),
+    ).toEqual(["Impressum", "Datenschutz", "X", "Security"]);
+  });
 });
 
 describe("LegalFooter", () => {

@@ -14,7 +14,9 @@
  *   - an import-cost budget: Rollup bundles `{ Button }`, `{ Spinner }`, `{ cn }` and the
  *     shell set from dist/, the way an app's build does, and fails above the ceiling; since
  *     0.63 also the accounts client, from its own entry, and since 0.66 a public site's first
- *     load of it (the client, the gate and the route table).
+ *     load of it (the client, the gate and the route table);
+ *   - since 0.72, which label modules' English the shell set carries (SHELL_LABEL_MODULES):
+ *     a shell part that reads a whole namespace for a few keys fails here.
  * Which modules may import recharts at all is packaging-contract.test.ts's rule; since 0.68
  * also that `dist/math/tex.js` keeps its own katex import, as the chart keeps recharts'.
  *
@@ -214,6 +216,34 @@ const SHELL_SET = [
   "CompanySwitcher",
   "LanguageMenu",
 ];
+// The label modules whose English the shell set may carry (refactor audit 2026-12-08, I18N-3):
+// each part's own namespace, and the few keys of another's it shows, picked into a module of
+// their own. Until 0.72 `LegalLinks` read the whole `legal` namespace for its name and five
+// links, and `SyncStatusIndicator` all of `billing` for `waitingChanges`: 14.6 kB of the
+// set's 21.9 kB of words (legal-labels.js 9,173 B, billing-labels.js 5,392 B rendered at
+// 0.71). New legal words raised the ceiling in 0.58, 0.59 and twice in 0.63, while the
+// comments below put raises down to registering a namespace in i18n/defaults.ts, which is
+// not in the set and costs it nothing.
+const SHELL_LABEL_MODULES = [
+  "auth/not-found-page-labels.js",
+  "billing/billing-waiting-labels.js",
+  "components/copy-button-labels.js",
+  "components/dialog-frame-labels.js",
+  "components/error-boundary-labels.js",
+  "components/field-suggestion-labels.js",
+  "components/legal-links-labels.js",
+  "components/popover-labels.js",
+  "components/toast-labels.js",
+  "feedback/feedback-labels.js",
+  "feedback/feedback-menu-labels.js",
+  // The provider: its context and hooks, no `DEFAULT_*` since 0.34 (english-catalogue-graph).
+  "i18n/kit-labels.js",
+  "i18n/shared-labels.js",
+  "shell/app-shell-labels.js",
+  "shell/company-switcher-labels.js",
+  "shell/top-bar-parts-labels.js",
+  "tour/tour-labels.js",
+];
 // Measured 2026-10-12, minified (gzip), after MOD-4 (round 0.34 Wave 3: the 25 module-scope
 // `forwardRef(...)` calls and 23 `X.displayName = …` lines became ref-as-prop function
 // components): Button 20,308 (7,364), Spinner 4,363 (1,688), cn 171 (151), the shell set
@@ -302,24 +332,25 @@ const BUDGETS = [
   // which useFeedbackSubmit in the top bar now imports so the dialog names the page without
   // what the person typed; keksdose legal audit G-10) and AppShell's `mobileSubNavPlacement`
   // (the page row's second place, kastlan #22) — meant growth, 596 B (224 gzip).
-  // 161,558 B (56,068 gzip) in 0.61: the kit's English words for the new swipe settings
-  // (`swipeSetting`, 17 keys, registered in i18n/defaults.ts beside every namespace) and the
-  // page reduction's shared query step (feedback-page.ts, which the top bar's dialog reads) —
-  // meant growth, 424 B (158 gzip).
-  // 161,677 B (56,117 gzip) in 0.62: the shared-computer words (the idle warning, Stay signed
-  // in, push refused on a shared computer) registered beside every namespace, and AppShell's
-  // measured top row (`--app-subnav-h`) — meant growth, 119 B (49 gzip).
+  // 161,558 B (56,068 gzip) in 0.61: the page reduction's shared query step (feedback-page.ts,
+  // which the top bar's dialog reads) — meant growth, 424 B (158 gzip). This line also named
+  // the new `swipeSetting` words, "registered in i18n/defaults.ts beside every namespace", but
+  // defaults.ts is not in the set and neither is a swipe-setting module: registering a
+  // namespace costs the set 0 B (refactor audit 2026-12-08, I18N-3).
+  // 161,677 B (56,117 gzip) in 0.62: AppShell's measured top row (`--app-subnav-h`) — meant
+  // growth, 119 B (49 gzip). Not the shared-computer words this line also named: registered in
+  // i18n/defaults.ts only, they are not in the set (I18N-3).
   // 162,003 B (56,301 gzip) in 0.63: the external links' `referrer` (TextLink, Button,
   // IconButton, ListItem, AppShell's footer links; 81 B, 58 gzip, at 161,758) and the
-  // imprint's `credits` section, whose English words are registered with every namespace
-  // (245 B, 126 gzip) — meant growth.
-  // And the privacy page's sign-in line (`standardEntries.session`, auth §12.9), English
-  // registered beside every namespace as the legal labels are — meant growth, 211 B: 162,214 B
-  // (56,362 gzip) with both.
-  // 164,759 B (57,277 gzip) in 0.66, +2.4 kB: the English defaults of two new namespaces
-  // (`attach`, `topBarNav`) that the provider carries, Tooltip's `keepFrame` (INP-4), the
-  // focus-return and submit-chord helpers (INP-1/3, DUP-7). Measured as a whole, not split
-  // per item. TopBar itself imports none of TopBarNav.
+  // imprint's `credits` section's English (245 B, 126 gzip) — meant growth.
+  // And the privacy page's sign-in line (`standardEntries.session`, auth §12.9) — meant growth,
+  // 211 B: 162,214 B (56,362 gzip) with both. Both sets of words came in with `LegalLinks`,
+  // which read the whole `legal` namespace until 0.72, not with their registration (I18N-3).
+  // 164,759 B (57,277 gzip) in 0.66, +2.4 kB: Tooltip's `keepFrame` (INP-4), the focus-return
+  // and submit-chord helpers (INP-1/3, DUP-7). Measured as a whole, not split per item. Not the
+  // English of the two new namespaces, `attach` and `topBarNav`, as this line said: the
+  // provider imports only their types, and neither is in the set (I18N-3). TopBar itself
+  // imports none of TopBarNav.
   // 166,388 B (57,800 gzip) later in 0.66, +1.6 kB: the focus hand-over at a lock flip
   // (LockFrame's first lock, useLockFocusHandover in Button/IconButton/Chip) and HoverMenu's
   // tap guard, both found by the 0.66 browser probe.
@@ -329,7 +360,7 @@ const BUDGETS = [
   // `appShell` namespace. NavDrawer itself stays out (measured: not in the shell set).
   // 170,099 B (58,877 gzip) in 0.71, +1.1 kB: the sidebar flyout's keyboard way in
   // (Kurvenschmiede's 0.70 shots: the menu-button keys, focus back to the entry, `aria-expanded`).
-  { label: "the shell set", names: SHELL_SET, max: 171_000 },
+  { label: "the shell set", names: SHELL_SET, max: 171_000, labelModules: SHELL_LABEL_MODULES },
   // 0.63 (auth §12.9): what `@eifi1/ui-kit/accounts`' session costs an app, which creates the
   // client at once beside its axios instance — the kit's code only, zustand outside the count.
   // 12,115 B (4,702 gzip): the client 9.1 kB, the session refresh's flight 6.7 kB, the store
@@ -416,19 +447,32 @@ async function importCost(names, entry = "dist/index.js") {
   let min = 0;
   let gzip = 0;
   const packages = new Set();
+  // The kit's modules that render into what loads at once, relative to dist/ (I18N-3).
+  const modules = [];
   for (const name of eager) {
     const chunk = chunks.get(name);
     const code = (await transform(chunk.code, { minify: true, loader: "js" })).code;
     min += Buffer.byteLength(code);
     gzip += gzipSync(code).length;
     for (const id of chunk.imports) if (!chunks.has(id)) packages.add(id);
+    for (const [id, { renderedLength }] of Object.entries(chunk.modules)) {
+      if (renderedLength > 0 && isAbsolute(id)) modules.push(relative(resolve("dist"), id).replaceAll("\\", "/"));
+    }
   }
-  return { min, gzip, packages: [...packages] };
+  return { min, gzip, packages: [...packages], modules };
 }
 const size = (bytes) => (bytes < 1000 ? `${bytes} B` : `${(bytes / 1000).toFixed(1)} kB`);
 const costs = [];
-for (const { label, names, max, entry } of BUDGETS) {
-  const { min, gzip, packages } = await importCost(names, entry);
+for (const { label, names, max, entry, labelModules } of BUDGETS) {
+  const { min, gzip, packages, modules } = await importCost(names, entry);
+  const strayWords = labelModules ? modules.filter((id) => /-labels\.js$/.test(id) && !labelModules.includes(id)) : [];
+  if (strayWords.length) {
+    fail(
+      `${label} carries the English of ${strayWords.join(", ")}: a shell part reads a namespace it does not ` +
+        "show — pick the keys it shows into a *-labels.ts of their own (src/i18n/label-pick.ts), or, for a " +
+        "part's own namespace, add the module to SHELL_LABEL_MODULES in scripts/check-module-graph.mjs.",
+    );
+  }
   if (packages.includes("recharts"))
     fail(`${label} reaches recharts — only the chart kit may (packaging-contract.test.ts)`);
   if (packages.includes("katex"))
