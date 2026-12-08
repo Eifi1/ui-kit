@@ -163,7 +163,7 @@ missed entry in the typed ones; the others fail in `npm run check:i18n`:
   `DEFAULT_*` in `src/i18n/defaults.ts`;
 - `src/i18n/german.ts` and the five other catalogues, `src/i18n/locales/{fr,it,es,hu,zh}.ts`;
 - `src/i18n/locales/en.ts` when the label prints a count: English formats it with `n()`, as
-  the other six do, and `locale-en.test.tsx` lists the labels it formats;
+  the other six do (`locale-en.test.tsx` fails when it formats more or fewer than they do);
 - `KIT_LABEL_SAMPLES` in `src/i18n/review.ts` when the label is a function: the arguments
   the translation review prints it with;
 - French typography: a no-break space before `:` (`\u00a0`), a narrow one before `;`, `!`,
