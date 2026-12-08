@@ -98,12 +98,15 @@ export interface AppLanguages<Code extends KitLanguageCode = KitLanguageCode> {
   /**
    * The kit's catalogue for `code` (resolved), read synchronously — for code outside React
    * that words something, an API client's failure sentence: `describeApiFailure(error,
-   * (languages.kitLabels(i18n.language) ?? DEFAULT_UI_KIT_LABELS).apiFailure, …)` (0.68.1,
+   * languages.kitLabels(i18n.language)?.apiFailure ?? DEFAULT_API_FAILURE_LABELS, …)` (0.68.1,
    * Kurvenschmiede's `kitLabels()`). The language's catalogue once the kit's loader has it
    * (the i18n bootstrap loads it before every switch), else the fallback's
    * (`primeUiKitLabels`); `undefined` only before either arrived — a test that never started
    * i18n. Not the kit's English itself: that would put the whole English catalogue into
-   * every app's entry chunk beside its languages. Here, in the app's languages module, and
+   * every app's entry chunk beside its languages. Nor is the fallback for `undefined` the
+   * whole English tree: a static import of `DEFAULT_UI_KIT_LABELS` costs its 80 kB whether
+   * the fallback ever runs or not, so it is the namespace's own `DEFAULT_*` (refactor audit
+   * 2026-12-08, I18N-2). Here, in the app's languages module, and
    * not only on the bootstrap (`getKitLabels`), because an API client cannot import the
    * i18n start that imports the client's session.
    */

@@ -1730,9 +1730,11 @@ bootstrap joins the device settings: a reset forgets the pick and shows what a n
 starts in. The hooks read the instance the tree renders under (`useTranslation`), so a test's
 own `I18nextProvider` instance is the one they see. `getKitLabels()` is `useKitLabels()` for
 code outside React — an API client's failure sentence: the language on screen's catalogue,
-else the fallback's, `undefined` only before init, as the hook (`?? DEFAULT_UI_KIT_LABELS`
-where a test may call it first; `languages.kitLabels(i18n.language)` where a module cannot
-import the bootstrap). `loadBundle(code)` is one language's whole
+else the fallback's, `undefined` only before init, as the hook (`?.apiFailure ??
+DEFAULT_API_FAILURE_LABELS` where a test may call it first: the namespace's own English,
+never `DEFAULT_UI_KIT_LABELS`, whose static import puts the whole English tree, about 80 kB,
+into the caller's chunk whether the fallback runs or not; `languages.kitLabels(i18n.language)`
+where a module cannot import the bootstrap). `loadBundle(code)` is one language's whole
 catalogue for a translation review, its namespaces in the file's order when `order` gives it
 (a catalogue cut into parts at build time lost it); a code no offered language matches is
 refused.
