@@ -3,12 +3,20 @@ import type { ReactNode } from "react";
 
 import { featureOn, resolveFeatureSettings, type FeatureCatalog, type FeatureSettings } from "./feature-catalog";
 
-/** The body of `PATCH /auth/me` for a choice: one field, as server-kit 0.36's
- *  `ProfileUpdate` spells it. */
+/** The body of `PATCH /auth/me` for a choice, as server-kit 0.36's `ProfileUpdate` spells
+ *  it: one field, or since 0.72 both, from {@link FeatureSettingsControl.setChoice}. */
 export type FeaturePatch<Level extends string = string, Area extends string = string> =
-  { feature_level: Level } | { feature_areas: Area[] };
+  { feature_level: Level } | { feature_areas: Area[] } | { feature_level: Level; feature_areas: Area[] };
 
-/** What {@link useFeatureSettings} answers: the settings in force, and the writes. */
+/**
+ * What {@link useFeatureSettings} answers: the settings in force, and the writes.
+ *
+ * Only the kit builds one, so check:api compares it as what an app receives: a member new
+ * is no change (0.72's `setChoice`), a member gone or narrowed is. A double an app's test
+ * writes by hand learns of a new member from its own typecheck.
+ *
+ * @sealed
+ */
 export interface FeatureSettingsControl<
   Level extends string = string,
   Area extends string = string,
@@ -22,6 +30,16 @@ export interface FeatureSettingsControl<
   setAreas: (areas: readonly Area[]) => Promise<unknown>;
   /** Turn one area on or off, as {@link setAreas}. */
   setArea: (area: Area, on: boolean) => Promise<unknown>;
+  /**
+   * 0.72: choose the level and the areas together, written as ONE `onChange` patch with
+   * both fields (server-kit 0.36's `PATCH /auth/me` takes them together), where
+   * {@link setLevel} and then {@link setAreas} were two requests — keksdose's "Turn on" for
+   * a page of the enhanced level in an area that is off (keksdose's audit, 2026-12-08).
+   * Either may be left out: the patch carries what is given, and nothing given writes
+   * nothing. Areas are kept in the catalogue's order. In force at once; on a rejection both
+   * go back, as each setter's does, and the promise rejects.
+   */
+  setChoice: (choice: { level?: Level; areas?: readonly Area[] }) => Promise<unknown>;
   /** A write is running for the level, or for the areas — or, since 0.72, waiting its
    *  turn behind the one before it (see {@link FeatureProviderProps.onChange}). */
   pending: { level: boolean; areas: boolean };
@@ -46,7 +64,9 @@ export interface FeatureProviderProps<Level extends string, Area extends string,
    * One at a time (0.72): a call waits until the promise of the call before it has settled,
    * resolved or rejected, so the last choice is the last write and the account ends at it.
    * Sent side by side, two quick choices' answers could come back in the other order and
-   * leave the account at the older one (keksdose's audit, 2026-12-08).
+   * leave the account at the older one (keksdose's audit, 2026-12-08). A patch has both
+   * fields when it comes from {@link FeatureSettingsControl.setChoice}: a hand-written split
+   * of it reads each field on its own.
    */
   onChange?: (patch: FeaturePatch<Level, Area>) => unknown;
   children?: ReactNode;
@@ -138,7 +158,7 @@ export function FeatureProvider<Level extends string, Area extends string, Id ex
   });
 
   const write = useCallback((values: Override<Level, Area>, patch: FeaturePatch<Level, Area>) => {
-    // The fields this write chooses, each with its run.
+    // The fields this write chooses, each with its run: one for a setter, both for setChoice.
     const fields = (["level", "areas"] as const).filter((field) => values[field] !== undefined);
     const run = { level: 0, areas: 0 };
     for (const field of fields) run[field] = ++runs.current[field];
@@ -212,6 +232,14 @@ export function FeatureProvider<Level extends string, Area extends string, Id ex
       setArea: (area, on) => {
         const list = ordered(on ? [...areas, area] : areas.filter((each) => each !== area));
         return write({ areas: list }, { feature_areas: list });
+      },
+      setChoice: ({ level: nextLevel, areas: nextAreas }) => {
+        const list = nextAreas === undefined ? undefined : ordered(nextAreas);
+        if (nextLevel !== undefined && list !== undefined)
+          return write({ level: nextLevel, areas: list }, { feature_level: nextLevel, feature_areas: list });
+        if (nextLevel !== undefined) return write({ level: nextLevel }, { feature_level: nextLevel });
+        if (list !== undefined) return write({ areas: list }, { feature_areas: list });
+        return Promise.resolve();
       },
     }),
     [catalog, level, areas, pending, write, ordered],

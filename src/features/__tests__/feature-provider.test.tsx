@@ -398,4 +398,74 @@ describe("FeatureProvider's writes (0.72, keksdose's audit 2026-12-08)", () => {
     expect(shown()).toBe("simple,shopping,prices");
     expect(screen.getByRole("alert")).toBeInTheDocument();
   });
+
+  function Chooser({ level, areas }: { level?: string; areas?: string[] }) {
+    const { setChoice, pending } = useFeatureSettings();
+    const [failed, setFailed] = useState(false);
+    return (
+      <>
+        <button type="button" onClick={() => void setChoice({ level, areas }).catch(() => setFailed(true))}>
+          turn on
+        </button>
+        <p data-testid="pending">{`${pending.level}:${pending.areas}`}</p>
+        {failed && <p>the choice failed</p>}
+      </>
+    );
+  }
+
+  it("setChoice writes the level and the areas in one patch, in force at once", async () => {
+    const user = userEvent.setup();
+    const { save, answers } = heldServer();
+    render(
+      <App save={save}>
+        <Chooser level="enhanced" areas={["assets", "shopping"]} />
+      </App>,
+    );
+    await user.click(screen.getByRole("button", { name: "turn on" }));
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenCalledWith({ feature_level: "enhanced", feature_areas: ["shopping", "assets"] });
+    expect(shown()).toBe("enhanced,shopping+assets,rules,prices,depots");
+    expect(screen.getByTestId("pending")).toHaveTextContent("true:true");
+    answers[0]!();
+    await settle();
+    expect(stored()).toBe("enhanced:shopping+assets");
+    expect(shown()).toBe("enhanced,shopping+assets,rules,prices,depots");
+    expect(screen.getByTestId("pending")).toHaveTextContent("false:false");
+  });
+
+  it("setChoice sends only what it is given, and nothing given writes nothing", async () => {
+    const user = userEvent.setup();
+    const save = vi.fn(async () => undefined);
+    const { unmount } = render(
+      <App save={save}>
+        <Chooser areas={["assets"]} />
+      </App>,
+    );
+    await user.click(screen.getByRole("button", { name: "turn on" }));
+    expect(save).toHaveBeenLastCalledWith({ feature_areas: ["assets"] });
+    unmount();
+    render(
+      <App save={save}>
+        <Chooser />
+      </App>,
+    );
+    await user.click(screen.getByRole("button", { name: "turn on" }));
+    expect(save).toHaveBeenCalledTimes(1);
+  });
+
+  it("a failed setChoice takes both back and rejects", async () => {
+    const user = userEvent.setup();
+    const save = vi.fn(async () => {
+      throw new Error("offline");
+    });
+    render(
+      <App save={save} initial={{ level: "simple", areas: ["shopping"] }}>
+        <Chooser level="enhanced" areas={["assets"]} />
+      </App>,
+    );
+    await user.click(screen.getByRole("button", { name: "turn on" }));
+    expect(await screen.findByText("the choice failed")).toBeInTheDocument();
+    expect(shown()).toBe("simple,shopping,prices");
+    expect(screen.getByTestId("pending")).toHaveTextContent("false:false");
+  });
 });
