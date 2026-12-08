@@ -16,9 +16,22 @@ import type {
   FeedbackReply,
 } from "../../../src/feedback/feedback-public-types";
 import { SUBSCRIPTION_STATUSES } from "../../../src/billing/billing-labels";
-import type { BillingOverview, SubscriptionSource } from "../../../src/billing/billing-overview";
+import type {
+  BillingOverview,
+  PortalRequest,
+  PortalTarget,
+  PlanSwitchRequest,
+  SubscriptionSource,
+} from "../../../src/billing/billing-overview";
+import type { PlanChoice } from "../../../src/billing/plan-card";
 import { CHECKOUT_RETURN_PARAM, CHECKOUT_RETURN_VALUE } from "../../../src/billing/checkout-return";
 import type { NotificationInboxItem } from "../../../src/notifications/notification-inbox";
+import type {
+  DigestCadence,
+  NotificationSettingsPatch,
+  NotificationSwitches,
+} from "../../../src/notifications/notification-types";
+import type { TourProgressAccount, TourProgressBody } from "../../../src/tour/use-tour-progress";
 import type {
   ApiTranslationReview,
   ApiTranslationReviewWrite,
@@ -52,6 +65,21 @@ import type {
   AccountTwoFactorStatus,
 } from "../../../src/accounts/accounts-api";
 import { ACCOUNT_TEAM_ERROR_CODES } from "../../../src/accounts/account-teams-api";
+import type {
+  AccountAdminPlan,
+  AccountBillingPlan,
+  AccountBillingStatus,
+  AccountPlanGrant,
+  AccountProviderPage,
+} from "../../../src/accounts/account-billing-api";
+import type { DemoStartOptions } from "../../../src/accounts/account-demo";
+import type {
+  AccountLegalChangeSendResult,
+  AccountLegalChangeSendState,
+  AccountLegalChangeStanding,
+  AccountLegalChangeStop,
+} from "../../../src/accounts/account-legal-api";
+import type { AccountNotificationSettings, AccountUnsubscribed } from "../../../src/accounts/account-notifications-api";
 import type {
   AccountAdminTeam,
   AccountAdminTeams,
@@ -100,6 +128,12 @@ const enumValues = (module: string, name: string) => (member(module, name).value
  *  `last_name_required`), never in a body or an answer. */
 const fieldNames = (module: string, name: string) =>
   (member(module, name).fields ?? []).filter((f) => !f.type?.startsWith("ClassVar[")).map((f) => f.name);
+
+/** The string literals of a field's `Literal[...]` type — `stopped: Literal['these', 'all']`. */
+function fieldLiterals(module: string, name: string, field: string): string[] {
+  const type = (member(module, name).fields ?? []).find((f) => f.name === field)?.type ?? "";
+  return [...type.matchAll(/'([^']*)'/g)].map((m) => m[1]);
+}
 
 /** The string literals in a constant's signature — `X: tuple[...] = ("a", "b")`. */
 function constantStrings(module: string, name: string): string[] {
@@ -645,6 +679,119 @@ describe("server-kit's vocabularies, as this package writes them", () => {
       expect(sorted(membersOf<AccountTeamRole>({ member: true, manager: true }))).toEqual(
         sorted(enumValues("teams", "TeamRole")),
       );
+    });
+
+    // Refactor audit 2026-12-08, ACC-5: the 0.68 modules wrote their shapes by hand again and
+    // stood outside this check; they matched field for field, so a server-side rename would
+    // have been found in an app's billing page instead.
+    it("billing's are billing's: the status, the plans, the operator's, the provider's page and the bodies", () => {
+      // `standing` only where the router is built with a `standing` dependency (kastlan's).
+      const status = keysOf<AccountBillingStatus>({ billing_enabled: true, standing: true });
+      same("billing", "BillingStatusWithStanding", status);
+      same("billing", "BillingStatus", status, ["standing"]);
+      // `current` only where the router marks the payer's plan (kastlan's `mark_current_plan`).
+      const plan = keysOf<AccountBillingPlan>({ code: true, prices: true, limits: true, sort: true, current: true });
+      same("billing", "PayerPlanOut", plan);
+      same("billing", "PlanOut", plan, ["current"]);
+      same("billing", "AdminPlan", keysOf<AccountAdminPlan>({ code: true, limits: true, sort: true }));
+      same(
+        "billing",
+        "PlanChangeRequest",
+        keysOf<AccountPlanGrant>({ plan: true, comped_until: true, acknowledged: true }),
+      );
+      same("billing", "CheckoutAnswer", keysOf<AccountProviderPage>({ url: true }));
+      sent("billing", "CheckoutRequest", keysOf<PlanChoice>({ plan: true, interval: true, currency: true }));
+      sent("billing", "PlanSwitchRequest", keysOf<PlanSwitchRequest>({ plan: true, interval: true }));
+      sent("billing", "PortalRequest", keysOf<PortalRequest>({ target: true }));
+      expect(sorted(membersOf<PortalTarget>({ overview: true, cancel: true, payment_method: true }))).toEqual(
+        sorted(constantStrings("billing", "PortalTarget")),
+      );
+    });
+
+    it("the legal changes' are legal's, with the send's states and why a batch stopped", () => {
+      same(
+        "legal.service",
+        "LegalChangeStanding",
+        keysOf<AccountLegalChangeStanding>({
+          key: true,
+          page: true,
+          announced: true,
+          effective: true,
+          mail_by: true,
+          href: true,
+          send: true,
+          recipients: true,
+          mailed: true,
+        }),
+      );
+      same(
+        "legal.service",
+        "LegalChangeSendResult",
+        keysOf<AccountLegalChangeSendResult>({
+          key: true,
+          sent: true,
+          skipped: true,
+          failed: true,
+          complete: true,
+          stopped: true,
+          recipients: true,
+          mailed: true,
+        }),
+      );
+      // The send's body is `{key}`, the standing's own.
+      sent("legal.router", "LegalChangeSendRequest", keysOf<Pick<AccountLegalChangeStanding, "key">>({ key: true }));
+      expect(sorted(membersOf<AccountLegalChangeSendState>({ open: true, not_yet: true, too_late: true }))).toEqual(
+        sorted(constantStrings("legal.service", "SendState")),
+      );
+      expect(
+        sorted(membersOf<AccountLegalChangeStop>({ done: true, partial: true, batch: true, failures: true })),
+      ).toEqual(sorted(constantStrings("legal.service", "StopReason")));
+    });
+
+    it("the demo's start sends DemoSessionRequest's locale", () => {
+      sent("demo.router", "DemoSessionRequest", keysOf<Pick<DemoStartOptions, "locale">>({ locale: true }));
+    });
+
+    // The audit took these two for absent from the export; 0.36's has them.
+    it("the notification settings are notifications', the knobs an app's mix-ins", () => {
+      const fields = (...models: string[]) => models.flatMap((model) => fieldNames("notifications", model));
+      // The answer: the types, and the knobs where the app's model mixes them in (keksdose's
+      // `QuietHoursFields`, `DigestFields`).
+      expect(
+        sorted(
+          keysOf<AccountNotificationSettings>({
+            types: true,
+            quiet_hours_start: true,
+            quiet_hours_end: true,
+            digest_cadence: true,
+          }),
+        ),
+      ).toEqual(sorted(fields("NotificationSettingsResponse", "QuietHoursFields", "DigestFields")));
+      same("notifications", "TypeSwitches", keysOf<NotificationSwitches>({ app: true, push: true, email: true }));
+      expect(sorted(membersOf<DigestCadence>({ weekly: true, monthly: true }))).toEqual(
+        sorted(constantStrings("notifications", "DigestCadence")),
+      );
+      // The PATCH: the types, and the knobs' updates.
+      expectSubset(
+        keysOf<NotificationSettingsPatch>({
+          types: true,
+          digest_cadence: true,
+          quiet_hours_start: true,
+          quiet_hours_end: true,
+        }),
+        fields("NotificationSettingsUpdate", "QuietHoursUpdate", "DigestUpdate"),
+        "notifications' PATCH",
+      );
+      same("notifications", "Unsubscribed", keysOf<AccountUnsubscribed>({ stopped: true }));
+      expect(sorted(membersOf<AccountUnsubscribed["stopped"]>({ these: true, all: true }))).toEqual(
+        sorted(fieldLiterals("notifications", "Unsubscribed", "stopped")),
+      );
+    });
+
+    it("the tour progress is tours'", () => {
+      type Progress = Awaited<ReturnType<TourProgressAccount["load"]>>;
+      same("tours", "TourProgressResponse", keysOf<Progress>({ completed: true }));
+      sent("tours", "TourProgressPatch", keysOf<TourProgressBody>({ completed: true, forget: true }));
     });
   });
 });
