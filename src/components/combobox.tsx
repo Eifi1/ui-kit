@@ -618,7 +618,10 @@ export function Combobox(props: ComboboxProps) {
             setActive(-1);
             setTyping(true);
           }}
-          searchPlaceholder={searchPlaceholder ?? placeholder}
+          // The kit's "Search" last, as InlineEntityCombobox and the panel pickers have it:
+          // with neither placeholder the box was an unnamed textbox (refactor audit
+          // 2026-12-08, CBX-4: keksdose's PayeeField on the transaction form, KS's scopes).
+          searchPlaceholder={searchPlaceholder ?? placeholder ?? labels.search}
           inputRef={sheetInputRef}
           closeLabel={closeLabel}
           // The field's own keys, in the box focus is in while the sheet is up: arrows
