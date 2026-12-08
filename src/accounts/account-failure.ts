@@ -8,7 +8,7 @@ import {
 } from "../auth/auth-errors";
 import { DEFAULT_BILLING_LABELS, type BillingLabels } from "../billing/billing-labels";
 import { useKitLabels, type LabelOverride } from "../i18n/kit-labels";
-import { httpStatusOf } from "../lib/http-status";
+import { httpStatusOf, isUnansweredError } from "../lib/http-status";
 import { isTransientRefreshFailure } from "../lib/session-refresh";
 import { DEFAULT_ACCOUNT_FAILURE_LABELS } from "./account-failure-labels";
 
@@ -90,7 +90,9 @@ const TIMEOUT_CODES = new Set(["ECONNABORTED", "ETIMEDOUT"]);
  *     `billing`;
  *  4. a 429 → `rateLimited`, with the wait `Retry-After` asks for;
  *  5. no answer → `timeout` for a cut-off request, else `offline` (axios's error without a
- *     `response`, `fetch`'s TypeError);
+ *     `response`, `fetch`'s own network TypeError — any other TypeError is a bug, or the
+ *     client's own "answered no session", and reads `failed`: refactor audit 2026-12-08,
+ *     ACC-3, the rule `describeApiFailure` took in 0.67.1);
  *  6. an uncoded 401 → `codes.session_ended`; a 5xx → `server`; anything else → `failed`.
  *
  * Reads the code and the status wherever the kit's other readers do (`authErrorCode`,
@@ -115,8 +117,7 @@ export function describeAccountFailure(
   const status = httpStatusOf(error);
   if (status === undefined) {
     if (isBag(error) && typeof error.code === "string" && TIMEOUT_CODES.has(error.code)) return labels.timeout;
-    const unanswered = error instanceof TypeError || (isBag(error) && error.isAxiosError === true);
-    return unanswered ? labels.offline : labels.failed;
+    return isUnansweredError(error) ? labels.offline : labels.failed;
   }
   if (status === 401) return labels.codes.session_ended;
   if (status >= 500) return labels.server;

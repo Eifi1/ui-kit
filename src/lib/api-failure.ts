@@ -3,7 +3,7 @@ import type { BillingLabels } from "../billing/billing-labels";
 import { DEFAULT_BILLING_LABELS } from "../billing/billing-labels";
 import { useKitLabels, type LabelOverride } from "../i18n/kit-labels";
 import { DEFAULT_API_FAILURE_LABELS } from "./api-failure-labels";
-import { httpStatusOf } from "./http-status";
+import { httpStatusOf, isUnansweredError } from "./http-status";
 import { isSignedOutStep as kitSignedOutStep, isTransientRefreshFailure } from "./session-refresh";
 
 /**
@@ -82,15 +82,8 @@ export interface DescribeApiFailureOptions {
 type Bag = Record<string, unknown>;
 
 /** server-kit's `errors.SERVER_ERROR_DETAIL` (0.33): the `detail` of a crash its handler
- *  answered — with `expose_error_detail` the exception follows it. Not an app's words. */
-/** fetch's own network failure, as each engine words its TypeError (Chromium, Firefox,
- *  Safari, Node's undici, React Native). Any other TypeError is a bug in the page — in an
- *  axios app every one is — and "you're offline" would send the reader to a connection that
- *  works (0.67.1, Kurvenschmiede). */
-const FETCH_NETWORK_ERROR =
-  /failed to fetch|networkerror when attempting to fetch|^load failed$|^fetch failed$|network request failed/i;
-
-/** @internal */
+ *  answered — with `expose_error_detail` the exception follows it. Not an app's words.
+ *  @internal */
 export const SERVER_ERROR_DETAIL = "The server hit an unexpected error.";
 const isBag = (value: unknown): value is Bag => typeof value === "object" && value !== null;
 
@@ -186,10 +179,9 @@ export function describeApiFailure(
   const status = httpStatusOf(error);
   if (status === undefined || !isBag(error)) {
     if (isBag(error) && typeof error.code === "string" && TIMEOUT_CODES.has(error.code)) return labels.timeout;
-    const unanswered =
-      (error instanceof TypeError && FETCH_NETWORK_ERROR.test(error.message)) ||
-      (isBag(error) && error.isAxiosError === true);
-    return unanswered ? labels.offline : (options.fallback ?? labels.failed);
+    // fetch's network TypeError, or axios's error without an answer: one reader, shared with
+    // the account words (refactor audit 2026-12-08, ACC-3).
+    return isUnansweredError(error) ? labels.offline : (options.fallback ?? labels.failed);
   }
   const body = bodyOf(error);
   // `{code}` on the body, or FastAPI's `{detail: {code}}`, as `authErrorCode` reads it.

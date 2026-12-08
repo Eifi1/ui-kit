@@ -52,6 +52,23 @@ describe("describeAccountFailure", () => {
     expect(describeAccountFailure(marked, EN)).toBe(EN.offline);
   });
 
+  it("reads any other TypeError as a failure, never a lost connection (refactor audit 2026-12-08, ACC-3)", () => {
+    // A bug in an app callback, and the client's own refusal of an answer it cannot read:
+    // "Can't reach the server" would send the reader to a connection that works.
+    expect(describeAccountFailure(new TypeError("Cannot read properties of undefined (reading 'id')"), EN)).toBe(
+      EN.failed,
+    );
+    expect(describeAccountFailure(new TypeError("the sign-in answered neither a session nor a challenge"), EN)).toBe(
+      EN.failed,
+    );
+    // fetch's own network words stay offline, a lazy chunk that did not come in among them.
+    expect(describeAccountFailure(new TypeError("Failed to fetch dynamically imported module"), EN)).toBe(EN.offline);
+    expect(describeAccountFailure(new TypeError("Load failed"), EN)).toBe(EN.offline);
+    // What a kit card shows beside its own words: the same failure, not "offline".
+    const { result } = renderHook(() => useFailureBeside([]));
+    expect(result.current(new TypeError("Cannot read properties of null"))).toBe(EN.failed);
+  });
+
   it("says the server took too long for a timeout", () => {
     const timedOut = Object.assign(new Error("timeout of 30000ms exceeded"), {
       isAxiosError: true,
