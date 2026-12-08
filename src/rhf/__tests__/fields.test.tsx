@@ -301,6 +301,26 @@ describe("RhfMoneyField", () => {
     expect(input).toHaveAccessibleDescription("Per month rent is required");
     expect(input).toHaveFocus();
   });
+
+  // Refactor audit 2026-12-08, FLD-6: the blur listener sat on the first <input> it saw,
+  // attached once; a first `disabledReason` mounts AmountInput's input anew (LockFrame frames
+  // a field without `commit` only at its first lock), and from then on no blur marked the
+  // field touched — `mode: "onBlur"` and `"onTouched"` stopped validating it.
+  it("is touched on blur after its first lock lifted", () => {
+    const formRef = { current: null as UseFormReturn<Values> | null };
+    const at = (reason?: string) => (
+      <Harness formRef={formRef}>{() => <RhfMoneyField name="rent" label="Rent" disabledReason={reason} />}</Harness>
+    );
+    const { rerender } = render(at());
+    const first = screen.getByRole("textbox", { name: "Rent" });
+    rerender(at("Saving"));
+    rerender(at());
+    const input = screen.getByRole("textbox", { name: "Rent" });
+    expect(input, "the first lock mounted the input anew").not.toBe(first);
+    fireEvent.focus(input);
+    fireEvent.blur(input);
+    expect(formRef.current?.getFieldState("rent").isTouched).toBe(true);
+  });
 });
 
 describe("RhfDateField", () => {
