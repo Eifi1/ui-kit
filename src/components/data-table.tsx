@@ -2051,11 +2051,22 @@ export function DataTable<T>({
       : [];
   const pageFrom = wholeList ? 0 : safePage * effectivePageSize;
   // `headGroups` (0.66, live #536): unless the rows are narrowed; on the page with the anchor,
-  // or the first. Development builds name the paths not drawn.
-  const heads = !narrowed && headGroups?.length ? headGroups : null;
-  const withHeads = (groups: RowGroup<T>[], paths: readonly (readonly string[])[], depth: 1 | 2) => {
-    const placed = withHeadGroups(groups, paths, depth, { head: pageFrom === 0 });
-    if (!placed.anchored && pageFrom > 0) return groups;
+  // or the first. Development builds name the paths not drawn. Not over the first load's
+  // Loading row: "no rows" while the first page is in flight is no claim the table can make.
+  const heads = !narrowed && !(isLoading && slice.length === 0) && headGroups?.length ? headGroups : null;
+  // Whether the rows on screen start at the head of the list, per layout (refactor audit
+  // 2026-12-08, TBL-1): a server page is the head on its first page only (`pageFrom` is 0 on
+  // every one); the phone's cards start at row 0 whatever page the desktop's pager is on.
+  const desktopAtHead = isServer ? safePage === 0 : pageFrom === 0;
+  const phoneAtHead = !isServer || safePage === 0;
+  const withHeads = (
+    groups: RowGroup<T>[],
+    paths: readonly (readonly string[])[],
+    depth: 1 | 2,
+    atHead: boolean,
+  ) => {
+    const placed = withHeadGroups(groups, paths, depth, { head: atHead });
+    if (!placed.anchored && !atHead) return groups;
     const warning = `[ui-kit] DataTable headGroups not drawn (after the last path with rows, or a group with rows elsewhere): ${placed.ignored.join(", ")}`;
     if (
       Boolean(import.meta.env?.DEV) &&
@@ -2076,7 +2087,7 @@ export function DataTable<T>({
             virtualize ? [] : emptyGroupsOf(levels[0], pageFrom, pageFrom + slice.length),
             pageFrom,
           );
-          return heads ? withHeads(groups, heads, levels.length as 1 | 2) : groups;
+          return heads ? withHeads(groups, heads, levels.length as 1 | 2, desktopAtHead) : groups;
         })()
       : null;
   const desktopEmptyGroups = !!desktopGroups?.some((g) => g.empty || !!g.children?.some((c) => c.empty));
@@ -2184,6 +2195,7 @@ export function DataTable<T>({
           mobileRuns,
           heads.map((p) => [p[mobileDepth >= 0 ? mobileDepth : p.length - 1]]),
           1,
+          phoneAtHead,
         )
       : mobileRuns;
   const mobileEmptyGroups = !!mobileGroups?.some((g) => g.empty);
