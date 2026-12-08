@@ -1583,6 +1583,10 @@ translation built at runtime, assert in the app's own test:
 expect(missingKitLabels(de, DEFAULT_UI_KIT_LABELS)).toEqual([]);
 ```
 
+It checks every depth (since 0.72; it stopped two levels below a namespace before), so an
+optional key tsc does not ask for, such as a privacy page's `standardEntries` line, is
+named too.
+
 **Reviewing the kit's words in an app.** A missing key is a machine's question; whether
 a sentence reads right is a person's. `kitLabelStrings(labels)` turns a label tree into
 `key → text` rows for an app's translation review (keksdose's /translations): string
