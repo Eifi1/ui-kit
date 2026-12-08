@@ -197,10 +197,6 @@ describe("the required-and-empty highlight, on every field control", () => {
       // screen, it cannot be left unanswered, and nothing submits it. There is no
       // state for "invalid" to describe.
       "search-field.tsx",
-      // The list parts Combobox and InlineEntityCombobox share since 0.34 (MOD-9): it names
-      // FIELD_BASE only in a comment and renders no field. The two fields are swept in
-      // their own modules.
-      "components/combobox-suggestions.tsx",
     ];
     const offenders = Object.entries(SOURCES)
       .filter(([path]) => !EXEMPT.some((name) => path.endsWith(name)))

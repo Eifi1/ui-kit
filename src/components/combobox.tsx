@@ -1,15 +1,9 @@
 import { useMemo, useState } from "react";
 import type { ComponentPropsWithoutRef, KeyboardEvent, ReactNode, Ref } from "react";
-import { ChevronDown, Plus } from "lucide-react";
-import { FIELD_BASE, FIELD_FLOATING_PAD, FIELD_INVALID } from "./field-base";
-import { cn } from "../lib/cn";
 import { takeEscape, useDismissLayer } from "../hooks/use-dismiss";
 import { isImeEnter } from "../lib/ime";
-import { PickerSheet, SHEET_ROW_CLASS } from "./picker-sheet";
 import {
   anchoredHeadingClass,
-  ComboboxFieldLabel,
-  endHintRowProps,
   GroupedOptions,
   groupRuns,
   SHEET_HEADING_CLASS,
@@ -18,21 +12,17 @@ import {
 } from "./combobox-core";
 import { DEFAULT_COMBOBOX_LABELS, useKitLabels, useKitLocale } from "../i18n/kit-labels";
 import { sameName, searchRanked } from "../lib/text-match";
-import {
-  FIELD_BOX,
-  EndHintRow,
-  FieldCaption,
-  LABEL_IN_ROW,
-  LockFrame,
-  mergeDescribedBy,
-  StaticLabelRow,
-  useFieldError,
-  useFieldHint,
-  type DisabledReasonDisplay,
-  type FieldHelpProps,
-} from "./field-parts";
+import { useFieldError, useFieldHint, type DisabledReasonDisplay, type FieldHelpProps } from "./field-parts";
 import type { CommitScope } from "./write-lock";
-import { CREATE_ROW_CLASS, lockedKeyDown, rowClass, SuggestionList, useTypedCombobox } from "./combobox-suggestions";
+import {
+  lockedKeyDown,
+  SuggestionList,
+  TypedCreateRow,
+  TypedFieldFrame,
+  TypedOptionRow,
+  TypedSheet,
+  useTypedCombobox,
+} from "./combobox-suggestions";
 // The id-keyed sibling lives in inline-entity-combobox.tsx (MOD-9), the list both share
 // in combobox-suggestions.tsx; its public names are still this module's.
 export { InlineEntityCombobox } from "./inline-entity-combobox";
@@ -222,8 +212,8 @@ export function Combobox(props: ComboboxProps) {
   // field (INP-3), the lock (see `lockedKeyDown`) and the close a lock arriving makes, and
   // the rules that open the list. See `useTypedCombobox`.
   const core = useTypedCombobox({ id, ref, commit, disabledReason, disabled });
-  const { fieldId, listboxId, optionId, isPhone, open, setOpen, wrapperRef, panelRef, active, setActive } = core;
-  const { sheetInputRef, sheetRef, setInput, fieldRef, backToField, lock, locked, inert } = core;
+  const { listboxId, optionId, isPhone, open, setOpen, panelRef, active, setActive } = core;
+  const { fieldRef, backToField, locked, inert } = core;
 
   /**
    * Is the text in the field a QUERY, or just what was picked last time?
@@ -315,14 +305,6 @@ export function Combobox(props: ComboboxProps) {
     setTyping(false);
   };
 
-  // While locked the field sits in the reason's Tooltip — in a fragment with a hidden
-  // copy of the reason, Button's anatomy; `block` so a full-width field stays full width.
-  const withLock = (box: ReactNode) => (
-    <LockFrame lock={lock} display={disabledReasonDisplay}>
-      {box}
-    </LockFrame>
-  );
-
   // Offered only when the typed text is genuinely NOT in the pool: an exact match —
   // folded as the list matches, so "cafe" is Café ({@link sameName}, DUP-5 in the
   // 2026-10-30 refactor audit) — is an existing entry the list is already showing, and a
@@ -337,13 +319,6 @@ export function Combobox(props: ComboboxProps) {
   // 2026-12-08, CBX-6, decided). The options follow it, from `lead`.
   const lead = createRow ? 1 : 0;
   const rowCount = matches.length + lead;
-  // The create row's inside: InlineEntityCombobox's "+" and words, the twins' one look.
-  const createRowContent = createRow && (
-    <>
-      <Plus aria-hidden className="size-4 shrink-0" />
-      <span className="min-w-0 flex-1 truncate-until-large">{createRow}</span>
-    </>
-  );
 
   // Whether a list shows, the row the keyboard is on — named by the field, or on a phone
   // by the sheet's own search box, which takes the same keys (INP-6, 0.34's BUG-5 for
@@ -400,189 +375,145 @@ export function Combobox(props: ComboboxProps) {
     }
   };
 
+  /** An option's row, in either shell; one with a badge is a flex row so the name truncates
+   *  and the badge keeps its width (without one it stays the plain block the other lists
+   *  render, so nothing shifts for callers that pass none). From Large up the name wraps
+   *  instead (`truncate-until-large`, text size §10.17, round 0.34 T1), as the badge-less
+   *  row does. */
+  const optionRow = (sheet: boolean, o: string, i: number, grouped: boolean) => (
+    <TypedOptionRow
+      id={optionId(i + lead)}
+      sheet={sheet}
+      chosen={o === value}
+      active={i + lead === active}
+      grouped={grouped}
+      onTake={() => take(o)}
+      onHover={() => setActive(i + lead)}
+      className={optionAdornment ? "flex items-center justify-between gap-2" : undefined}
+    >
+      {optionAdornment ? <span className="truncate-until-large">{o}</span> : o}
+      {optionAdornment?.(o)}
+    </TypedOptionRow>
+  );
+
   /** The rows in their runs — each group a `role="group"` its heading names (INP-8) —
-   *  for the sheet or the anchored list; `row` draws one option, `grouped` when it
-   *  stands under a heading. `matches` is group-contiguous, so the boundaries are a
-   *  property of the list rather than of the branch drawing it (see `runs`). */
-  const groupedRows = (sheet: boolean, row: (o: string, i: number, grouped: boolean) => ReactNode) => (
+   *  for the sheet or the anchored list. `matches` is group-contiguous, so the boundaries
+   *  are a property of the list rather than of the branch drawing it (see `runs`). */
+  const groupedRows = (sheet: boolean) => (
     <GroupedOptions
       runs={runs}
       listboxId={listboxId}
       rowKey={(o) => o}
-      row={row}
+      row={(o, i, grouped) => optionRow(sheet, o, i, grouped)}
       // The list's first item sits closer to its top edge; the create row comes first
       // when there is one.
       headingClassName={(run) => (sheet ? SHEET_HEADING_CLASS : anchoredHeadingClass(run, !createRow))}
     />
   );
 
+  // The create row: first, and row 0 for the keyboard (see `lead`); its words after the
+  // twins' one "+".
+  const createRowFor = (sheet: boolean) =>
+    createRow && (
+      <TypedCreateRow
+        id={optionId(0)}
+        sheet={sheet}
+        active={active === 0}
+        onTake={() => take(typed)}
+        onHover={() => setActive(0)}
+      >
+        <span className="min-w-0 flex-1 truncate-until-large">{createRow}</span>
+      </TypedCreateRow>
+    );
+
   return (
-    // `rest` dresses the outer box — a `data-tour` anchor, a test id. Not the NAME,
-    // description, invalid or required state: those belong on the <input> below,
-    // which is the combobox a reader meets. Spread FIRST, so the field's ARIA and the
-    // handlers carrying live #309 and dev#549 cannot be replaced from outside.
-    <div {...rest} ref={wrapperRef} className={cn(FIELD_BOX, className)}>
-      {/* A real <label for> since lenkbank's tests met a field `getByLabelText` could
-          not find: it used to be a <span>, with the text copied onto `aria-label`. The
-          name a reader hears is the same words either way. With a "?" it moves into a
-          row after the field, below. */}
-      {label !== undefined && hintParts.labelHint === undefined && (
-        <ComboboxFieldLabel htmlFor={fieldId} className={inert ? "opacity-50" : undefined}>
-          {label}
-        </ComboboxFieldLabel>
-      )}
-      <EndHintRow {...endHintRowProps("hint" in props, label !== undefined, hintParts.labelHint)}>
-        {withLock(
-          /* The chevron centers against this inner wrapper, which hugs the input.
-              The outer div can be taller than the input (as a grid item it
-              stretches to the row height, e.g. next to the editor's category cell
-              with its split button), which used to drag a top-1/2 chevron down to
-              the input's bottom edge (feedback #248).
-              Dimmed as a whole when disabled (or locked), the way EntityCombobox dims its
-              trigger. FIELD_BASE's grey alone left a disabled picker looking like a
-              filled-in one beside the pickers that do dim (the label is not the input's
-              `peer`, so it is dimmed by hand above). */
-          <div ref={fieldRef} className={cn("relative", inert && "cursor-not-allowed opacity-50")}>
-            <input
-              ref={setInput}
-              id={fieldId}
-              value={value}
-              placeholder={placeholder}
-              // The caller's name, over the <label for> above — which is what names the
-              // field otherwise (dev#477: a field with neither announces only its text).
-              aria-label={ariaLabel}
-              role="combobox"
-              aria-expanded={expanded}
-              // The list this field is the mouth of. Required by the role, and the half
-              // that was missing: the field said it was expanded and never said what it
-              // had expanded, so a reader had no way from the box to the options
-              // (ESLint's `role-has-required-aria-props`, the audit's §a11y).
-              aria-controls={listboxId}
-              // Only on a pointer device: on a phone the sheet's own search box holds
-              // focus and names the row, and the field behind it says nothing.
-              aria-activedescendant={isPhone ? undefined : activeOption}
-              aria-autocomplete="list"
-              aria-invalid={field.isInvalid || undefined}
-              aria-describedby={mergeDescribedBy(field.describedBy, locked && lock.reasonId)}
-              aria-required={ariaRequired}
-              autoComplete="off"
-              // Locked: focusable, `readOnly`, `aria-disabled` — see `lockedKeyDown`.
-              disabled={locked ? undefined : disabled}
-              readOnly={locked || undefined}
-              aria-disabled={locked || undefined}
-              // eslint-disable-next-line jsx-a11y/no-autofocus -- a documented prop the caller opts into (off by default); the field never takes focus on its own.
-              autoFocus={autoFocus}
-              onBlur={() => {
-                onBlur?.();
-                // A desktop blur closes the list, as InlineEntityCombobox's does (refactor
-                // audit 2026-12-08, CBX-6, decided): it stayed open over the next field.
-                // The rows take on mousedown and keep the focus here; on a phone the blur
-                // is the sheet taking the focus.
-                if (!isPhone) {
-                  setOpen(false);
-                  setActive(-1);
-                }
-              }}
-              onMouseDown={core.onMouseDown}
-              onFocus={(e) => {
-                // The core's rule (`focusOpens`): not a back/forward button's focus (live
-                // #309 rework), not on a locked field, which takes focus to say why, and not
-                // the tour's quiet focus (§11.8), whose list would cover its card (0.50.1).
-                // The click handler below still opens on a click.
-                if (!core.focusOpens(e)) return;
-                setTyping(false);
-                core.openList();
-              }}
-              // A CLICK as well as focus — the other half of dev#549. Picking a suggestion
-              // closes the list without moving focus (the rows suppress `mousedown` on
-              // purpose, so the input never blurred), which means clicking the field again
-              // fires no `focus` event at all and the list stayed shut. "Does not open
-              // anything" was literally true.
-              onClick={() => {
-                if (!core.clickOpens()) return;
-                // The whole pool again, open or not, so no row of the typed list is the
-                // keyboard's (0.52 code review, combobox.tsx — see `active`).
-                setTyping(false);
-                setActive(-1);
-              }}
-              // `inputMode="none"` rather than readOnly: the field must not look
-              // uneditable (FIELD_BASE greys a read-only field since dev#468) and must
-              // still take focus — it just has no keyboard of its own, the same trick
-              // the amount field uses for the numpad.
-              inputMode={isPhone ? "none" : undefined}
-              onChange={(e) => {
-                if (locked) return;
-                onChange(e.target.value);
-                setOpen(true);
-                setActive(-1);
-                setTyping(true);
-              }}
-              onKeyDown={(e) => {
-                if (locked) return lockedKeyDown(e);
-                listKeyDown(e);
-                if (e.key === "Escape") {
-                  // A list that is SHOWING is the top of the Escape stack, and the key
-                  // closes it and stops here: a Modal or FullBleedDialog around the field
-                  // otherwise closed with it, form and all (round 0.34 BUG-1). With no
-                  // list on screen the key goes on to whoever wants it.
-                  if (showing && takeEscape(e)) return;
-                  setOpen(false);
-                  setActive(-1);
-                } else if (e.key === "Tab") {
-                  // Closes, and lets the browser take the Tab: focus is in THIS input,
-                  // which is staying, so there is nothing to catch — unlike the pickers
-                  // whose focus sits inside a portalled panel.
-                  setOpen(false);
-                  setActive(-1);
-                }
-                // Home/End are deliberately absent. The APG gives them to the list only
-                // where the combobox is not editable; here the text IS the value, a
-                // payee name is long enough to want the caret moved to its start, and
-                // the desktop list is capped at 8 rows — so jumping it would be worth
-                // almost nothing and would cost the one gesture that field is used with.
-              }}
-              className={cn(
-                FIELD_BASE,
-                label !== undefined && FIELD_FLOATING_PAD,
-                "pe-9",
-                field.isInvalid && FIELD_INVALID,
-              )}
-            />
-            <ChevronDown
-              aria-hidden
-              onMouseDown={(e) => {
-                // Toggle on the chevron without stealing focus from the input.
-                e.preventDefault();
-                if (!inert) setOpen((o) => !o);
-              }}
-              // Centred on the input: the size sweep measures it (FieldChevron's note).
-              data-field-part="chevron"
-              className={cn(
-                "absolute end-2.5 top-1/2 size-4 -translate-y-1/2 text-placeholder",
-                // The box above does the dimming; dimming here too would halve it again.
-                !inert && "cursor-pointer",
-              )}
-            />
-          </div>,
-        )}
-      </EndHintRow>
-      {/* The label and its "?" share the top strip — after the field in the DOM, so the
-          "?" follows the control in the tab order, as it does on Input and Select. */}
-      {label !== undefined && hintParts.labelHint !== undefined && (
-        <StaticLabelRow hint={hintParts.labelHint}>
-          <ComboboxFieldLabel htmlFor={fieldId} className={cn(LABEL_IN_ROW, inert && "opacity-50")}>
-            {label}
-          </ComboboxFieldLabel>
-        </StaticLabelRow>
-      )}
-      <FieldCaption parts={hintParts} />
-      {field.errorEl}
-      {/* The live status — see `useTypedListStatus` for where it goes and why. */}
-      {!isPhone && statusRegion}
+    // The twins' one field (`TypedFieldFrame`): the box, the label rows, the lock's frame,
+    // the input's ARIA, the chevron, the caption, the error and the status.
+    <TypedFieldFrame
+      core={core}
+      rest={rest}
+      className={className}
+      label={label}
+      hintPassed={"hint" in props}
+      hintParts={hintParts}
+      field={field}
+      lockDisplay={disabledReasonDisplay}
+      disabled={disabled}
+      value={value}
+      placeholder={placeholder}
+      ariaLabel={ariaLabel}
+      ariaRequired={ariaRequired}
+      focusOnMount={autoFocus}
+      expanded={expanded}
+      activeOption={activeOption}
+      statusRegion={statusRegion}
+      onBlur={() => {
+        onBlur?.();
+        // A desktop blur closes the list, as InlineEntityCombobox's does (refactor
+        // audit 2026-12-08, CBX-6, decided): it stayed open over the next field.
+        // The rows take on mousedown and keep the focus here; on a phone the blur
+        // is the sheet taking the focus.
+        if (!isPhone) {
+          setOpen(false);
+          setActive(-1);
+        }
+      }}
+      onFocus={(e) => {
+        // The core's rule (`focusOpens`): not a back/forward button's focus (live
+        // #309 rework), not on a locked field, which takes focus to say why, and not
+        // the tour's quiet focus (§11.8), whose list would cover its card (0.50.1).
+        // The click handler below still opens on a click.
+        if (!core.focusOpens(e)) return;
+        setTyping(false);
+        core.openList();
+      }}
+      // A CLICK as well as focus — the other half of dev#549. Picking a suggestion
+      // closes the list without moving focus (the rows suppress `mousedown` on
+      // purpose, so the input never blurred), which means clicking the field again
+      // fires no `focus` event at all and the list stayed shut. "Does not open
+      // anything" was literally true.
+      onClick={() => {
+        if (!core.clickOpens()) return;
+        // The whole pool again, open or not, so no row of the typed list is the
+        // keyboard's (0.52 code review, combobox.tsx — see `active`).
+        setTyping(false);
+        setActive(-1);
+      }}
+      onChange={(e) => {
+        if (locked) return;
+        onChange(e.target.value);
+        setOpen(true);
+        setActive(-1);
+        setTyping(true);
+      }}
+      onKeyDown={(e) => {
+        if (locked) return lockedKeyDown(e);
+        listKeyDown(e);
+        if (e.key === "Escape") {
+          // A list that is SHOWING is the top of the Escape stack, and the key
+          // closes it and stops here: a Modal or FullBleedDialog around the field
+          // otherwise closed with it, form and all (round 0.34 BUG-1). With no
+          // list on screen the key goes on to whoever wants it.
+          if (showing && takeEscape(e)) return;
+          setOpen(false);
+          setActive(-1);
+        } else if (e.key === "Tab") {
+          // Closes, and lets the browser take the Tab: focus is in THIS input,
+          // which is staying, so there is nothing to catch — unlike the pickers
+          // whose focus sits inside a portalled panel.
+          setOpen(false);
+          setActive(-1);
+        }
+        // Home/End are deliberately absent. The APG gives them to the list only
+        // where the combobox is not editable; here the text IS the value, a
+        // payee name is long enough to want the caret moved to its start, and
+        // the desktop list is capped at 8 rows — so jumping it would be worth
+        // almost nothing and would cost the one gesture that field is used with.
+      }}
+    >
       {isPhone && (
-        <PickerSheet
-          ref={sheetRef}
-          open={open && !inert}
+        <TypedSheet
+          core={core}
           onClose={() => {
             backToField();
             setOpen(false);
@@ -601,131 +532,24 @@ export function Combobox(props: ComboboxProps) {
           // with neither placeholder the box was an unnamed textbox (refactor audit
           // 2026-12-08, CBX-4: keksdose's PayeeField on the transaction form, KS's scopes).
           searchPlaceholder={searchPlaceholder ?? placeholder ?? labels.search}
-          inputRef={sheetInputRef}
           closeLabel={closeLabel}
-          // The field's own keys, in the box focus is in while the sheet is up: arrows
-          // and Enter there did nothing (INP-6, as BUG-5 gave the panel pickers).
           onSearchKeyDown={listKeyDown}
-          listboxId={listboxId}
           activeId={activeOption}
+          // "Nothing matched" only when there is nothing to do either, as on
+          // InlineEntityCombobox: the sheet was blank (CBX-6, decided).
+          empty={matches.length === 0 && !createRow ? labels.noResults : null}
+          statusRegion={statusRegion}
         >
-          <ul id={listboxId} role="listbox">
-            {createRow && (
-              // `role="option"` rides the BUTTON, not the <li> around it: an option
-              // may not contain a separately focusable control, and the button is
-              // what a pointer presses. Same shape `CommandPalette` has always had.
-              <li role="presentation">
-                <button
-                  type="button"
-                  id={optionId(0)}
-                  role="option"
-                  aria-selected={false}
-                  // Not a tab stop: the sheet's search box holds the focus and names the
-                  // row, as the panel pickers' sheet rows do (CBX-6, decided).
-                  tabIndex={-1}
-                  onClick={() => take(typed)}
-                  className={cn(SHEET_ROW_CLASS, CREATE_ROW_CLASS, active === 0 && "bg-active")}
-                >
-                  {createRowContent}
-                </button>
-              </li>
-            )}
-            {groupedRows(true, (o, i) => (
-              <li role="presentation">
-                <button
-                  type="button"
-                  id={optionId(i + lead)}
-                  role="option"
-                  aria-selected={o === value}
-                  tabIndex={-1}
-                  onClick={() => take(o)}
-                  className={cn(
-                    SHEET_ROW_CLASS,
-                    // The row the sheet's arrows are on.
-                    i + lead === active && "bg-active",
-                    optionAdornment && "flex items-center justify-between gap-2",
-                  )}
-                >
-                  {optionAdornment ? <span className="truncate-until-large">{o}</span> : o}
-                  {optionAdornment?.(o)}
-                </button>
-              </li>
-            ))}
-            {/* "Nothing matched" only when there is nothing to do either, as on
-                InlineEntityCombobox: the sheet was blank (CBX-6, decided). A picture: the
-                status below says it to a reader. */}
-            {matches.length === 0 && !createRow && (
-              <li aria-hidden className="px-4 py-3 text-sm text-muted">
-                {labels.noResults}
-              </li>
-            )}
-          </ul>
-          {statusRegion}
-        </PickerSheet>
+          {createRowFor(true)}
+          {groupedRows(true)}
+        </TypedSheet>
       )}
       {showing && (
         <SuggestionList id={listboxId} anchorRef={fieldRef} panelRef={panelRef}>
-          {createRow && (
-            <li role="presentation">
-              <button
-                type="button"
-                id={optionId(0)}
-                role="option"
-                aria-selected={false}
-                tabIndex={-1}
-                onMouseDown={(e) => {
-                  // mousedown, like the rows below: the input's blur would otherwise
-                  // close the list before the click landed.
-                  e.preventDefault();
-                  take(typed);
-                }}
-                onMouseEnter={() => setActive(0)}
-                className={cn(rowClass(active === 0), CREATE_ROW_CLASS)}
-              >
-                {createRowContent}
-              </button>
-            </li>
-          )}
-          {groupedRows(false, (o, i, grouped) => (
-            <li role="presentation">
-              <button
-                type="button"
-                id={optionId(i + lead)}
-                role="option"
-                // CHOSEN, not highlighted. The row the arrows are on is named by the
-                // field's `aria-activedescendant`; saying "selected" for it would tell a
-                // reader that the row they are passing over is already the answer.
-                aria-selected={o === value}
-                // Focus stays in the field — that is what `aria-activedescendant` is
-                // for — so the rows are not tab stops.
-                tabIndex={-1}
-                onMouseDown={(e) => {
-                  // mousedown (not click) so the blur from the input firing first
-                  // doesn't close the list before the selection registers.
-                  e.preventDefault();
-                  take(o);
-                }}
-                onMouseEnter={() => setActive(i + lead)}
-                className={cn(
-                  rowClass(i + lead === active),
-                  // Every row of a group indented under its heading — it was the first
-                  // row of each group only.
-                  grouped && "ps-6",
-                  // A row with a badge is a flex row so the label truncates and the
-                  // badge keeps its width; without one it stays the plain block the
-                  // other lists render, so nothing shifts for callers that pass none.
-                  // From Large up the label wraps instead (`truncate-until-large`,
-                  // text size §10.17, round 0.34 T1), as the badge-less row does.
-                  optionAdornment && "flex items-center justify-between gap-2",
-                )}
-              >
-                {optionAdornment ? <span className="truncate-until-large">{o}</span> : o}
-                {optionAdornment?.(o)}
-              </button>
-            </li>
-          ))}
+          {createRowFor(false)}
+          {groupedRows(false)}
         </SuggestionList>
       )}
-    </div>
+    </TypedFieldFrame>
   );
 }
