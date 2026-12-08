@@ -490,6 +490,27 @@ export function InlineEntityCombobox<V extends string | number, C extends ComboC
     }
   };
 
+  // An option row's inside, one for both shells, as the panel pickers and Autocomplete draw
+  // it: the icon, the label, and the sublabel as a second line. The anchored list drew no
+  // icon and its sublabel after the label; the sheet drew the label alone — and a disabled
+  // row's reason goes in `sublabel`, because a phone cannot hover (refactor audit
+  // 2026-12-08, CBX-5: keksdose's category symbols, live #290, and its transfer leg's
+  // dimmed partner account). The icon is decoration: the label names the row. Both lines
+  // wrap from Large up (text size §10.17).
+  const optionInside = (o: ComboOption<V>) => (
+    <>
+      {o.icon != null && (
+        <span aria-hidden className="flex shrink-0 items-center">
+          {o.icon}
+        </span>
+      )}
+      <span className="min-w-0 flex-1">
+        <span className="block truncate-until-large">{o.label}</span>
+        {o.sublabel && <span className="block truncate-until-large text-xs text-placeholder">{o.sublabel}</span>}
+      </span>
+    </>
+  );
+
   // The create row's inside, one for both shells: a "+" (it is an action, not a record),
   // the words, and — while a write lock holds it — the lock's reason as a second line.
   // Both lines wrap from Large up (text size §10.17, round 0.34 T1): the words hold what
@@ -760,7 +781,7 @@ export function InlineEntityCombobox<V extends string | number, C extends ComboC
                     o.disabled && DISABLED_ROW_CLASS,
                   )}
                 >
-                  {o.label}
+                  {optionInside(o)}
                 </button>
               </li>
             ))}
@@ -823,6 +844,7 @@ export function InlineEntityCombobox<V extends string | number, C extends ComboC
                 }}
                 className={cn(
                   rowClass(i === active && !o.disabled),
+                  "flex items-center gap-2",
                   o.disabled && DISABLED_ROW_CLASS,
                   // Indented under its heading, so the hierarchy is readable at a glance
                   // instead of inferred from grey trailing text.
@@ -830,8 +852,7 @@ export function InlineEntityCombobox<V extends string | number, C extends ComboC
                   o.value === value && "font-medium",
                 )}
               >
-                {o.label}
-                {o.sublabel && <span className="ms-2 text-xs text-placeholder">{o.sublabel}</span>}
+                {optionInside(o)}
               </button>
             </li>
           ))}

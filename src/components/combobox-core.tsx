@@ -46,6 +46,13 @@ export interface ComboOption<V extends string | number> {
   value: V;
   label: string;
   sublabel?: string;
+  /**
+   * Drawn before the label, `aria-hidden` (the label names the row), by every list that
+   * takes a `ComboOption`: the panel pickers ({@link EntityCombobox},
+   * {@link MultiEntityCombobox}), {@link Autocomplete} and {@link InlineEntityCombobox}, in
+   * the anchored list and the phone sheet alike. InlineEntityCombobox drew it nowhere until
+   * refactor audit 2026-12-08, CBX-5.
+   */
   icon?: ReactNode;
   /**
    * Section this option belongs to. Where a consumer renders it as a heading with the
