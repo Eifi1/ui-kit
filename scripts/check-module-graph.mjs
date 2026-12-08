@@ -360,7 +360,11 @@ const BUDGETS = [
   // `appShell` namespace. NavDrawer itself stays out (measured: not in the shell set).
   // 170,099 B (58,877 gzip) in 0.71, +1.1 kB: the sidebar flyout's keyboard way in
   // (Kurvenschmiede's 0.70 shots: the menu-button keys, focus back to the entry, `aria-expanded`).
-  { label: "the shell set", names: SHELL_SET, max: 171_000, labelModules: SHELL_LABEL_MODULES },
+  // 158,580 B (54,419 gzip) in 0.72, −11.5 kB (−4.5 kB gzip): LegalLinks and
+  // SyncStatusIndicator take only the words they show, where they took every legal page's
+  // English and all of billing's (refactor audit 2026-12-08, I18N-3); the label modules the
+  // set may carry are SHELL_LABEL_MODULES above. Lowered from 171,000.
+  { label: "the shell set", names: SHELL_SET, max: 159_000, labelModules: SHELL_LABEL_MODULES },
   // 0.63 (auth §12.9): what `@eifi1/ui-kit/accounts`' session costs an app, which creates the
   // client at once beside its axios instance — the kit's code only, zustand outside the count.
   // 12,115 B (4,702 gzip): the client 9.1 kB, the session refresh's flight 6.7 kB, the store
