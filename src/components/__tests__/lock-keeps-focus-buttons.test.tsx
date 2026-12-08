@@ -257,7 +257,6 @@ const LOCK_CALLERS: Record<string, string> = {
   // LockFrame's fields: one frame in every state, pinned in lock-frame-keeps-focus.test.tsx.
   "components/input.tsx": "LockFrame",
   "components/select.tsx": "LockFrame",
-  "components/combobox.tsx": "LockFrame",
   "components/autocomplete.tsx": "LockFrame",
   "components/inline-entity-combobox.tsx":
     "LockFrame (its create row's `createCommit`; the field's lock is the core's)",

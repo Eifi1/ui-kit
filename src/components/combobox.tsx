@@ -1,14 +1,10 @@
-import { useId, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import type { ComponentPropsWithoutRef, KeyboardEvent, ReactNode, Ref } from "react";
 import { ChevronDown, Plus } from "lucide-react";
 import { FIELD_BASE, FIELD_FLOATING_PAD, FIELD_INVALID } from "./field-base";
 import { cn } from "../lib/cn";
-import { useDropdown } from "./dropdown";
 import { takeEscape, useDismissLayer } from "../hooks/use-dismiss";
 import { isImeEnter } from "../lib/ime";
-import { isQuietFocus } from "../lib/quiet-focus";
-import { returnFocusQuietly } from "../lib/focus-left";
-import { usePhoneLayout } from "../hooks/use-breakpoint";
 import { PickerSheet, SHEET_ROW_CLASS } from "./picker-sheet";
 import {
   anchoredHeadingClass,
@@ -29,16 +25,14 @@ import {
   LABEL_IN_ROW,
   LockFrame,
   mergeDescribedBy,
-  mergeRefs,
   StaticLabelRow,
   useFieldError,
   useFieldHint,
-  useLockReason,
   type DisabledReasonDisplay,
   type FieldHelpProps,
 } from "./field-parts";
 import type { CommitScope } from "./write-lock";
-import { CREATE_ROW_CLASS, lockedKeyDown, rowClass, SuggestionList, usePrimaryPressOnly } from "./combobox-suggestions";
+import { CREATE_ROW_CLASS, lockedKeyDown, rowClass, SuggestionList, useTypedCombobox } from "./combobox-suggestions";
 // The id-keyed sibling lives in inline-entity-combobox.tsx (MOD-9), the list both share
 // in combobox-suggestions.tsx; its public names are still this module's.
 export { InlineEntityCombobox } from "./inline-entity-combobox";
@@ -221,48 +215,15 @@ export function Combobox(props: ComboboxProps) {
   } = props;
   const hintParts = useFieldHint(hint, ariaDescribedBy, { help, name: label ?? ariaLabel });
   const field = useFieldError(error, invalid, hintParts.describedBy, ariaInvalid);
-  const generated = useId();
-  const fieldId = id ?? generated;
-  // Derived from the GENERATED id, never from `id`: a caller's id is theirs to
-  // collide with, and `aria-controls` has to resolve.
-  const listboxId = `${generated}-listbox`;
-  const optionId = (index: number) => `${generated}-option-${index}`;
-  // `backCloses` is the desktop half of live #309: the phone's list IS a
-  // {@link PickerSheet}, which registers its own history entry, so registering a
-  // second one here would cost two Back presses to dismiss one sheet. Its Escape
-  // layer is this field's own, below — the list can be open with nothing to show.
-  const isPhone = usePhoneLayout();
-  const { open, setOpen, wrapperRef, panelRef } = useDropdown({ backCloses: !isPhone, escapeLayer: false });
-  const primaryOnly = usePrimaryPressOnly();
-  const [active, setActive] = useState(-1);
-  // A closed list has no row the keyboard is on, however it closed — the sheet's X,
-  // Escape or Back, a press outside — adjusted while rendering. The arrows' row outlived
-  // it: the list reopens on the whole pool, so the row the arrows had put on "Migros"
-  // showed "Aldi" highlighted, and Enter took it over the typed value (0.52 code review,
-  // combobox.tsx). An ArrowDown that opens the list sets both at once, and keeps its row.
-  if (!open && active !== -1) setActive(-1);
-  // The lock (see `lockedKeyDown`): a lock arriving while the list is up closes it,
-  // adjusted while rendering so no frame offers a row that can no longer be taken.
-  const lock = useLockReason(commit, disabledReason);
-  const locked = lock.locked;
-  const inert = locked || Boolean(disabled);
-  if (locked && open) setOpen(false);
-  // A phone opens the list as a full-screen sheet with its own input, the way a
-  // native <select> does — live #200: "Paid as full screen dialog with input.
-  // Similar to the account select that already appears as full screen." The
-  // anchored list stays for pointer devices, where it is the better shape.
-  const sheetInputRef = useRef<HTMLInputElement | null>(null);
-  const sheetRef = useRef<HTMLDivElement>(null);
-  // The field itself, for the focus the sheet hands back; the caller's `ref` still gets it.
-  const inputRef = useRef<HTMLInputElement | null>(null);
-  const setInput = useMemo(() => mergeRefs(inputRef, ref), [ref]);
-  // A pick from the sheet, or a close without one, would leave the focus on <body>: the
-  // sheet does not give it back, because a plain focus on this field re-opens it. A quiet
-  // one does not (refactor audit 2026-11-22, INP-3). In the handler that closes.
-  const backToField = () => returnFocusQuietly(inputRef.current, sheetRef.current);
-  // The box the portalled list hangs off — the inner wrapper, which hugs the input,
-  // not the outer one (a grid item that can be taller than the field).
-  const fieldRef = useRef<HTMLDivElement>(null);
+  // The core both twins share (refactor audit 2026-12-08, CBX-6): the ids, the phone
+  // layout (live #200: a phone opens the list as a full-screen sheet with its own input,
+  // the way a native <select> does) and the dropdown, the keyboard's row — -1 again
+  // whenever the list closes (0.52 code review) — the refs and the quiet focus back to the
+  // field (INP-3), the lock (see `lockedKeyDown`) and the close a lock arriving makes, and
+  // the rules that open the list. See `useTypedCombobox`.
+  const core = useTypedCombobox({ id, ref, commit, disabledReason, disabled });
+  const { fieldId, listboxId, optionId, isPhone, open, setOpen, wrapperRef, panelRef, active, setActive } = core;
+  const { sheetInputRef, sheetRef, setInput, fieldRef, backToField, lock, locked, inert } = core;
 
   /**
    * Is the text in the field a QUERY, or just what was picked last time?
@@ -522,21 +483,15 @@ export function Combobox(props: ComboboxProps) {
                   setActive(-1);
                 }
               }}
-              onMouseDown={primaryOnly.onMouseDown}
+              onMouseDown={core.onMouseDown}
               onFocus={(e) => {
-                // A back/forward mouse button focuses this field on its way to
-                // navigating; it is not a request to open anything (live #309 rework).
-                // A locked field takes focus to say why, and opens nothing.
-                if (primaryOnly.fromAuxButton() || locked) return;
-                // The tour's focus on arrival (§11.8) opens nothing: the list would cover
-                // its card (0.50.1). The click handler below still opens on a click.
-                if (isQuietFocus(e.currentTarget)) return;
-                setOpen(true);
+                // The core's rule (`focusOpens`): not a back/forward button's focus (live
+                // #309 rework), not on a locked field, which takes focus to say why, and not
+                // the tour's quiet focus (§11.8), whose list would cover its card (0.50.1).
+                // The click handler below still opens on a click.
+                if (!core.focusOpens(e)) return;
                 setTyping(false);
-                setActive(-1);
-                // The sheet carries its own input, so the field behind it must not also
-                // pull up the keyboard and scroll the page under the dialog.
-                if (isPhone) sheetInputRef.current?.focus();
+                core.openList();
               }}
               // A CLICK as well as focus — the other half of dev#549. Picking a suggestion
               // closes the list without moving focus (the rows suppress `mousedown` on
@@ -544,10 +499,9 @@ export function Combobox(props: ComboboxProps) {
               // fires no `focus` event at all and the list stayed shut. "Does not open
               // anything" was literally true.
               onClick={() => {
-                if (locked) return;
-                setOpen(true);
-                // The whole pool again, so no row of the typed list is the keyboard's
-                // (0.52 code review, combobox.tsx — see `active`).
+                if (!core.clickOpens()) return;
+                // The whole pool again, open or not, so no row of the typed list is the
+                // keyboard's (0.52 code review, combobox.tsx — see `active`).
                 setTyping(false);
                 setActive(-1);
               }}
