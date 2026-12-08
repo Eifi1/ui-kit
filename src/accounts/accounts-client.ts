@@ -264,6 +264,13 @@ export interface AccountsClientOptions<U extends AccountUser = AccountUser> {
  * still fits `AccountsProvider`. `useAccountsClient<U>()` asserts `U` (an unchecked cast from
  * the context's client): an app with its own user type names it at both doors,
  * `createAccountsClient<User>` and `useAccountsClient<User>()`.
+ *
+ * Only the kit builds one, so check:api compares it as what an app receives: a member gone
+ * or narrowed is a change, a member new is not (0.71's `lastNameRequired` needed an adopt-doc
+ * paragraph that named no app; refactor audit 2026-12-08, API-1). A mock client an app's test
+ * writes by hand learns of a new member from its own typecheck.
+ *
+ * @sealed
  */
 export interface AccountsClient<U extends AccountUser = AccountMe> {
   /** The routes of server-kit's `auth_router` and the admin's invitations, typed, on `http`

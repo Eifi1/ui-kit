@@ -67,6 +67,14 @@ export interface StartLanguage<Code extends KitLanguageCode = KitLanguageCode> {
   source: AccountLanguageSource;
 }
 
+/**
+ * What {@link createAppLanguages} answers. Only the kit builds one, so check:api compares it
+ * as what an app receives: a member gone or narrowed is a change, a member new is not. A
+ * double an app writes by hand learns of a new member from its own typecheck (refactor audit
+ * 2026-12-08, API-1).
+ *
+ * @sealed
+ */
 export interface AppLanguages<Code extends KitLanguageCode = KitLanguageCode> {
   readonly offered: readonly Code[];
   readonly fallback: Code;

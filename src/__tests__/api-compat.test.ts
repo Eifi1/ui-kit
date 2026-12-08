@@ -318,6 +318,84 @@ describe("compareApi: generic functions (refactor audit 2026-11-22, API-1)", () 
   });
 });
 
+/**
+ * An interface only the kit builds was compared as one an app might build: each member it
+ * gained, and each key new to a `*Labels` catalogue its method returns, was a "Must change"
+ * that named no app — 4 of the 6 minors 0.66–0.71, and 0.67 made `ReorderRow.drag` optional
+ * for it (refactor audit 2026-12-08, API-1).
+ */
+describe("compareApi: what only the kit builds (refactor audit 2026-12-08, API-1)", () => {
+  const compare = (name: string, old: string, next: string) =>
+    new Map(compareApi(pkg(`${name}-old`, old), pkg(`${name}-new`, next)).map((c) => [c.name, c]));
+
+  it("reads a catalogue a method returns as a catalogue: a new key is no change, a key gone is", () => {
+    const old = [
+      // A `.d.ts` exports every top-level declaration unless it says `export {}`, as tsc's do.
+      "export {};",
+      "export interface KitLabels { close: string; open: string }",
+      "interface InnerLabels { close: string; open: string }",
+      "export interface Languages { kitLabels(code: string): KitLabels | undefined; readonly fallback: string }",
+      "export interface Bootstrap { languages: Languages; inner(): InnerLabels }",
+      "export interface BootstrapOptions { kitLabels?: KitLabels }",
+    ];
+    // 0.70: `UiKitLabels` gained `appShell.navigation`, and `AppLanguages` was flagged
+    // "AppLanguages, was AppLanguages" with no reason given.
+    const grown = compare(
+      "labels-return-grown",
+      old.join("\n"),
+      old.map((line) => line.replace(/open: string/, "open: string; more: string")).join("\n"),
+    );
+    for (const name of ["KitLabels", "Languages", "Bootstrap", "BootstrapOptions"])
+      expect(grown.has(name), name).toBe(false);
+    const shrunk = compare(
+      "labels-return-shrunk",
+      old.join("\n"),
+      old.map((line) => line.replace(/; open: string/, "")).join("\n"),
+    );
+    expect(shrunk.get("KitLabels")).toMatchObject({ detail: "`open` is gone", through: [] });
+    expect(shrunk.get("Languages")?.through).toEqual(["KitLabels"]);
+    // A catalogue no export names is the method's own change, said at the member.
+    expect(shrunk.get("Bootstrap")).toMatchObject({
+      kind: "type (what an app receives or calls)",
+      detail: expect.stringMatching(/`inner` returns: `open` is gone/),
+      through: [],
+    });
+  });
+
+  it("compares a @sealed interface as what an app receives: a member added is no change, one gone is", () => {
+    const sealed = "/** Built by the kit alone. @sealed */\n";
+    const changes = compare(
+      "sealed",
+      [
+        // Untagged in the old release: the first release that tags a type compares it sealed.
+        "export interface Grown { readonly name: string; read(): string; note?: string }",
+        `${sealed}export interface Shrunk { readonly name: string; drop(): void; read(): string }`,
+        "export interface Plain { readonly name: string }",
+        "export interface Holder { grown: Grown; make: () => Grown }",
+        "export declare function useGrown(options: { grown: Grown }): Grown;",
+      ].join("\n"),
+      [
+        `${sealed}export interface Grown { readonly name: string; read(): string; note: string; refresh(): void; readonly lastNameRequired: boolean }`,
+        `${sealed}export interface Shrunk { readonly name: string; read(): string | null }`,
+        "export interface Plain { readonly name: string; readonly lastNameRequired: boolean }",
+        "export interface Holder { grown: Grown; make: () => Grown }",
+        "export declare function useGrown(options: { grown: Grown }): Grown;",
+      ].join("\n"),
+    );
+    // Neither the type, nor what only hands one on: a member typed by it, a callback that
+    // returns one, a parameter that takes one.
+    for (const name of ["Grown", "Holder", "useGrown"]) expect(changes.has(name), name).toBe(false);
+    expect(changes.get("Shrunk")).toMatchObject({ kind: "type (what an app receives or calls)", through: [] });
+    expect(changes.get("Shrunk")?.detail).toMatch(/`drop` is gone/);
+    expect(changes.get("Shrunk")?.detail).toMatch(/`read` returns string \| null, was string/);
+    // Untagged, the same new member is what an app passes.
+    expect(changes.get("Plain")).toMatchObject({
+      kind: "type (what an app passes)",
+      detail: "`lastNameRequired` is new and required",
+    });
+  });
+});
+
 describe("previousRelease", () => {
   it("is the version itself between releases, the one before it on a release commit", () => {
     const published = ["0.50.1", "0.51.6", "0.51.7", "0.9.0"];

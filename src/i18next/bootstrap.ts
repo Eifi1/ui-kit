@@ -146,6 +146,13 @@ export interface PickLanguageOptions<Code extends KitLanguageCode = KitLanguageC
   isDemo?: boolean;
 }
 
+/**
+ * What {@link createI18nextBootstrap} answers. Only the kit builds one, so check:api compares
+ * it as what an app receives: a member gone or narrowed is a change, a member new is not
+ * (refactor audit 2026-12-08, API-1).
+ *
+ * @sealed
+ */
 export interface I18nextBootstrap<Code extends KitLanguageCode, Part extends string = never> {
   readonly i18n: I18n;
   readonly languages: AppLanguages<Code>;

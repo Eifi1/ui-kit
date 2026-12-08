@@ -32,6 +32,17 @@
  * class through an instantiation expression, `typeof useDebounce<any>`: its parameters and
  * return with `any` for every type parameter (refactor audit 2026-11-22, API-1).
  *
+ * What only the kit builds (refactor audit 2026-12-08, API-1). An interface tagged `@sealed`
+ * in its TSDoc (on either side) is a factory's or a hook's answer that no app constructs —
+ * `AppLanguages`, `I18nextBootstrap`, `AccountsClient`, `ReorderRow` — so it is compared as
+ * what an app RECEIVES: a member gone or narrowed counts, a member new or made required does
+ * not; nor does a member, parameter or callback return that only hands one on. A catalogue a
+ * callback member returns (`AppLanguages.kitLabels`) is read as a catalogue: a key gone or
+ * changed counts, a new key does not. Both had been 4 of the 6 "Must change" paragraphs of
+ * 0.66–0.71 that named no app, and 0.67 made `ReorderRow.drag` optional for one. The cost: an
+ * app that hand-writes a double of a sealed type (a test mock) learns of a new member from its
+ * own typecheck, not from the adopt doc.
+ *
  * Every changed name is printed. Each must be NAMED in the adopt doc of the release being
  * made, in backticks, under a heading or a bold lead that says "must change" (or a
  * "(breaking)" heading, like a minor's "Removed: … (breaking)" table): the sections of
@@ -329,16 +340,41 @@ export function compareApi(oldDir, newDir) {
   const paramType = (p, at) => checker.getTypeOfSymbolAtLocation(p, at);
   const literalsOut = (text) => text.replace(/"(?:[^"\\]|\\.)*"/g, '""').replace(/-?\b\d+(?:\.\d+)?\b/g, "0");
   const LABELS_TYPE = /^(?:[A-Z]\w*Labels|LabelOverride<.*>)(?: \| undefined)?$/;
+  /** A type only the kit builds: `@sealed` in its TSDoc (API-1 of 2026-12-08, above). */
+  const isSealed = (s) =>
+    Boolean(s?.declarations?.some((d) => ts.getJSDocTags(d).some((tag) => tag.tagName.text === "sealed")));
+  const symbolOf = (t) => {
+    const n = checker.getNonNullableType(t);
+    return n.aliasSymbol ?? n.getSymbol();
+  };
+  /** The same sealed type on both sides: a member, parameter or return that only hands it
+   *  on. What it gained no app built; what it lost is flagged on the type itself. */
+  const sameSealed = (a, b) => {
+    const [x, y] = [symbolOf(a), symbolOf(b)];
+    return Boolean(x && y && x.name === y.name && (isSealed(x) || isSealed(y)));
+  };
+  /**
+   * How often a walk found two types apart and passed the difference over as none an app
+   * sees: a catalogue's new key, or a sealed type's new member. A walk that finds nothing
+   * else then says nothing, rather than the opaque "AppLanguages, was AppLanguages" (0.70)
+   * that the member walk's silence fell back to.
+   */
+  let passedOver = 0;
+  const quietly = (walk) => {
+    const before = passedOver;
+    const diffs = walk();
+    return { diffs, quiet: !diffs?.length && passedOver > before };
+  };
   /** An inline object type's own member changes, so a change deep inside one can still
    *  be traced to a flagged type (`{ attachment?: Partial<FeedbackNoteAttachment> }`).
    *  Two levels deep, and not into a DOM-sized type (an event, an element's props). */
-  const inner = (a, b, oldAt, newAt, depth) =>
+  const inner = (a, b, oldAt, newAt, depth, sealed = false) =>
     depth < 2 &&
     !a.getCallSignatures().length &&
     !b.getCallSignatures().length &&
     a.getProperties().length &&
     a.getProperties().length < 80
-      ? memberDiffs(a, b, oldAt, newAt, depth + 1)
+      ? memberDiffs(a, b, oldAt, newAt, depth + 1, { sealed })
       : undefined;
 
   /** Where a function signature's change shows: per parameter, and the required count. */
@@ -365,10 +401,15 @@ export function compareApi(oldDir, newDir) {
             });
           continue;
         }
-        if (!assignable(ot, nt)) {
-          const sub = inner(ot, nt, oldAt, newAt, depth);
+        // A sealed type an app passes on came from the kit it runs (API-1 of 2026-12-08).
+        const handOn = sameSealed(ot, nt);
+        if (!assignable(ot, nt) && !handOn) {
+          const { diffs: sub, quiet } = quietly(() => inner(ot, nt, oldAt, newAt, depth));
           // Props that only gained an index signature (`data-${string}`): see the types below.
-          if (sub?.length === 0 && checker.getIndexInfosOfType(nt).length > checker.getIndexInfosOfType(ot).length)
+          if (
+            quiet ||
+            (sub?.length === 0 && checker.getIndexInfosOfType(nt).length > checker.getIndexInfosOfType(ot).length)
+          )
             continue;
           diffs.push({
             detail: `parameter ${i + 1} \`${np[i].name}\` takes ${short(nt)}, was ${short(ot)}`,
@@ -385,21 +426,43 @@ export function compareApi(oldDir, newDir) {
             types: [ot, nt],
             sub: inner(ot, nt, oldAt, newAt, depth),
           });
+        else if (handOn && !assignable(ot, nt)) passedOver += 1;
       }
       // A callback type that gained a parameter: a caller of it passes too few.
       if (np.length > op.length && minArgs(ns) <= minArgs(os) && returns === "callback")
         diffs.push({ detail: `has ${np.length} parameters, was ${op.length}` });
       if (returns) {
         const [or, nr] = [checker.getReturnTypeOfSignature(os), checker.getReturnTypeOfSignature(ns)];
-        if (!assignable(nr, or)) diffs.push({ detail: `returns ${short(nr)}, was ${short(or)}`, types: [or, nr] });
+        // A catalogue a callback member returns (`AppLanguages.kitLabels`, 0.70) is read as
+        // one in a parameter is: a key gone or changed counts, a new key does not (API-1 of
+        // 2026-12-08). It fell through to the opaque "X, was X" with no reason given.
+        const labels =
+          returns === "callback" && LABELS_TYPE.test(str(or)) ? labelDiffs(or, nr, oldAt, newAt, depth) : [];
+        if (labels.length)
+          diffs.push({ detail: `returns: ${labels.map((d) => d.detail).join("; ")}`, types: [or, nr], sub: labels });
+        else if (!assignable(nr, or)) diffs.push({ detail: `returns ${short(nr)}, was ${short(or)}`, types: [or, nr] });
+        // What an app's own implementation of a callback type returns: a return that takes
+        // less now breaks it. Not a catalogue's new key, nor a sealed type's new member: no
+        // app builds either (API-1 of 2026-12-08).
+        else if (returns === "callback" && !assignable(or, nr) && !LABELS_TYPE.test(str(or))) {
+          if (sameSealed(or, nr)) passedOver += 1;
+          else
+            diffs.push({
+              detail: `returns ${short(nr)}, was ${short(or)}`,
+              types: [or, nr],
+              sub: inner(or, nr, oldAt, newAt, depth),
+            });
+        }
       }
     }
     return diffs;
   }
 
   /** Where an object type's change shows: per member. `labels`: a `*Labels` catalogue,
-   *  where a key that is new, or required now, breaks no app (it passes a LabelOverride). */
-  function memberDiffs(ot, nt, oldAt, newAt, depth = 0, { labels = false } = {}) {
+   *  where a key that is new, or required now, breaks no app (it passes a LabelOverride).
+   *  `sealed`: a type only the kit builds, where only what an app receives counts (API-1 of
+   *  2026-12-08) — a member gone or narrowed, not one new or made required. */
+  function memberDiffs(ot, nt, oldAt, newAt, depth = 0, { labels = false, sealed = false } = {}) {
     const diffs = [];
     const olds = new Map(checker.getPropertiesOfType(ot).map((p) => [p.name, p]));
     const news = new Map(checker.getPropertiesOfType(nt).map((p) => [p.name, p]));
@@ -410,7 +473,7 @@ export function compareApi(oldDir, newDir) {
         diffs.push({ detail: `\`${name}\` is gone` });
         continue;
       }
-      if (!labels && optional(op) && !optional(np)) diffs.push({ detail: `\`${name}\` is required now` });
+      if (!labels && !sealed && optional(op) && !optional(np)) diffs.push({ detail: `\`${name}\` is required now` });
       const [a, b] = [paramType(op, oldAt), paramType(np, newAt)];
       // A labels member grows a key each release; an app passes a LabelOverride. A key
       // gone is an excess property in the app's override (0.52 code review: 0.52 dropped
@@ -423,33 +486,50 @@ export function compareApi(oldDir, newDir) {
           diffs.push({ detail: `\`${name}\`: ${sub.map((d) => d.detail).join("; ")}`, types: [a, b], sub });
         continue;
       }
-      // In a catalogue only what an app passes: a key made optional breaks no override.
-      if (labels ? !assignable(a, b) : !assignable(a, b) || !assignable(b, a)) {
-        const sa = a.getCallSignatures();
-        const sb = b.getCallSignatures();
-        if (sa.length && sb.length) {
-          for (const d of overloadDiffs(sa, sb, oldAt, newAt, { returns: "callback", depth }))
-            diffs.push({ ...d, detail: `\`${name}\` ${d.detail}` });
-        } else
-          diffs.push({
-            detail: `\`${name}\` is ${short(b)}, was ${short(a)}`,
-            types: [a, b],
-            sub: inner(a, b, oldAt, newAt, depth),
-          });
+      const sa = a.getCallSignatures();
+      const sb = b.getCallSignatures();
+      // A sealed type's method, every time: it is compared as an app calls it, and a method's
+      // parameters are bivariant to the checker (`get(key: string)` become `get(key: "a")`
+      // is assignable both ways).
+      if (sealed && sa.length && sb.length) {
+        for (const d of overloadDiffs(sa, sb, oldAt, newAt, { returns: true, depth }))
+          diffs.push({ ...d, detail: `\`${name}\` ${d.detail}` });
+        continue;
       }
+      // Only what an app receives: a member of a sealed type, or one typed by the same
+      // sealed type on both sides (`I18nextBootstrap.languages: AppLanguages`).
+      const receives = sealed || sameSealed(a, b);
+      // In a catalogue only what an app passes: a key made optional breaks no override.
+      const apart = labels ? !assignable(a, b) : receives ? !assignable(b, a) : !assignable(a, b) || !assignable(b, a);
+      if (!apart) {
+        if (receives && !assignable(a, b)) passedOver += 1;
+        continue;
+      }
+      if (sa.length && sb.length) {
+        for (const d of overloadDiffs(sa, sb, oldAt, newAt, { returns: "callback", depth }))
+          diffs.push({ ...d, detail: `\`${name}\` ${d.detail}` });
+        continue;
+      }
+      // A member whose own walk passed over nothing but a new key or a sealed type's new
+      // member is no change either (0.70's `I18nextBootstrap.languages`).
+      const { diffs: sub, quiet } = quietly(() => inner(a, b, oldAt, newAt, depth, receives));
+      if (!quiet) diffs.push({ detail: `\`${name}\` is ${short(b)}, was ${short(a)}`, types: [a, b], sub });
     }
     for (const [name, np] of news)
-      if (!labels && !olds.has(name) && !optional(np)) diffs.push({ detail: `\`${name}\` is new and required` });
+      if (!labels && !sealed && !olds.has(name) && !optional(np))
+        diffs.push({ detail: `\`${name}\` is new and required` });
     return diffs;
   }
 
   /** A `*Labels` catalogue's changes an app sees: a key gone, a key whose type changed.
-   *  Not a key that is new. */
+   *  Not a key that is new — passed over, so the walk that asked says nothing either. */
   function labelDiffs(a, b, oldAt, newAt, depth) {
     if (depth > 3) return [];
     const [na, nb] = [checker.getNonNullableType(a), checker.getNonNullableType(b)];
     if (assignable(na, nb) && assignable(nb, na)) return [];
-    return memberDiffs(na, nb, oldAt, newAt, depth + 1, { labels: true });
+    const diffs = memberDiffs(na, nb, oldAt, newAt, depth + 1, { labels: true });
+    if (!diffs.length) passedOver += 1;
+    return diffs;
   }
 
   /**
@@ -572,12 +652,19 @@ export function compareApi(oldDir, newDir) {
             ? [checker.getDeclaredTypeOfSymbol(instance("O")), checker.getDeclaredTypeOfSymbol(instance("N"))]
             : [checker.getDeclaredTypeOfSymbol(ao), checker.getDeclaredTypeOfSymbol(an)];
         const [fwd, back] = [assignable(to, tn), assignable(tn, to)];
+        // A type only the kit builds is what an app RECEIVES (API-1 of 2026-12-08): a member
+        // it gained, or one made required, breaks nothing (`AppLanguages.kitLabels`, 0.68.1).
+        const sealed = isSealed(ao) || isSealed(an);
         // A component's props are what an app PASSES: a prop that takes more, or became
         // optional, breaks nothing (`EmptyStateProps.headingAs` gaining "h1").
         let diffs = [];
-        if (!(fwd && back) && !(/Props$/.test(name) && fwd)) {
+        if (!(fwd && back) && !(/Props$/.test(name) && fwd) && !(sealed && back)) {
           const [so_, sn_] = [to.getCallSignatures(), tn.getCallSignatures()];
-          if (so_.length && sn_.length) diffs = overloadDiffs(so_, sn_, dOld, dNew, { returns: "callback" });
+          let quiet = false;
+          if (so_.length && sn_.length)
+            ({ diffs, quiet } = quietly(() =>
+              overloadDiffs(so_, sn_, dOld, dNew, { returns: sealed ? true : "callback" }),
+            ));
           else if (to.isUnion() || tn.isUnion()) {
             const members = (t) => new Map((t.isUnion() ? t.types : [t]).map((m) => [str(m), m]));
             const [mo, mn] = [members(to), members(tn)];
@@ -589,19 +676,22 @@ export function compareApi(oldDir, newDir) {
                 .filter(([m, t]) => mn.has(m) && !(assignable(t, mn.get(m)) && assignable(mn.get(m), t)))
                 .map(([m, t]) => ({ detail: `${m} changed`, types: [t, mn.get(m)] })),
             ];
-          } else diffs = memberDiffs(to, tn, dOld, dNew);
+          } else ({ diffs, quiet } = quietly(() => memberDiffs(to, tn, dOld, dNew, 0, { sealed })));
           // Only an index signature added (`[key: \`data-${string}\`]: …`, 0.50's AmountInput):
           // an interface without one is no longer assignable, an app's props literal still is.
           const indexOnly =
             !diffs.length && checker.getIndexInfosOfType(tn).length > checker.getIndexInfosOfType(to).length;
-          if (!diffs.length && !indexOnly) diffs = [{ detail: `${short(tn)}, was ${short(to)}`, types: [to, tn] }];
+          if (!diffs.length && !indexOnly && !quiet)
+            diffs = [{ detail: `${short(tn)}, was ${short(to)}`, types: [to, tn] }];
         }
         diffs = [...arity, ...diffs];
         if (!diffs.length) continue;
+        // What an app passes does not count for a sealed type.
+        const passes = !fwd && !sealed;
         const kind =
-          !fwd && !back
+          passes && !back
             ? "type"
-            : !fwd
+            : passes
               ? "type (what an app passes)"
               : !back
                 ? "type (what an app receives or calls)"

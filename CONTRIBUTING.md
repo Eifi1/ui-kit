@@ -261,7 +261,12 @@ tarball's public types with the last release's, both ways, and prints each chang
 one must be named, in backticks, in the release's adopt doc under a **Must change:** lead (or
 a "(breaking)" heading, like a minor's removal table), with the app sites that change. A change
 that only shows another changed type through (`ButtonProps` when `ButtonVariant` lost a
-member) is printed "through" it and needs no line of its own.
+member) is printed "through" it and needs no line of its own. **An interface only the kit
+builds carries `@sealed` in its TSDoc** (a factory's or a hook's answer: `AppLanguages`,
+`I18nextBootstrap`, `AccountsClient`, `ReorderRow`): `check:api` compares it only as what an
+app receives, so a member gone or narrowed is a change and a new one is not, and an app that
+hand-writes a double of one learns of the new member from its own typecheck (refactor audit
+2026-12-08, API-1).
 
 **A new component follows the kit's prop conventions**, so the next one does not decide
 them again (refactor audit 2026-10, API-5). The checklist:
