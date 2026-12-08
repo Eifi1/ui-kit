@@ -1,10 +1,12 @@
-import { useMemo } from "react";
-import type { DataTableColumn, FilterState, ServerPagination } from "./data-table";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import type { Dispatch, SetStateAction } from "react";
+import type { DataTableColumn, DataTableProps, FilterState, ServerPagination } from "./data-table";
 import type { DataTableLoadMore } from "./data-table-groups";
 import { isFilterActive, resolveFilter, rowMatches } from "./data-table-filters";
 import type { DataTableKeyFilter, FilterValue } from "./data-table-filters";
-import { filterInForce } from "./data-table-shared";
-import { compareSortValues, type SortState } from "./data-table-sort";
+import type { DataTableLabels } from "./data-table-labels";
+import { columnLabel, filterInForce } from "./data-table-shared";
+import { compareSortValues, nextSorts, type SortCycle, type SortDir, type SortState } from "./data-table-sort";
 import { matchesSearch, searchWords } from "../lib/text-match";
 
 // DataTable's row model (refactor audit 2026-12-08, TBL-4 step A): which rows the table
@@ -13,6 +15,8 @@ import { matchesSearch, searchWords } from "../lib/text-match";
 // TBL-1 had two answers to "where does the list start" 120 lines apart, and TBL-2 six copies
 // of "is this filter in force". A pure `tableRows` for the geometry and the filter
 // accounting, unit-tested; `useTableRows` around it with the memos the rows go through.
+// And what changes the model (TBL-4 step B): `useTableCommands`, the sort, filter and page
+// commands every control of either layout calls, with what they say.
 //
 // Internal: neither entry exports it. `@eifi1/ui-kit/data-table` re-exports
 // data-table-filters.ts whole, so nothing of this goes there.
@@ -332,4 +336,254 @@ export function useTableRows<T>(input: TableRowsHookInput<T>): TableRowModel<T> 
   const heads = !shape.narrowed && !(shape.isLoading && slice.length === 0) && headGroups?.length ? headGroups : null;
 
   return { ...shape, columnSig, keySetSig, selectOptionsByKey, filtered, sorted, slice, heads };
+}
+
+// ---------- The commands (refactor audit 2026-12-08, TBL-4 step B) ----------
+
+/** How long a filter's "n of m rows" waits for the typing to pause (DSP-23 d): longer than
+ *  the gap between two keystrokes, short enough to answer the word just typed. */
+const FILTER_ANNOUNCE_DELAY_MS = 500;
+
+const flipDir = (d: SortDir): SortDir => (d === "asc" ? "desc" : "asc");
+
+export interface TableCommandsInput<T> extends Pick<
+  DataTableProps<T>,
+  "onSortsChange" | "onFiltersChange" | "onPageSizeChange" | "keyFilter" | "serverPagination"
+> {
+  columns: readonly DataTableColumn<T>[];
+  labels: DataTableLabels;
+  /** The table's live region (use-announce.ts). */
+  announce: (message: string) => void;
+  multiSort: boolean;
+  sortCycle: SortCycle;
+  /** The table's state (use-table-state.ts). */
+  sorts: readonly SortState[];
+  filters: FilterState;
+  setInternalSorts: Dispatch<SetStateAction<SortState[]>>;
+  setInternalFilters: Dispatch<SetStateAction<FilterState>>;
+  setPage: (page: number) => void;
+  setPageSize: (pageSize: number) => void;
+  /** The row model's (useTableRows). */
+  isServer: boolean;
+  serverRows: boolean;
+  totalPages: number;
+  clearableFilterKeys: readonly string[];
+  keySetSig: string | null;
+  /** The rows the filters let through, and the rows given: the count a filter says. */
+  shownCount: number;
+  rowCount: number;
+}
+
+export interface TableCommands {
+  /** A header's sort button: the cycle's next step, Shift adding a criterion. */
+  toggleSort: (key: string, shiftKey: boolean) => void;
+  /** The phone sort control's pick: a column, or `null` for the rows' own order. */
+  pickSort: (key: string | null) => void;
+  /** …and its direction button. */
+  flipSort: () => void;
+  setFilterValue: (key: string, value: FilterValue) => void;
+  clearFilter: (key: string) => void;
+  clearAllFilters: () => void;
+  /** To a page, 0-based. */
+  goToPage: (p: number) => void;
+  /** The pager's page-size select, `undefined` where the server's page size is not the
+   *  owner's to change. */
+  changePageSize: ((pageSize: number) => void) | undefined;
+}
+
+/**
+ * What changes the table's sort, filters and page, for the header, the phone's controls and
+ * the pagers alike: to the owner when it holds the state, else into the table's own, with
+ * what the live region says (refactor audit 2026-12-08, TBL-4 step B). Called where the
+ * commands were written inline, so the filter count's effects keep their place among
+ * DataTable's.
+ */
+export function useTableCommands<T>({
+  columns,
+  labels,
+  announce,
+  multiSort,
+  sortCycle,
+  sorts,
+  filters,
+  setInternalSorts,
+  setInternalFilters,
+  setPage,
+  setPageSize,
+  onSortsChange,
+  onFiltersChange,
+  onPageSizeChange,
+  keyFilter,
+  serverPagination,
+  isServer,
+  serverRows,
+  totalPages,
+  clearableFilterKeys,
+  keySetSig,
+  shownCount,
+  rowCount,
+}: TableCommandsInput<T>): TableCommands {
+  const toggleSort = (key: string, shiftKey: boolean) => {
+    const col = columns.find((c) => c.key === key);
+    // The cycle is the table's, the first direction the column's. The announcement
+    // below reads the RESULT, so it can never describe a step the cycle did not take.
+    const next = nextSorts(sorts, key, multiSort && shiftKey, {
+      firstDir: col?.firstSort,
+      cycle: sortCycle,
+    });
+    commitSorts(next, key);
+  };
+
+  // Header clicks and the phone sort control (`mobileSort`) land here alike, so both
+  // go through the same owner and say the same thing.
+  const commitSorts = (next: SortState[], key: string) => {
+    const col = columns.find((c) => c.key === key);
+    if (onSortsChange) onSortsChange(next);
+    else setInternalSorts(next);
+
+    // Announce the column the user just pressed, not `next[0]`: a shift-click adds a
+    // criterion BEHIND the existing one, and answering "Sorted by Date" to a click on
+    // Name misreports what the click did. The third click drops the column entirely,
+    // which is the state a user is most likely to have reached by accident.
+    const name = col ? columnLabel(col, labels) : key;
+    const entry = next.find((s) => s.key === key);
+    announce(
+      !entry
+        ? labels.sortCleared(name)
+        : entry.dir === "asc"
+          ? labels.sortedAscending(name)
+          : labels.sortedDescending(name),
+    );
+  };
+
+  const pickSort = (key: string | null) => {
+    if (key === null) {
+      if (sorts.length > 0) commitSorts([], sorts[0].key);
+      return;
+    }
+    if (sorts[0]?.key === key) return;
+    // A newly picked column starts where its header's first click would.
+    const col = columns.find((c) => c.key === key);
+    commitSorts([{ key, dir: col?.firstSort ?? "asc" }], key);
+  };
+
+  const flipSort = () => {
+    if (sorts.length === 0) return;
+    commitSorts(
+      sorts.map((s, i) => (i === 0 ? { ...s, dir: flipDir(s.dir) } : s)),
+      sorts[0].key,
+    );
+  };
+
+  const setFilterValue = (key: string, value: FilterValue) => {
+    if (onFiltersChange) {
+      onFiltersChange({ ...filters, [key]: value });
+      // No `setPage(0)` here: the page resets when the new value comes back in
+      // through the prop — see the controlled reset in useTableState. Resetting now
+      // would move to page 1 for a change the owner may yet refuse.
+      return;
+    }
+    setInternalFilters((s) => ({ ...s, [key]: value }));
+    setPage(0);
+  };
+
+  const clearFilter = (key: string) => {
+    // The set's column clears the set with it (0.59): the owner drops `?ids=`.
+    if (keyFilter && key === keyFilter.column) keyFilter.onClear();
+    if (onFiltersChange) {
+      const rest = { ...filters };
+      delete rest[key];
+      onFiltersChange(rest);
+      return;
+    }
+    setInternalFilters((s) => {
+      const rest = { ...s };
+      delete rest[key];
+      return rest;
+    });
+    setPage(0);
+  };
+
+  // Clear every column filter at once (drives the mobile filter sheet's
+  // "clear all"). Only touches keys the table actually exposes as filters.
+  const clearAllFilters = () => {
+    keyFilter?.onClear();
+    const keys = clearableFilterKeys;
+    if (!keys.length) return;
+    if (onFiltersChange) {
+      const rest = { ...filters };
+      for (const k of keys) delete rest[k];
+      onFiltersChange(rest);
+      return;
+    }
+    setInternalFilters((s) => {
+      const rest = { ...s };
+      for (const k of keys) delete rest[k];
+      return rest;
+    });
+    setPage(0);
+  };
+
+  // The result count only exists AFTER the table has re-filtered, so the sentence is
+  // spoken from the render that produced the new number rather than from the handler
+  // that changed the filter. Keyed on a serialised copy of the filter state, for two
+  // reasons: a controlled `filters` prop arrives with a fresh identity on every
+  // parent render, and a change the OWNER makes (a saved view applied, a filter chip
+  // dismissed outside the table) moves the same rows and deserves the same sentence.
+  // The set (0.59) is a filter too: clearing it says the count.
+  const filterKey = useMemo(() => JSON.stringify([filters, keySetSig]), [filters, keySetSig]);
+  // Seeded with the mount value: a live region that speaks on first paint talks over
+  // the page the user has just opened, and every table on that page does it at once.
+  const announcedFilterKey = useRef(filterKey);
+  // Spoken once the typing pauses (refactor audit 2026-10-30, DSP-23 d): every keystroke
+  // in a text filter is a new filter, and "12 of 137 rows" on each one — through the live
+  // region's 50 ms reset — talked over the very letters being typed. The count is read
+  // when the sentence goes out, so it is the rows the pause left on screen.
+  const filterSpeech = useRef({ shown: shownCount, total: rowCount, labels });
+  useLayoutEffect(() => {
+    filterSpeech.current = { shown: shownCount, total: rowCount, labels };
+  });
+  const filterTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(filterTimer.current), []);
+  useEffect(() => {
+    if (announcedFilterKey.current === filterKey) return;
+    announcedFilterKey.current = filterKey;
+    // A server-paginated table does not do the filtering: the matching rows arrive on
+    // some later render from the caller, and `serverPagination.total` is ALREADY the
+    // filtered total — so the "n of m" sentence has no second number to give here.
+    // Saying nothing is better than announcing the page size as a result count.
+    if (serverRows) return;
+    clearTimeout(filterTimer.current);
+    filterTimer.current = setTimeout(() => {
+      const { shown, total, labels: words } = filterSpeech.current;
+      announce(words.filterResults(shown, total));
+    }, FILTER_ANNOUNCE_DELAY_MS);
+  }, [filterKey, serverRows, announce]);
+
+  // 1-based, because that is what the page strip shows and what a person says.
+  const goToPage = (p: number) => {
+    if (isServer) serverPagination!.onPageChange(p);
+    else setPage(p);
+    announce(labels.pageChanged(p + 1, totalPages));
+  };
+
+  const changePageSize = isServer
+    ? serverPagination!.onPageSizeChange
+    : (n: number) => {
+        // To the owner when it holds the page size, as `commitSorts` does.
+        if (onPageSizeChange) onPageSizeChange(n);
+        else setPageSize(n);
+        setPage(0);
+      };
+
+  return {
+    toggleSort,
+    pickSort,
+    flipSort,
+    setFilterValue,
+    clearFilter,
+    clearAllFilters,
+    goToPage,
+    changePageSize,
+  };
 }

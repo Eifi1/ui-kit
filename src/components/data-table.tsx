@@ -50,7 +50,6 @@ import { ColumnSettingsPanel } from "./data-table-column-settings";
 import { useLargeText } from "../hooks/use-large-text";
 import { cn } from "../lib/cn";
 import type { ColumnFilter, DataTableKeyFilter, FilterValue } from "./data-table-filters";
-import { nextSorts } from "./data-table-sort";
 import type { SortCycle, SortDir, SortState } from "./data-table-sort";
 import { Pagination } from "./data-table-pagination";
 import type { SwipeAction } from "./swipeable-row";
@@ -70,7 +69,7 @@ import {
 import { useEdgeFade } from "../lib/strip-fade";
 import { dirOf, type Direction } from "../lib/direction";
 import { useTableFocusReturn } from "./data-table-focus";
-import { useTableRows } from "./data-table-model";
+import { useTableCommands, useTableRows } from "./data-table-model";
 
 // ---------- Types ----------
 
@@ -1085,10 +1084,6 @@ export interface DataTableDesktopSwipeActions<T> {
  */
 const FOOTER_CELL = "sticky bottom-0 z-10 bg-surface-2 shadow-[inset_0_2px_0_var(--border-strong)]";
 
-/** How long a filter's "n of m rows" waits for the typing to pause (DSP-23 d): longer than
- *  the gap between two keystrokes, short enough to answer the word just typed. */
-const FILTER_ANNOUNCE_DELAY_MS = 500;
-
 // ---------- Phone sort control (keksdose K10) ----------
 
 /**
@@ -1117,8 +1112,6 @@ export const DEFAULT_DATA_TABLE_SORT_LABELS: DataTableSortLabels = {
   sortAscending: DEFAULT_DATA_TABLE_LABELS.sortAscending,
   sortDescending: DEFAULT_DATA_TABLE_LABELS.sortDescending,
 };
-
-const flipDir = (d: SortDir): SortDir => (d === "asc" ? "desc" : "asc");
 
 /** `headGroups`' development warnings already given, so a render does not repeat one. */
 const headWarnings = new Set<string>();
@@ -1384,136 +1377,40 @@ export function DataTable<T>({
     notify(filtered);
   }, [filtered, notifyFiltered]);
 
-  const toggleSort = (key: string, shiftKey: boolean) => {
-    const col = columns.find((c) => c.key === key);
-    // The cycle is the table's, the first direction the column's. The announcement
-    // below reads the RESULT, so it can never describe a step the cycle did not take.
-    const next = nextSorts(sorts, key, multiSort && shiftKey, {
-      firstDir: col?.firstSort,
-      cycle: sortCycle,
+  // ---- Commands ---- (data-table-model.ts; refactor audit 2026-12-08, TBL-4 step B): the
+  // sort, filter and page changes both layouts' controls call, with what they say.
+  const { toggleSort, pickSort, flipSort, setFilterValue, clearFilter, clearAllFilters, goToPage, changePageSize } =
+    useTableCommands({
+      columns,
+      labels,
+      announce,
+      multiSort,
+      sortCycle,
+      sorts,
+      filters,
+      setInternalSorts,
+      setInternalFilters,
+      setPage,
+      setPageSize,
+      onSortsChange,
+      onFiltersChange,
+      onPageSizeChange,
+      keyFilter,
+      serverPagination,
+      isServer,
+      serverRows,
+      totalPages,
+      clearableFilterKeys,
+      keySetSig,
+      shownCount: filtered.length,
+      rowCount: rows.length,
     });
-    commitSorts(next, key);
-  };
-
-  // Header clicks and the phone sort control (`mobileSort`) land here alike, so both
-  // go through the same owner and say the same thing.
-  const commitSorts = (next: SortState[], key: string) => {
-    const col = columns.find((c) => c.key === key);
-    if (onSortsChange) onSortsChange(next);
-    else setInternalSorts(next);
-
-    // Announce the column the user just pressed, not `next[0]`: a shift-click adds a
-    // criterion BEHIND the existing one, and answering "Sorted by Date" to a click on
-    // Name misreports what the click did. The third click drops the column entirely,
-    // which is the state a user is most likely to have reached by accident.
-    const name = col ? columnLabel(col, labels) : key;
-    const entry = next.find((s) => s.key === key);
-    announce(
-      !entry
-        ? labels.sortCleared(name)
-        : entry.dir === "asc"
-          ? labels.sortedAscending(name)
-          : labels.sortedDescending(name),
-    );
-  };
-
-  const setFilterValue = (key: string, value: FilterValue) => {
-    if (onFiltersChange) {
-      onFiltersChange({ ...filters, [key]: value });
-      // No `setPage(0)` here: the page resets when the new value comes back in
-      // through the prop — see the controlled reset in useTableState. Resetting now
-      // would move to page 1 for a change the owner may yet refuse.
-      return;
-    }
-    setInternalFilters((s) => ({ ...s, [key]: value }));
-    setPage(0);
-  };
-
-  const clearFilter = (key: string) => {
-    // The set's column clears the set with it (0.59): the owner drops `?ids=`.
-    if (keyFilter && key === keyFilter.column) keyFilter.onClear();
-    if (onFiltersChange) {
-      const rest = { ...filters };
-      delete rest[key];
-      onFiltersChange(rest);
-      return;
-    }
-    setInternalFilters((s) => {
-      const rest = { ...s };
-      delete rest[key];
-      return rest;
-    });
-    setPage(0);
-  };
-
-  // Clear every column filter at once (drives the mobile filter sheet's
-  // "clear all"). Only touches keys the table actually exposes as filters.
-  const clearAllFilters = () => {
-    keyFilter?.onClear();
-    const keys = clearableFilterKeys;
-    if (!keys.length) return;
-    if (onFiltersChange) {
-      const rest = { ...filters };
-      for (const k of keys) delete rest[k];
-      onFiltersChange(rest);
-      return;
-    }
-    setInternalFilters((s) => {
-      const rest = { ...s };
-      for (const k of keys) delete rest[k];
-      return rest;
-    });
-    setPage(0);
-  };
 
   // The set's column and words, for its panel in the header and the phone's sheet (0.59),
   // and its line above the desktop table while that column is not drawn (0.60).
   const keySet = keyFilter
     ? { column: keyFilter.column, label: keyFilter.label ?? labels.keyFilter(keyFilter.keys.length) }
     : undefined;
-
-  // The result count only exists AFTER the table has re-filtered, so the sentence is
-  // spoken from the render that produced the new number rather than from the handler
-  // that changed the filter. Keyed on a serialised copy of the filter state, for two
-  // reasons: a controlled `filters` prop arrives with a fresh identity on every
-  // parent render, and a change the OWNER makes (a saved view applied, a filter chip
-  // dismissed outside the table) moves the same rows and deserves the same sentence.
-  // The set (0.59) is a filter too: clearing it says the count.
-  const filterKey = useMemo(() => JSON.stringify([filters, keySetSig]), [filters, keySetSig]);
-  // Seeded with the mount value: a live region that speaks on first paint talks over
-  // the page the user has just opened, and every table on that page does it at once.
-  const announcedFilterKey = useRef(filterKey);
-  // Spoken once the typing pauses (refactor audit 2026-10-30, DSP-23 d): every keystroke
-  // in a text filter is a new filter, and "12 of 137 rows" on each one — through the live
-  // region's 50 ms reset — talked over the very letters being typed. The count is read
-  // when the sentence goes out, so it is the rows the pause left on screen.
-  const filterSpeech = useRef({ shown: filtered.length, total: rows.length, labels });
-  useLayoutEffect(() => {
-    filterSpeech.current = { shown: filtered.length, total: rows.length, labels };
-  });
-  const filterTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(filterTimer.current), []);
-  useEffect(() => {
-    if (announcedFilterKey.current === filterKey) return;
-    announcedFilterKey.current = filterKey;
-    // A server-paginated table does not do the filtering: the matching rows arrive on
-    // some later render from the caller, and `serverPagination.total` is ALREADY the
-    // filtered total — so the "n of m" sentence has no second number to give here.
-    // Saying nothing is better than announcing the page size as a result count.
-    if (serverRows) return;
-    clearTimeout(filterTimer.current);
-    filterTimer.current = setTimeout(() => {
-      const { shown, total, labels: words } = filterSpeech.current;
-      announce(words.filterResults(shown, total));
-    }, FILTER_ANNOUNCE_DELAY_MS);
-  }, [filterKey, serverRows, announce]);
-
-  // 1-based, because that is what the page strip shows and what a person says.
-  const goToPage = (p: number) => {
-    if (isServer) serverPagination!.onPageChange(p);
-    else setPage(p);
-    announce(labels.pageChanged(p + 1, totalPages));
-  };
 
   // 0.48 (keksdose live #451): the `fitPriority` columns the table's width leaves out
   // (data-table-fit.ts). Desktop only; the scroller is read after render.
@@ -2160,23 +2057,8 @@ export function DataTable<T>({
               sortCycle={sortCycle}
               compact={compact}
               labels={labels}
-              onPick={(key) => {
-                if (key === null) {
-                  if (sorts.length > 0) commitSorts([], sorts[0].key);
-                  return;
-                }
-                if (sorts[0]?.key === key) return;
-                // A newly picked column starts where its header's first click would.
-                const col = columns.find((c) => c.key === key);
-                commitSorts([{ key, dir: col?.firstSort ?? "asc" }], key);
-              }}
-              onFlip={() => {
-                if (sorts.length === 0) return;
-                commitSorts(
-                  sorts.map((s, i) => (i === 0 ? { ...s, dir: flipDir(s.dir) } : s)),
-                  sorts[0].key,
-                );
-              }}
+              onPick={pickSort}
+              onFlip={flipSort}
             />
           )}
           {selection && (
@@ -2336,7 +2218,7 @@ export function DataTable<T>({
               pageSize={paginationPageSize}
               total={paginationTotal}
               onPage={goToPage}
-              onPageSize={serverPagination!.onPageSizeChange}
+              onPageSize={changePageSize}
               labels={labels}
               locale={locale}
               density={density}
@@ -2728,16 +2610,7 @@ export function DataTable<T>({
                 pageSize={paginationPageSize}
                 total={paginationTotal}
                 onPage={goToPage}
-                onPageSize={
-                  isServer
-                    ? serverPagination!.onPageSizeChange
-                    : (n) => {
-                        // To the owner when it holds the page size, as `commitSorts` does.
-                        if (onPageSizeChange) onPageSizeChange(n);
-                        else setPageSize(n);
-                        setPage(0);
-                      }
-                }
+                onPageSize={changePageSize}
                 labels={labels}
                 locale={locale}
                 density={density}
