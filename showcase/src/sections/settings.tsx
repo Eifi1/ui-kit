@@ -739,7 +739,10 @@ function FeatureLevelRow() {
         {"`defineFeatureCatalog` lists the app's features, each with the level it needs and, for an opt-in part of " +
           "the app, its area. `FeatureProvider` takes the account's stored `feature_level` and `feature_areas` " +
           "(server-kit's `FeatureColumns`; never chosen reads as the catalogue's defaults) and writes a choice with " +
-          "`onChange` — `PATCH /auth/me`, in force at once and taken back if the write fails. `useFeature(id, " +
+          "`onChange` — `PATCH /auth/me`, in force at once and taken back if the write fails. Since 0.72 the writes " +
+          "go one at a time, each once the one before has answered, so the account ends at the last choice " +
+          "(pick quickly here: this answer takes a beat), and a choice is given up for the stored value of its own " +
+          "field only, once no write of that field is on its way. `useFeature(id, " +
           "usedWhen)` and `FeatureGate` answer whether a feature shows: its level reached and its area on, or " +
           "`usedWhen`, so a depot the account already has never disappears. An area shows at every level; the level " +
           "decides how much of it. With the kit's account client, `AccountFeatureProvider` (/accounts) reads and " +
