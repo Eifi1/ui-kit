@@ -542,7 +542,9 @@ describe("the owner's handler hears Escape only while its dialog is on top (0.35
         open: async (user) => {
           await user.click(screen.getByRole("combobox", { name: "Scope" }));
           expect(screen.getByRole("listbox")).toBeInTheDocument();
-          act(() => dialog().focus());
+          // The focus stays in the field: a desktop blur closes the list since refactor
+          // audit 2026-12-08, CBX-6 (decided), so the list is open only while it has it.
+          // The field's Escape then closes the list and stops, and the next goes on.
         },
         isOpen: () => screen.queryByRole("listbox") !== null,
       },

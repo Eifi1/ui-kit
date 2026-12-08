@@ -114,6 +114,10 @@ export function SuggestionList({
 
 export const rowClass = suggestionRowClass;
 
+/** The create row's one look in both twins: a "+" (it is an action, not a record) and the
+ *  brand's ink (refactor audit 2026-12-08, CBX-6, decided: Combobox's had no "+"). */
+export const CREATE_ROW_CLASS = "flex items-center gap-2 font-medium text-brand";
+
 /**
  * The write lock on the two TYPED fields — {@link Button}'s `disabledReason`
  * path, for an input (keksdose G2).

@@ -1,6 +1,6 @@
 import { useId, useMemo, useRef, useState } from "react";
 import type { ComponentPropsWithoutRef, KeyboardEvent, ReactNode, Ref } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Plus } from "lucide-react";
 import { FIELD_BASE, FIELD_FLOATING_PAD, FIELD_INVALID } from "./field-base";
 import { cn } from "../lib/cn";
 import { useDropdown } from "./dropdown";
@@ -38,7 +38,7 @@ import {
   type FieldHelpProps,
 } from "./field-parts";
 import type { CommitScope } from "./write-lock";
-import { lockedKeyDown, rowClass, SuggestionList, usePrimaryPressOnly } from "./combobox-suggestions";
+import { CREATE_ROW_CLASS, lockedKeyDown, rowClass, SuggestionList, usePrimaryPressOnly } from "./combobox-suggestions";
 // The id-keyed sibling lives in inline-entity-combobox.tsx (MOD-9), the list both share
 // in combobox-suggestions.tsx; its public names are still this module's.
 export { InlineEntityCombobox } from "./inline-entity-combobox";
@@ -371,6 +371,18 @@ export function Combobox(props: ComboboxProps) {
   const typed = value.trim();
   const createRow =
     createLabel && typed.length > 0 && !options.some((o) => sameName(o, typed, locale)) ? createLabel(typed) : null;
+  // The create row stays FIRST, and is row 0 for the keyboard: the arrows clamped over the
+  // options alone, so "confirm what I typed" could only be pressed (refactor audit
+  // 2026-12-08, CBX-6, decided). The options follow it, from `lead`.
+  const lead = createRow ? 1 : 0;
+  const rowCount = matches.length + lead;
+  // The create row's inside: InlineEntityCombobox's "+" and words, the twins' one look.
+  const createRowContent = createRow && (
+    <>
+      <Plus aria-hidden className="size-4 shrink-0" />
+      <span className="min-w-0 flex-1 truncate-until-large">{createRow}</span>
+    </>
+  );
 
   // Whether a list shows, the row the keyboard is on — named by the field, or on a phone
   // by the sheet's own search box, which takes the same keys (INP-6, 0.34's BUG-5 for
@@ -382,7 +394,7 @@ export function Combobox(props: ComboboxProps) {
     rowCount: matches.length,
     extraRow: Boolean(createRow),
     query,
-    active: active < matches.length ? active : -1,
+    active: active < rowCount ? active : -1,
     optionId,
     labels,
   });
@@ -400,7 +412,7 @@ export function Combobox(props: ComboboxProps) {
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setOpen(true);
-      setActive((i) => Math.min(i + 1, matches.length - 1));
+      setActive((i) => Math.min(i + 1, rowCount - 1));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setActive((i) => Math.max(i - 1, 0));
@@ -408,9 +420,10 @@ export function Combobox(props: ComboboxProps) {
       // The Enter that confirms an IME composition is the IME's: it picks no row and
       // submits nothing (BUG-9).
       if (isImeEnter(e)) return;
-      if (open && active >= 0 && active < matches.length) {
+      if (open && active >= 0 && active < rowCount) {
         e.preventDefault();
-        take(matches[active]);
+        // Row 0 is the create row when there is one: the typed text, confirmed.
+        take(active < lead ? typed : matches[active - lead]);
       } else {
         // No row highlighted: the typed text is the answer. `preventDefault` only when a
         // caller is taking Enter, so a plain form submit is otherwise left alone.
@@ -498,7 +511,17 @@ export function Combobox(props: ComboboxProps) {
               aria-disabled={locked || undefined}
               // eslint-disable-next-line jsx-a11y/no-autofocus -- a documented prop the caller opts into (off by default); the field never takes focus on its own.
               autoFocus={autoFocus}
-              onBlur={onBlur}
+              onBlur={() => {
+                onBlur?.();
+                // A desktop blur closes the list, as InlineEntityCombobox's does (refactor
+                // audit 2026-12-08, CBX-6, decided): it stayed open over the next field.
+                // The rows take on mousedown and keep the focus here; on a phone the blur
+                // is the sheet taking the focus.
+                if (!isPhone) {
+                  setOpen(false);
+                  setActive(-1);
+                }
+              }}
               onMouseDown={primaryOnly.onMouseDown}
               onFocus={(e) => {
                 // A back/forward mouse button focuses this field on its way to
@@ -640,12 +663,16 @@ export function Combobox(props: ComboboxProps) {
               <li role="presentation">
                 <button
                   type="button"
+                  id={optionId(0)}
                   role="option"
                   aria-selected={false}
+                  // Not a tab stop: the sheet's search box holds the focus and names the
+                  // row, as the panel pickers' sheet rows do (CBX-6, decided).
+                  tabIndex={-1}
                   onClick={() => take(typed)}
-                  className={cn(SHEET_ROW_CLASS, "font-medium text-brand")}
+                  className={cn(SHEET_ROW_CLASS, CREATE_ROW_CLASS, active === 0 && "bg-active")}
                 >
-                  {createRow}
+                  {createRowContent}
                 </button>
               </li>
             )}
@@ -653,14 +680,15 @@ export function Combobox(props: ComboboxProps) {
               <li role="presentation">
                 <button
                   type="button"
-                  id={optionId(i)}
+                  id={optionId(i + lead)}
                   role="option"
                   aria-selected={o === value}
+                  tabIndex={-1}
                   onClick={() => take(o)}
                   className={cn(
                     SHEET_ROW_CLASS,
                     // The row the sheet's arrows are on.
-                    i === active && "bg-active",
+                    i + lead === active && "bg-active",
                     optionAdornment && "flex items-center justify-between gap-2",
                   )}
                 >
@@ -669,6 +697,14 @@ export function Combobox(props: ComboboxProps) {
                 </button>
               </li>
             ))}
+            {/* "Nothing matched" only when there is nothing to do either, as on
+                InlineEntityCombobox: the sheet was blank (CBX-6, decided). A picture: the
+                status below says it to a reader. */}
+            {matches.length === 0 && !createRow && (
+              <li aria-hidden className="px-4 py-3 text-sm text-muted">
+                {labels.noResults}
+              </li>
+            )}
           </ul>
           {statusRegion}
         </PickerSheet>
@@ -679,6 +715,7 @@ export function Combobox(props: ComboboxProps) {
             <li role="presentation">
               <button
                 type="button"
+                id={optionId(0)}
                 role="option"
                 aria-selected={false}
                 tabIndex={-1}
@@ -688,9 +725,10 @@ export function Combobox(props: ComboboxProps) {
                   e.preventDefault();
                   take(typed);
                 }}
-                className={cn(rowClass(false), "font-medium text-brand")}
+                onMouseEnter={() => setActive(0)}
+                className={cn(rowClass(active === 0), CREATE_ROW_CLASS)}
               >
-                {createRow}
+                {createRowContent}
               </button>
             </li>
           )}
@@ -698,7 +736,7 @@ export function Combobox(props: ComboboxProps) {
             <li role="presentation">
               <button
                 type="button"
-                id={optionId(i)}
+                id={optionId(i + lead)}
                 role="option"
                 // CHOSEN, not highlighted. The row the arrows are on is named by the
                 // field's `aria-activedescendant`; saying "selected" for it would tell a
@@ -713,9 +751,9 @@ export function Combobox(props: ComboboxProps) {
                   e.preventDefault();
                   take(o);
                 }}
-                onMouseEnter={() => setActive(i)}
+                onMouseEnter={() => setActive(i + lead)}
                 className={cn(
-                  rowClass(i === active),
+                  rowClass(i + lead === active),
                   // Every row of a group indented under its heading — it was the first
                   // row of each group only.
                   grouped && "ps-6",

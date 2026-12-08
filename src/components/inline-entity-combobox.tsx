@@ -46,12 +46,11 @@ import {
 } from "./field-parts";
 import { hasContent } from "../lib/presence";
 import { useCommitReason, type CommitScope } from "./write-lock";
-import { lockedKeyDown, rowClass, SuggestionList, usePrimaryPressOnly } from "./combobox-suggestions";
+import { CREATE_ROW_CLASS, lockedKeyDown, rowClass, SuggestionList, usePrimaryPressOnly } from "./combobox-suggestions";
 
 /** {@link InlineEntityCombobox}'s create row over the shared row look: in the brand
  *  colour {@link Combobox}'s own create row wears, with a leading "+" as the panel
  *  pickers' has — an action at the foot of the list, not one more record. */
-const CREATE_ROW_CLASS = "flex items-center gap-2 font-medium text-brand";
 
 /** `id` is the INPUT's and `onChange` is the field's — see {@link ComboboxProps}
  *  for why the div's spellings of them are omitted. */
@@ -323,13 +322,15 @@ export function InlineEntityCombobox<V extends string | number, C extends ComboC
   const matches = useMemo(() => {
     let ranked = options;
     if (query) {
-      // Every word of the query, in the label or the sublabel (0.51.4). The label's whole
-      // name or its start first (rank 0 and 1), then a match anywhere in the label or the
-      // sublabel; a stable sort keeps the options' order within each. Not the group
-      // (0.40, kk run 79): with first-letter groups one typed letter matched its whole
-      // group. Each option folded once (`searchRanked`).
+      // Every word of the query, in the label or the sublabel (0.51.4), ranked by the
+      // label in Combobox's four tiers: its whole name, then its start, then a match inside
+      // it, then the words apart or in the sublabel; a stable sort keeps the options' order
+      // within each. The whole name and the start were one tier here, so "Rental" stood
+      // above "Rent" typed out in full (refactor audit 2026-12-08, CBX-6, decided). Not the
+      // group (0.40, kk run 79): with first-letter groups one typed letter matched its
+      // whole group. Each option folded once (`searchRanked`).
       ranked = searchRanked(options, query, (o) => [o.label, o.sublabel], { locale })
-        .sort((a, b) => Number(a.rank > 1) - Number(b.rank > 1))
+        .sort((a, b) => a.rank - b.rank)
         .map((x) => x.row);
     }
     if (!ranked.some((o) => o.group)) return ranked;
@@ -775,6 +776,10 @@ export function InlineEntityCombobox<V extends string | number, C extends ComboC
                   id={optionId(i)}
                   role="option"
                   aria-selected={o.value === value}
+                  // Not a tab stop: the sheet's search box holds the focus and names the row
+                  // (`aria-activedescendant`), as the panel pickers' sheet rows do (refactor
+                  // audit 2026-12-08, CBX-6, decided).
+                  tabIndex={-1}
                   aria-disabled={o.disabled || undefined}
                   onClick={() => take(o)}
                   className={cn(
@@ -797,6 +802,7 @@ export function InlineEntityCombobox<V extends string | number, C extends ComboC
                   role="option"
                   // An action, never chosen — see `onCreate`.
                   aria-selected={false}
+                  tabIndex={-1}
                   aria-disabled={createLocked || undefined}
                   onClick={create}
                   className={cn(
