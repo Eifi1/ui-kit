@@ -9,7 +9,7 @@ import { UI_KIT_LABELS_FR } from "../locales/fr";
 import { UI_KIT_LABELS_HU } from "../locales/hu";
 import { UI_KIT_LABELS_IT } from "../locales/it";
 import { UI_KIT_LABELS_ZH } from "../locales/zh";
-import { labelsFormattingACount } from "./count-probes";
+import { labelsFormattingACount } from "../../test/count-probes";
 import { BulkActionBar } from "../../components/bulk-action-bar";
 
 /** Every leaf, as text: functions are called with `arg` for every parameter — a label

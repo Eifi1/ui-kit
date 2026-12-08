@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_UI_KIT_LABELS } from "../defaults";
 import { missingKitLabels } from "../kit-labels";
-import { FORMATTED_COUNT, countProbes } from "./count-probes";
+import { FORMATTED_COUNT, countProbes } from "../../test/count-probes";
 import { germanLabels } from "../german";
 import { UI_KIT_LABELS_DE_CH, uiKitLabelsDeCh } from "../locales/de-CH";
 import { uiKitLabelsEn } from "../locales/en";
