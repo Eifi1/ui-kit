@@ -1,16 +1,12 @@
 // The id-keyed sibling of Combobox. Moved out of combobox.tsx as it was (MOD-9,
 // refactor audit 2026-10); combobox still exports `InlineEntityCombobox` and its props.
-import { useId, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import type { ComponentPropsWithoutRef, KeyboardEvent, ReactNode, Ref } from "react";
 import { ChevronDown, Plus, X } from "lucide-react";
 import { FIELD_BASE, FIELD_FLOATING_PAD, FIELD_INVALID } from "./field-base";
 import { cn } from "../lib/cn";
-import { useDropdown } from "./dropdown";
 import { claimEscape, takeEscape, useDismissLayer } from "../hooks/use-dismiss";
 import { isImeEnter } from "../lib/ime";
-import { isQuietFocus } from "../lib/quiet-focus";
-import { returnFocusQuietly } from "../lib/focus-left";
-import { usePhoneLayout } from "../hooks/use-breakpoint";
 import { PickerSheet, SHEET_ROW_CLASS } from "./picker-sheet";
 import {
   anchoredHeadingClass,
@@ -36,17 +32,15 @@ import {
   LABEL_IN_ROW,
   LockFrame,
   mergeDescribedBy,
-  mergeRefs,
   StaticLabelRow,
   useFieldError,
   useFieldHint,
-  useLockReason,
   type DisabledReasonDisplay,
   type FieldHelpProps,
 } from "./field-parts";
 import { hasContent } from "../lib/presence";
 import { useCommitReason, type CommitScope } from "./write-lock";
-import { CREATE_ROW_CLASS, lockedKeyDown, rowClass, SuggestionList, usePrimaryPressOnly } from "./combobox-suggestions";
+import { CREATE_ROW_CLASS, lockedKeyDown, rowClass, SuggestionList, useTypedCombobox } from "./combobox-suggestions";
 
 /** {@link InlineEntityCombobox}'s create row over the shared row look: in the brand
  *  colour {@link Combobox}'s own create row wears, with a leading "+" as the panel
@@ -251,30 +245,14 @@ export function InlineEntityCombobox<V extends string | number, C extends ComboC
   const value: V | null = rawValue == null || rawValue === clearValue ? null : (rawValue as V);
   const hintParts = useFieldHint(hint, ariaDescribedBy, { help, name: label ?? ariaLabel });
   const field = useFieldError(error, invalid, hintParts.describedBy, ariaInvalid);
-  const generated = useId();
-  const fieldId = id ?? generated;
-  // See the twin above on why these hang off the generated id.
-  const listboxId = `${generated}-listbox`;
-  const optionId = (index: number) => `${generated}-option-${index}`;
-  const isPhone = usePhoneLayout();
-  // See the twin above: the phone sheet owns its own Back entry (live #309), and the
-  // Escape layer is this field's own.
-  const { open, setOpen, wrapperRef, panelRef } = useDropdown({ backCloses: !isPhone, escapeLayer: false });
-  const primaryOnly = usePrimaryPressOnly();
-  const [active, setActive] = useState(-1);
+  // The core both twins share (refactor audit 2026-12-08, CBX-6): the ids, the phone
+  // layout and the dropdown, the keyboard's row, the refs and the quiet focus back to the
+  // field (INP-3), the lock, and the rules that open the list. See `useTypedCombobox`.
+  const core = useTypedCombobox({ id, ref, commit, disabledReason, disabled });
+  const { fieldId, listboxId, optionId, isPhone, open, setOpen, wrapperRef, panelRef, active, setActive } = core;
+  const { sheetInputRef, sheetRef, setInput, fieldRef, backToField, lock, locked, inert } = core;
   // null = not editing → the input shows the selected option's label.
   const [text, setText] = useState<string | null>(null);
-  const sheetInputRef = useRef<HTMLInputElement | null>(null);
-  const sheetRef = useRef<HTMLDivElement>(null);
-  // The field itself, for the focus the sheet hands back; the caller's `ref` still gets it.
-  const inputRef = useRef<HTMLInputElement | null>(null);
-  const setInput = useMemo(() => mergeRefs(inputRef, ref), [ref]);
-  // A pick from the sheet, or a close without one, would leave the focus on <body>: the
-  // sheet does not give it back, because a plain focus on this field re-opens it. A quiet
-  // one does not (refactor audit 2026-11-22, INP-3). In the handler that closes.
-  const backToField = () => returnFocusQuietly(inputRef.current, sheetRef.current);
-  // The box the portalled list hangs off — see {@link SuggestionList}.
-  const fieldRef = useRef<HTMLDivElement>(null);
   // The sheet's search box. Starts empty on every open, so a field that already
   // holds a value still offers the whole list — the shape a native <select> has
   // on a phone, and what the anchored panel gets from `query` below.
@@ -288,16 +266,10 @@ export function InlineEntityCombobox<V extends string | number, C extends ComboC
     clear: clearLabel,
     create: createLabel,
   });
-  // The lock (see `lockedKeyDown` above). A lock arriving mid-edit closes the list and
-  // drops the loose text, adjusted while rendering: nothing typed before it may be
-  // judged by `reconcile` after it.
-  const lock = useLockReason(commit, disabledReason);
-  const locked = lock.locked;
-  const inert = locked || Boolean(disabled);
-  if (locked && (open || text !== null)) {
-    setOpen(false);
-    setText(null);
-  }
+  // The lock (see `lockedKeyDown` above; the core closes the list). A lock arriving
+  // mid-edit drops the loose text too, adjusted while rendering: nothing typed before it
+  // may be judged by `reconcile` after it.
+  if (locked && text !== null) setText(null);
   // The create row's own lock (`createCommit`): the list stays live, the row does not.
   const createReason = useCommitReason(createCommit, undefined);
   const createLocked = hasContent(createReason);
@@ -603,46 +575,33 @@ export function InlineEntityCombobox<V extends string | number, C extends ComboC
               // above gives: the sheet carries the keyboard, and a readOnly field would
               // take FIELD_BASE's settled look on a field that is perfectly editable.
               inputMode={isPhone ? "none" : undefined}
-              onMouseDown={primaryOnly.onMouseDown}
+              onMouseDown={core.onMouseDown}
               onFocus={(e) => {
-                // See {@link usePrimaryPressOnly}: a back/forward button lands here on
-                // its way to navigating, and neither the list nor the select-all is
-                // anything it asked for (live #309 rework). A locked field takes focus to
-                // say why, and opens nothing.
-                if (primaryOnly.fromAuxButton() || locked) return;
-                // The tour's focus on arrival (§11.8) opens nothing: the list would cover
-                // its card (0.50.1). A click, ArrowDown or typing opens it.
+                // The core's rule (`focusOpens`): not a back/forward button's focus (live #309
+                // rework), not on a locked field, which takes focus to say why, and not the
+                // tour's quiet focus (§11.8), whose list would cover its card (0.50.1).
                 //
-                // Nor does it freeze the text: a quiet focus is the kit moving the focus
+                // Nor does a quiet focus freeze the text: it is the kit moving the focus
                 // ahead of a value change of its own, and a text held at the label shown
                 // now outlives that change. FieldSuggestion's Clear focuses the field and
                 // then empties it (0.66, INP-2); with the old label held, the field kept
                 // showing it and the blur committed it again, so Clear did not clear
-                // (keksdose's full check on 0.66, 0.66.1). Typing still starts loose text
-                // (`onChange`), and the blur judges only that.
-                if (isQuietFocus(e.currentTarget)) return;
+                // (keksdose's full check on 0.66, 0.66.1).
+                if (!core.focusOpens(e)) return;
                 // No loose text on focus either (refactor audit 2026-12-08, CBX-1): only
                 // typing starts it (`onChange`), so the blur, Tab and Escape judge typed
                 // text alone. Held at the label shown, a value whose option is not listed
                 // (keksdose: an archived category) held "", and a Tab through the field
                 // read that as "emptied" and cleared the answer.
                 e.currentTarget.select();
-                setOpen(true);
-                // The sheet has its own input; the field behind it must not also pull up
-                // the keyboard and scroll the page under the dialog.
-                if (isPhone) sheetInputRef.current?.focus();
+                core.openList();
               }}
               // A click on the field already focused fires no `focus`: after the tour's quiet
               // focus, and after a pick by mouse or an Escape, both of which leave the focus
-              // here (the rows suppress `mousedown`). The click is the person's "open" —
-              // Combobox's dev#549 rule, which this twin never got: with `clearable` and a
-              // value the × stands where the chevron was, and the pointer had no way left
-              // to reopen (refactor audit 2026-12-08, CBX-2; keksdose's account and category
-              // fields). An open list stays as it is.
+              // here (the rows suppress `mousedown`). The core's rule: a click opens a closed
+              // list, and an open one stays as it is (refactor audit 2026-12-08, CBX-2).
               onClick={() => {
-                if (locked || open) return;
-                setOpen(true);
-                setActive(-1);
+                core.clickOpens();
               }}
               onBlur={() => {
                 // On a phone the blur is the SHEET taking focus, not the user leaving the

@@ -3,12 +3,18 @@
 // back button, and the write lock's Enter. Moved out of combobox.tsx with the split of
 // InlineEntityCombobox into its own module (MOD-9, refactor audit 2026-10), so neither
 // imports the other. Internal: no name here is part of the package.
-import { useRef } from "react";
-import type { ReactNode, RefObject } from "react";
+import { useCallback, useId, useRef, useState } from "react";
+import type { FocusEvent, ReactNode, Ref, RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useAnchoredPanel } from "../hooks/use-anchored-panel";
+import { usePhoneLayout } from "../hooks/use-breakpoint";
+import { returnFocusQuietly } from "../lib/focus-left";
+import { isQuietFocus } from "../lib/quiet-focus";
 import { useAnchorDir } from "./use-anchor-dir";
 import { SUGGESTION_LIST_CLASS, suggestionRowClass } from "./combobox-core";
+import { useDropdown } from "./dropdown";
+import { assignRef, useLockReason } from "./field-parts";
+import type { CommitScope } from "./write-lock";
 
 // One look for both combobox flavors — the suggestion list and its rows
 // must stay pixel-identical between the free-text and the id-keyed variant (and
@@ -132,4 +138,108 @@ export const CREATE_ROW_CLASS = "flex items-center gap-2 font-medium text-brand"
  */
 export function lockedKeyDown(e: { key: string; preventDefault: () => void }) {
   if (e.key === "Enter") e.preventDefault();
+}
+
+/**
+ * The typed comboboxes' core: what Combobox and InlineEntityCombobox hold the same way
+ * (refactor audit 2026-12-08, CBX-6, step 3). Each wrote it out, and the copies drifted —
+ * the click that reopens (dev#549) and the focus return after the sheet's Enter (INP-3) each
+ * landed in one copy. The variant keeps its value model, its rows and what Enter, Escape,
+ * Tab and the blur do with them.
+ *
+ * It owns: the ids the field and its list share; the phone layout and the dropdown (the
+ * phone sheet owns its own Back entry, live #309, and the Escape layer is the field's own);
+ * the row the keyboard is on, -1 again whenever the list closes, however it closed (0.52
+ * code review: a row the arrows left on "Migros" came back highlighted on "Aldi"); the
+ * field's own ref, the sheet's and its search box's, and the quiet focus back to the field
+ * (INP-3); the lock and what a lock arriving closes; and the two rules that open the list
+ * — a focus, unless it comes from a mouse's back button (live #309 rework), lands on an
+ * inert field or is the tour's quiet focus (§11.8); and a click on the field it is in,
+ * which fires no focus (dev#549, CBX-2).
+ */
+export function useTypedCombobox({
+  id,
+  ref,
+  commit,
+  disabledReason,
+  disabled,
+}: {
+  /** The caller's id for the input, else a generated one. */
+  id?: string;
+  ref?: Ref<HTMLInputElement>;
+  commit?: CommitScope;
+  disabledReason?: ReactNode;
+  disabled?: boolean;
+}) {
+  const generated = useId();
+  const isPhone = usePhoneLayout();
+  const { open, setOpen, wrapperRef, panelRef } = useDropdown({ backCloses: !isPhone, escapeLayer: false });
+  const primaryOnly = usePrimaryPressOnly();
+  const [active, setActive] = useState(-1);
+  if (!open && active !== -1) setActive(-1);
+  // The sheet's search box, the sheet, and the field itself (the caller's `ref` gets it
+  // too) — the focus a pick or a close hands back.
+  const sheetInputRef = useRef<HTMLInputElement | null>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const setInput = useCallback(
+    (node: HTMLInputElement | null) => {
+      inputRef.current = node;
+      assignRef(ref, node);
+    },
+    [ref],
+  );
+  // The box the portalled list hangs off — the inner wrapper, which hugs the input, not
+  // the outer one (a grid item that can be taller than the field, feedback #248).
+  const fieldRef = useRef<HTMLDivElement>(null);
+  // Focusable, `readOnly`, refusing — see `lockedKeyDown`. A lock arriving while the list
+  // is up closes it, adjusted while rendering so no frame offers a row that can no longer
+  // be taken.
+  const lock = useLockReason(commit, disabledReason);
+  const locked = lock.locked;
+  const inert = locked || Boolean(disabled);
+  if (locked && open) setOpen(false);
+  return {
+    fieldId: id ?? generated,
+    listboxId: `${generated}-listbox`,
+    optionId: (index: number) => `${generated}-option-${index}`,
+    isPhone,
+    open,
+    setOpen,
+    wrapperRef,
+    panelRef,
+    active,
+    setActive,
+    sheetInputRef,
+    sheetRef,
+    inputRef,
+    setInput,
+    fieldRef,
+    lock,
+    locked,
+    inert,
+    /** The press guard for the field's `onMouseDown`. */
+    onMouseDown: primaryOnly.onMouseDown,
+    /** Back to the field, quietly, from the sheet or from nowhere (INP-3). */
+    backToField: () => returnFocusQuietly(inputRef.current, sheetRef.current),
+    /** Whether this focus opens the list (see above). */
+    focusOpens: (e: FocusEvent<HTMLInputElement>) =>
+      !primaryOnly.fromAuxButton() && !inert && !isQuietFocus(e.currentTarget),
+    /** Opens the list on no row; on a phone the sheet's own box takes the focus, so the
+     *  field behind it neither pulls up the keyboard nor scrolls the page under the dialog. */
+    openList: () => {
+      setOpen(true);
+      setActive(-1);
+      if (isPhone) sheetInputRef.current?.focus();
+    },
+    /** A click on the field: opens a closed list; false on an inert field. */
+    clickOpens: () => {
+      if (inert) return false;
+      if (!open) {
+        setOpen(true);
+        setActive(-1);
+      }
+      return true;
+    },
+  };
 }
