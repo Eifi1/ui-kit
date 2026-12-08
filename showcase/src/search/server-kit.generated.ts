@@ -3,7 +3,7 @@
 // fails while this file is stale.
 
 /** The server-kit release the Server kit pages document. */
-export const SERVER_KIT_VERSION = "0.37.0";
+export const SERVER_KIT_VERSION = "0.38.0";
 
 export interface ServerKitSearchModule {
   /** The Server kit page that documents it. */
@@ -1624,8 +1624,10 @@ export const SERVER_KIT_MODULES: readonly ServerKitSearchModule[] = [
       ["SYNC_PLAN_LIMIT", "constant"],
       ["SYNC_REJECTED", "constant"],
       ["AfterApplyContext", "class"],
+      ["CursorFactory", "protocol"],
       ["EntityRule", "class"],
       ["KnowledgeCounter", "protocol"],
+      ["PageCursor", "protocol"],
       ["PageStart", "class"],
       ["RuleContext", "class"],
       ["ScopeRows", "protocol"],
