@@ -6,6 +6,7 @@ import { Button } from "../components/button";
 import { Textarea } from "../components/textarea";
 import type { ButtonSize, ButtonVariant } from "../components/button-look";
 import { Tooltip } from "../components/tooltip";
+import { useLockFocusHandover } from "../components/field-parts";
 import { useCommitReason, useWriteLock, type CommitScope } from "../components/write-lock";
 import { FeedbackAttachmentField, type FeedbackAttachmentErrorInfo } from "./feedback-attachment";
 import type { FeedbackAttachmentLabels } from "./feedback-dialog";
@@ -213,83 +214,22 @@ export function FeedbackStatusTransitions({
         </span>
       )}
       {statuses.map((value) => {
-        const meta = FEEDBACK_STATUS_META[value];
-        const Icon = meta.icon;
         const active = status === value;
-        const name = nameOf(value);
-        // Locked: focusable and described, never firing (see `commit`). The current
-        // status stays natively disabled — it was never something to press.
-        const refused = locked && !active;
-        const button = (
-          <button
+        return (
+          <StatusTransitionButton
             key={value}
-            type="button"
-            disabled={refused ? undefined : !canEdit || active}
-            aria-disabled={refused || undefined}
-            aria-describedby={refused ? reasonId : undefined}
-            onClick={() => {
-              if (!refused) onPick(value);
-            }}
-            aria-label={name}
-            aria-pressed={active}
-            className={cn(
-              "transition-colors",
-              variant === "icon"
-                ? cn(
-                    "flex size-7 items-center justify-center rounded",
-                    active ? cn(meta.activeBg, meta.activeText) : "text-placeholder hover:text-secondary",
-                  )
-                : cn(
-                    "inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium",
-                    active
-                      ? cn(meta.activeBg, meta.activeText, "border-transparent")
-                      : // The translucent ink on hover (0.33, B′), as Button's secondary:
-                        // the well is the page in light, and these pills sit on either.
-                        "border-subtle bg-transparent text-primary hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)]",
-                  ),
-              // Both stay unclickable, but only the read-only case is DIMMED: the
-              // current status is the one thing in the row that has to be legible
-              // at a glance, and among eight pills a faded active one reads as
-              // "unavailable" rather than as "this is where the row stands".
-              (!canEdit || active) && "cursor-default",
-              !canEdit && "opacity-60",
-              refused && "cursor-not-allowed opacity-50",
-            )}
-          >
-            <Icon className={variant === "icon" ? "size-4" : "size-3.5"} aria-hidden />
-            {variant === "pill" && name}
-          </button>
-        );
-        // Locked, the bubble says WHY in both variants; the icon's name is still its
-        // `aria-label`, and the reason its description — the hidden copy above, which
-        // stays put, rather than the bubble (as on `Button`: the FRAGMENT keeps Tooltip
-        // from adding the bubble as a second, coming-and-going description).
-        if (refused) {
-          return (
-            <Tooltip key={value} label={reason} side="top" portal={variant === "icon" || undefined}>
-              <>{button}</>
-            </Tooltip>
-          );
-        }
-        // The icon row has no visible label, so it needs the tooltip; the pills
-        // carry theirs inline.
-        //
-        // ⚠️ ABOVE, and portalled (Keksdose live #339). `side="bottom"` put the bubble
-        // straight over the NEXT ROW's icons — in a queue you triage by running down it
-        // with the pointer, that is the row you are about to reach, and it was covered
-        // every time you paused on one. Above covers the row you have just left instead.
-        //
-        // `portal` is not cosmetic here. An absolutely-positioned bubble is clipped by
-        // any ancestor that scrolls — this cell lives inside the DataTable's own
-        // scroller — and it cannot flip: `placeTooltip` is what moves the bubble below
-        // the icon for the FIRST row, where there is no room above it, instead of
-        // painting it off the top of the list.
-        return variant === "icon" ? (
-          <Tooltip key={value} label={name} side="top" portal>
-            {button}
-          </Tooltip>
-        ) : (
-          button
+            value={value}
+            name={nameOf(value)}
+            active={active}
+            canEdit={canEdit}
+            // Locked: focusable and described, never firing (see `commit`). The current
+            // status stays natively disabled — it was never something to press.
+            refused={locked && !active}
+            reason={reason}
+            reasonId={reasonId}
+            variant={variant}
+            onPick={onPick}
+          />
         );
       })}
     </div>
@@ -336,6 +276,113 @@ export interface FeedbackNoteEditorProps {
    *  `disabledReason` way, with the lock's reason, and Ctrl/⌘+Enter saves nothing. The
    *  text box stays editable — nothing in it reaches the server until the save. */
   commit?: CommitScope;
+}
+
+/**
+ * One status of {@link FeedbackStatusTransitions}, in the frame its state asks for: the
+ * reason's bubble while refused, its name's bubble on the icon row, bare as a pill.
+ *
+ * A lock arriving or lifting moves a pill between bare and the reason's bubble, which
+ * mounts it anew: a button that held the focus hands it to its new self, as Button does
+ * (refactor audit 2026-12-08, FLD-1; found by the guard in lock-keeps-focus-buttons). An
+ * icon keeps its place, in one bubble or the other.
+ */
+function StatusTransitionButton({
+  value,
+  name,
+  active,
+  canEdit,
+  refused,
+  reason,
+  reasonId,
+  variant,
+  onPick,
+}: {
+  value: FeedbackStatus;
+  name: string;
+  active: boolean;
+  canEdit: boolean;
+  refused: boolean;
+  reason: ReactNode;
+  /** The row's hidden copy of the reason, which a refused button is described by. */
+  reasonId: string;
+  variant: "icon" | "pill";
+  onPick: (status: FeedbackStatus) => void;
+}) {
+  const ref = useLockFocusHandover<HTMLButtonElement>(refused);
+  const meta = FEEDBACK_STATUS_META[value];
+  const Icon = meta.icon;
+  const button = (
+    <button
+      ref={ref}
+      type="button"
+      disabled={refused ? undefined : !canEdit || active}
+      aria-disabled={refused || undefined}
+      aria-describedby={refused ? reasonId : undefined}
+      onClick={() => {
+        if (!refused) onPick(value);
+      }}
+      aria-label={name}
+      aria-pressed={active}
+      className={cn(
+        "transition-colors",
+        variant === "icon"
+          ? cn(
+              "flex size-7 items-center justify-center rounded",
+              active ? cn(meta.activeBg, meta.activeText) : "text-placeholder hover:text-secondary",
+            )
+          : cn(
+              "inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium",
+              active
+                ? cn(meta.activeBg, meta.activeText, "border-transparent")
+                : // The translucent ink on hover (0.33, B′), as Button's secondary:
+                  // the well is the page in light, and these pills sit on either.
+                  "border-subtle bg-transparent text-primary hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)]",
+            ),
+        // Both stay unclickable, but only the read-only case is DIMMED: the
+        // current status is the one thing in the row that has to be legible
+        // at a glance, and among eight pills a faded active one reads as
+        // "unavailable" rather than as "this is where the row stands".
+        (!canEdit || active) && "cursor-default",
+        !canEdit && "opacity-60",
+        refused && "cursor-not-allowed opacity-50",
+      )}
+    >
+      <Icon className={variant === "icon" ? "size-4" : "size-3.5"} aria-hidden />
+      {variant === "pill" && name}
+    </button>
+  );
+  // Locked, the bubble says WHY in both variants; the icon's name is still its
+  // `aria-label`, and the reason its description — the row's hidden copy, which
+  // stays put, rather than the bubble (as on `Button`: the FRAGMENT keeps Tooltip
+  // from adding the bubble as a second, coming-and-going description).
+  if (refused) {
+    return (
+      <Tooltip label={reason} side="top" portal={variant === "icon" || undefined}>
+        <>{button}</>
+      </Tooltip>
+    );
+  }
+  // The icon row has no visible label, so it needs the tooltip; the pills
+  // carry theirs inline.
+  //
+  // ⚠️ ABOVE, and portalled (Keksdose live #339). `side="bottom"` put the bubble
+  // straight over the NEXT ROW's icons — in a queue you triage by running down it
+  // with the pointer, that is the row you are about to reach, and it was covered
+  // every time you paused on one. Above covers the row you have just left instead.
+  //
+  // `portal` is not cosmetic here. An absolutely-positioned bubble is clipped by
+  // any ancestor that scrolls — this cell lives inside the DataTable's own
+  // scroller — and it cannot flip: `placeTooltip` is what moves the bubble below
+  // the icon for the FIRST row, where there is no room above it, instead of
+  // painting it off the top of the list.
+  return variant === "icon" ? (
+    <Tooltip label={name} side="top" portal>
+      {button}
+    </Tooltip>
+  ) : (
+    button
+  );
 }
 
 /**

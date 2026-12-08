@@ -10,6 +10,9 @@ import { Switch } from "../switch";
 import { ListItem } from "../list";
 import { ToggleGroup } from "../toggle-group";
 import { SwatchPicker } from "../swatch-picker";
+import { DangerConfirm } from "../danger-confirm";
+import { InlineEditField } from "../inline-edit-field";
+import { FeedbackStatusTransitions } from "../../feedback/feedback-inbox";
 import { WriteLockProvider } from "../write-lock";
 import type { DisabledReasonDisplay } from "../field-parts";
 
@@ -195,6 +198,57 @@ const CONTROLS: Record<
     name: "Red",
     describesGroup: true,
   },
+  // The arm button of a tile with a lock of its own (`lockedReason`): drawn bare while
+  // unlocked and in the reason's portalled bubble while locked, as the five above were.
+  // No `disabledReasonDisplay`: the reason is always the line under the tile.
+  "DangerConfirm (arm)": {
+    ui: ({ reason, commit }) => (
+      <DangerConfirm onConfirm={noop} armLabel="Delete all" lockedReason={reason} commit={commit} />
+    ),
+    role: "button",
+    name: "Delete all",
+  },
+  // The value's button: in the "Edit …" bubble while it opens an editor, in the reason's
+  // while it is locked (keksdose's budget cells under the sealed budget's lock).
+  InlineEditField: {
+    ui: ({ reason, commit }) => (
+      <InlineEditField label="Budget name" value="Groceries" onCommit={noop} disabledReason={reason} commit={commit} />
+    ),
+    role: "button",
+    name: "Groceries",
+  },
+  // A status the row could move to: bare as a pill, in its name's bubble on the icon row,
+  // in the reason's while refused. The current status is natively disabled throughout.
+  "FeedbackStatusTransitions (icon)": {
+    ui: ({ reason, commit }) => (
+      <FeedbackStatusTransitions
+        status="OPEN"
+        statuses={["OPEN", "DONE"]}
+        canEdit
+        onPick={noop}
+        variant="icon"
+        disabledReason={reason}
+        commit={commit}
+      />
+    ),
+    role: "button",
+    name: "Done",
+  },
+  "FeedbackStatusTransitions (pill)": {
+    ui: ({ reason, commit }) => (
+      <FeedbackStatusTransitions
+        status="OPEN"
+        statuses={["OPEN", "DONE"]}
+        canEdit
+        onPick={noop}
+        variant="pill"
+        disabledReason={reason}
+        commit={commit}
+      />
+    ),
+    role: "button",
+    name: "Done",
+  },
 };
 
 describe.each(["tooltip", "line"] as const)("a disabledReason flipping under a focused control (%s)", (display) => {
@@ -279,12 +333,11 @@ const LOCK_CALLERS: Record<string, string> = {
   "components/row-actions.tsx": "hands it to Button / IconButton",
   "feedback/feedback-attachment.tsx": "hands it to Button / IconButton",
   "feedback/feedback-inbox-bulk.tsx": "a line under the bar; its buttons take `commit` themselves",
-  // Still the class, outside FLD-1's five: the control moves in the tree when the lock
-  // flips (refactor audit 2026-12-08, "Seen outside my area"; the status buttons found by
-  // this guard). Open; each wants the same fix before it leaves this group.
-  "components/danger-confirm.tsx": "OPEN: the arm moves into a Tooltip",
-  "components/inline-edit-field.tsx": "OPEN: the locked body is another tree",
-  "feedback/feedback-inbox.tsx": "OPEN: a refused status button moves into a Tooltip",
+  // The class outside FLD-1's five (refactor audit 2026-12-08, "Seen outside my area";
+  // the status buttons found by this guard), each pinned above.
+  "components/danger-confirm.tsx": "CONTROLS: DangerConfirm (arm)",
+  "components/inline-edit-field.tsx": "CONTROLS: InlineEditField",
+  "feedback/feedback-inbox.tsx": "CONTROLS: FeedbackStatusTransitions (icon), FeedbackStatusTransitions (pill)",
 };
 
 describe("every module that resolves a lock's reason is placed", () => {

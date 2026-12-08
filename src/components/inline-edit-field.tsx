@@ -8,7 +8,7 @@ import { isImeEnter } from "../lib/ime";
 import { useKitLabels, type LabelOverride } from "../i18n/kit-labels";
 import { Input } from "./input";
 import { Spinner } from "./spinner";
-import { FIELD_ERROR_CLASS } from "./field-parts";
+import { FIELD_ERROR_CLASS, useLockFocusHandover } from "./field-parts";
 import { FOCUS_RING } from "./focus-ring";
 import { Tooltip } from "./tooltip";
 import { useCommitReason, type CommitScope } from "./write-lock";
@@ -247,6 +247,11 @@ export function InlineEditField<T = string>(props: InlineEditFieldProps<T>) {
   const errorId = useId();
   const reasonId = useId();
   const displayRef = useRef<HTMLButtonElement>(null);
+  // The lock swaps the value's button for the locked one, a tree of its own, which mounts
+  // it anew: a button that held the focus hands it to its new self, as Button does
+  // (refactor audit 2026-12-08, FLD-1; keksdose's budget rename and assigned cells, `commit`
+  // under its write lock).
+  const ownDisplay = useLockFocusHandover(locked, displayRef);
   const editorRef = useRef<HTMLDivElement>(null);
   const alert = useAnnounce({ politeness: "assertive" });
 
@@ -498,7 +503,7 @@ export function InlineEditField<T = string>(props: InlineEditFieldProps<T>) {
       <Tooltip label={disabledReason} className="flex w-full min-w-0">
         <>
           <button
-            ref={displayRef}
+            ref={ownDisplay}
             type="button"
             {...private_}
             aria-disabled
@@ -525,7 +530,7 @@ export function InlineEditField<T = string>(props: InlineEditFieldProps<T>) {
       // the closed bubble's text is in no ancestor's accessible name.
       <Tooltip label={labels.edit(label)} lazy className="flex w-full min-w-0">
         <button
-          ref={displayRef}
+          ref={ownDisplay}
           type="button"
           {...private_}
           onClick={() => setOpen(true)}

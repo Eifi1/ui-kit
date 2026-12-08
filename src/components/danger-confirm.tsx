@@ -7,7 +7,7 @@ import { useKitLabels, type LabelOverride } from "../i18n/kit-labels";
 import { Button } from "./button";
 import { Input } from "./input";
 import { Label } from "./field-base";
-import { FIELD_ERROR_CLASS } from "./field-parts";
+import { FIELD_ERROR_CLASS, useLockFocusHandover } from "./field-parts";
 import { Spinner } from "./spinner";
 import type { ButtonVariant } from "./button-look";
 import type { InputProps } from "./input";
@@ -772,6 +772,11 @@ export function DangerConfirm(props: DangerConfirmProps) {
   };
 
   const locked = hasContent(lockedReason);
+  // The lock moves the arm button in or out of its reason's bubble, which mounts it anew:
+  // an arm that held the focus hands it to its new self, as Button does with its own
+  // reason (refactor audit 2026-12-08, FLD-1; keksdose's password danger cards, `commit`
+  // under the demo's write lock).
+  const armRef = useLockFocusHandover<HTMLButtonElement>(locked);
   // `true` words the tick with the namespace; any other node is its label; `false`,
   // `null` and `""` are no tick at all.
   const acknowledgeLabel: ReactNode =
@@ -847,6 +852,7 @@ export function DangerConfirm(props: DangerConfirmProps) {
   if (!armed) {
     const arm = (
       <Button
+        ref={armRef}
         id={armId}
         type="button"
         variant={tone === "warning" ? "secondary" : "danger"}
