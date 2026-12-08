@@ -18,6 +18,7 @@ import {
   LabelStrip,
   useDisabledReasonLine,
   useInlineHint,
+  useLockFocusHandover,
   type DisabledReasonDisplay,
   type FieldHelpProps,
 } from "./field-parts";
@@ -467,6 +468,15 @@ export function ToggleGroup<T extends string>(props: ToggleGroupProps<T>): React
   const captionIsLive = typeof caption === "function";
   const captionNode = captionIsLive ? (caption as (v: T | null) => ReactNode)(value) : caption;
   const hasCaption = hasContent(captionNode);
+  // The bare group stacks what goes under it in a box of its own (see the return below),
+  // so a reason LINE arriving or lifting moves the group into or out of that box and mounts
+  // it anew — KS's segment editor at Large, a `commit` group under the setpoint lock. The
+  // focused segment hands the focus to the one at its place in the new group (refactor
+  // audit 2026-12-08, FLD-1). The bubble's frame round the segments stays in every state
+  // (below), so the tooltip form moves nothing.
+  const bareStacked =
+    !field && !above && !strip && (hasCaption || captionIsLive || hintAsCaption !== undefined || reasonLine);
+  const ownGroup = useLockFocusHandover(bareStacked, setGroup);
   const choose = (next: T) => {
     // A locked group swallows the change: it saves on change, and a lock that let the
     // value move and then discarded it would show a state that was never stored.
@@ -495,7 +505,7 @@ export function ToggleGroup<T extends string>(props: ToggleGroupProps<T>): React
     if (next === null) return;
     e.preventDefault();
     next = next < 0 ? last : next > last ? 0 : next;
-    // The segments' own parent: the group, or under a lock the tooltip's row inside it.
+    // The segments' own parent: the bubble's row inside the group (see `group`).
     const buttons = e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(":scope > button");
     buttons?.[next]?.focus();
     // Locked: the focus walks (each segment says why on arrival), the choice does not.
@@ -602,7 +612,7 @@ export function ToggleGroup<T extends string>(props: ToggleGroupProps<T>): React
       // radiogroup role or the disabled state by accident. `className` is destructured
       // out entirely and merged through `cn`, so it is never in here.
       {...rest}
-      ref={setGroup}
+      ref={ownGroup}
       role={pressed ? "group" : "radiogroup"}
       aria-label={ariaLabelAttr}
       aria-labelledby={labelled && ariaLabelAttr === undefined ? labelId : rest["aria-labelledby"]}
@@ -651,25 +661,33 @@ export function ToggleGroup<T extends string>(props: ToggleGroupProps<T>): React
         !labelled && className,
       )}
     >
-      {locked && !reasonLine ? (
-        // The reason's bubble wraps the SEGMENTS, inside the group, not the group: a
-        // wrapper outside it would become the flex or grid item in the caller's row in
-        // the group's place, and a `w-full` / `md:w-auto` on the group would size the
-        // wrong box. This row inherits the group's gap and wrap, so the segments lay out
-        // exactly as they do unlocked, and `:scope > button` above still finds them. A
-        // fragment child, so the Tooltip describes nothing itself — each segment points
-        // at the hidden copy, the way a locked Button does.
-        <Tooltip label={disabledReason} className="flex min-w-0 flex-1 gap-[inherit] [flex-wrap:inherit]">
-          <>
-            {segments}
+      {/* The reason's bubble wraps the SEGMENTS, inside the group, not the group: a
+          wrapper outside it would become the flex or grid item in the caller's row in the
+          group's place, and a `w-full` / `md:w-auto` on the group would size the wrong
+          box. This row inherits the group's gap and wrap, so the segments lay out as they
+          would in the group itself, and `:scope > button` above finds them.
+
+          In EVERY state (`keepFrame`, an empty label while there is no bubble), as
+          LockFrame keeps a field's frame: drawn only while locked, the row moved the
+          segments in the tree at each flip and React mounted them anew, so a focused
+          segment dropped the focus to <body> (refactor audit 2026-12-08, FLD-1: KS's
+          segment editor under the setpoint lock; ChoiceField's segments too). A fragment
+          child, so the Tooltip describes nothing itself — each segment points at the
+          hidden copy, the way a locked Button does. */}
+      <Tooltip
+        keepFrame
+        label={locked && !reasonLine ? disabledReason : null}
+        className="flex min-w-0 flex-1 gap-[inherit] [flex-wrap:inherit]"
+      >
+        <>
+          {segments}
+          {locked && !reasonLine && (
             <span id={reasonId} hidden>
               {disabledReason}
             </span>
-          </>
-        </Tooltip>
-      ) : (
-        segments
-      )}
+          )}
+        </>
+      </Tooltip>
     </div>
   );
   // Rendered whenever the caption is — `aria-live` must be on the element BEFORE its

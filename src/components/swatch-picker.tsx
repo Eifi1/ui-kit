@@ -238,26 +238,30 @@ export function SwatchPicker<T extends string>({
       aria-describedby={messages.describedBy}
       className={cn("flex flex-wrap items-center gap-1.5", !labelled && className)}
     >
-      {locked ? (
-        // Inside the group, round the tiles — not round the group, whose box is the
-        // caller's row item. This row inherits the group's gap, wrap and alignment, so
-        // the tiles sit exactly where they sit unlocked. Below the row: each tile's own
-        // bubble (its colour's name) is above it.
-        <Tooltip
-          label={disabledReason}
-          side="bottom"
-          className="flex min-w-0 flex-1 gap-[inherit] [align-items:inherit] [flex-wrap:inherit] [justify-content:inherit]"
-        >
-          <>
-            {tiles}
+      {/* Inside the group, round the tiles — not round the group, whose box is the
+          caller's row item. This row inherits the group's gap, wrap and alignment, so the
+          tiles sit as they would in the group itself. Below the row: each tile's own
+          bubble (its colour's name) is above it.
+
+          In EVERY state (`keepFrame`, an empty label while unlocked), as LockFrame keeps a
+          field's frame: drawn only while locked, the row moved the tiles in the tree at
+          each flip, and a focused swatch was mounted anew and dropped the focus to <body>
+          (refactor audit 2026-12-08, FLD-1). */}
+      <Tooltip
+        keepFrame
+        label={locked ? disabledReason : null}
+        side="bottom"
+        className="flex min-w-0 flex-1 gap-[inherit] [align-items:inherit] [flex-wrap:inherit] [justify-content:inherit]"
+      >
+        <>
+          {tiles}
+          {locked && (
             <span id={reasonId} hidden>
               {disabledReason}
             </span>
-          </>
-        </Tooltip>
-      ) : (
-        tiles
-      )}
+          )}
+        </>
+      </Tooltip>
       {/* `hidden`, not `sr-only`: a description is read from hidden text, and this
           way it takes no room in the row. */}
       {mixed && (

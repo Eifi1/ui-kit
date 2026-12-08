@@ -5,6 +5,12 @@ import { Save } from "lucide-react";
 import { Button } from "../button";
 import { IconButton } from "../icon-button";
 import { Chip } from "../chip";
+import { Checkbox } from "../checkbox";
+import { Switch } from "../switch";
+import { ListItem } from "../list";
+import { ToggleGroup } from "../toggle-group";
+import { SwatchPicker } from "../swatch-picker";
+import { WriteLockProvider } from "../write-lock";
 import type { DisabledReasonDisplay } from "../field-parts";
 
 /**
@@ -47,5 +53,261 @@ describe.each(["tooltip", "line"] as const)("a disabledReason flipping under a f
     expect(document.activeElement, "focus is not on <body> once unlocked").toBe(
       screen.getByRole("button", { name: "Save" }),
     );
+  });
+});
+
+/**
+ * The same flip in the kit's other lockable controls (refactor audit 2026-12-08, FLD-1):
+ * Checkbox, Switch and ListItem drew the control bare while unlocked and in LockedReason's
+ * frame while locked, ToggleGroup and SwatchPicker their segments in a Tooltip only while
+ * locked, so a lock arriving or lifting remounted the focused control and dropped the focus
+ * to <body> — keksdose's shopping-list and shop rows under DoneListLock when another
+ * member's Done arrives by sync, the kit's notification switches when billing's lock flips,
+ * KS's segment editor under the setpoint lock. INP-4 (0.66) had fixed it for the fields and
+ * the buttons only.
+ */
+const CONTROLS: Record<
+  string,
+  {
+    ui: (props: { reason?: string; commit?: true; display: DisabledReasonDisplay }) => ReactElement;
+    role: string;
+    name: string;
+    /** The reason describes the GROUP, not each of its controls (SwatchPicker). */
+    describesGroup?: boolean;
+  }
+> = {
+  // keksdose's row box: bare, named by `aria-label`.
+  "Checkbox (bare)": {
+    ui: ({ reason, commit, display }) => (
+      <Checkbox
+        aria-label="Milk"
+        checked={false}
+        onCheckedChange={noop}
+        disabledReason={reason}
+        commit={commit}
+        disabledReasonDisplay={display}
+      />
+    ),
+    role: "checkbox",
+    name: "Milk",
+  },
+  "Checkbox (labelled)": {
+    ui: ({ reason, commit, display }) => (
+      <Checkbox
+        label="Milk"
+        checked={false}
+        onCheckedChange={noop}
+        disabledReason={reason}
+        commit={commit}
+        disabledReasonDisplay={display}
+      />
+    ),
+    role: "checkbox",
+    name: "Milk",
+  },
+  "Switch (bare)": {
+    ui: ({ reason, commit, display }) => (
+      <Switch
+        aria-label="Input group"
+        checked={false}
+        onCheckedChange={noop}
+        disabledReason={reason}
+        commit={commit}
+        disabledReasonDisplay={display}
+      />
+    ),
+    role: "switch",
+    name: "Input group",
+  },
+  "Switch (labelled)": {
+    ui: ({ reason, commit, display }) => (
+      <Switch
+        label="Input group"
+        checked={false}
+        onCheckedChange={noop}
+        disabledReason={reason}
+        commit={commit}
+        disabledReasonDisplay={display}
+      />
+    ),
+    role: "switch",
+    name: "Input group",
+  },
+  "ListItem (button row)": {
+    ui: ({ reason, commit, display }) => (
+      <ul>
+        <ListItem title="Rent" onClick={noop} disabledReason={reason} commit={commit} disabledReasonDisplay={display} />
+      </ul>
+    ),
+    role: "button",
+    name: "Rent",
+  },
+  "ListItem (checkable row)": {
+    ui: ({ reason, commit, display }) => (
+      <ul>
+        <ListItem
+          title="Milk"
+          checked={false}
+          onCheckedChange={noop}
+          disabledReason={reason}
+          commit={commit}
+          disabledReasonDisplay={display}
+        />
+      </ul>
+    ),
+    role: "checkbox",
+    name: "Milk",
+  },
+  ToggleGroup: {
+    ui: ({ reason, commit, display }) => (
+      <ToggleGroup
+        aria-label="Mode"
+        value="a"
+        onChange={noop}
+        disabledReason={reason}
+        commit={commit}
+        disabledReasonDisplay={display}
+        options={[
+          { value: "a", label: "Rate" },
+          { value: "b", label: "Time" },
+        ]}
+      />
+    ),
+    role: "radio",
+    name: "Rate",
+  },
+  // No `disabledReasonDisplay`: the picker's reason is always the bubble.
+  SwatchPicker: {
+    ui: ({ reason, commit }) => (
+      <SwatchPicker
+        aria-label="Colour"
+        value="red"
+        onChange={noop}
+        disabledReason={reason}
+        commit={commit}
+        options={[
+          { value: "red", label: "Red", color: "#f00" },
+          { value: "blue", label: "Blue", color: "#00f" },
+        ]}
+      />
+    ),
+    role: "radio",
+    name: "Red",
+    describesGroup: true,
+  },
+};
+
+describe.each(["tooltip", "line"] as const)("a disabledReason flipping under a focused control (%s)", (display) => {
+  it.each(Object.keys(CONTROLS))("%s keeps the focus", (key) => {
+    const { ui, role, name } = CONTROLS[key];
+    const { rerender } = render(ui({ display }));
+    act(() => screen.getByRole(role, { name }).focus());
+    rerender(ui({ reason: "The list is done", display }));
+    expect(document.activeElement, "focus is not on <body> once locked").toBe(screen.getByRole(role, { name }));
+    rerender(ui({ display }));
+    expect(document.activeElement, "focus is not on <body> once unlocked").toBe(screen.getByRole(role, { name }));
+  });
+});
+
+describe.each(["tooltip", "line"] as const)(
+  "a write lock flipping under a focused `commit` control (%s)",
+  (display) => {
+    it.each(Object.keys(CONTROLS))("%s keeps the focus", (key) => {
+      const { ui, role, name, describesGroup } = CONTROLS[key];
+      const at = (locked: boolean) => (
+        <WriteLockProvider locked={locked} reason="The list is done">
+          {ui({ commit: true, display })}
+        </WriteLockProvider>
+      );
+      const { rerender } = render(at(false));
+      act(() => screen.getByRole(role, { name }).focus());
+      rerender(at(true));
+      const locked = screen.getByRole(role, { name });
+      expect(document.activeElement, "focus is not on <body> once locked").toBe(locked);
+      expect(describesGroup ? screen.getByRole("radiogroup") : locked).toHaveAccessibleDescription(
+        expect.stringContaining("The list is done"),
+      );
+      rerender(at(false));
+      expect(document.activeElement, "focus is not on <body> once unlocked").toBe(screen.getByRole(role, { name }));
+    });
+  },
+);
+
+/**
+ * Every module that resolves a lock's reason, and where its flip is pinned (refactor audit
+ * 2026-12-08, FLD-1). The class came back because 0.66 fixed only the consumers it knew
+ * of; a module that starts resolving a reason fails here until it is placed — in a flip
+ * test, or with the reason it needs none.
+ */
+const LOCK_CALLERS: Record<string, string> = {
+  // The hooks themselves, and the numeric fields' engine (NumberInput and AmountInput
+  // draw its lock through LockFrame).
+  "components/field-parts.tsx": "defines useLockReason and useRefusal",
+  "components/write-lock.tsx": "defines useCommitReason",
+  "components/numeric-field.ts": "engine: its fields draw the lock through LockFrame",
+  // Pinned above.
+  "components/button.tsx": "BUTTONS: Button",
+  "components/icon-button.tsx": "BUTTONS: IconButton",
+  "components/chip.tsx": "BUTTONS: Chip",
+  "components/checkbox.tsx": "CONTROLS: Checkbox (bare), Checkbox (labelled)",
+  "components/switch.tsx": "CONTROLS: Switch (bare), Switch (labelled)",
+  "components/list.tsx": "CONTROLS: ListItem (button row), ListItem (checkable row)",
+  "components/toggle-group.tsx": "CONTROLS: ToggleGroup",
+  "components/swatch-picker.tsx": "CONTROLS: SwatchPicker",
+  // LockFrame's fields: one frame in every state, pinned in lock-frame-keeps-focus.test.tsx.
+  "components/input.tsx": "LockFrame",
+  "components/select.tsx": "LockFrame",
+  "components/combobox.tsx": "LockFrame",
+  "components/autocomplete.tsx": "LockFrame",
+  "components/inline-entity-combobox.tsx": "LockFrame",
+  "components/entity-combobox.tsx": "LockFrame",
+  "components/multi-entity-combobox.tsx": "LockFrame",
+  "components/multi-select.tsx": "LockFrame",
+  "components/country-select.tsx": "LockFrame",
+  "components/currency-select.tsx": "LockFrame",
+  "components/date-picker.tsx": "LockFrame",
+  "components/date-range-picker.tsx": "LockFrame",
+  "components/month-picker.tsx": "LockFrame",
+  // The reason handed on to a control pinned above.
+  "components/attach-button.tsx": "hands it to Button / IconButton",
+  "components/camera-button.tsx": "hands it to Button",
+  "components/file-button.tsx": "hands it to Button",
+  "components/file-dropzone.tsx": "hands it to Button / IconButton",
+  "components/checkbox-group.tsx": "hands it to Checkbox",
+  "components/row-actions.tsx": "hands it to Button / IconButton",
+  "feedback/feedback-attachment.tsx": "hands it to Button / IconButton",
+  "feedback/feedback-inbox-bulk.tsx": "a line under the bar; its buttons take `commit` themselves",
+  // Still the class, outside FLD-1's five: the control moves in the tree when the lock
+  // flips (refactor audit 2026-12-08, "Seen outside my area"; the status buttons found by
+  // this guard). Open; each wants the same fix before it leaves this group.
+  "components/danger-confirm.tsx": "OPEN: the arm moves into a Tooltip",
+  "components/inline-edit-field.tsx": "OPEN: the locked body is another tree",
+  "feedback/feedback-inbox.tsx": "OPEN: a refused status button moves into a Tooltip",
+};
+
+describe("every module that resolves a lock's reason is placed", () => {
+  // `import.meta.glob`, as field-invalid's sweep: the package has no `@types/node`, and
+  // Vite inlines the sources at build time.
+  const SOURCES = Object.entries(
+    import.meta.glob<string>("../../**/*.{ts,tsx}", { query: "?raw", import: "default", eager: true }),
+  )
+    .filter(([path]) => !path.startsWith("./") && !/__tests__|\.(test|spec)\.tsx?$/.test(path))
+    .map(([path, src]) => [path.replace(/^\.\.\/\.\.\//, "").replace(/^\.\.\//, "components/"), src] as const);
+  const CALLS = /\b(useLockReason|useRefusal|useCommitReason)\(/;
+
+  it("names each one in LOCK_CALLERS, and no module that no longer does", () => {
+    const callers = SOURCES.filter(([, src]) => CALLS.test(src))
+      .map(([path]) => path)
+      .sort();
+    expect(callers).toEqual(Object.keys(LOCK_CALLERS).sort());
+  });
+
+  it("pins the controls it says are pinned here", () => {
+    for (const where of Object.values(LOCK_CALLERS)) {
+      const [table, names] = where.split(": ");
+      if (table !== "BUTTONS" && table !== "CONTROLS") continue;
+      for (const name of names.split(", "))
+        expect(Object.keys(table === "BUTTONS" ? BUTTONS : CONTROLS)).toContain(name);
+    }
   });
 });

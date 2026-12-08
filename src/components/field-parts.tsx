@@ -833,6 +833,10 @@ export function LockFrame({
  * it to its new self rather than to <body> — the showcase's "Lock saving" switch under a
  * focused Save, in real Chromium (0.66 browser probe, 2026-11-23). The focus is noted in
  * the render that flips, while the old control is still in the document.
+ *
+ * Also Checkbox, Switch and ListItem's row (refactor audit 2026-12-08, FLD-1), and a root
+ * that holds several controls: a bare ToggleGroup moves into the stack that carries its
+ * reason line, and the focus on one of its segments goes to the segment at the same place.
  */
 export function useLockFocusHandover<T extends HTMLElement>(locked: boolean, ref?: Ref<T>): RefCallback<T> {
   const [was, setWas] = useState(locked);
@@ -855,9 +859,30 @@ export function useLockFocusHandover<T extends HTMLElement>(locked: boolean, ref
     [ref],
   );
   useLayoutEffect(() => {
-    if (moved && moved.node === previous.current) handOver(moved, current.current);
+    const old = previous.current;
+    if (!moved || !old) return;
+    if (moved.node === old) handOver(moved, current.current);
+    else if (moved.ancestors.includes(old)) handOver(moved, samePlace(moved.node, current.current));
   }, [moved]);
   return own;
+}
+
+/** Every control in a root, tab stop or not: a radio group's segments are `tabIndex={-1}`
+ *  off the checked one, so the place is counted by element. */
+const CONTROL_SELECTOR = "a[href],button,input,select,textarea,[tabindex]";
+
+/**
+ * In `next`, the control at the place `node` had among what left the document with it —
+ * the same segment of a group drawn anew. Counted in the removed subtree, not in the old
+ * root: React reuses an element of the same type at the same place (a bare ToggleGroup's
+ * `<div>` becomes the stack's `<div>` round the new group), and removes only the top of
+ * what goes, so that subtree is intact and the old root may hold the new controls by now.
+ */
+function samePlace(node: HTMLElement, next: HTMLElement | null): HTMLElement | null {
+  let gone: Element = node;
+  while (gone.parentElement) gone = gone.parentElement;
+  const at = Array.from(gone.querySelectorAll(CONTROL_SELECTOR)).indexOf(node);
+  return at < 0 ? null : (next?.querySelectorAll<HTMLElement>(CONTROL_SELECTOR)[at] ?? null);
 }
 
 /** The focused control at a field's first lock: the node, its id, its caret, and the
