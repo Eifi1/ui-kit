@@ -804,11 +804,21 @@ function reExported(file: string): string[] {
 
 /** Every name `file` exports, value or type: its own declarations, the names it re-exports,
  *  and, through `export *`, every name of the modules it re-exports whole. */
+/** Each source file parsed once for the whole file: the props guard walks every entry's module
+ *  graph, the barrel's reaching nearly all of src/, and parsing it again per entry ran past the
+ *  test timeout under the full check's load. */
+const PARSED = new Map<string, ts.SourceFile>();
+function parsed(file: string): ts.SourceFile {
+  let sf = PARSED.get(file);
+  if (!sf) PARSED.set(file, (sf = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true)));
+  return sf;
+}
+
 function exportedNames(file: string, seen = new Set<string>()): Set<string> {
   const names = new Set<string>();
   if (seen.has(file)) return names;
   seen.add(file);
-  const sf = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest);
+  const sf = parsed(file);
   for (const st of sf.statements) {
     if (ts.isExportDeclaration(st)) {
       if (st.exportClause && ts.isNamedExports(st.exportClause)) {
@@ -891,12 +901,14 @@ function entrySources(): Array<[entry: string, file: string]> {
 type Declared = ts.FunctionLikeDeclaration | ts.VariableDeclaration;
 
 /** The function-like declarations `file` exports by name, followed through its re-exports. */
-function exportedFunctions(file: string, seen = new Map<string, Map<string, Declared>>()): Map<string, Declared> {
+/** Shared across entries: a file's exported functions do not depend on who asks. */
+const FUNCTIONS = new Map<string, Map<string, Declared>>();
+function exportedFunctions(file: string, seen = FUNCTIONS): Map<string, Declared> {
   const cached = seen.get(file);
   if (cached) return cached;
   const out = new Map<string, Declared>();
   seen.set(file, out);
-  const sf = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
+  const sf = parsed(file);
   const local = new Map<string, Declared>();
   for (const st of sf.statements) {
     if (ts.isFunctionDeclaration(st) && st.name) local.set(st.name.text, st);
@@ -972,7 +984,7 @@ describe("every public component's props are exported (refactor audit 2026-12-08
       }
     }
     expect([...new Set(missing)].sort()).toEqual([]);
-  });
+  }, 60_000);
 
   it("keeps its exceptions to components that still need one", () => {
     const all = new Map(entries.flatMap(([, file]) => [...exportedFunctions(file)]));
