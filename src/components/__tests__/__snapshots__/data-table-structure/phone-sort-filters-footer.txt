@@ -27,7 +27,7 @@
                 "Amount"
               <option value="date">
                 "Date"
-            <svg aria-hidden="true" class="lucide lucide-chevron-down pointer-events-none absolute end-2.5 top-1/2 size-4 -translate-y-1/2 text-placeholder" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+            <svg aria-hidden="true" class="lucide lucide-chevron-down pointer-events-none absolute end-2.5 top-1/2 size-4 -translate-y-1/2 text-placeholder" data-field-part="chevron" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
               <path d="m6 9 6 6 6-6">
           <span class="relative inline-flex">
             <button aria-label="Ascending" class="inline-flex items-center justify-center rounded-md transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-focus size-9 [&_svg]:size-5 large:min-h-[48px] large:min-w-[48px] border border-subtle bg-transparent text-primary hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] focus-visible:ring-brand disabled:hover:bg-transparent">

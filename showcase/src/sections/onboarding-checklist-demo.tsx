@@ -82,10 +82,10 @@ export function OnboardingChecklistDemo() {
         card cannot say something is done that is not. A step&apos;s {code("action")} is a path (a router link) or a
         function (open the editor). {code("dismissStorageKey")} keeps "Hide" on this device — put the account&apos;s id
         in it for one card per account and device — and "Reset this device&apos;s settings" removes it and brings the
-        card back; {code("null")} keeps it for the page. Since 0.72 the key is written when "Hide" is pressed and at no
-        other time, in {code("localStorage")} unless {code("storage")} hands over another {code("Storage")}: this card
-        passes {code("createMemoryStorage()")}, as a shared-computer session would, so "Hide" lasts as long as the page
-        and never reaches the device. Once every step is done the card is gone ({code("hideWhenDone")}).
+        card back; {code("null")} keeps it for the page. The key is written when "Hide" is pressed and at no other time,
+        in {code("localStorage")} unless {code("storage")} hands over another {code("Storage")}: this card passes{" "}
+        {code("createMemoryStorage()")}, as a shared-computer session would, so "Hide" lasts as long as the page and
+        never reaches the device. Once every step is done the card is gone ({code("hideWhenDone")}).
       </Note>
     </Example>
   );
