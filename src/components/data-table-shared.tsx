@@ -1,7 +1,18 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, ReactNode, RefObject } from "react";
 import { isTableOwnColumn } from "./data-table-row-actions";
 import { DEFAULT_DATA_TABLE_LABELS, type DataTableLabels } from "./data-table-labels";
-import type { DataTableCellProps, DataTableColumn, DataTableHeadProps } from "./data-table";
+import type {
+  DataTableCellProps,
+  DataTableColumn,
+  DataTableDensity,
+  DataTableHeadProps,
+  FilterState,
+} from "./data-table";
+import type { DataTableGroupBy } from "./data-table-groups";
+import type { TableCommands, TableRowModel } from "./data-table-model";
+import type { DataTableRowCtx } from "./data-table-row";
+import type { SortState } from "./data-table-sort";
+import { Spinner } from "./spinner";
 import { useKitLink, type LabelOverride } from "../i18n/kit-labels";
 import { pickLinkRenderer, RenderedKitLink } from "./text-link";
 import { resolveFilter, type ColumnFilter } from "./data-table-filters";
@@ -12,7 +23,9 @@ import { resolveFilter, type ColumnFilter } from "./data-table-filters";
 // (refactor audit 2026-10, MOD-3), into a module of their own so none of those has to
 // import data-table.tsx at run time — which imports them. Since 0.35 also the table's
 // label resolver, which DataTable and its FilterPopover share and the barrel no longer
-// exports (round 0.35 R1).
+// exports (round 0.35 R1). Since the 2026-12-08 refactor audit (TBL-4) also what DataTable
+// hands its two layouts, the phone list and the desktop table: `DataTableView`, and the
+// Loading row's `LoadingText` they both draw.
 
 /**
  * A column's filter, when it is in force (refactor audit 2026-12-08, TBL-2): the table
@@ -305,5 +318,73 @@ export function RowLink({
     >
       {children}
     </a>
+  );
+}
+
+// ---------- What DataTable hands its two layouts (refactor audit 2026-12-08, TBL-4) ----------
+
+/**
+ * What DataTable prepared once for both of its layouts, the phone's card list
+ * (data-table-phone-list.tsx) and the desktop table: the row model, the commands, and what
+ * it resolved for either — the words, the look, the columns drawn, the rows' handlers and
+ * look, the table's name, the set, the totals, the group levels. The hooks behind it stay in
+ * DataTable, which never unmounts across `md`; the layouts render it. Each layout takes the
+ * public props it reads besides, by name.
+ */
+export interface DataTableView<T> {
+  /** The rows, filtered, sorted and paged, and where they stand (useTableRows). */
+  model: TableRowModel<T>;
+  /** What changes the sort, the filters and the page (useTableCommands). */
+  commands: TableCommands;
+  /** The sort and the filters in the table's state (use-table-state.ts). */
+  sorts: readonly SortState[];
+  filters: FilterState;
+  labels: DataTableLabels;
+  locale: string | undefined;
+  density: DataTableDensity;
+  compact: boolean;
+  /** Large or Extra large text (useLargeText). */
+  large: boolean;
+  /** The table's columns (the actions column among them), and the ones drawn: not hidden
+   *  by the person, not left out for width. */
+  columns: readonly DataTableColumn<T>[];
+  visibleColumns: readonly DataTableColumn<T>[];
+  /** What the memoised rows' handlers read at event time (data-table-row.tsx). */
+  rowCtx: RefObject<DataTableRowCtx<T>>;
+  /** A row's class and attributes: the caller's, with the open row's look and
+   *  `aria-current` (`activeRowId`). */
+  rowLook: (
+    row: T,
+    key: string | number,
+  ) => { className: string | undefined; attrs: Record<string, string | undefined> | undefined };
+  /** Whether a row can be selected (data-table-selection.ts). */
+  canSelect: (row: T) => boolean;
+  /** The table's name, one for both layouts: `aria-labelledby`, else `aria-label`. */
+  nameProps: { "aria-labelledby"?: string; "aria-label"?: string };
+  hasCaption: boolean;
+  captionId: string;
+  /** The caption's class at a layout's padding, `sr-only-fixed` under `hideCaption`. */
+  captionClass: (pad: string) => string;
+  /** The set (`keyFilter`): its column and words. */
+  keySet: { column: string; label: string } | undefined;
+  /** The totals: whether they are drawn, their heading's id, and a column's total. */
+  showFooter: boolean;
+  footerHeadingId: string;
+  footerValue: (col: DataTableColumn<T>) => ReactNode;
+  /** `groupBy` as its levels. */
+  levels: readonly DataTableGroupBy<T>[];
+}
+
+/** The loading row's content: a spinner beside the word, the word for everyone. */
+export function LoadingText({ label }: { label: string }) {
+  // `<bdi>`: the label takes its direction from its own letters, not the table's. The
+  // English default inside a `dir="rtl"` table otherwise had its trailing "…" — a
+  // neutral with no letter after it — resolved right-to-left and drawn in front of
+  // the word: "…Loading". An Arabic or Hebrew label still reads right-to-left.
+  return (
+    <span className="inline-flex items-center gap-2">
+      <Spinner label={null} className="size-4" />
+      <bdi>{label}</bdi>
+    </span>
   );
 }

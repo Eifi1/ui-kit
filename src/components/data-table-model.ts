@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import type { DataTableColumn, DataTableProps, FilterState, ServerPagination } from "./data-table";
-import type { DataTableLoadMore } from "./data-table-groups";
+import { emptyGroupsIn, placeEmptyGroups } from "./data-table-groups";
+import type { DataTableGroupBy, DataTableLoadMore, EmptyGroupAt } from "./data-table-groups";
 import { isFilterActive, resolveFilter, rowMatches } from "./data-table-filters";
 import type { DataTableKeyFilter, FilterValue } from "./data-table-filters";
 import type { DataTableLabels } from "./data-table-labels";
@@ -207,6 +208,9 @@ export interface TableRowModel<T> extends TableRows<T> {
   slice: readonly T[];
   /** The `headGroups` paths drawn, `null` for none. */
   heads: readonly (readonly string[])[] | null;
+  /** A level's declared empty groups among the sorted rows `from` to `to`; none where
+   *  `declaresEmpty` is false. */
+  emptyGroupsOf: (level: DataTableGroupBy<T> | null | undefined, from: number, to: number) => EmptyGroupAt[];
 }
 
 /**
@@ -335,7 +339,15 @@ export function useTableRows<T>(input: TableRowsHookInput<T>): TableRowModel<T> 
   // flight is no claim the table can make.
   const heads = !shape.narrowed && !(shape.isLoading && slice.length === 0) && headGroups?.length ? headGroups : null;
 
-  return { ...shape, columnSig, keySetSig, selectOptionsByKey, filtered, sorted, slice, heads };
+  // A level's declared groups with no rows (0.59, keksdose live #504), where `declaresEmpty`
+  // says the table knows they ARE empty. Placed over ALL the rows, so a page draws the ones
+  // that fall on it (`emptyGroupsIn`) and a group on another page is no empty one here.
+  const emptyGroupsOf = (level: DataTableGroupBy<T> | null | undefined, from: number, to: number) =>
+    shape.declaresEmpty && level?.keys
+      ? emptyGroupsIn(placeEmptyGroups(sorted, level.key, level.keys), from, to, sorted.length)
+      : [];
+
+  return { ...shape, columnSig, keySetSig, selectOptionsByKey, filtered, sorted, slice, heads, emptyGroupsOf };
 }
 
 // ---------- The commands (refactor audit 2026-12-08, TBL-4 step B) ----------

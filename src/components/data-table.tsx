@@ -1,22 +1,19 @@
-import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode, TdHTMLAttributes, ThHTMLAttributes } from "react";
 import { Card } from "./card";
-import { Spinner } from "./spinner";
 import { isTableOwnColumn, useRowActionColumn } from "./data-table-row-actions";
 import { useColumnResize } from "./data-table-resize";
 import { useRangeSelection } from "./data-table-selection";
-import { columnLabel, logicalAlign, resolveDataTableLabels, sortInForce } from "./data-table-shared";
 import {
-  MobileFilters,
-  MobileLeadingRow,
-  MobileSelectBar,
-  MobileSort,
-  StackedFields,
-  keepsOwnClicks,
-  mobileCardColumns,
-  useCardColumnWarnings,
-} from "./data-table-mobile";
-import { DataTableMobileRow, DataTableRow, type DataTableRowCtx } from "./data-table-row";
+  columnLabel,
+  LoadingText,
+  logicalAlign,
+  resolveDataTableLabels,
+  type DataTableView,
+} from "./data-table-shared";
+import { keepsOwnClicks, mobileCardColumns, useCardColumnWarnings } from "./data-table-mobile";
+import { DataTablePhoneList } from "./data-table-phone-list";
+import { DataTableRow, type DataTableRowCtx } from "./data-table-row";
 import { DataTableHead } from "./data-table-head";
 import { HiddenFilterLine } from "./data-table-filter-popover";
 import { DataTableLeadingRow } from "./data-table-leading-row";
@@ -24,15 +21,13 @@ import {
   DataTableEmptyGroupLine,
   DataTableGroupBand,
   DataTableLoadMoreFooter,
-  emptyGroupsIn,
-  GroupBandEnd,
+  emptyGroupLine,
   groupBodyKeys,
   groupLevels,
   groupRows,
-  placeEmptyGroups,
+  placeHeadGroups,
   useGroupBandTops,
   withEmptyGroups,
-  withHeadGroups,
   type DataTableGroupBy,
   type DataTableLoadMore,
   type RowGroup,
@@ -55,7 +50,6 @@ import { Pagination } from "./data-table-pagination";
 import type { SwipeAction } from "./swipeable-row";
 import type { RowActionsCollapse } from "./row-actions";
 import type { CommitScope } from "./write-lock";
-import { FullBleedDialog } from "./full-bleed-dialog";
 import { usePhoneLayout } from "../hooks/use-breakpoint";
 import { useAnnounce } from "../hooks/use-announce";
 import { DEFAULT_DATA_TABLE_LABELS, type DataTableLabels } from "./data-table-labels";
@@ -67,7 +61,6 @@ import {
   type LabelOverride,
 } from "../i18n/kit-labels";
 import { useEdgeFade } from "../lib/strip-fade";
-import { dirOf, type Direction } from "../lib/direction";
 import { useTableFocusReturn } from "./data-table-focus";
 import { useTableCommands, useTableRows } from "./data-table-model";
 
@@ -1113,9 +1106,6 @@ export const DEFAULT_DATA_TABLE_SORT_LABELS: DataTableSortLabels = {
   sortDescending: DEFAULT_DATA_TABLE_LABELS.sortDescending,
 };
 
-/** `headGroups`' development warnings already given, so a render does not repeat one. */
-const headWarnings = new Set<string>();
-
 // `virtualize`'s constants (0.48.2): the band levels a group's `<tbody>` opens with.
 const NO_BANDS: readonly (1 | 2)[] = [];
 const BAND_1: readonly (1 | 2)[] = [1];
@@ -1313,29 +1303,7 @@ export function DataTable<T>({
   // ---- The rows ---- (data-table-model.ts; refactor audit 2026-12-08, TBL-4 step A): the
   // select options, the filtered, sorted and paged rows, the page geometry and the filters in
   // force, memoised on the columns' and the set's signatures.
-  const {
-    isServer,
-    serverRows,
-    isLoading,
-    columnSig,
-    keySetSig,
-    selectOptionsByKey,
-    filtered,
-    sorted,
-    slice,
-    unpaged,
-    paginationTotal,
-    paginationPageSize,
-    totalPages,
-    safePage,
-    pageFrom,
-    desktopAtHead,
-    phoneAtHead,
-    activeFilterCols,
-    clearableFilterKeys,
-    declaresEmpty,
-    heads,
-  } = useTableRows({
+  const rowModel = useTableRows({
     rows,
     columns,
     rowKey,
@@ -1353,6 +1321,28 @@ export function DataTable<T>({
     locale,
     headGroups,
   });
+  const {
+    isServer,
+    serverRows,
+    isLoading,
+    columnSig,
+    keySetSig,
+    selectOptionsByKey,
+    filtered,
+    sorted,
+    slice,
+    unpaged,
+    paginationTotal,
+    paginationPageSize,
+    totalPages,
+    safePage,
+    pageFrom,
+    desktopAtHead,
+    activeFilterCols,
+    clearableFilterKeys,
+    heads,
+    emptyGroupsOf,
+  } = rowModel;
 
   // `selection.onFilteredRowsChange` (0.57): the filtered set, told to the owner when its
   // KEYS change. The callback and `rowKey` are written inline at every call site, so they
@@ -1379,32 +1369,32 @@ export function DataTable<T>({
 
   // ---- Commands ---- (data-table-model.ts; refactor audit 2026-12-08, TBL-4 step B): the
   // sort, filter and page changes both layouts' controls call, with what they say.
-  const { toggleSort, pickSort, flipSort, setFilterValue, clearFilter, clearAllFilters, goToPage, changePageSize } =
-    useTableCommands({
-      columns,
-      labels,
-      announce,
-      multiSort,
-      sortCycle,
-      sorts,
-      filters,
-      setInternalSorts,
-      setInternalFilters,
-      setPage,
-      setPageSize,
-      onSortsChange,
-      onFiltersChange,
-      onPageSizeChange,
-      keyFilter,
-      serverPagination,
-      isServer,
-      serverRows,
-      totalPages,
-      clearableFilterKeys,
-      keySetSig,
-      shownCount: filtered.length,
-      rowCount: rows.length,
-    });
+  const commands = useTableCommands({
+    columns,
+    labels,
+    announce,
+    multiSort,
+    sortCycle,
+    sorts,
+    filters,
+    setInternalSorts,
+    setInternalFilters,
+    setPage,
+    setPageSize,
+    onSortsChange,
+    onFiltersChange,
+    onPageSizeChange,
+    keyFilter,
+    serverPagination,
+    isServer,
+    serverRows,
+    totalPages,
+    clearableFilterKeys,
+    keySetSig,
+    shownCount: filtered.length,
+    rowCount: rows.length,
+  });
+  const { toggleSort, setFilterValue, clearFilter, goToPage, changePageSize } = commands;
 
   // The set's column and words, for its panel in the header and the phone's sheet (0.59),
   // and its line above the desktop table while that column is not drawn (0.60).
@@ -1549,11 +1539,9 @@ export function DataTable<T>({
   }, [measuresVisibleWidth]);
   const edgeFadeProps = useEdgeFade(desktopScroller, edgeFade && isMdUp);
 
-  // ---- Mobile card list (md:hidden) ----
-  // Renders the same paged/filtered/sorted slice but as stacked cards instead
-  // of a horizontally-scrolling table. Column settings stay desktop-only; the
-  // filters come through a bottom sheet (feedback #299) and the sort through the
-  // opt-in `mobileSort` row (keksdose K10), both on the table's own state.
+  // ---- Mobile card list (md:hidden) ---- (data-table-phone-list.tsx; refactor audit
+  // 2026-12-08, TBL-4 step C): the list renders what is prepared here, and what must outlive
+  // a crossing of `md` is held here — the cards revealed, selection mode, the list element.
   // Memoised on `visibleColumns`: the cards compare their columns by identity (0.48.2).
   const mobileColumns = useMemo(
     () => visibleColumns.filter((c) => !c.mobileHidden && c.mobile !== "hidden"),
@@ -1562,99 +1550,16 @@ export function DataTable<T>({
   // The default card (0.49 KIT-7): the title, the status chips beside it, at most three
   // fields — the ones marked `mobile: "secondary"`, else the first after the title — and
   // the `role: "actions"` columns after them.
-  const {
-    primary: mobilePrimaryCol,
-    status: mobileStatusColumns,
-    fields: mobileSecondaryColumns,
-    actions: mobileActionColumns,
-  } = useMemo(() => mobileCardColumns(mobileColumns), [mobileColumns]);
+  const cardColumns = useMemo(() => mobileCardColumns(mobileColumns), [mobileColumns]);
   // A development build names a `noRowLink` column (a per-row delete) the card drops.
   useCardColumnWarnings(
     columns,
     !mobileCard && !mobileDetailsInRow,
     storageKey ?? (typeof urlSync === "object" ? urlSync.prefix : undefined),
   );
-  // The columns the card leaves out, for the opened row (`mobileDetailsInRow`): the
-  // hidden ones and, without a `mobileCard`, the ones past the card's three fields.
-  const onCard = new Set<DataTableColumn<T>>([
-    ...(mobilePrimaryCol ? [mobilePrimaryCol] : []),
-    ...mobileStatusColumns,
-    ...mobileSecondaryColumns,
-    ...mobileActionColumns,
-  ]);
-  const mobileDetailColumns = mobileDetailsInRow
-    ? visibleColumns.filter((c) => (mobileCard ? c.mobileHidden || c.mobile === "hidden" : !onCard.has(c)))
-    : [];
-  // Large and Extra large (§4 "DataTable phone card"): the card's labels go ABOVE their
-  // values, nothing in it truncates, and the rows get more room. Most of it is a
-  // `large:` class; the label/value grid needs a different STRUCTURE (each pair in a
-  // box of its own), which a class cannot write. (`large` is read above, by the fit.)
-  // What an opened phone row shows: the card's left-out columns first (when asked
-  // for), then the app's own `expandedRow`. Desktop keeps `expandedRow` alone.
-  const opensRow = !!expandedRow || mobileDetailColumns.length > 0;
-  const openedRowContent = (row: T): ReactNode => {
-    const detail = expandedRow?.(row) ?? null;
-    if (mobileDetailColumns.length === 0) return detail;
-    return (
-      <div data-row-details="" className={cn("flex flex-col", compact ? "gap-2" : "gap-3")}>
-        <StackedFields columns={mobileDetailColumns} row={row} compact={compact} />
-        {detail}
-      </div>
-    );
-  };
-  // The phone card IS the anchor, so unlike the desktop table there is no other
-  // cell to move the row link into: if any cell the card renders owns a link, the
-  // card itself cannot be one (feedback #451 — same nesting rule as `linkColumn`
-  // above). It then falls back to the pre-#451 role="button" card, which still
-  // opens the row and leaves the cell's own link working. A caller's `mobileCard`
-  // renderer is opaque to us; a link inside one is the caller's to declare by
-  // marking the column it comes from.
-  const mobileCardLinkable = (mobileCard ? mobileColumns : [...onCard]).every((c) => !keepsOwnClicks(c));
-  // ...except on the default card (0.50 K4, kastlan): its title becomes the row's link
-  // (or, with only `onRowClick`, a button), stretched over the card, and the own-click
-  // cells — a tel: link, the actions row — sit above it, so "tap to open" stays and no
-  // control nests in another. A `mobileCard` stays the fallback above (its controls
-  // cannot be lifted), and so does a card whose title keeps its own clicks.
-  const mobileCardStretched =
-    !mobileCard && !mobileCardLinkable && !!mobilePrimaryCol && !keepsOwnClicks(mobilePrimaryCol);
-  // The card list's reading direction, for the one thing on it CSS cannot flip: which
-  // physical drag a logical `start`/`end` swipe action means. Read off the DOM through
-  // a ref callback (it runs at commit, like a layout effect) because `dir` is an
-  // attribute of some ancestor the table does not own; LTR until the first commit,
-  // which is also before any finger can have touched a row.
-  const [mobileDir, setMobileDir] = useState<Direction>("ltr");
-  const mobileRootRef = (el: HTMLElement | null) => {
-    if (!el) return;
-    const d = dirOf(el);
-    if (d !== mobileDir) setMobileDir(d);
-  };
-
-  // `fillHeight` on a phone (0.40, keksdose live #420): the card list is a scroller only
-  // while its parent bounds it — its rows overflow the flex room it was given. Under
-  // AppShell's phone layout the DOCUMENT scrolls, the list's room is its own content,
-  // and a scroller there (with `overscroll-contain`) only swallowed the page's scroll.
-  // Measured before paint on every render (rows revealed, filtered, opened), and on a
-  // resize of the list or its parent; one read of two heights.
-  const phoneFill = fillHeight && !isMdUp;
+  // The phone's list: drawn by DataTablePhoneList, held here, where the focus return looks
+  // for a card (data-table-focus.ts).
   const phoneListRef = useRef<HTMLUListElement | null>(null);
-  const [phoneListScrolls, setPhoneListScrolls] = useState(false);
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- every render on purpose: what overflows is the rows, and React bails out on an unchanged boolean
-  useLayoutEffect(() => {
-    const el = phoneListRef.current;
-    if (!phoneFill || !el) return;
-    setPhoneListScrolls(el.scrollHeight > el.clientHeight + 1);
-  });
-  useEffect(() => {
-    const el = phoneListRef.current;
-    if (!phoneFill || !el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => setPhoneListScrolls(el.scrollHeight > el.clientHeight + 1));
-    ro.observe(el);
-    if (el.parentElement) ro.observe(el.parentElement);
-    return () => ro.disconnect();
-  }, [phoneFill]);
-  // A sticky `leadingRow`'s height on a phone (audit 2026-10-30 DSP-2): the section
-  // headers stick under it, as the desktop's group bands stick under the desktop row.
-  const [phoneLeadHeight, setPhoneLeadHeight] = useState(0);
 
   const { mobileSlice, canRevealMoreMobile, loadMoreRef } = useMobileReveal({
     // Read only there; its `T[]` widens to `readonly T[]` with its owner (API-7).
@@ -1765,88 +1670,9 @@ export function DataTable<T>({
     rowCtx.current = latestRowCtx;
   });
 
-  // When dialog-mode is on, the expanded row's detail goes into a bottom-sheet
-  // modal instead of unfolding inline. Only one row is ever expanded at a time.
-  const mobileDialogRow = mobileExpandAsDialog && !isMdUp ? mobileSlice.find((r) => isExpanded?.(r)) : undefined;
-  const mobileDialogContent = mobileDialogRow ? openedRowContent(mobileDialogRow) : null;
-  // The full-screen row dialog. Its panel, header, scroll lock and Back handling all
-  // live in {@link FullBleedDialog} now — this was the only copy of that shell until
-  // the transactions create card needed the same one (Keksdose live #307's follow-up),
-  // and two copies of a dialog is how the row editor and the create form come to look
-  // like two different products.
-  const dialogOpen = !!(mobileDialogRow && mobileDialogContent);
-  const closeDialog = () => {
-    if (mobileDialogRow) onRowClick?.(mobileDialogRow);
-  };
-
-  // One mobile card (`MobileRow`, data-table-mobile.tsx). A function so the flat list
-  // and the grouped list (below) share identical row markup.
-  const renderMobileRow = (row: T, index: number) => {
-    const key = rowKey(row);
-    const expanded = isExpanded?.(row) ?? false;
-    return (
-      <DataTableMobileRow<T>
-        key={key}
-        ctx={rowCtx}
-        rowKey={key}
-        rowIndex={index}
-        row={row}
-        expanded={expanded}
-        expansion={expanded ? openedRowContent(row) : null}
-        opensRow={opensRow}
-        className={cn(rowClassName?.(row), isActiveRow(key) && DATA_TABLE_ACTIVE_ROW_CLASS) || undefined}
-        attrs={withCurrent(rowAttributes?.(row), isActiveRow(key))}
-        interactive={!!onRowClick}
-        href={mobileCardLinkable || mobileCardStretched ? rowHref?.(row) : undefined}
-        swipeActionsFor={swipeActionsFor}
-        mobileDir={mobileDir}
-        mobileCardLinkable={mobileCardLinkable}
-        mobileCardStretched={mobileCardStretched}
-        mobileCard={mobileCard}
-        mobilePrimaryCol={mobilePrimaryCol}
-        mobileStatusColumns={mobileStatusColumns}
-        mobileSecondaryColumns={mobileSecondaryColumns}
-        mobileActionColumns={mobileActionColumns}
-        mobileExpandAsDialog={mobileExpandAsDialog}
-        compact={compact}
-        large={large}
-        selectionOn={!!selection}
-        selectActive={phoneSelecting}
-        selectable={canSelect(row)}
-        selected={!!selection && selection.isSelected(row)}
-      />
-    );
-  };
-
-  // Consecutive grouping of the (already-sorted) mobile slice into labelled
-  // sections for the "assistance"-style list (feedback #317). Null unless the
-  // caller opts in via `mobileGroupBy`.
-  // The desktop's bands (0.48, keksdose dev #605), over the rows on screen.
-  // A level's declared groups with no rows (0.59, keksdose live #504; `DataTableGroupBy.keys`),
-  // where the row model's `declaresEmpty` says the table knows they ARE empty. Placed over ALL
-  // the rows, so a page draws the ones that fall on it (`emptyGroupsIn`) and a group on
-  // another page is no empty one here.
-  const emptyGroupsOf = (level: DataTableGroupBy<T> | null | undefined, from: number, to: number) =>
-    declaresEmpty && level?.keys
-      ? emptyGroupsIn(placeEmptyGroups(sorted, level.key, level.keys), from, to, sorted.length)
-      : [];
-  // `headGroups` (0.66, live #536): the row model's `heads`, placed at the head of the list
-  // (its `desktopAtHead` / `phoneAtHead`, TBL-1). Development builds name the paths not drawn.
-  const withHeads = (groups: RowGroup<T>[], paths: readonly (readonly string[])[], depth: 1 | 2, atHead: boolean) => {
-    const placed = withHeadGroups(groups, paths, depth, { head: atHead });
-    if (!placed.anchored && !atHead) return groups;
-    const warning = `[ui-kit] DataTable headGroups not drawn (after the last path with rows, or a group with rows elsewhere): ${placed.ignored.join(", ")}`;
-    if (
-      Boolean(import.meta.env?.DEV) &&
-      !import.meta.env?.VITEST &&
-      placed.ignored.length > 0 &&
-      !headWarnings.has(warning)
-    ) {
-      headWarnings.add(warning);
-      console.warn(warning);
-    }
-    return placed.groups;
-  };
+  // The desktop's bands (0.48, keksdose dev #605), over the rows on screen: a level's declared
+  // empty groups among them (the row model's `emptyGroupsOf`), and the `headGroups` paths at
+  // the head of the list (`placeHeadGroups`, with the model's `desktopAtHead`, TBL-1).
   const desktopGroups =
     isMdUp && levels.length > 0
       ? (() => {
@@ -1855,18 +1681,12 @@ export function DataTable<T>({
             virtualize ? [] : emptyGroupsOf(levels[0], pageFrom, pageFrom + slice.length),
             pageFrom,
           );
-          return heads ? withHeads(groups, heads, levels.length as 1 | 2, desktopAtHead) : groups;
+          return heads ? placeHeadGroups(groups, heads, levels.length as 1 | 2, desktopAtHead) : groups;
         })()
       : null;
   const desktopEmptyGroups = !!desktopGroups?.some((g) => g.empty || !!g.children?.some((c) => c.empty));
   // Each group's `<tbody>` keys: its key and run, not its first row's index (DSP-1).
   const bodyKeys = desktopGroups ? groupBodyKeys(desktopGroups) : null;
-  // An empty declared group's line: the level's words, the table's "No entries" by
-  // default; `null` (or `false`, `""`) for the band alone.
-  const emptyGroupLine = (def: DataTableGroupBy<T> | null, key: string): ReactNode => {
-    const line = def?.empty ? def.empty(key) : labels.empty;
-    return line === false || line === "" ? null : line;
-  };
   const bandTops = useGroupBandTops(
     tableRef,
     !!desktopGroups,
@@ -1935,38 +1755,37 @@ export function DataTable<T>({
     focusReturn.settle();
   });
 
-  // `mobileGroupBy` may be a desktop `groupBy` level (0.48), its label, end slot and
-  // action too.
-  const mobileLevel = typeof mobileGroupBy === "function" ? null : (mobileGroupBy ?? null);
-  const mobileKey = typeof mobileGroupBy === "function" ? mobileGroupBy : mobileGroupBy?.key;
-  // `start`: the section's first card's place in the list (its `data-row-index`, DSP-4).
-  // A level's declared empty sections (0.59, live #504), over the cards revealed so far.
-  const mobileRuns: RowGroup<T>[] | null = mobileKey
-    ? withEmptyGroups(
-        mobileSlice.reduce<RowGroup<T>[]>((acc, row, i) => {
-          const key = mobileKey(row);
-          const last = acc[acc.length - 1];
-          if (last && last.key === key) last.rows.push(row);
-          else acc.push({ key, rows: [row], start: i, children: null });
-          return acc;
-        }, []),
-        emptyGroupsOf(mobileLevel, 0, mobileSlice.length),
-        0,
-      )
-    : null;
-  // `headGroups` on the phone (0.66): each path's key at the sections' level — the
-  // `groupBy` level `mobileGroupBy` is, else the innermost.
-  const mobileDepth = mobileLevel && levels.includes(mobileLevel) ? levels.indexOf(mobileLevel) : -1;
-  const mobileGroups =
-    mobileRuns && heads && !isMdUp
-      ? withHeads(
-          mobileRuns,
-          heads.map((p) => [p[mobileDepth >= 0 ? mobileDepth : p.length - 1]]),
-          1,
-          phoneAtHead,
-        )
-      : mobileRuns;
-  const mobileEmptyGroups = !!mobileGroups?.some((g) => g.empty);
+  // What both layouts render (data-table-shared.tsx' `DataTableView`; refactor audit
+  // 2026-12-08, TBL-4): prepared here, where the hooks behind it stay.
+  const view: DataTableView<T> = {
+    model: rowModel,
+    commands,
+    sorts,
+    filters,
+    labels,
+    locale,
+    density,
+    compact,
+    large,
+    columns,
+    visibleColumns,
+    rowCtx,
+    // A row's class and attributes, the open row's look and `aria-current` with them.
+    rowLook: (row, key) => ({
+      className: cn(rowClassName?.(row), isActiveRow(key) && DATA_TABLE_ACTIVE_ROW_CLASS) || undefined,
+      attrs: withCurrent(rowAttributes?.(row), isActiveRow(key)),
+    }),
+    canSelect,
+    nameProps,
+    hasCaption,
+    captionId,
+    captionClass,
+    keySet,
+    showFooter,
+    footerHeadingId,
+    footerValue,
+    levels,
+  };
 
   // `frame={false}` swaps the Card for a bare wrapper carrying the same hooks and
   // layout classes, so everything inside renders identically either way.
@@ -2019,228 +1838,44 @@ export function DataTable<T>({
         </div>
       )}
       {!isMdUp && (
-        <div ref={mobileRootRef} className={cn(fillHeight && "flex min-h-0 flex-1 flex-col")}>
-          {/* Mobile filter access (feedback #299): the per-column filter popovers
-            live in the desktop header, which the card list doesn't render — so
-            expose the same filters through a bottom sheet here. */}
-          {(!serverRows || onFiltersChange || keySet) && (
-            <MobileFilters
-              columns={columns}
-              filters={filters}
-              selectOptionsByKey={selectOptionsByKey}
-              isServer={serverRows}
-              hasFilterCallback={!!onFiltersChange}
-              onSetFilter={setFilterValue}
-              onClearFilter={clearFilter}
-              onClearAll={clearAllFilters}
-              keySet={keySet}
-              labels={labels}
-              locale={locale}
-            />
-          )}
-          {phoneKeySetLine && (
-            <HiddenFilterLine
-              kind="set"
-              label={phoneKeySetLine.label}
-              // The column's own Clear, as the desktop's line calls it.
-              onClear={() => clearFilter(phoneKeySetLine.column)}
-              labels={labels}
-              focusAfter={phoneListRef}
-              // The Filters bar's own line, the sort bar's padding when compact.
-              className={cn("border-b border-subtle", compact ? "px-3 py-1.5" : "px-4 py-2")}
-            />
-          )}
-          {mobileSort && (
-            <MobileSort
-              columns={visibleColumns.filter((c) => sortInForce(c, serverRows, !!onSortsChange))}
-              sorts={sorts}
-              sortCycle={sortCycle}
-              compact={compact}
-              labels={labels}
-              onPick={pickSort}
-              onFlip={flipSort}
-            />
-          )}
-          {selection && (
-            <MobileSelectBar
-              active={phoneSelecting}
-              allSelected={selection.allSelected}
-              someSelected={selection.someSelected}
-              compact={compact}
-              labels={labels}
-              onEnter={() => setPhoneSelectMode(true)}
-              onToggleAll={selection.onToggleAll}
-              onCancel={() => {
-                setPhoneSelectMode(false);
-                if (anySelected) selection.onToggleAll(false);
-              }}
-            />
-          )}
-          {hasCaption && (
-            <p id={captionId} className={captionClass("px-4 py-2")}>
-              {caption}
-            </p>
-          )}
-          <ul
-            ref={phoneListRef}
-            // Named as the table is, and focusable while empty: where the focus goes when
-            // the last card leaves (DSP-4).
-            {...nameProps}
-            tabIndex={mobileSlice.length === 0 ? -1 : undefined}
-            className={cn(
-              "divide-y divide-subtle",
-              // Under `fillHeight` the list takes the room its parent gives it, and in a
-              // BOUNDED parent it is the scroller, as the table body is on a wide screen:
-              // the filter button stays above it and a server pager below. Only then —
-              // see `phoneListScrolls` (live #420). The endless-scroll sentinel still
-              // fires in here — an IntersectionObserver on the viewport sees through the
-              // clipping ancestor.
-              fillHeight && "min-h-0 flex-1",
-              fillHeight && phoneListScrolls && "overflow-y-auto overscroll-contain",
-              // Same busy treatment as the desktop body; see `isLoading` below.
-              isLoading && mobileSlice.length > 0 && "opacity-60 transition-opacity",
-            )}
-            aria-busy={isLoading || undefined}
-          >
-            {/* The desktop's leading row, as the list's first item (0.51.7, audit
-              2026-10-30 DSP-2; MobileLeadingRow says what it is and is not). */}
-            {leadingRow ? (
-              <MobileLeadingRow sticky={leadingRowSticky} onHeight={setPhoneLeadHeight}>
-                {leadingRow}
-              </MobileLeadingRow>
-            ) : null}
-            {mobileGroups
-              ? mobileGroups.map((g) => (
-                  <Fragment key={`hb-group:${g.key}`}>
-                    <li
-                      className="sticky top-0 z-10 flex flex-wrap items-baseline justify-between gap-x-3 bg-surface-2 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted backdrop-blur"
-                      style={leadingRow && leadingRowSticky ? { top: phoneLeadHeight } : undefined}
-                    >
-                      <span className="min-w-0">
-                        {mobileGroupLabel
-                          ? mobileGroupLabel(g.key)
-                          : mobileLevel?.label
-                            ? mobileLevel.label(g.key, g.rows)
-                            : g.key}
-                      </span>
-                      {/* The desktop band's end, `action` included (0.58): 28px, overhanging
-                        the header's `py-1.5` so it stays 28px tall. */}
-                      <GroupBandEnd
-                        end={mobileLevel?.end?.(g.key, g.rows)}
-                        action={mobileLevel?.action?.(g.key, g.rows)}
-                        size="xs"
-                      />
-                    </li>
-                    {g.empty
-                      ? (() => {
-                          // A declared section with no rows (0.59): one line, not a card —
-                          // no row link, no swipe, no box, no `data-row-index`.
-                          const line = emptyGroupLine(mobileLevel, g.key);
-                          return line == null ? null : (
-                            <li
-                              data-group-empty=""
-                              className={cn("text-muted", compact ? "px-3 py-2 text-xs" : "px-4 py-3 text-sm")}
-                            >
-                              {line}
-                            </li>
-                          );
-                        })()
-                      : g.rows.map((r, i) => renderMobileRow(r, g.start + i))}
-                  </Fragment>
-                ))
-              : mobileSlice.map(renderMobileRow)}
-            {mobileSlice.length === 0 && !mobileEmptyGroups && (
-              <li className={cn("text-center text-muted", compact ? "px-3 py-3 text-xs" : "px-4 py-6 text-sm")}>
-                {isLoading ? <LoadingText label={labels.loading} /> : (empty ?? labels.empty)}
-              </li>
-            )}
-            {/* Endless-scroll sentinel: observed by IntersectionObserver to pull in
-              the next chunk as it nears the viewport (feedback #232). */}
-            {canRevealMoreMobile && (
-              <li ref={loadMoreRef} className="px-4 py-4 text-center text-xs text-placeholder">
-                {/* Isolated for the reason spelled out on LoadingText. */}
-                <bdi>{labels.loading}</bdi>
-              </li>
-            )}
-            {/* The owner's next slice (0.48), once every row held is revealed. */}
-            {loadMore && !canRevealMoreMobile && (
-              <DataTableLoadMoreFooter
-                as="li"
-                loadMore={loadMore}
-                rowCount={sorted.length}
-                labels={labels}
-                compact={compact}
-              />
-            )}
-          </ul>
-          {/* The phone's totals: a summary card after the list rather than one more
-            `<li>` in it. The list reveals rows in chunks as it is scrolled, so a last
-            item would sit mid-list until the end was reached; outside it, and under
-            `fillHeight` outside the scroller too, the totals stay in view the way the
-            sticky `<tfoot>` keeps them in view on a wide screen. Named by
-            `footerLabel` so it is announced as what it is, not as a stray list of
-            numbers; `mobileHidden` columns stay hidden here as on the cards. */}
-          {showFooter && mobileColumns.some((c) => c.footer) && (
-            <section
-              data-table-footer=""
-              aria-labelledby={footerLabel != null ? footerHeadingId : undefined}
-              className={cn(
-                "border-t-2 border-strong bg-surface-2",
-                compact ? "px-3 py-2" : "px-4 py-3",
-                isLoading && "opacity-60 transition-opacity",
-              )}
-            >
-              {footerLabel != null && (
-                <div id={footerHeadingId} className={cn("font-semibold", compact ? "mb-1 text-sm" : "mb-2")}>
-                  {footerLabel}
-                </div>
-              )}
-              <dl
-                className={cn("grid grid-cols-[auto_1fr] gap-x-3", compact ? "gap-y-0.5 text-xs" : "gap-y-1 text-sm")}
-              >
-                {mobileColumns
-                  .filter((c) => c.footer)
-                  .map((col) => (
-                    <Fragment key={col.key}>
-                      <dt className="self-center text-xs uppercase tracking-wide text-muted">{col.header}</dt>
-                      <dd className="min-w-0 self-center font-semibold text-primary">{footerValue(col)}</dd>
-                    </Fragment>
-                  ))}
-              </dl>
-            </section>
-          )}
-          {/* Client-side mobile lists scroll endlessly (sentinel above); only
-            server-paginated tables keep the pager here. */}
-          {isServer && !loadMore && (
-            <Pagination
-              page={safePage}
-              totalPages={totalPages}
-              pageSize={paginationPageSize}
-              total={paginationTotal}
-              onPage={goToPage}
-              onPageSize={changePageSize}
-              labels={labels}
-              locale={locale}
-              density={density}
-            />
-          )}
-          {/* The row's own first column is this dialog's title — the same cell the card
-            behind it shows, so the panel names the row it opened from. */}
-          <FullBleedDialog
-            open={dialogOpen}
-            // The open row's editor is the row's focus too: a Delete in it takes the row,
-            // and the dialog with it (DSP-4).
-            onFocus={(e) => {
-              if (mobileDialogRow) focusReturn.noteFocus(rowKey(mobileDialogRow), e.target);
-            }}
-            onClose={closeDialog}
-            closeLabel={labels.close}
-            header={mobileDialogRow ? mobilePrimaryCol?.cell(mobileDialogRow) : null}
-            backCloses={mobileDialogBackCloses}
-          >
-            {mobileDialogContent}
-          </FullBleedDialog>
-        </div>
+        <DataTablePhoneList<T>
+          view={view}
+          rowKey={rowKey}
+          onRowClick={onRowClick}
+          rowHref={rowHref}
+          expandedRow={expandedRow}
+          isExpanded={isExpanded}
+          selection={selection}
+          caption={caption}
+          empty={empty}
+          leadingRow={leadingRow}
+          loadMore={loadMore}
+          footerLabel={footerLabel}
+          onFiltersChange={onFiltersChange}
+          onSortsChange={onSortsChange}
+          mobileGroupBy={mobileGroupBy}
+          mobileGroupLabel={mobileGroupLabel}
+          mobileCard={mobileCard}
+          fillHeight={fillHeight}
+          leadingRowSticky={leadingRowSticky}
+          sortCycle={sortCycle}
+          mobileExpandAsDialog={mobileExpandAsDialog}
+          mobileDetailsInRow={mobileDetailsInRow}
+          mobileDialogBackCloses={mobileDialogBackCloses}
+          mobileSort={mobileSort}
+          cards={mobileSlice}
+          canRevealMore={canRevealMoreMobile}
+          revealRef={loadMoreRef}
+          listRef={phoneListRef}
+          mobileColumns={mobileColumns}
+          card={cardColumns}
+          swipeActionsFor={swipeActionsFor}
+          keySetLine={phoneKeySetLine}
+          selecting={phoneSelecting}
+          anySelected={anySelected}
+          setSelectMode={setPhoneSelectMode}
+          noteFocus={focusReturn.noteFocus}
+        />
       )}
       {isMdUp && (
         <div className={cn("flex", fillHeight && "flex-1")}>
@@ -2503,7 +2138,7 @@ export function DataTable<T>({
                   const rowsOf = (g: { rows: T[]; start: number }) => g.rows.map((r, i) => renderRow(r, g.start + i));
                   // The row under an empty declared group's band, when it has a line.
                   const emptyLineRow = (def: DataTableGroupBy<T>, key: string) => {
-                    const line = emptyGroupLine(def, key);
+                    const line = emptyGroupLine(def, key, labels.empty);
                     return line == null ? null : (
                       <DataTableEmptyGroupLine colSpan={totalColSpan} compact={compact}>
                         {line}
@@ -2650,18 +2285,4 @@ function FramedRoot({ children, ...rest }: React.HTMLAttributes<HTMLDivElement>)
  *  host's own card supplies them. */
 function PlainRoot(props: React.HTMLAttributes<HTMLDivElement>) {
   return <div {...props} />;
-}
-
-/** The loading row's content: a spinner beside the word, the word for everyone. */
-function LoadingText({ label }: { label: string }) {
-  // `<bdi>`: the label takes its direction from its own letters, not the table's. The
-  // English default inside a `dir="rtl"` table otherwise had its trailing "…" — a
-  // neutral with no letter after it — resolved right-to-left and drawn in front of
-  // the word: "…Loading". An Arabic or Hebrew label still reads right-to-left.
-  return (
-    <span className="inline-flex items-center gap-2">
-      <Spinner label={null} className="size-4" />
-      <bdi>{label}</bdi>
-    </span>
-  );
 }
