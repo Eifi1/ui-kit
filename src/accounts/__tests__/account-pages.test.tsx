@@ -382,6 +382,25 @@ describe("the mailed links", () => {
     await waitFor(() => expect(calls[0]).toEqual({ route: "post /auth/me/email/confirm", data: { token: "c1" } }));
     await waitFor(() => expect(client.useSession.getState().user).toMatchObject({ email: "ada@new.example" }));
   });
+
+  it("leaves the signed-in account as the server has it when the link was another account's (refactor audit 2026-12-08, ACC-2)", async () => {
+    const unconfirmed = { ...ada, email_verified: false };
+    localStorage.setItem(KEY, JSON.stringify({ token: "a1", refreshToken: "r1", user: unconfirmed }));
+    let asked: (value: Answer) => void = () => undefined;
+    const { calls, client } = mount("/verify-email?token=v-bob", {
+      // Bob's link, opened in Ada's browser: the answer names Bob's address.
+      "post /auth/verify-email": () => ({ status: 200, data: { email: "bob@example.com", email_verified: true } }),
+      "get /auth/me": () => new Promise<Answer>((resolve) => (asked = resolve)),
+    });
+    expect(await screen.findByText("Your email address is confirmed.")).toBeInTheDocument();
+    expect(client.useSession.getState().user).toEqual(unconfirmed);
+    expect(stored()).toMatchObject({ token: "a1", user: unconfirmed });
+    // The account is asked again, and its own answer is what the session keeps.
+    await waitFor(() => expect(calls.map((c) => c.route)).toContain("get /auth/me"));
+    asked({ status: 200, data: { ...unconfirmed, first_name: "Augusta" } });
+    await waitFor(() => expect(client.useSession.getState().user).toMatchObject({ first_name: "Augusta" }));
+    expect(client.useSession.getState().user).toMatchObject({ email: ada.email, email_verified: false });
+  });
 });
 
 describe("the routes", () => {
