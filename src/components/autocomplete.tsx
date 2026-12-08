@@ -274,8 +274,6 @@ export function Autocomplete<V extends string | number = string>(props: Autocomp
   // either way, so a caller that controls only SOMETIMES (`open={confirming ? false :
   // undefined}`) hands back a field that is exactly as open as focus says it is.
   const open = openProp ?? ownOpen;
-  // The field took the tour's quiet focus (§11.8) and has not opened since.
-  const quietRef = useRef(false);
   const setOpen = (next: boolean) => {
     setOwnOpen(next);
     if (next !== open) onOpenChange?.(next);
@@ -416,24 +414,21 @@ export function Autocomplete<V extends string | number = string>(props: Autocomp
                 if (locked) return;
                 // The tour's focus on arrival (§11.8) looks nothing up: the list would
                 // cover its card (0.50.1). A click, ArrowDown or typing opens it.
-                if (isQuietFocus(e.currentTarget)) {
-                  quietRef.current = true;
-                  return;
-                }
+                if (isQuietFocus(e.currentTarget)) return;
                 // A seeded field (keksdose's `initialQuery`) is looked up as it is
                 // focused; an empty one asks nothing, because of `minChars`.
                 setOpen(true);
               }}
-              // After a quiet focus, the person's click on the already-focused field
-              // fires no `focus`: the click is their "open" instead.
+              // A click on the field already focused fires no `focus`: after the tour's quiet
+              // focus, and after a pick by mouse or an Escape, both of which leave the focus
+              // here. The click is the person's "open", as on Combobox (refactor audit
+              // 2026-12-08, CBX-2). A controlled `open={false}` still wins: `live` reads it.
               onClick={(e) => {
                 rest.onClick?.(e);
-                if (!quietRef.current || locked) return;
-                quietRef.current = false;
+                if (locked || open) return;
                 setOpen(true);
               }}
               onBlur={(e) => {
-                quietRef.current = false;
                 onBlur?.(e);
                 close();
               }}

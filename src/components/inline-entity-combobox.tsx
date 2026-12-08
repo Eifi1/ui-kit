@@ -262,8 +262,6 @@ export function InlineEntityCombobox<V extends string | number, C extends ComboC
   // Escape layer is this field's own.
   const { open, setOpen, wrapperRef, panelRef } = useDropdown({ backCloses: !isPhone, escapeLayer: false });
   const primaryOnly = usePrimaryPressOnly();
-  // The field took the tour's quiet focus (§11.8) and has not opened since.
-  const quietRef = useRef(false);
   const [active, setActive] = useState(-1);
   // null = not editing → the input shows the selected option's label.
   const [text, setText] = useState<string | null>(null);
@@ -600,10 +598,7 @@ export function InlineEntityCombobox<V extends string | number, C extends ComboC
                 // showing it and the blur committed it again, so Clear did not clear
                 // (keksdose's full check on 0.66, 0.66.1). Typing still starts loose text
                 // (`onChange`), and the blur judges only that.
-                if (isQuietFocus(e.currentTarget)) {
-                  quietRef.current = true;
-                  return;
-                }
+                if (isQuietFocus(e.currentTarget)) return;
                 // No loose text on focus either (refactor audit 2026-12-08, CBX-1): only
                 // typing starts it (`onChange`), so the blur, Tab and Escape judge typed
                 // text alone. Held at the label shown, a value whose option is not listed
@@ -615,15 +610,19 @@ export function InlineEntityCombobox<V extends string | number, C extends ComboC
                 // the keyboard and scroll the page under the dialog.
                 if (isPhone) sheetInputRef.current?.focus();
               }}
-              // After a quiet focus, the person's click on the already-focused field
-              // fires no `focus`: the click is their "open" instead.
+              // A click on the field already focused fires no `focus`: after the tour's quiet
+              // focus, and after a pick by mouse or an Escape, both of which leave the focus
+              // here (the rows suppress `mousedown`). The click is the person's "open" —
+              // Combobox's dev#549 rule, which this twin never got: with `clearable` and a
+              // value the × stands where the chevron was, and the pointer had no way left
+              // to reopen (refactor audit 2026-12-08, CBX-2; keksdose's account and category
+              // fields). An open list stays as it is.
               onClick={() => {
-                if (!quietRef.current || locked) return;
-                quietRef.current = false;
+                if (locked || open) return;
                 setOpen(true);
+                setActive(-1);
               }}
               onBlur={() => {
-                quietRef.current = false;
                 // On a phone the blur is the SHEET taking focus, not the user leaving the
                 // field — reconciling there would close the sheet the instant it opened.
                 if (!isPhone) reconcile();
