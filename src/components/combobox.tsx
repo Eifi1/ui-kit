@@ -415,6 +415,11 @@ export function Combobox(props: ComboboxProps) {
         // No row highlighted: the typed text is the answer. `preventDefault` only when a
         // caller is taking Enter, so a plain form submit is otherwise left alone.
         if (onSubmit) e.preventDefault();
+        // From the sheet, the focus goes back to the field, as a pick and the sheet's X
+        // return it: closed with nothing to return to, the focus fell to <body> (refactor
+        // audit 2026-12-08, CBX-3: a new payee typed in the sheet, then the keyboard's Go).
+        // A desktop field keeps its focus; `backToField` moves only a focus in the sheet.
+        backToField();
         setOpen(false);
         onSubmit?.();
       }
