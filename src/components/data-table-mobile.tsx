@@ -10,7 +10,7 @@ import { FOCUS_RING } from "./focus-ring";
 import { SortStrip } from "./sort-strip";
 import { cn } from "../lib/cn";
 import { dirOf, type Direction } from "../lib/direction";
-import { defaultFilterState, isFilterActive, resolveFilter } from "./data-table-filters";
+import { defaultFilterState, isFilterActive } from "./data-table-filters";
 import type { ColumnFilter, FilterValue } from "./data-table-filters";
 import type { SortCycle, SortState } from "./data-table-sort";
 import { FilterPopover, KeySetPanel } from "./data-table-filter-popover";
@@ -22,7 +22,7 @@ import { BooleanMark } from "./data-table-cells";
 import { EMPTY_FORMATTED_VALUE } from "../lib/format";
 import { useLongPress } from "../hooks/use-long-press";
 import type { DataTableLabels } from "./data-table-labels";
-import { RowLink, cleanAttrs, columnLabel, fromOutside, fromOwnControl } from "./data-table-shared";
+import { RowLink, cleanAttrs, columnLabel, filterInForce, fromOutside, fromOwnControl } from "./data-table-shared";
 import type {
   DataTableCellProps,
   DataTableColumn,
@@ -990,7 +990,7 @@ export function MobileFilters<T>({
   const filterable = useMemo(
     () =>
       columns
-        .map((col) => ({ col, filter: !isServer || hasFilterCallback ? resolveFilter(col) : null }))
+        .map((col) => ({ col, filter: filterInForce(col, isServer, hasFilterCallback) }))
         .filter(
           (x): x is { col: DataTableColumn<T>; filter: ColumnFilter<T> | null } =>
             !!x.filter || x.col.key === setColumn,

@@ -5,7 +5,7 @@ import { Spinner } from "./spinner";
 import { isTableOwnColumn, useRowActionColumn } from "./data-table-row-actions";
 import { useColumnResize } from "./data-table-resize";
 import { useRangeSelection } from "./data-table-selection";
-import { columnLabel, logicalAlign, resolveDataTableLabels } from "./data-table-shared";
+import { columnLabel, filterInForce, logicalAlign, resolveDataTableLabels, sortInForce } from "./data-table-shared";
 import {
   MobileFilters,
   MobileLeadingRow,
@@ -1556,9 +1556,7 @@ export function DataTable<T>({
   // "clear all"). Only touches keys the table actually exposes as filters.
   const clearAllFilters = () => {
     keyFilter?.onClear();
-    const keys = columns
-      .filter((col) => (!serverRows || onFiltersChange ? resolveFilter(col) : null))
-      .map((col) => col.key);
+    const keys = columns.filter((col) => !!filterInForce(col, serverRows, !!onFiltersChange)).map((col) => col.key);
     if (!keys.length) return;
     if (onFiltersChange) {
       const rest = { ...filters };
@@ -1661,14 +1659,13 @@ export function DataTable<T>({
   // no Filters bar. The same line says it there, above the cards.
   const phoneKeySetLine = keySet && !columns.some((c) => c.key === keySet.column) ? keySet : undefined;
   const hiddenFilterLineClass = frame ? cn("border-b border-subtle", compact ? "px-2 py-1.5" : "px-3 py-2") : "pb-3";
-  const hiddenFilterCols = columns.filter(
+  // The column filters in force and on (TBL-2: one rule, `filterInForce`), the set's column
+  // aside: what narrows the rows, and, among them, what the header cannot show.
+  const activeFilterCols = columns.filter(
     (c) =>
-      c.key !== keySet?.column &&
-      !drawn(c.key) &&
-      (!serverRows || !!onFiltersChange) &&
-      !!resolveFilter(c) &&
-      isFilterActive(filters[c.key]),
+      c.key !== keySet?.column && !!filterInForce(c, serverRows, !!onFiltersChange) && isFilterActive(filters[c.key]),
   );
+  const hiddenFilterCols = activeFilterCols.filter((c) => !drawn(c.key));
   // With a `grow` column drawn, every other cell keeps one line at Normal (kastlan S2,
   // 0.48): the `w-full` column squeezed them to their min-content width.
   const growDrawn = visibleColumns.some((c) => c.grow);
@@ -2043,7 +2040,13 @@ export function DataTable<T>({
   // (a filter, the set), and never under `virtualize`. Placed over ALL the rows, so a page
   // draws the ones that fall on it (`emptyGroupsIn`) and a group on another page is no
   // empty one here.
-  const narrowed = !!keyFilter || columns.some((c) => isFilterActive(filters[c.key]) && !!resolveFilter(c));
+  // A filter the table holds but neither applies nor reports (server rows, no
+  // `onFiltersChange`: a stale saved view) narrows nothing (TBL-2). One the owner hands in
+  // (`filters`) does, callback or none: the owner applies what it controls, on the server too.
+  const narrowed =
+    !!keyFilter ||
+    activeFilterCols.length > 0 ||
+    (filtersProp !== undefined && columns.some((c) => !!resolveFilter(c) && isFilterActive(filters[c.key])));
   const declaresEmpty = !isServer && !loadMore?.hasMore && !narrowed;
   const emptyGroupsOf = (level: DataTableGroupBy<T> | null | undefined, from: number, to: number) =>
     declaresEmpty && level?.keys
@@ -2059,12 +2062,7 @@ export function DataTable<T>({
   // every one); the phone's cards start at row 0 whatever page the desktop's pager is on.
   const desktopAtHead = isServer ? safePage === 0 : pageFrom === 0;
   const phoneAtHead = !isServer || safePage === 0;
-  const withHeads = (
-    groups: RowGroup<T>[],
-    paths: readonly (readonly string[])[],
-    depth: 1 | 2,
-    atHead: boolean,
-  ) => {
+  const withHeads = (groups: RowGroup<T>[], paths: readonly (readonly string[])[], depth: 1 | 2, atHead: boolean) => {
     const placed = withHeadGroups(groups, paths, depth, { head: atHead });
     if (!placed.anchored && !atHead) return groups;
     const warning = `[ui-kit] DataTable headGroups not drawn (after the last path with rows, or a group with rows elsewhere): ${placed.ignored.join(", ")}`;
@@ -2284,7 +2282,7 @@ export function DataTable<T>({
           )}
           {mobileSort && (
             <MobileSort
-              columns={visibleColumns.filter((c) => (!serverRows || !!onSortsChange) && !!c.sortBy)}
+              columns={visibleColumns.filter((c) => sortInForce(c, serverRows, !!onSortsChange))}
               sorts={sorts}
               sortCycle={sortCycle}
               compact={compact}

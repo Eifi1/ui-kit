@@ -4,6 +4,7 @@ import { DEFAULT_DATA_TABLE_LABELS, type DataTableLabels } from "./data-table-la
 import type { DataTableCellProps, DataTableColumn, DataTableHeadProps } from "./data-table";
 import { useKitLink, type LabelOverride } from "../i18n/kit-labels";
 import { pickLinkRenderer, RenderedKitLink } from "./text-link";
+import { resolveFilter, type ColumnFilter } from "./data-table-filters";
 
 // What DataTable shares with its header (data-table-head.tsx), its column panel and its
 // phone layout (data-table-mobile.tsx): the cell-attribute and alignment rules, a
@@ -12,6 +13,27 @@ import { pickLinkRenderer, RenderedKitLink } from "./text-link";
 // import data-table.tsx at run time — which imports them. Since 0.35 also the table's
 // label resolver, which DataTable and its FilterPopover share and the barrel no longer
 // exports (round 0.35 R1).
+
+/**
+ * A column's filter, when it is in force (refactor audit 2026-12-08, TBL-2): the table
+ * applies it to the rows it holds, or the owner hears it through `onFiltersChange`. A table
+ * of server rows without the callback can still hold a filter, from a saved view or a link,
+ * that nothing applies: that is no filter at all. The one rule behind the header's filter
+ * button, the phone's sheet, the hidden-filter line, "Clear all" and whether the rows are
+ * narrowed. Kept out of data-table-filters.ts, which `@eifi1/ui-kit/data-table` exports whole.
+ */
+export function filterInForce<T>(
+  col: DataTableColumn<T>,
+  serverRows: boolean,
+  hasFilterCallback: boolean,
+): ColumnFilter<T> | null {
+  return !serverRows || hasFilterCallback ? resolveFilter(col) : null;
+}
+
+/** Whether a column's sort is in force: the same rule as {@link filterInForce}'s. */
+export function sortInForce<T>(col: DataTableColumn<T>, serverRows: boolean, hasSortCallback: boolean): boolean {
+  return (!serverRows || hasSortCallback) && !!col.sortBy;
+}
 
 /**
  * Split a caller's cell attributes into what may reach the element and what the kit
