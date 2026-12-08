@@ -6,7 +6,6 @@ import { ADMIN_ACTION_CONFIRM_CODES, AdminActionConfirm } from "../admin/admin-a
 import type { AdminConfirmLevel } from "../admin/admin-action-confirm";
 import { DEFAULT_INVITATIONS_LABELS } from "../admin/invitations-panel-labels";
 import { InviteAddressField } from "../admin/invite-address-field";
-import { DEFAULT_BILLING_LABELS } from "../billing/billing-labels";
 import { AccountStateChip } from "../components/account-chips";
 import { AlertBanner } from "../components/alert-banner";
 import { Button } from "../components/button";
@@ -32,7 +31,7 @@ import type { LabelOverride } from "../i18n/kit-labels";
 import { KIT_LANGUAGES, resolveLanguage } from "../i18n/languages";
 import type { KitLanguageCode } from "../i18n/languages";
 import { SettingsSection } from "../settings/settings-section";
-import { DEFAULT_ACCOUNT_FAILURE_LABELS, describeAccountFailure, useFailureBeside } from "./account-failure";
+import { useFailureBeside, useKitPartFailure } from "./account-failure";
 import type { DescribeAccountFailureOptions } from "./account-failure";
 import type {
   AccountAdminTeam,
@@ -87,22 +86,17 @@ function teamRefusal(
   }
 }
 
-/** The words for a failed team request: the app's `describeError` first, then a team's coded
- *  refusal (naming `name` when the answer names none), the app's `appCode`, billing's, the
- *  account's. */
+/** The words for a failed team request, in the kit parts' one order (`useKitPartFailure`,
+ *  refactor audit 2026-12-08, ACC-1): the app's `describeError` first, then a team's coded
+ *  refusal (naming `name` when the answer names none), the account's codes, the app's
+ *  `appCode`, billing's, the account words, an uncoded refusal's own sentence. */
 function useSayTeamFailure(
   codes: AccountTeamRefusalLabels,
   describeError?: (error: unknown) => ReactNode | undefined,
   appCode?: DescribeAccountFailureOptions["appCode"],
 ): (error: unknown, name?: string) => ReactNode {
-  const failures = useKitLabels("accountFailure", DEFAULT_ACCOUNT_FAILURE_LABELS);
-  const billing = useKitLabels("billing", DEFAULT_BILLING_LABELS);
-  return (error, name) =>
-    describeError?.(error) ??
-    describeAccountFailure(error, failures, {
-      appCode: (code, body) => teamRefusal(codes, code, body, name) ?? appCode?.(code, body),
-      billing,
-    });
+  const describe = useKitPartFailure({ describeError, appCode });
+  return (error, name) => describe(error, { partCodes: (code, body) => teamRefusal(codes, code, body, name) });
 }
 
 /** What the cascade takes when a team is deleted, counted from the team in hand

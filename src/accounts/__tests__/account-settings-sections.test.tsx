@@ -644,6 +644,25 @@ describe("AccountInvitationsSection", () => {
     expect(await screen.findByText("This invitation has already been accepted or revoked.")).toBeInTheDocument();
   });
 
+  it("says an uncoded refusal in the server's own sentence (refactor audit 2026-12-08, ACC-1)", async () => {
+    const row = {
+      id: 7,
+      email: "eve@example.com",
+      role: "MEMBER",
+      locale: "en",
+      status: "open",
+      created_at: "2026-11-13T09:00:00Z",
+      expires_at: "2026-11-27T09:00:00Z",
+    };
+    const { calls, user } = mount(<AccountInvitationsSection />, {
+      "get /admin/invitations": () => ({ status: 200, data: [row] }),
+      "post /admin/invitations/7/resend": () => ({ status: 409, data: { detail: "A link went out a minute ago." } }),
+    });
+    await user.click(await screen.findByRole("button", { name: "Send eve@example.com a new link" }));
+    await waitFor(() => expect(calls.map((c) => c.route)).toContain("post /admin/invitations/7/resend"));
+    expect(await screen.findByText("A link went out a minute ago.")).toBeInTheDocument();
+  });
+
   it("says nothing of an earlier invitation after an explicit resend, whatever resent says (keksdose)", async () => {
     const row = {
       id: 7,

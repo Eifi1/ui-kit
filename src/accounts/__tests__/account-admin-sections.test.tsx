@@ -429,6 +429,23 @@ describe("AccountUserRosterSection", () => {
     expect(screen.queryByText("[object Object]")).not.toBeInTheDocument();
   });
 
+  it("toasts an uncoded refusal's own sentence, as the feedback pages do (refactor audit 2026-12-08, ACC-1)", async () => {
+    const { user } = mount(
+      <>
+        <Toaster />
+        <AccountUserRosterSection roles={roles} />
+      </>,
+      {
+        "get /admin/users": () => page([person(1, "Ada", { role: "ADMIN" }), person(10, "Erin")]),
+        "post /admin/users/10/mail": () => ({ status: 409, data: { detail: "Erin's mailbox refuses mail from us." } }),
+      },
+    );
+    await user.click((await screen.findAllByRole("button", { name: "Actions for Erin Example" }))[0]);
+    const menu = await screen.findByRole("dialog", { name: "Actions for Erin Example" });
+    await user.click(within(menu).getByRole("button", { name: "Send a password reset mail" }));
+    expect(await screen.findByText("Erin's mailbox refuses mail from us.")).toBeInTheDocument();
+  });
+
   it("narrows the roster to the deletion requests from the overview tile's link, until everybody is shown", async () => {
     const { calls, user } = mount(
       <AccountUserRosterSection roles={roles} />,

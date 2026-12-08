@@ -46,7 +46,7 @@ import { useTableUrlState } from "../components/use-table-state";
 import { useKitLabels, useKitLocale } from "../i18n/kit-labels";
 import type { LabelOverride } from "../i18n/kit-labels";
 import { SettingsSection } from "../settings/settings-section";
-import { DEFAULT_ACCOUNT_FAILURE_LABELS, useDescribeAccountFailure, useFailureBeside } from "./account-failure";
+import { DEFAULT_ACCOUNT_FAILURE_LABELS, useFailureBeside, useKitPartFailure } from "./account-failure";
 import { DEFAULT_ACCOUNT_ROSTER_LABELS } from "./account-roster-labels";
 import { DEFAULT_ACCOUNT_TEAMS_LABELS, teamToll } from "./account-teams-labels";
 import type { TeamTollCounts } from "./account-teams-labels";
@@ -406,9 +406,10 @@ export function AccountUserRosterSection<R extends string = string, Row extends 
   const labels = useKitLabels("accountRoster", DEFAULT_ACCOUNT_ROSTER_LABELS, labelsProp);
   const guards = useKitLabels("adminAction", DEFAULT_ADMIN_ACTION_LABELS);
   const { sections } = useAdminAreaLabels();
-  const describeFailure = useDescribeAccountFailure();
   const failures = useKitLabels("accountFailure", DEFAULT_ACCOUNT_FAILURE_LABELS);
-  const say = (error: unknown) => describeError?.(error) ?? describeFailure(error);
+  // The kit parts' one order (refactor audit 2026-12-08, ACC-1): the app's words, the
+  // account words, an uncoded refusal's own sentence.
+  const say = useKitPartFailure({ describeError });
   // The confirmation's own refusals (the last admin, oneself, a mistyped address) are the
   // dialog's to word (Kurvenschmiede's U1 on dev.4): `say` answers every code, so it is not
   // what the dialog asks.

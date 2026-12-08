@@ -6,7 +6,7 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Toaster } from "../../components/toast";
-import { fakeFetch, fakeHttp } from "../../test/fake-axios";
+import { fakeFetch, fakeHttp, httpError } from "../../test/fake-axios";
 import { drainTasks } from "../../test/tasks";
 import { DESKTOP_WIDTH, stubViewportWidth } from "../../test/viewport";
 import type { Answer, Cfg } from "../../test/fake-axios";
@@ -326,6 +326,26 @@ describe("a refusal's words (Kurvenschmiede, 0.64.0-dev.6)", () => {
 
   it("says an uncoded 4xx in the server's own sentence", async () => {
     await replyRefused({ status: 400, data: { detail: "This report is closed to replies." } });
+    expect(await screen.findByText("This report is closed to replies.")).toBeInTheDocument();
+  });
+
+  it("says it from an axios client too, whose own ERR_BAD_REQUEST is no refusal's code (refactor audit 2026-12-08, ACC-1)", async () => {
+    const { calls } = mount(<AccountFeedbackPage mine={false} />, {
+      entry: "/feedback?row=2",
+      routes: {
+        "get /feedback": () => ({ status: 200, data: [report(2, "Die Pendelwelle")] }),
+        // As axios 1.x rejects a 4xx: its own code on the error, beside the answer.
+        "post /feedback/2/replies": (config) => {
+          throw Object.assign(httpError(400, config, { detail: "This report is closed to replies." }), {
+            code: "ERR_BAD_REQUEST",
+          });
+        },
+      },
+    });
+    const field = await screen.findByRole("textbox", { name: "Write a reply" });
+    fireEvent.change(field, { target: { value: "Geplant." } });
+    fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+    await waitFor(() => expect(calls.map((c) => c.route)).toContain("post /feedback/2/replies"));
     expect(await screen.findByText("This report is closed to replies.")).toBeInTheDocument();
   });
 

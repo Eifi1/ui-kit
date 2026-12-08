@@ -23,7 +23,7 @@ import type {
   TwoFactorSettingLabels,
 } from "../account/account-settings-labels";
 import { toast } from "../components/toast";
-import { useDescribeAccountFailure, useFailureBeside } from "./account-failure";
+import { useDescribeAccountFailure, useFailureBeside, useKitPartFailure } from "./account-failure";
 import type { DescribeAccountFailureOptions } from "./account-failure";
 import type { AccountMe, AccountPasskeyOptions, AccountTwoFactorSetup } from "./accounts-api";
 import { useAccountsClient } from "./accounts-context";
@@ -526,8 +526,9 @@ export function AccountInvitationsSection<R extends string = string>({
   ...props
 }: AccountInvitationsSectionProps<R>) {
   const { list, invite, resend, revoke } = useInvitationsAdmin();
-  const describe = useDescribeAccountFailure({ appCode });
-  const say = (error: unknown) => describeError?.(error) ?? describe(error);
+  // The kit parts' one order (refactor audit 2026-12-08, ACC-1): the app's words, the
+  // account words with the app's codes, an uncoded refusal's own sentence.
+  const say = useKitPartFailure({ describeError, appCode });
   // The app's word wins; without one, the server's, read once per sign-in.
   const mail = useAdminMail({ enabled: mailBackendProp === undefined });
   const [answered, setAnswered] = useState<string | null>(null);
