@@ -193,10 +193,22 @@ describe("NumberField", () => {
   });
 
   describe("unit", () => {
-    it("renders the unit as an aria-hidden suffix by default", () => {
+    it("draws the unit as an aria-hidden suffix by default and names it in the label", () => {
       setup({ unit: "mm" });
-      expect(screen.getByLabelText("Wheelbase")).toBeInTheDocument();
+      // On the screen once, behind the digits; announced once, with the label.
+      expect(screen.getByRole("textbox")).toHaveAccessibleName("Wheelbase (mm)");
       expect(screen.getByText("mm")).toHaveAttribute("aria-hidden");
+      expect(screen.getByText("(mm)")).toHaveClass("sr-only");
+    });
+
+    it("names a suffix unit in a string aria-label when there is no visible label", () => {
+      render(<NumberField aria-label="Wheelbase" unit="mm" value={2700} digits={0} onCommit={vi.fn()} />);
+      expect(screen.getByRole("textbox")).toHaveAccessibleName("Wheelbase (mm)");
+    });
+
+    it("adds nothing for an empty unit", () => {
+      setup({ unit: "" });
+      expect(screen.getByRole("textbox")).toHaveAccessibleName("Wheelbase");
     });
 
     it('puts the unit in the label with unitPlacement="label"', () => {

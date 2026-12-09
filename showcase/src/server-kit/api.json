@@ -1,7 +1,7 @@
 {
   "format": "eifi1-server-kit-api",
   "version": 1,
-  "kit_version": "0.37.0",
+  "kit_version": "0.38.0",
   "modules": [
     {
       "name": "eifi1_server_kit.auth",
@@ -20200,7 +20200,7 @@
             {
               "name": "queue",
               "type": "Collection[FeedbackStatus]",
-              "default": "frozenset({<FeedbackStatus.REWORK: 'REWORK'>, <FeedbackStatus.IN_PROGRESS: 'IN_PROGRESS'>, <FeedbackStatus.READY: 'READY'>})",
+              "default": "frozenset({<FeedbackStatus.IN_PROGRESS: 'IN_PROGRESS'>, <FeedbackStatus.READY: 'READY'>, <FeedbackStatus.REWORK: 'REWORK'>})",
               "doc": "The statuses a bare run lists."
             },
             {
@@ -22656,6 +22656,19 @@
           ]
         },
         {
+          "name": "CursorFactory",
+          "kind": "protocol",
+          "signature": "class CursorFactory[C](Protocol)",
+          "doc": "Builds the cursor a page hands back. ``knowledge`` and ``id`` are both ``None`` for\n\"resume at the START of ``entity``\"; otherwise ``id`` is the last row's id as ``id_of``\nread it, not turned into text. An app's model fits as ``lambda **kw:\nWireCursor.model_validate(kw)``.",
+          "methods": [
+            {
+              "name": "__call__",
+              "signature": "__call__(*, entity: str, knowledge: int | None, id: object, window_end: int) -> C",
+              "doc": ""
+            }
+          ]
+        },
+        {
           "name": "EntityRule",
           "kind": "class",
           "signature": "@dataclass(frozen=True, slots=True) class EntityRule",
@@ -22719,6 +22732,34 @@
           ]
         },
         {
+          "name": "PageCursor",
+          "kind": "protocol",
+          "signature": "class PageCursor(Protocol)",
+          "doc": "What the helpers read from a cursor: :class:`~eifi1_server_kit.sync.SyncPageCursor`,\nor an app's own model of the same four fields with its own ``id`` type.",
+          "methods": [
+            {
+              "name": "entity",
+              "signature": "@property entity -> str",
+              "doc": ""
+            },
+            {
+              "name": "knowledge",
+              "signature": "@property knowledge -> int | None",
+              "doc": ""
+            },
+            {
+              "name": "id",
+              "signature": "@property id -> object",
+              "doc": ""
+            },
+            {
+              "name": "window_end",
+              "signature": "@property window_end -> int",
+              "doc": ""
+            }
+          ]
+        },
+        {
           "name": "PageStart",
           "kind": "class",
           "signature": "@dataclasses.dataclass(frozen=True, slots=True) class PageStart",
@@ -22738,15 +22779,15 @@
             },
             {
               "name": "resume",
-              "type": "tuple[int, str] | None",
+              "type": "tuple[int, object] | None",
               "default": "None",
-              "doc": "``(knowledge, id)`` of the last row sent from the entity at ``start_index``; ``None``\nto start at its beginning."
+              "doc": "``(knowledge, id)`` of the last row sent from the entity at ``start_index``, the id\nas the cursor carries it (text in :class:`~eifi1_server_kit.sync.SyncPageCursor`, a\nUUID in an app's own); ``None`` to start at its beginning."
             }
           ],
           "methods": [
             {
               "name": "resume_in",
-              "signature": "resume_in(index: int) -> tuple[int, str] | None",
+              "signature": "resume_in(index: int) -> tuple[int, object] | None",
               "doc": "The resume point for the entity at ``index``: only the one the cursor stopped\ninside has one."
             }
           ]
@@ -23175,7 +23216,7 @@
         {
           "name": "begin_page",
           "kind": "function",
-          "signature": "begin_page(cursor: SyncPageCursor | None, *, entities: Sequence[str], last_knowledge: int, server_knowledge: int) -> PageStart | None",
+          "signature": "begin_page(cursor: PageCursor | None, *, entities: Sequence[str], last_knowledge: int, server_knowledge: int) -> PageStart | None",
           "doc": "Where the next page starts; ``None`` when there is nothing to pull (no cursor and the\ndevice is current).\n\nA cursor naming an entity this build does not know (a rolling deploy, a rollback)\ndiscards its POSITION and keeps its window: the walk restarts at the first entity.\nApplying its row tiebreak to another entity would silently skip rows below the cursor\nthe device is about to record, for good."
         },
         {
@@ -23211,13 +23252,13 @@
         {
           "name": "cursor_at_start",
           "kind": "function",
-          "signature": "cursor_at_start(entity: str, window_end: int) -> SyncPageCursor",
+          "signature": "cursor_at_start(entity: str, window_end: int, *, make_cursor: CursorFactory[object] = _sync_page_cursor) -> object",
           "doc": "The cursor for a page that filled up before ``entity`` was touched: resume AT its\nstart rather than after an invented row."
         },
         {
           "name": "cut_page",
           "kind": "function",
-          "signature": "cut_page[R](entity: str, rows: Sequence[R], *, remaining: int, window_end: int, knowledge_of: Callable[[R], int] = _knowledge, id_of: Callable[[R], object] = _id) -> tuple[list[R], SyncPageCursor | None]",
+          "signature": "cut_page[R](entity: str, rows: Sequence[R], *, remaining: int, window_end: int, knowledge_of: Callable[[R], int] = _knowledge, id_of: Callable[[R], object] = _id, make_cursor: CursorFactory[object] = _sync_page_cursor) -> tuple[list[R], object | None]",
           "doc": "Cut one entity's ordered rows, fetched with ``LIMIT remaining + 1``, to the page's\nbudget. One row more than ``remaining`` means a next page, and the cursor points at the\nlast row kept; otherwise the entity is done (``None``)."
         },
         {
@@ -23235,8 +23276,8 @@
         {
           "name": "is_after",
           "kind": "function",
-          "signature": "is_after(knowledge: int, row_id: object, resume: tuple[int, str] | None) -> bool",
-          "doc": "Whether a row comes strictly after ``resume`` (always, without one): a higher\nknowledge, or the same knowledge and a higher id."
+          "signature": "is_after(knowledge: int, row_id: object, resume: tuple[int, object] | None) -> bool",
+          "doc": "Whether a row comes strictly after ``resume`` (always, without one): a higher\nknowledge, or the same knowledge and a higher id. Both sides go through\n:func:`page_order`, so a UUID in ``resume`` compares as the text a row's id does."
         },
         {
           "name": "merge_delete",
@@ -23248,12 +23289,12 @@
           "name": "merge_lww",
           "kind": "function",
           "signature": "merge_lww(existing_updated: datetime | None, incoming_updated: datetime | None, *, now: datetime, skew: timedelta = _NO_SKEW) -> bool",
-          "doc": "Whether an incoming upsert **wins** over the server's row: ``False`` only when the\nserver's ``updated_at`` is strictly newer than the incoming stamp (after\n:func:`clamp_stamp` with the push's ``skew``). A row without a stamp on the server always\nloses. The winner is written whole, with\n``updated_at = clamp_stamp(incoming_updated, now=now, skew=skew)``; a loser is echoed back\nto the device as the server's row in the same round. The server's own ``updated_at`` was\ncorrected when it was stored, so it is not shifted::\n\n    skew = clock_skew(request.client_now, now=now)  # once per push\n    for change in request.changes:\n        if merge_lww(row.updated_at, change.updated_at, now=now, skew=skew): ..."
+          "doc": "Whether an incoming upsert **wins** over the server's row: ``False`` only when the\nserver's ``updated_at`` is strictly newer than the incoming stamp (after\n:func:`clamp_stamp` with the push's ``skew``). A row without a stamp on the server always\nloses, and an upsert without a stamp (an older client) always wins (0.38, keksdose's\nrule): stamped server-now, it would otherwise lose to a stored stamp in the future, a\nclock's error, and the row could not be changed until the clock caught up with it. The\nwinner is written whole, with\n``updated_at = clamp_stamp(incoming_updated, now=now, skew=skew)``; a loser is echoed back\nto the device as the server's row in the same round. The server's own ``updated_at`` was\ncorrected when it was stored, so it is not shifted::\n\n    skew = clock_skew(request.client_now, now=now)  # once per push\n    for change in request.changes:\n        if merge_lww(row.updated_at, change.updated_at, now=now, skew=skew): ..."
         },
         {
           "name": "page_of",
           "kind": "function",
-          "signature": "page_of[R](rows_by_entity: Mapping[str, Iterable[R]], *, entities: Sequence[str], cursor: SyncPageCursor | None, last_knowledge: int, server_knowledge: int, limit: int = SYNC_PAGE_LIMIT, knowledge_of: Callable[[R], int] = _knowledge, id_of: Callable[[R], object] = _id) -> tuple[list[tuple[str, R]], SyncPageCursor | None]",
+          "signature": "page_of[R](rows_by_entity: Mapping[str, Iterable[R]], *, entities: Sequence[str], cursor: PageCursor | None, last_knowledge: int, server_knowledge: int, limit: int = SYNC_PAGE_LIMIT, knowledge_of: Callable[[R], int] = _knowledge, id_of: Callable[[R], object] = _id, make_cursor: CursorFactory[object] = _sync_page_cursor) -> tuple[list[tuple[str, R]], object | None]",
           "doc": "One page of the delta over rows in memory, as ``(entity, row)`` pairs, and where to\nresume (``None`` when the walk is done). The rows of each entity may come unordered and\nunfiltered: the window ``last_knowledge < knowledge <= window_end`` and the resume point\nare applied here."
         },
         {
@@ -24155,7 +24196,7 @@
           "kind": "constant",
           "signature": "RUN_TOKEN = f\"p{os.getpid()}\"",
           "doc": "This process's token in every database name it builds: unique across concurrent runs, and\nanswerable afterwards — a crashed run's database names a pid that is gone.",
-          "value": "p3486"
+          "value": "p3704"
         },
         {
           "name": "URL_VARIABLE",
