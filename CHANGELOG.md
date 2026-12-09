@@ -21,6 +21,12 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 (commit-and-tag-version); write the entry in the commit, not here.
 
 
+## [0.72.1](https://github.com/Eifi1/ui-kit/compare/v0.72.0...v0.72.1) (2026-12-09)
+
+### Fixed
+
+* **number-field:** a unit drawn behind the digits is named for a screen reader too ([19a3fe7](https://github.com/Eifi1/ui-kit/commit/19a3fe7f32d8b9f6892eef0ccac18f5bc54aae78))
+
 ## [0.72.0](https://github.com/Eifi1/ui-kit/compare/v0.71.0...v0.72.0) (2026-12-08)
 
 ### Added
