@@ -156,3 +156,29 @@ no-break space inside « ». No word changed. Move the privacy page's `updated` 
   - Nothing to change.
   - Optional: `<StatStrip>` for `Figures` in `overview-page.tsx`, which draws the band by hand.
 - **kastlan (paused):** nothing to change.
+
+## 0.72.1
+
+A unit drawn behind the digits is named for a screen reader too: Marcel wants units behind the numbers, not in
+the label ("Wheelbase (mm)"), and 0.72.0 lost the unit for a screen reader there. Nothing is removed or renamed;
+no new export. Legal wording: none. The showcase's server-kit pages show server-kit 0.38.0.
+
+**Must change:** nothing.
+
+Behaviour change an app's tests may see:
+
+- **`NumberField` with a `unit` and the default `unitPlacement="suffix"`** puts a visually hidden " (mm)" in its
+  label, so the field is named "Wheelbase (mm)", as with `unitPlacement="label"`. The visible suffix stays
+  `aria-hidden`. Without a visible label, a string `aria-label` gets " (mm)" appended; an empty unit adds nothing.
+  In 0.72.0 the name was "Wheelbase". A test that finds a suffix field by `getByLabelText("Wheelbase")` exactly now
+  finds "Wheelbase (mm)"; one that queries with the unit, as for the label placement, keeps passing.
+  `SliderField`'s readout box is named the same way ("Gain (dB)").
+
+Per app (adopting is Marcel's call in each app's session):
+
+- **Kurvenschmiede:** the wrapper's `unitPlacement: "label"` (`shared/ui/number-field.tsx:53`, also behind
+  `IntegerField`) and `features/gear/kinematics-dialog.tsx:174, :183` can take the suffix. Keep `"label"` only where
+  four or five fields stand in a row and the suffix eats the digits.
+- **Staunlabor:** the wrapper takes the suffix by default (prepared for 0.1.24). The Laplace lesson's fields, two
+  per row, fit "123.45 Hz" at 360 px in Chromium and WebKit, so no field needs `"label"`.
+- **keksdose:** sets no `unitPlacement`; a suffix field with a unit is now named with it.
