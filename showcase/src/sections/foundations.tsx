@@ -20,7 +20,7 @@ import {
   textOn,
 } from "@eifi1/ui-kit";
 import type { HeatStops, PalettePreset, TokenSet } from "@eifi1/ui-kit";
-// The preset list and its lookup are the kit's module, not its surface: 0.72 deprecates their
+// The preset list and its lookup are the kit's module, not its surface: 0.73 removed their
 // exports (refactor audit 2026-12-08, API-4).
 import { DERIVED_PRESETS, PALETTES, presetById } from "../../../src/theme/palette-presets";
 import { ConstList, Example, Note, OutTable, Row, Swatch } from "../lib/section";
@@ -410,8 +410,8 @@ export function Foundations() {
       </Note>
 
       <Example
-        label="PALETTES"
-        hint={`the ${PALETTES.length} presets the kit ships, the default first — the top bar's switcher, the showcase's own, offers them all`}
+        label="The presets"
+        hint={`the ${PALETTES.length} presets the kit ships, the default first — the top bar's switcher, the showcase's own, offers them all; an app paints one, DEFAULT_PRESET or its own`}
       >
         <div className="space-y-4">
           {PALETTES.map((p) => (

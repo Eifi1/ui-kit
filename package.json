@@ -20,10 +20,6 @@
       "types": "./dist/shell.d.ts",
       "import": "./dist/shell.js"
     },
-    "./data-table": {
-      "types": "./dist/data-table.d.ts",
-      "import": "./dist/data-table.js"
-    },
     "./wizard": {
       "types": "./dist/wizard.d.ts",
       "import": "./dist/wizard.js"
@@ -35,10 +31,6 @@
     "./feedback": {
       "types": "./dist/feedback.d.ts",
       "import": "./dist/feedback.js"
-    },
-    "./search": {
-      "types": "./dist/search.d.ts",
-      "import": "./dist/search.js"
     },
     "./dates": {
       "types": "./dist/lib/dates.d.ts",

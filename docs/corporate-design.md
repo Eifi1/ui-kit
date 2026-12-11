@@ -19,12 +19,48 @@ sets nothing looks exactly as it did in 0.72.
 
 ## Colours
 
-A preset is the company's colours, solved for contrast: `derivePalette({ anchors: { brand,
-accent, danger, warning, success, info }, mode })` builds a light and a dark `TokenSet`
-from them, `auditPalette` measures every pair, and `createFixedPalette` paints the preset.
-A brand colour that is too light or too dark for text on the page is moved in lightness
-until it reads; keep the exact value for the logo and large areas. `surfaceTint` (0 to 1)
-sets how warm the page is: 0 is neutral grey, for a sober design.
+A preset is the company's colours, solved for contrast: `derivePalette({ anchors, mode })`
+builds a light and a dark `TokenSet` from them, and `createFixedPalette` paints the preset:
+
+```ts
+// palette-store.ts
+import { createFixedPalette, DEFAULT_PRESET, derivePalette } from "@eifi1/ui-kit";
+import type { PaletteAnchors, PalettePreset, ThemeMode, TokenSet } from "@eifi1/ui-kit";
+import { useTheme } from "./theme-store";
+
+const anchors: PaletteAnchors = { brand: "#0b4f8a", accent: "#e0701b" }; // the rest keep their home hues
+
+function corporateSet(mode: ThemeMode): TokenSet {
+  const { tokens } = derivePalette({ anchors, mode, surfaceTint: 0 });
+  // The deriver leaves the chart series empty on purpose: keep the kit's, which are
+  // tuned for colour-blind readers, unless the design names its own.
+  return { ...tokens, chart: DEFAULT_PRESET[mode].chart };
+}
+
+export const corporate: PalettePreset = {
+  id: "corporate",
+  name: "Corporate",
+  blurb: "The company's colours",
+  light: corporateSet("light"),
+  dark: corporateSet("dark"),
+};
+export const { applyPalette, useApplyPalette, useChartHex } = createFixedPalette(useTheme, { preset: corporate });
+```
+
+Only `brand` is required; `accent`, `danger`, `warning`, `success` and `info` move only as
+far as they still mean what they mean. A brand colour that is too light or too dark for text
+on the page is moved in lightness until it reads; keep the exact value for the logo and
+large areas. Each result's `warnings` says, in words, what the deriver had to give up, and
+its `audit` holds every contrast pair at both levels (`passes`, `failures`; `auditPalette`
+measures a hand-made set the same way): an app's test that expects `audit.passes` keeps a
+later change of the colours honest. `surfaceTint` (0 to 1) sets how warm the page is: 0 is
+neutral grey, for a sober design.
+
+Chart series in the company's hues: `deriveChartRamp(brand, mode, surfaces)` spaces nine
+hues from the brand, and its report (`collisions`, `lowContrast`, `passes`) says which
+series a colour-blind reader cannot tell apart; `auditChartRamp` measures a ramp the design
+names itself. Take its `colors` for `chart` only when it passes. The showcase's Palette page
+does all of it live, for one brand colour.
 
 ## Typeface
 

@@ -414,8 +414,10 @@ Theme values: `text-micro` (font size 0.625rem), `text-caption` (font size 0.687
 
 ### A corporate design
 
-Besides the palette, a company's look reaches the kit through a few variables an app sets in
-its own stylesheet, after the kit's tokens (0.73). The corners by what they are for:
+The company's colours become a palette through `derivePalette`, which solves them for
+contrast in light, dark and More contrast, painted by `createFixedPalette`. Besides the
+palette, a company's look reaches the kit through a few variables an app sets in its own
+stylesheet, after the kit's tokens (0.73). The corners by what they are for:
 `--radius-control` (buttons, fields), `--radius-popover` (menus, tooltips) and
 `--radius-surface` (cards, dialogs), which the box, panel and sheet corners follow. The
 shadows by height: `--shadow-raised`, `--shadow-float`, `--shadow-overlay`, `--shadow-dialog`,
@@ -697,7 +699,7 @@ columns, strings and permissions (see the note at the top of `src/feedback/feedb
 
 <!-- BEGIN GENERATED: exports — node scripts/gen-export-inventory.mjs -->
 
-**2474 names from 419 modules** in the main barrel — 1102 values and 1372 types — and 465 more in 20 standalone entries. _Italic_ is a type-only export.
+**2470 names from 419 modules** in the main barrel — 1098 values and 1372 types — and 465 more in 20 standalone entries. _Italic_ is a type-only export.
 
 Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 `node scripts/gen-export-inventory.mjs`; the counts are pinned by
@@ -705,14 +707,12 @@ Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 
 | Entry point | Names |
 |---|---|
-| `@eifi1/ui-kit` | 2474 |
+| `@eifi1/ui-kit` | 2470 |
 | `@eifi1/ui-kit/chart` | 115 |
 | `@eifi1/ui-kit/shell` | 131 |
-| `@eifi1/ui-kit/data-table` | 57 |
 | `@eifi1/ui-kit/wizard` | 27 |
 | `@eifi1/ui-kit/tour` | 50 |
 | `@eifi1/ui-kit/feedback` | 229 |
-| `@eifi1/ui-kit/search` | 20 |
 | `@eifi1/ui-kit/dates` | 32 |
 | `@eifi1/ui-kit/table-text` | 14 |
 | `@eifi1/ui-kit/currencies` | 3 |
@@ -992,8 +992,8 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | Module | Exports |
 |---|---|
 | `theme/color` | `contrast`, `deltaE`, `hexToOklch`, `luminance`, `oklchToHex`, `oklchToRgb`, `parseHex`, `rgbToOklch`, `simulateCvd`, `solveLightness`, `toHex`, _`CvdType`_, _`Oklch`_, _`Rgb`_ |
-| `theme/palette-derive` | `auditChartRamp`, `auditPalette`, `deriveChartRamp`, `derivePalette`, `describe`, _`AnchorRole`_, _`ChartRampReport`_, _`ContrastCheck`_, _`ContrastReport`_, _`DerivedPalette`_, _`DeriveOptions`_, _`PaletteAnchors`_, _`SemanticTokens`_ |
-| `theme/palette-presets` | `applyTokenSet`, `DEFAULT_PRESET`, `DERIVED_PRESETS`, `PALETTES`, `PAUL_TOL_PRESET`, `presetById`, _`PalettePreset`_, _`TokenSet`_ |
+| `theme/palette-derive` | `auditChartRamp`, `auditPalette`, `deriveChartRamp`, `derivePalette`, _`AnchorRole`_, _`ChartRampReport`_, _`ContrastCheck`_, _`ContrastReport`_, _`DerivedPalette`_, _`DeriveOptions`_, _`PaletteAnchors`_, _`SemanticTokens`_ |
+| `theme/palette-presets` | `applyTokenSet`, `DEFAULT_PRESET`, `PAUL_TOL_PRESET`, _`PalettePreset`_, _`TokenSet`_ |
 | `theme/theme-store` | `applyPersistedTheme`, `createThemeStore`, _`ThemeMode`_, _`ThemePreference`_, _`ThemeState`_, _`ThemeStore`_ |
 | `theme/fixed-palette` | `createFixedPalette`, _`FixedPalette`_, _`FixedPaletteOptions`_ |
 | `theme/text-size` | `applyPersistedTextSize`, `applyTextSize`, `createTextSizeStore`, `isTextSize`, `readPersistedTextSize`, `readTextSize`, `resolveTextSize`, `TEXT_SCALE`, `TEXT_SIZE_INLINE_SCRIPT`, `TEXT_SIZES`, `useTextSize`, _`ApplyTextSizeOptions`_, _`PersistedAppearanceOptions`_, _`PersistedTextSize`_, _`TextSize`_, _`TextSizeInfo`_, _`TextSizeState`_, _`TextSizeStore`_ |

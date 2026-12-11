@@ -3,9 +3,7 @@ import { join, resolve } from "node:path";
 import ts from "typescript";
 import * as barrel from "../index";
 import * as chart from "../chart";
-import * as dataTable from "../data-table";
 import * as feedback from "../feedback";
-import * as search from "../search";
 import * as shell from "../shell";
 import * as tour from "../tour";
 import * as wizard from "../wizard";
@@ -467,9 +465,12 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // `DEFAULT_ONBOARDING_CHECKLIST_LABELS`.
   // 0.71 (+1, keksdose's tour launcher): `useOptionalFeatureSettings`.
   // 0.72 (±0, refactor audit 2026-12-08, API-4): the palette chooser's leftovers, deprecated
-  // for 0.73 (−8 then) — `derivePalette`, `auditPalette`, `deriveChartRamp`, `auditChartRamp`,
+  // for 0.73 — `derivePalette`, `auditPalette`, `deriveChartRamp`, `auditChartRamp`,
   // `describe`, `DERIVED_PRESETS`, `PALETTES`, `presetById`; the chooser went in 0.60.
-  ["@eifi1/ui-kit", barrel, 1102],
+  // 0.73 (−4, breaking): `describe`, `DERIVED_PRESETS`, `PALETTES`, `presetById` removed. The
+  // deriver and its audits stay, the deprecation withdrawn: a corporate design's colours
+  // come through them (docs/corporate-design.md).
+  ["@eifi1/ui-kit", barrel, 1098],
   // 0.8.0 series-chart marks (+5 here and in the barrel): `anchoredBand`,
   // `visibleSeries`, `seriesLegendEntries`, `axisExtent`, `defaultZoomAxes`.
   // 0.15.4: `resolveTooltipPlacement` (+1 here and in the barrel).
@@ -487,9 +488,8 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.52: `compareSortValues`, the client sort's order (+1).
   // 0.53 (−2, breaking): what 0.52 deprecated — `swipePlanRowActions`, `readTableUrlState` (API-4).
   // 0.54: `numberBound`, a server-side number filter's bounds (kastlan proposal 7) (+1).
-  // 0.72 (±0, refactor audit 2026-12-08, API-5): the entry is deprecated, every name tagged;
-  // removed in 0.73. The barrel names its modules itself.
-  ["@eifi1/ui-kit/data-table", dataTable, 27],
+  // 0.72 (±0, refactor audit 2026-12-08, API-5): the entry is deprecated, every name tagged.
+  // 0.73 (breaking): `@eifi1/ui-kit/data-table` removed, its 27 names the barrel's alone.
   // 0.12.0: `FeedbackThread`, `FeedbackComposer` and the `DEFAULT_*_LABELS` of their two
   // namespaces and of `feedbackDialog` (+5 here and in the barrel).
   // 0.15.5: `DEFAULT_MAX_ATTACHMENTS` (+1 here and in the barrel).
@@ -513,8 +513,8 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   ["@eifi1/ui-kit/feedback", feedback, 99],
   // 0.53 (−3, breaking): what 0.52 deprecated — `SEARCH_TIER_POINTS`, `matchEntries`,
   // `normalizeSearchText` (API-4).
-  // 0.72 (±0, API-5): the entry is deprecated, as /data-table; removed in 0.73.
-  ["@eifi1/ui-kit/search", search, 6],
+  // 0.72 (±0, API-5): the entry is deprecated, as /data-table.
+  // 0.73 (breaking): `@eifi1/ui-kit/search` removed, its 6 names the barrel's alone.
   // 0.31.0 (+26): the settings shell and its route, focus, context, heading and
   // catalogue helpers; PublicHeader, RootEntry, RedirectIfAuthed and the
   // last-visited page — the router-aware parts and their companions.
@@ -772,7 +772,8 @@ describe("standalone entries", () => {
  * types — and the drift the audit found was type-only: the barrel typed out its own copy
  * of `/data-table`'s list and had `DataTableCellProps` and `DataTableHeadProps`, which
  * `/data-table` did not. Since 0.34 the barrel re-exports each slice whole
- * (`export * from "./chart"`; since 0.72 not the two deprecated ones, below); these hold
+ * (`export * from "./chart"`; the data-table suite and the search, which had entries of their
+ * own until 0.73, it names itself); these hold
  * that shape. Read from the source, the way a bundler reads it — no type checker, which
  * would load the whole kit for a list of names.
  */
@@ -780,11 +781,6 @@ const SRC = join(process.cwd(), "src");
 // `currencies` is one module that re-exports nothing, so only the second rule bites:
 // `CurrencyOption`, a type, has to reach the barrel too (0.35).
 const SLICES = ["chart", "currencies", "feedback", "shell", "tour", "wizard"];
-// The two entries 0.72 deprecates, removed in 0.73 (refactor audit 2026-12-08, API-5): the
-// barrel names their modules itself, because a tag on a slice's specifier strikes the
-// barrel's name through too while the barrel re-exports the slice whole. Until they go, they
-// are still subsets of the barrel, types included.
-const LEAVING = ["data-table", "search"];
 
 const sourceOf = (base: string) =>
   [".ts", ".tsx", "/index.ts", "/index.tsx"].map((ext) => base + ext).find((f) => existsSync(f));
@@ -852,22 +848,17 @@ describe("the slices are the barrel's, types included (MOD-5)", () => {
 
   it("every name a slice exports, types included, is the barrel's too", () => {
     const inBarrel = exportedNames(join(SRC, "index.ts"));
-    for (const slice of [...SLICES, ...LEAVING]) {
+    for (const slice of SLICES) {
       const missing = [...exportedNames(join(SRC, `${slice}.ts`))].filter((name) => !inBarrel.has(name));
       expect(missing, `/${slice} exports names the barrel does not: ${missing.join(", ")}`).toEqual([]);
     }
   });
 
-  it("the barrel does not re-export a deprecated entry, so its tags stay the entry's (API-5)", () => {
-    const barrelModules = new Set(reExported(join(SRC, "index.ts")));
-    for (const slice of LEAVING) expect(barrelModules.has(join(SRC, `${slice}.ts`)), slice).toBe(false);
-  });
-
   it("is not vacuous: it reads the types, and the slices' modules", () => {
-    const names = exportedNames(join(SRC, "data-table.ts"));
+    const names = exportedNames(join(SRC, "index.ts"));
     // Type-only names, which `Object.keys` cannot see; the two the audit found missing.
     expect(names.has("DataTableCellProps") && names.has("DataTableHeadProps")).toBe(true);
-    expect(names.size).toBeGreaterThan(Object.keys(dataTable).length);
+    expect(names.size).toBeGreaterThan(Object.keys(barrel).length);
     expect(reExported(join(SRC, "chart.ts")).length).toBeGreaterThan(5);
   });
 });
@@ -967,7 +958,7 @@ function unnamedProps(type: ts.TypeNode | undefined, exported: Set<string>): str
 }
 
 describe("every public component's props are exported (refactor audit 2026-12-08, API-2)", () => {
-  const entries = entrySources().filter(([key]) => !LEAVING.includes(key.slice(2)));
+  const entries = entrySources();
 
   it("from the entry that exports the component", () => {
     const missing: string[] = [];

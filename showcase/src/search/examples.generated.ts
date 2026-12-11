@@ -24,7 +24,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "Semantic utility classes",
     "Form-control accent",
     "Animation utilities",
-    "PALETTES",
+    "The presets",
     "Every preset, scoped to one card",
     "createThemeStore · createFixedPalette",
   ],

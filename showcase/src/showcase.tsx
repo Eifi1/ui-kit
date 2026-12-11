@@ -44,7 +44,7 @@ import {
   useSettingsLabels,
 } from "@eifi1/ui-kit";
 import type { AppShellNavItem, ContrastMode, KitLinkComponent, TextSize, TopBarMenuEntry } from "@eifi1/ui-kit";
-// The kit's module, not its surface: 0.72 deprecates the preset list's export (refactor audit
+// The kit's module, not its surface: 0.73 removed the preset list's export (refactor audit
 // 2026-12-08, API-4), and the showcase's palette switcher is what it is kept for.
 import { PALETTES } from "../../src/theme/palette-presets";
 import { SectionBoundary } from "./lib/error-boundary";

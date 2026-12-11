@@ -9,9 +9,7 @@ import * as i18nextEntry from "../../../src/i18next";
 import * as pushWorker from "../../../src/push-worker";
 import * as testingReact from "../../../src/testing/react";
 import * as chart from "../../../src/chart";
-import * as dataTable from "../../../src/data-table";
 import * as feedback from "../../../src/feedback";
-import * as search from "../../../src/search";
 import * as shell from "../../../src/shell";
 import * as tour from "../../../src/tour";
 import * as wizard from "../../../src/wizard";
@@ -59,9 +57,7 @@ const ENTRIES: Record<string, Record<string, unknown>> = {
   "./push-worker": pushWorker,
   "./testing/react": testingReact,
   "./chart": chart,
-  "./data-table": dataTable,
   "./feedback": feedback,
-  "./search": search,
   "./shell": shell,
   "./tour": tour,
   "./wizard": wizard,
@@ -88,9 +84,7 @@ const ENTRIES: Record<string, Record<string, unknown>> = {
 const ENTRY_FILES = [
   "src/index.ts",
   "src/chart.ts",
-  "src/data-table.ts",
   "src/feedback.ts",
-  "src/search.ts",
   "src/shell.ts",
   "src/tour.ts",
   "src/wizard.ts",
@@ -391,16 +385,13 @@ const NOT_SHOWN: Record<string, string> = {
 /**
  * Hooks and helpers deprecated in src (a `@deprecated` JSDoc on the declaration, or on its
  * specifier in an entry's `export { … }` list, CONTRIBUTING rule 4): on their way out, so
- * they need no page (decision 4 of the refactor plan, 0.52). Not the two entries 0.72
- * deprecates whole, `/data-table` and `/search`: every name there is tagged, and every one
- * stays the barrel's (refactor audit 2026-12-08, API-5).
+ * they need no page (decision 4 of the refactor plan, 0.52).
  */
-const LEAVING_ENTRIES = new Set(["data-table.ts", "search.ts"].map((file) => join(process.cwd(), "src", file)));
 const DEPRECATED = (function scan(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) return name === "__tests__" || name === "test" ? [] : scan(path);
-    if (!/\.tsx?$/.test(name) || LEAVING_ENTRIES.has(path)) return [];
+    if (!/\.tsx?$/.test(name)) return [];
     const source = readFileSync(path, "utf8");
     return [
       // A specifier: the tag, then the name and its comma (0.66, API-3's focus helpers).
