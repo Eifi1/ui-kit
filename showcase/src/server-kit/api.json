@@ -1,7 +1,7 @@
 {
   "format": "eifi1-server-kit-api",
   "version": 1,
-  "kit_version": "0.38.0",
+  "kit_version": "0.39.0",
   "modules": [
     {
       "name": "eifi1_server_kit.auth",
@@ -20314,7 +20314,7 @@
             {
               "name": "queue",
               "type": "Collection[FeedbackStatus]",
-              "default": "frozenset({<FeedbackStatus.REWORK: 'REWORK'>, <FeedbackStatus.IN_PROGRESS: 'IN_PROGRESS'>, <FeedbackStatus.READY: 'READY'>})",
+              "default": "frozenset({<FeedbackStatus.READY: 'READY'>, <FeedbackStatus.REWORK: 'REWORK'>, <FeedbackStatus.IN_PROGRESS: 'IN_PROGRESS'>})",
               "doc": "The statuses a bare run lists."
             },
             {
@@ -24310,7 +24310,7 @@
           "kind": "constant",
           "signature": "RUN_TOKEN = f\"p{os.getpid()}\"",
           "doc": "This process's token in every database name it builds: unique across concurrent runs, and\nanswerable afterwards — a crashed run's database names a pid that is gone.",
-          "value": "p2711876"
+          "value": "p3474"
         },
         {
           "name": "URL_VARIABLE",
