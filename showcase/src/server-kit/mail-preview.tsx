@@ -45,7 +45,8 @@ function useFitScale() {
   return { ref, scale };
 }
 
-export function MailFrame({ mail }: { mail: ApiMail }) {
+/** `height`: the frame's height at full size — a branded mail, card and footer, is taller. */
+export function MailFrame({ mail, height = MAIL_HEIGHT }: { mail: ApiMail; height?: number }) {
   const { ref, scale } = useFitScale();
   return (
     <div className="overflow-hidden rounded-lg border border-subtle shadow-sm">
@@ -55,7 +56,7 @@ export function MailFrame({ mail }: { mail: ApiMail }) {
           {mail.subject}
         </span>
       </div>
-      <div ref={ref} dir="ltr" className="relative overflow-hidden" style={{ height: MAIL_HEIGHT * scale }}>
+      <div ref={ref} dir="ltr" className="relative overflow-hidden" style={{ height: height * scale }}>
         <iframe
           // A frame's accessible name — the attribute assistive technology reads for an
           // <iframe>, not a hover tooltip.
@@ -66,7 +67,7 @@ export function MailFrame({ mail }: { mail: ApiMail }) {
           className="absolute start-0 top-0 block origin-top-left border-0"
           style={{
             width: MAIL_WIDTH,
-            height: MAIL_HEIGHT,
+            height,
             transform: scale < 1 ? `scale(${scale})` : undefined,
             colorScheme: "light",
             background: "Canvas",

@@ -201,7 +201,7 @@ export const it: Dictionary = {
       title: "Immagine aziendale",
       short: "Immagine aziendale",
       blurb:
-        "Angoli, ombre, altezza dei controlli, testo dei pulsanti, etichette in maiuscolo e colore del focus di un’azienda, come poche variabili che l’app imposta — su componenti reali, con il CSS necessario.",
+        "Progettare l’aspetto di un’app nel browser: i colori, il logo e il carattere dell’azienda, i suoi angoli, ombre, controlli e colore del focus — visibili subito su un’app di esempio, la sua pagina di accesso e la sua e-mail, misurati per il contrasto e consegnati come i file che l’app incolla.",
     },
     localisation: {
       title: "Localizzazione",
@@ -758,6 +758,10 @@ export const it: Dictionary = {
       "togliere il maiuscolo dalle etichette",
       "cambiare il colore del focus",
       "pulsanti e campi più alti",
+      "progettare la propria interfaccia",
+      "colori e logo aziendali",
+      "vedere il marchio nell’app",
+      "e-mail con il marchio",
     ],
     localisation: [
       "tradurre l’interfaccia",

@@ -258,6 +258,10 @@ export const en: Dictionary = {
       "turn off uppercase labels",
       "change the focus colour",
       "taller buttons and fields",
+      "design my own UI",
+      "corporate colours and logo",
+      "preview the brand in the app",
+      "brand the mails",
     ],
     localisation: [
       "translate the interface",

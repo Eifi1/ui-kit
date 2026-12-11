@@ -206,7 +206,7 @@ export const fr: Dictionary = {
       title: "Charte graphique",
       short: "Charte graphique",
       blurb:
-        "Les angles, les ombres, la hauteur des contrôles, la typographie des boutons, les majuscules des libellés et la couleur du focus d’une entreprise, en quelques variables que l’application définit — sur de vrais composants, avec le CSS nécessaire.",
+        "Concevoir l’apparence d’une application dans le navigateur : les couleurs, le logo et la police de l’entreprise, ses angles, ses ombres, ses contrôles et sa couleur de focus — visibles aussitôt sur une application exemple, sa page de connexion et son e-mail, mesurés pour le contraste, et remis sous forme des fichiers que l’application colle.",
     },
     localisation: {
       title: "Localisation",
@@ -764,6 +764,10 @@ export const fr: Dictionary = {
       "désactiver les majuscules des libellés",
       "changer la couleur du focus",
       "boutons et champs plus hauts",
+      "concevoir sa propre interface",
+      "couleurs et logo de l’entreprise",
+      "voir la marque dans l’application",
+      "e-mails aux couleurs de la marque",
     ],
     localisation: [
       "traduire l’interface",

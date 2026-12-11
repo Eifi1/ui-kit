@@ -19,7 +19,7 @@ export const TRANSLATED_FROM: { pages: Record<string, string>; groups: Record<st
     "colour-roles": "88a070f0e284",
     "text-size": "be856b4988c2",
     palette: "db3a494a0612",
-    "corporate-design": "fdacc5a47420",
+    "corporate-design": "36a3fceb620c",
     localisation: "fcee48f9c111",
     links: "f39ad046c0ea",
     "kit-review": "9ae59b3265dd",

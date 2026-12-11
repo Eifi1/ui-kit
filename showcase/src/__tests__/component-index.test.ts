@@ -296,7 +296,6 @@ const NOT_SHOWN: Record<string, string> = {
   createServiceWorkerUpdates: ENGINE,
   useServiceWorkerUpdate: ENGINE,
   useOfflineWriteLock: ENGINE,
-  applyContrast: APPEARANCE,
   contrastLevel: APPEARANCE,
   isContrastMode: APPEARANCE,
   prefersMoreContrast: APPEARANCE,

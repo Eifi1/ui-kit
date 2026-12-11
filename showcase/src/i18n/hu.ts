@@ -210,7 +210,7 @@ export const hu: Dictionary = {
       title: "Céges arculat",
       short: "Arculat",
       blurb:
-        "Egy cég sarkai, árnyékai, vezérlőelem-magassága, gombfeliratai, nagybetűs címkéi és fókuszszíne néhány változóként, amelyeket az alkalmazás állít be — valódi komponenseken, a hozzá tartozó CSS-sel.",
+        "Egy alkalmazás megjelenésének tervezése a böngészőben: a cég színei, logója és betűtípusa, sarkai, árnyékai, vezérlői és fókuszszíne — azonnal látható egy mintaalkalmazáson, annak bejelentkezési oldalán és e-mailjén, kontrasztra mérve, és átadva azokként a fájlokként, amelyeket az alkalmazás beilleszt.",
     },
     localisation: {
       title: "Lokalizáció",
@@ -766,6 +766,10 @@ export const hu: Dictionary = {
       "nagybetűs címkék kikapcsolása",
       "a fókuszszín módosítása",
       "magasabb gombok és mezők",
+      "saját felület tervezése",
+      "céges színek és logó",
+      "a márka megtekintése az alkalmazásban",
+      "márkázott e-mailek",
     ],
     localisation: [
       "felület fordítása",

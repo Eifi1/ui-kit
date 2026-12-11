@@ -82,7 +82,7 @@ import { lazySection } from "./lib/lazy-section";
 
 const Foundations = lazySection(() => import("./sections/foundations"), "Foundations");
 const PaletteGenerator = lazySection(() => import("./sections/palette-generator"), "PaletteGenerator");
-const CorporateDesignDemo = lazySection(() => import("./sections/corporate-design-demo"), "CorporateDesignDemo");
+const Designer = lazySection(() => import("./sections/designer"), "Designer");
 const ButtonsSurfaces = lazySection(() => import("./sections/buttons-surfaces"), "ButtonsSurfaces");
 const ChipsToggles = lazySection(() => import("./sections/chips-toggles"), "ChipsToggles");
 const Fields = lazySection(() => import("./sections/fields"), "Fields");
@@ -615,10 +615,10 @@ export const GROUPS: ShowcaseGroup[] = [
         title: "Corporate design",
         short: "Corporate design",
         blurb:
-          "A company's corners, shadows, control height, button type, small capitals and focus colour, as a few variables an app sets — over real components, with the CSS it takes.",
+          "Design an app's look in the browser: the company's colours, logo and typeface, its corners, shadows, controls and focus colour — seen at once on a sample app, its sign-in page and its mail, measured for contrast, and handed over as the files an app pastes.",
         icon: Shapes,
-        components: ["Button", "Input", "Card", "Chip", "SectionLabel", "AlertBanner"],
-        Body: CorporateDesignDemo,
+        components: ["derivePalette", "createFixedPalette", "applyTokenSet", "TopBar", "AuthLayout", "SignInForm"],
+        Body: Designer,
       },
       {
         slug: "localisation",

@@ -212,7 +212,7 @@ export const de: Dictionary = {
       title: "Corporate Design",
       short: "Corporate Design",
       blurb:
-        "Ecken, Schatten, Höhe der Bedienelemente, Button-Schrift, Versalien und Fokusfarbe einer Firma als ein paar Variablen, die eine App setzt — auf echten Komponenten, mit dem CSS dazu.",
+        "Das Aussehen einer App im Browser gestalten: Farben, Logo und Schrift der Firma, ihre Ecken, Schatten, Bedienelemente und Fokusfarbe — sofort zu sehen an einer Beispiel-App, ihrer Anmeldeseite und ihrer Mail, auf Kontrast gemessen und übergeben als die Dateien, die eine App einfügt.",
     },
     localisation: {
       title: "Lokalisierung",
@@ -770,6 +770,10 @@ export const de: Dictionary = {
       "Versalien bei Beschriftungen abschalten",
       "Fokusfarbe ändern",
       "höhere Buttons und Felder",
+      "eigenes UI gestalten",
+      "Firmenfarben und Logo",
+      "Marke in der App ansehen",
+      "Mails im Firmenlook",
     ],
     localisation: [
       "Oberfläche übersetzen",

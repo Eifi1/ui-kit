@@ -204,7 +204,7 @@ export const es: Dictionary = {
       title: "Identidad corporativa",
       short: "Identidad corporativa",
       blurb:
-        "Las esquinas, las sombras, la altura de los controles, el texto de los botones, las etiquetas en mayúsculas y el color del foco de una empresa, como unas pocas variables que fija la app — sobre componentes reales, con el CSS necesario.",
+        "Diseñar el aspecto de una app en el navegador: los colores, el logotipo y la tipografía de la empresa, sus esquinas, sombras, controles y color del foco — visibles al instante en una app de ejemplo, su página de inicio de sesión y su correo, medidos para el contraste y entregados como los archivos que la app pega.",
     },
     localisation: {
       title: "Localización",
@@ -761,6 +761,10 @@ export const es: Dictionary = {
       "quitar las mayúsculas de las etiquetas",
       "cambiar el color del foco",
       "botones y campos más altos",
+      "diseñar mi propia interfaz",
+      "colores y logotipo de la empresa",
+      "ver la marca en la app",
+      "correos con la marca",
     ],
     localisation: [
       "traducir la interfaz",
