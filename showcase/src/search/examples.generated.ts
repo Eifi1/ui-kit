@@ -64,6 +64,9 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "Colour maths — theme/color and the audit",
     "The categorical chart ramp",
   ],
+  "corporate-design": [
+    "A corporate design over the components",
+  ],
   "localisation": [
     "One provider, once",
     "Shipped translations — de-CH and fr",
@@ -1351,6 +1354,9 @@ export const PAGE_SECTIONS: Readonly<Record<string, readonly string[]>> = {
   ],
   "palette": [
     "PaletteGenerator",
+  ],
+  "corporate-design": [
+    "CorporateDesignDemo",
   ],
   "localisation": [
     "Localisation",

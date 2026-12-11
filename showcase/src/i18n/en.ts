@@ -249,6 +249,16 @@ export const en: Dictionary = {
       "derive dark mode colours",
       "custom theme from one colour",
     ],
+    "corporate-design": [
+      "apply a corporate design",
+      "make buttons square",
+      "change the corner radius",
+      "remove shadows for a flat look",
+      "uppercase buttons",
+      "turn off uppercase labels",
+      "change the focus colour",
+      "taller buttons and fields",
+    ],
     localisation: [
       "translate the interface",
       "change the language",

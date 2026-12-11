@@ -202,6 +202,12 @@ export const fr: Dictionary = {
       blurb:
         "Une couleur de marque en entrée, les deux thèmes en sortie — chaque rapport de contraste mesuré plutôt qu’affirmé, et chaque compromis nommé.",
     },
+    "corporate-design": {
+      title: "Charte graphique",
+      short: "Charte graphique",
+      blurb:
+        "Les angles, les ombres, la hauteur des contrôles, la typographie des boutons, les majuscules des libellés et la couleur du focus d’une entreprise, en quelques variables que l’application définit — sur de vrais composants, avec le CSS nécessaire.",
+    },
     localisation: {
       title: "Localisation",
       short: "Localisation",
@@ -748,6 +754,16 @@ export const fr: Dictionary = {
       "dégradé de couleurs accessible",
       "dériver les couleurs du mode sombre",
       "thème personnalisé à partir d’une couleur",
+    ],
+    "corporate-design": [
+      "appliquer une charte graphique",
+      "rendre les boutons carrés",
+      "changer le rayon des angles",
+      "supprimer les ombres pour un style plat",
+      "boutons en majuscules",
+      "désactiver les majuscules des libellés",
+      "changer la couleur du focus",
+      "boutons et champs plus hauts",
     ],
     localisation: [
       "traduire l’interface",

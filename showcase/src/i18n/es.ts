@@ -200,6 +200,12 @@ export const es: Dictionary = {
       blurb:
         "Un color de marca de entrada, los dos temas de salida — cada relación de contraste medida en lugar de supuesta, y cada concesión con su nombre.",
     },
+    "corporate-design": {
+      title: "Identidad corporativa",
+      short: "Identidad corporativa",
+      blurb:
+        "Las esquinas, las sombras, la altura de los controles, el texto de los botones, las etiquetas en mayúsculas y el color del foco de una empresa, como unas pocas variables que fija la app — sobre componentes reales, con el CSS necesario.",
+    },
     localisation: {
       title: "Localización",
       short: "Localización",
@@ -745,6 +751,16 @@ export const es: Dictionary = {
       "escala de colores accesible",
       "obtener los colores del modo oscuro",
       "tema propio a partir de un color",
+    ],
+    "corporate-design": [
+      "aplicar una identidad corporativa",
+      "hacer cuadrados los botones",
+      "cambiar el radio de las esquinas",
+      "quitar las sombras para un estilo plano",
+      "botones en mayúsculas",
+      "quitar las mayúsculas de las etiquetas",
+      "cambiar el color del foco",
+      "botones y campos más altos",
     ],
     localisation: [
       "traducir la interfaz",

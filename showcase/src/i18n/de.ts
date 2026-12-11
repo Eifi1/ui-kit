@@ -208,6 +208,12 @@ export const de: Dictionary = {
       blurb:
         "Eine Markenfarbe hinein, beide Themes heraus — jedes Kontrastverhältnis gemessen statt behauptet, und jeder Kompromiss beim Namen genannt.",
     },
+    "corporate-design": {
+      title: "Corporate Design",
+      short: "Corporate Design",
+      blurb:
+        "Ecken, Schatten, Höhe der Bedienelemente, Button-Schrift, Versalien und Fokusfarbe einer Firma als ein paar Variablen, die eine App setzt — auf echten Komponenten, mit dem CSS dazu.",
+    },
     localisation: {
       title: "Lokalisierung",
       short: "Lokalisierung",
@@ -754,6 +760,16 @@ export const de: Dictionary = {
       "barrierefreie Farbabstufung",
       "Farben für den Dark Mode ableiten",
       "eigenes Theme aus einer Farbe",
+    ],
+    "corporate-design": [
+      "Corporate Design anwenden",
+      "Buttons eckig machen",
+      "Eckenradius ändern",
+      "Schatten entfernen für einen flachen Look",
+      "Buttons in Grossbuchstaben",
+      "Versalien bei Beschriftungen abschalten",
+      "Fokusfarbe ändern",
+      "höhere Buttons und Felder",
     ],
     localisation: [
       "Oberfläche übersetzen",

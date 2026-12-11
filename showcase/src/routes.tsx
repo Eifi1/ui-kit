@@ -65,6 +65,7 @@ import {
   Settings as SettingsIcon,
   ShieldAlert,
   Sigma,
+  Shapes,
   SwatchBook,
   Table,
   Tags,
@@ -81,6 +82,7 @@ import { lazySection } from "./lib/lazy-section";
 
 const Foundations = lazySection(() => import("./sections/foundations"), "Foundations");
 const PaletteGenerator = lazySection(() => import("./sections/palette-generator"), "PaletteGenerator");
+const CorporateDesignDemo = lazySection(() => import("./sections/corporate-design-demo"), "CorporateDesignDemo");
 const ButtonsSurfaces = lazySection(() => import("./sections/buttons-surfaces"), "ButtonsSurfaces");
 const ChipsToggles = lazySection(() => import("./sections/chips-toggles"), "ChipsToggles");
 const Fields = lazySection(() => import("./sections/fields"), "Fields");
@@ -607,6 +609,16 @@ export const GROUPS: ShowcaseGroup[] = [
         icon: SwatchBook,
         components: ["derivePalette", "deriveChartRamp", "auditChartRamp"],
         Body: PaletteGenerator,
+      },
+      {
+        slug: "corporate-design",
+        title: "Corporate design",
+        short: "Corporate design",
+        blurb:
+          "A company's corners, shadows, control height, button type, small capitals and focus colour, as a few variables an app sets — over real components, with the CSS it takes.",
+        icon: Shapes,
+        components: ["Button", "Input", "Card", "Chip", "SectionLabel", "AlertBanner"],
+        Body: CorporateDesignDemo,
       },
       {
         slug: "localisation",

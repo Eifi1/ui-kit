@@ -206,6 +206,12 @@ export const hu: Dictionary = {
       blurb:
         "Egy márkaszín be, mindkét téma ki — minden kontrasztarány mérve, nem kijelentve, és minden kompromisszum néven nevezve.",
     },
+    "corporate-design": {
+      title: "Céges arculat",
+      short: "Arculat",
+      blurb:
+        "Egy cég sarkai, árnyékai, vezérlőelem-magassága, gombfeliratai, nagybetűs címkéi és fókuszszíne néhány változóként, amelyeket az alkalmazás állít be — valódi komponenseken, a hozzá tartozó CSS-sel.",
+    },
     localisation: {
       title: "Lokalizáció",
       short: "Lokalizáció",
@@ -750,6 +756,16 @@ export const hu: Dictionary = {
       "akadálymentes színskála",
       "sötét mód színeinek származtatása",
       "egyedi téma egyetlen színből",
+    ],
+    "corporate-design": [
+      "céges arculat alkalmazása",
+      "szögletes gombok",
+      "a lekerekítés módosítása",
+      "árnyékok eltávolítása lapos megjelenéshez",
+      "nagybetűs gombok",
+      "nagybetűs címkék kikapcsolása",
+      "a fókuszszín módosítása",
+      "magasabb gombok és mezők",
     ],
     localisation: [
       "felület fordítása",

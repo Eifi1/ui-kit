@@ -197,6 +197,12 @@ export const it: Dictionary = {
       blurb:
         "Un colore del brand in ingresso, entrambi i temi in uscita — ogni rapporto di contrasto misurato anziché dichiarato, e ogni compromesso chiamato per nome.",
     },
+    "corporate-design": {
+      title: "Immagine aziendale",
+      short: "Immagine aziendale",
+      blurb:
+        "Angoli, ombre, altezza dei controlli, testo dei pulsanti, etichette in maiuscolo e colore del focus di un’azienda, come poche variabili che l’app imposta — su componenti reali, con il CSS necessario.",
+    },
     localisation: {
       title: "Localizzazione",
       short: "Localizzazione",
@@ -742,6 +748,16 @@ export const it: Dictionary = {
       "scala di colori accessibile",
       "ricavare i colori del tema scuro",
       "tema personalizzato da un solo colore",
+    ],
+    "corporate-design": [
+      "applicare un’immagine aziendale",
+      "rendere squadrati i pulsanti",
+      "cambiare il raggio degli angoli",
+      "togliere le ombre per uno stile piatto",
+      "pulsanti in maiuscolo",
+      "togliere il maiuscolo dalle etichette",
+      "cambiare il colore del focus",
+      "pulsanti e campi più alti",
     ],
     localisation: [
       "tradurre l’interfaccia",
