@@ -543,14 +543,14 @@ function ZoomableImageView({
         onPointerCancel={endPointer}
         style={boxStyle}
         className={cn(
-          "relative w-full select-none overflow-auto rounded-md",
+          "relative w-full select-none overflow-auto rounded-box",
           THIN_SCROLLBAR_CLASS,
           // At rest the vertical swipe stays the browser's, so the page scrolls; off for a
           // pinch from its second finger, and while zoomed, where a drag pans the picture.
           zoomed || pinching ? "touch-none" : "touch-pan-y",
           canZoom && (zoomed ? (dragging ? "cursor-grabbing" : "cursor-grab") : "cursor-zoom-in"),
           // An OUTLINE, inset, as ScrollArea's: a ring would paint under the picture.
-          "focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand",
+          "focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-focus-ink",
         )}
       >
         <ImageStates

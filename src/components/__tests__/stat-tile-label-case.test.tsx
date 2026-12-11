@@ -6,9 +6,9 @@ import { StatTile } from "../stat-tile";
 describe("StatTile labelCase (0.67, A18)", () => {
   it("sets the labels in spaced capitals by default", () => {
     render(<StatTile label="Revenue" value={12} valueLabel="May" subValues={[{ label: "Plan", value: 10 }]} />);
-    expect(screen.getByText("Revenue").closest(".uppercase")).not.toBeNull();
-    expect(screen.getByText("May")).toHaveClass("uppercase", "tracking-wide");
-    expect(screen.getByText("Plan")).toHaveClass("uppercase");
+    expect(screen.getByText("Revenue").closest(".caps")).not.toBeNull();
+    expect(screen.getByText("May")).toHaveClass("caps", "tracking-caps");
+    expect(screen.getByText("Plan")).toHaveClass("caps");
   });
 
   it('"as-written" keeps the case of a symbol — ω stays ω, never Ω — on the label, the period and the figures', () => {
@@ -23,7 +23,7 @@ describe("StatTile labelCase (0.67, A18)", () => {
       />,
     );
     for (const text of ["ω₀", "rad/s", "mV"]) {
-      expect(screen.getByText(text).closest(".uppercase"), text).toBeNull();
+      expect(screen.getByText(text).closest(".caps"), text).toBeNull();
     }
   });
 });

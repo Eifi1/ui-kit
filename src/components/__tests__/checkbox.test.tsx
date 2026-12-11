@@ -214,7 +214,7 @@ describe("Checkbox", () => {
     expect(screen.getByRole("checkbox")).toHaveClass("focus-visible:ring-focus", "focus-visible:ring-offset-surface");
     // A token: a role utility (0.34) or a `[var(--…)]`.
     expect(cls).toMatch(
-      /focus-visible:ring-(?:\[var\(--[a-z-]+\)\]|brand|subtle|strong|danger-strong|warning-strong|media-ink)(?![\w-])/,
+      /focus-visible:ring-(?:\[var\(--[a-z-]+\)\]|brand|focus-ink|subtle|strong|danger-strong|warning-strong|media-ink)(?![\w-])/,
     );
   });
 

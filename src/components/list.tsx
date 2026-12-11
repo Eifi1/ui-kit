@@ -880,7 +880,7 @@ export function ListItem({
     pad.target,
     // When stacked the target is the top of the box, not all of it, so it takes its
     // own corners and its own hover fill (see `children`).
-    stacked ? "rounded-md" : "rounded-[inherit]",
+    stacked ? "rounded-box" : "rounded-[inherit]",
     stacked && interactive && !inert && !selected && "transition-colors hover:bg-hover",
     interactive && TARGET_RING,
     interactive && !inert && "cursor-pointer",
@@ -1017,7 +1017,7 @@ export function ListItem({
   const row = (
     <div
       className={cn(
-        "flex min-w-0 rounded-md border transition-colors",
+        "flex min-w-0 rounded-box border transition-colors",
         stacked ? "flex-col" : "items-center",
         // See `renderRow`: the wrapper may be inline, the row is not.
         renderRow && "w-full",

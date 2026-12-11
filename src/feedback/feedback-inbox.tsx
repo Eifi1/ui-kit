@@ -332,7 +332,7 @@ function StatusTransitionButton({
               active ? cn(meta.activeBg, meta.activeText) : "text-placeholder hover:text-secondary",
             )
           : cn(
-              "inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium",
+              "inline-flex items-center gap-1.5 rounded-control border px-2 py-1 text-xs font-medium",
               active
                 ? cn(meta.activeBg, meta.activeText, "border-transparent")
                 : // The translucent ink on hover (0.33, B′), as Button's secondary:
@@ -576,7 +576,7 @@ export function FeedbackDetailSection({ title, action, children }: FeedbackDetai
   return (
     <div>
       <div className="mb-1 flex items-center justify-between gap-2">
-        <div className="text-xs font-medium uppercase tracking-wide text-muted">{title}</div>
+        <div className="text-xs font-medium caps tracking-caps text-muted">{title}</div>
         {action}
       </div>
       {children}

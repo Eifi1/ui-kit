@@ -29,7 +29,7 @@ import type { DataTableColumn } from "../data-table";
 const RING = "focus-visible:ring-focus";
 // A token: a role utility (`ring-brand`, 0.34) or a `[var(--…)]` where none exists.
 const TOKEN_RING =
-  /^focus-visible:ring-(?:\[var\(--[a-z-]+\)\]|brand|brand-contrast|subtle|strong|danger-strong|warning-strong|media-ink)$/;
+  /^focus-visible:ring-(?:\[var\(--[a-z-]+\)\]|brand|brand-contrast|focus-ink|subtle|strong|danger-strong|warning-strong|media-ink)$/;
 const hasTokenRing = (el: Element) => el.className.split(/\s+/).some((c) => TOKEN_RING.test(c));
 const noop = () => {};
 
@@ -59,7 +59,7 @@ describe("the calculator's keys and the nav pills draw the kit's one focus frame
   // Both drew it in `ring-strong` — the calculator also on `focus:`, so a pointer click
   // left a ring on the key — where every other control rings in brand on keyboard focus
   // (text-size §5; refactor audit 2026-10, DOC-7).
-  const ONE_FRAME = ["focus-visible:outline-none", RING, "focus-visible:ring-brand"];
+  const ONE_FRAME = ["focus-visible:outline-none", RING, "focus-visible:ring-focus-ink"];
   const offFrame = (el: Element) => el.className.split(/\s+/).filter((c) => /^focus:ring-|ring-strong$/.test(c));
 
   it("rings every calculator key in brand, on keyboard focus only", () => {

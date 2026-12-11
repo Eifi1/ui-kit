@@ -32,11 +32,10 @@ Node every test file dies before it runs with "Failed to start forks worker" and
 ```
 src/
   index.ts            the main barrel — everything public passes through here
-  chart.ts  shell.ts  data-table.ts  wizard.ts  tour.ts  feedback.ts  search.ts
-  currencies.ts  push-worker.ts
+  chart.ts  shell.ts  wizard.ts  tour.ts  feedback.ts  currencies.ts  push-worker.ts
                       subpath barrels: a re-slicing of index.ts, never a second API
                       (currencies imports nothing; push-worker is safe in a worker;
-                      data-table and search are deprecated in 0.72, gone in 0.73)
+                      data-table and search went in 0.73)
   rhf.ts  offline.ts  accounts.ts  sync.ts  table-text.ts  math.ts
                       standalone entries: an API of their own that shares no name with
                       index.ts (public-surface.test.ts STANDALONE), mostly to keep an
@@ -79,13 +78,12 @@ tokens.css            the design tokens and role utilities, shipped to npm as-is
 docs/                 the contracts, the adoption notes, audits and plans (index: docs/README.md)
 ```
 
-The `exports` map: the main barrel; twenty-one subpaths — `/chart`, `/shell`, `/data-table`,
-`/wizard`, `/tour`, `/feedback`, `/search`, `/dates` (`lib/dates.ts`), `/table-text`,
-`/currencies`, `/eslint`, `/vite`, `/testing`, `/testing/react`, `/rhf`, `/offline`, `/accounts`,
-`/sync`, `/sync/testing`, `/push-worker`, `/math` (KaTeX, an optional peer); `/i18n/<code>` for
-each of the seven catalogues; and `/tokens.css`. `/data-table` and `/search` are deprecated in
-0.72 and go in 0.73: no app imports either, and no chunk number backs them (refactor audit
-2026-12-08, API-5).
+The `exports` map: the main barrel; nineteen subpaths — `/chart`, `/shell`, `/wizard`,
+`/tour`, `/feedback`, `/dates` (`lib/dates.ts`), `/table-text`, `/currencies`, `/eslint`,
+`/vite`, `/testing`, `/testing/react`, `/rhf`, `/offline`, `/accounts`, `/sync`,
+`/sync/testing`, `/push-worker`, `/math` (KaTeX, an optional peer); `/i18n/<code>` for each of
+the seven catalogues; and `/tokens.css`. `/data-table` and `/search` went in 0.73: no app
+imported either, and no chunk number backed them (refactor audit 2026-12-08, API-5).
 
 **Where a new module goes** follows from what it needs, in this order:
 
@@ -331,8 +329,8 @@ code still reads) is tagged on its specifier in that entry's `export { … }` li
 its declaration. An entry point that goes is tagged on every specifier of its list (an
 `export *` takes no tag), and the main barrel then names that entry's modules itself: a tag
 on a slice's specifier strikes the barrel's name through as well while the barrel
-re-exports the slice whole (0.72's `/data-table` and `/search`; refactor audit 2026-12-08,
-API-5). A label key kept for compatibility carries `@deprecated` too, on its
+re-exports the slice whole (0.72's `/data-table` and `/search`, gone in 0.73; refactor audit
+2026-12-08, API-5). A label key kept for compatibility carries `@deprecated` too, on its
 English default or in its `*Labels` interface: a key nothing reads is still in every
 catalogue, and only a tag puts it on the removal list (refactor audit 2026-10-30, DOC-9:
 three `feedbackDetail` keys outlived their "kept for one release" by 13 minors).

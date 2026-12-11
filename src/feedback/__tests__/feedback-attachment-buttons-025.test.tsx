@@ -32,7 +32,7 @@ const buttons = () => [
 
 const expectDefaultLook = () => {
   for (const button of buttons()) {
-    expect(button).toHaveClass("border", "px-3", "py-2", "text-sm");
+    expect(button).toHaveClass("border", "px-control-x", "py-control-y", "text-sm");
     expect(button.querySelector("svg")).toHaveClass("size-4");
   }
 };
@@ -105,7 +105,7 @@ describe("FeedbackDialog attachment buttons (0.25)", () => {
         attachmentButtonSize="sm"
       />,
     );
-    expect(screen.getByRole("button", { name: "Send" })).toHaveClass("px-3", "py-2", "text-sm");
+    expect(screen.getByRole("button", { name: "Send" })).toHaveClass("px-control-x", "py-control-y", "text-sm");
   });
 });
 

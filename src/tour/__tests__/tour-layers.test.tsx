@@ -151,7 +151,7 @@ describe("Tour layer order", () => {
     await startIn(true);
     expect(overlay()).toHaveAttribute("data-tour-bare", "");
     expect(document.querySelectorAll("[data-tour-shield]")).toHaveLength(0);
-    const ring = overlay().querySelector<HTMLElement>(".rounded-lg")!;
+    const ring = overlay().querySelector<HTMLElement>(".rounded-surface")!;
     expect(ring.style.boxShadow).not.toContain("9999px");
   });
 

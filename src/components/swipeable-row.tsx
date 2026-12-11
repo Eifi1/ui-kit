@@ -357,7 +357,7 @@ export function SwipeableRow({ right, left, enabled = true, actionsLabel, classN
               type="button"
               onClick={action.onCommit}
               className={cn(
-                "sr-only whitespace-nowrap rounded-md border-subtle bg-surface text-xs font-medium text-primary shadow-sm",
+                "sr-only whitespace-nowrap rounded-control border-subtle bg-surface text-xs font-medium text-primary shadow-raised",
                 "focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5",
                 // The box's padding and border only once it shows (0.32.1, keksdose's
                 // 0.32 report). Unconditional, `px-2` and `border` beat `sr-only`'s

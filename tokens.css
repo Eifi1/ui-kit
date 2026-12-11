@@ -63,6 +63,88 @@
      Declared here so Tailwind registers `3xl:` in the breakpoint group — the variant
      below then replaces its query and keeps that place in the cascade order. */
   --breakpoint-3xl: 150rem;
+
+  /* ── Shape and type roles (docs/corporate-design.md) ──────────────────────────────
+     What a corporate design sets besides its colours. Each role is a name for what a
+     corner or a shadow is FOR, so an app can make the buttons square and keep its cards
+     round: `:root { --radius-control: 0; }` in its own stylesheet, after this one. The
+     defaults are the Tailwind steps the components used before (0.73), to the pixel.
+
+     The corners. Three are set by an app; three follow `--radius-surface`. The shadows
+     are the next block's: a theme shadow would be written into its utility. */
+
+  /* Buttons, fields, toggles, tabs, nav items (was md). */
+  --radius-control: 0.375rem;
+  /* Menus, popovers, tooltips, suggestion lists (was md). */
+  --radius-popover: 0.375rem;
+  /* Cards, panels, dialogs, tiles (was lg). */
+  --radius-surface: 0.5rem;
+  /* A box inside a page: an alert, a framed table, a dropzone (was md). */
+  --radius-box: calc(var(--radius-surface) * 0.75);
+  /* The command palette, the floating panel (was xl). */
+  --radius-panel: calc(var(--radius-surface) * 1.5);
+  /* A bottom sheet's top, the bulk action bar (was 2xl). */
+  --radius-sheet: calc(var(--radius-surface) * 2);
+
+  /* A control's padding: a button's and a field's height together (was px-3 py-2). */
+  --spacing-control-x: 0.75rem;
+  --spacing-control-y: 0.5rem;
+  /* A button's weight (was font-medium). Its case and letter spacing: `button-case`. */
+  --font-weight-button: 500;
+  /* The small capitals of a label, a table head, a badge: `caps` and these (was
+     tracking-wide, tracking-wider). Without capitals, set them to `normal`. */
+  --tracking-caps: 0.025em;
+  --tracking-caps-wide: 0.05em;
+}
+
+/* The shadows of a corporate design by height (docs/corporate-design.md, 0.73); a flat
+   design sets all five to `none`. Not `@theme` values like the corners: Tailwind writes a
+   theme shadow INTO its utility (to put `--tw-shadow-color` in), so overriding the
+   variable would move nothing. These utilities read the variable at the element and
+   compose with a ring as Tailwind's own `shadow-*` do, so a focus ring on a raised card
+   still shows (the fallbacks hold where a build registers no ring). The defaults are the
+   steps they replaced. */
+:root {
+  /* Cards, fields, a switch's knob (was shadow-sm). */
+  --shadow-raised: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  /* Buttons over a photo or a map (was shadow-md). */
+  --shadow-float: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  /* Menus, popovers, sheets, the nav drawer (was shadow-lg). */
+  --shadow-overlay: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  /* A full-screen dialog, the tour, a chart's tooltip (was shadow-xl). */
+  --shadow-dialog: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  /* The command palette, the floating panel (was shadow-2xl). */
+  --shadow-panel: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+}
+@utility shadow-raised {
+  --tw-shadow: var(--shadow-raised);
+  box-shadow:
+    var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+@utility shadow-float {
+  --tw-shadow: var(--shadow-float);
+  box-shadow:
+    var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+@utility shadow-overlay {
+  --tw-shadow: var(--shadow-overlay);
+  box-shadow:
+    var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+@utility shadow-dialog {
+  --tw-shadow: var(--shadow-dialog);
+  box-shadow:
+    var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+@utility shadow-panel {
+  --tw-shadow: var(--shadow-panel);
+  box-shadow:
+    var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 
 html[data-text-size="large"] {
@@ -73,9 +155,13 @@ html[data-text-size="xlarge"] {
 }
 
 /* One focus frame for the kit (§5): `FOCUS_RING` draws its ring this wide. Not inline,
-   so a stylesheet rule can raise it. */
+   so a stylesheet rule can raise it. Its colour is `--focus-ink`, the brand unless a
+   corporate design names its own (docs/corporate-design.md): 3:1 against the page and
+   the card it sits on (WCAG 2.4.13). A ring on a filled brand control stays
+   `--brand-contrast`, and a toned one (danger, info, success) its tone. */
 :root {
   --focus-ring-width: 2px;
+  --focus-ink: var(--brand);
 }
 :root[data-contrast="more"] {
   --focus-ring-width: 3px;
@@ -323,6 +409,24 @@ html[data-text-size="xlarge"] {
 @custom-variant large (&:where([data-text-size$=large], [data-text-size$=large] *));
 @custom-variant xlarge (&:where([data-text-size=xlarge], [data-text-size=xlarge] *));
 @custom-variant contrast (&:where([data-contrast=more], [data-contrast=more] *));
+
+/* The case of a corporate design (docs/corporate-design.md), as utilities because CSS has
+   no theme namespace for it.
+
+   `caps`: the small capitals of a label, a table head, a badge — uppercase unless an app
+   sets `--caps-case: none` (and `--tracking-caps` / `--tracking-caps-wide` to `normal`).
+   A screen reader reads the text as written either way.
+
+   `button-case`: a boxed button's case and letter spacing. Unset, it inherits both, as it
+   did before 0.73; `--button-case: uppercase` and `--button-tracking: 0.05em` give every
+   button capitals. These three are knobs an app sets, never declared here. */
+@utility caps {
+  text-transform: var(--caps-case, uppercase);
+}
+@utility button-case {
+  text-transform: var(--button-case, inherit);
+  letter-spacing: var(--button-tracking, inherit);
+}
 
 /* "Truncate at Normal, wrap at Large" under one name (0.33, docs/text-size-harmonization.md
    §10.17): `truncate` — one line and an ellipsis — and from Large up, the text wraps
@@ -712,7 +816,7 @@ html[data-text-size="xlarge"] {
 /* The kit's focus ring on the toast's buttons — sonner's is a black shadow that
    vanishes on the dark theme. */
 .kit-toaster [data-sonner-toast][data-styled="true"] :is([data-button], [data-close-button]):focus-visible {
-  outline: var(--focus-ring-width, 2px) solid var(--brand);
+  outline: var(--focus-ring-width, 2px) solid var(--focus-ink);
   outline-offset: 2px;
 }
 
@@ -929,6 +1033,7 @@ html[data-text-size="xlarge"] {
   --border-color-subtle: var(--border);
   --border-color-strong: var(--border-strong);
   --border-color-brand: var(--brand);
+  --border-color-focus-ink: var(--focus-ink);
   --border-color-danger: var(--danger-border);
   --border-color-warning: var(--warning-border);
   --border-color-success: var(--success-border);
@@ -946,6 +1051,8 @@ html[data-text-size="xlarge"] {
   --ring-color-subtle: var(--border);
   --ring-color-strong: var(--border-strong);
   --ring-color-brand: var(--brand);
+  /* The focus frame's colour (0.73): the brand, or a corporate design's own */
+  --ring-color-focus-ink: var(--focus-ink);
   /* A ring on a filled brand control: a --brand ring on a --brand fill is drawn but unseen */
   --ring-color-brand-contrast: var(--brand-contrast);
   --ring-color-danger-strong: var(--danger-border-strong);
@@ -953,6 +1060,7 @@ html[data-text-size="xlarge"] {
   --outline-color-subtle: var(--border);
   --outline-color-strong: var(--border-strong);
   --outline-color-brand: var(--brand);
+  --outline-color-focus-ink: var(--focus-ink);
   --outline-color-danger-strong: var(--danger-border-strong);
   --outline-color-warning-strong: var(--warning-border-strong);
   --ring-color-media-ink: var(--media-ink);

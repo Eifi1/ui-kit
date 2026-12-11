@@ -83,7 +83,7 @@ const PAD_KEYS: PadKey[] = [
  *
  *  --brand rather than --border-strong: the operator keys are filled with a step of the
  *  ink, and a ring in the colour of the thing it surrounds is not an indicator. */
-const PAD_BTN = `flex h-14 items-center justify-center rounded-lg text-lg font-medium transition-transform select-none focus:outline-none ${FOCUS_RING} focus-visible:ring-inset active:scale-[0.97]`;
+const PAD_BTN = `flex h-14 items-center justify-center rounded-[calc(var(--radius-control)*4/3)] text-lg font-medium transition-transform select-none focus:outline-none ${FOCUS_RING} focus-visible:ring-inset active:scale-[0.97]`;
 // Digits on the well, operators a step down on `--bg-active`, each pressing toward the
 // other. `--bg-active`, not `--border` (0.33, docs/colour-roles-harmonization.md §12.9):
 // More contrast steps the border until it is a 3:1 LINE, and as a fill under the label

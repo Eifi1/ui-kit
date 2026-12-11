@@ -101,7 +101,7 @@ export function TableSkeleton({
         {tiles > 0 && (
           <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3">
             {Array.from({ length: tiles }, (_, i) => (
-              <div key={i} className="rounded-lg border border-subtle bg-surface p-4" data-skeleton-tile="">
+              <div key={i} className="rounded-surface border border-subtle bg-surface p-4" data-skeleton-tile="">
                 <Skeleton className="h-3 w-24 max-w-full" />
                 <Skeleton className="mt-3 h-7 w-32 max-w-full" />
               </div>
@@ -109,7 +109,7 @@ export function TableSkeleton({
           </div>
         )}
         <div
-          className={cn("overflow-clip", framed && "rounded-lg border border-subtle bg-surface", grid && "p-3")}
+          className={cn("overflow-clip", framed && "rounded-surface border border-subtle bg-surface", grid && "p-3")}
           data-skeleton-panel=""
         >
           {heading && (

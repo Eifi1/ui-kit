@@ -291,53 +291,26 @@ export { useLargeText, useCoarsePointer, useInlineFacts } from "./hooks/use-larg
 // Colour maths (sRGB ↔ OKLCH, WCAG contrast, CVD simulation), the default preset and the
 // token writer.
 export * from "./theme/color";
-// 0.72: the palette chooser's leftovers, deprecated (refactor audit 2026-12-08, API-4). The
-// chooser went in 0.60 and no app offers a palette choice, yet its machinery was still public
-// whole: the deriver (one function of it named `describe`, vitest's name, which an editor's
-// auto-import offers in every test file), the preset list and its lookup. Only the showcase's
-// palette generator and switcher read them, from the modules; the modules stay. Named here,
-// not `export *`, so each can carry its tag.
-export {
-  /** @deprecated 0.72 — none: the palette chooser went in 0.60; removed in 0.73 */
-  derivePalette,
-  /** @deprecated 0.72 — none: the palette chooser went in 0.60; removed in 0.73 */
-  auditPalette,
-  /** @deprecated 0.72 — none: the palette chooser went in 0.60; removed in 0.73 */
-  deriveChartRamp,
-  /** @deprecated 0.72 — none: the palette chooser went in 0.60; removed in 0.73 */
-  auditChartRamp,
-  /** @deprecated 0.72 — none: the palette chooser went in 0.60; removed in 0.73 */
-  describe,
-} from "./theme/palette-derive";
+// A palette from a company's colours (docs/corporate-design.md): the deriver solves the
+// anchors for contrast in light, dark and More contrast, and the audit measures every pair.
+// 0.72 deprecated them with the palette chooser, which went in 0.60; 0.73 withdrew that for
+// the deriver, because a corporate design's colours come through it, and removed the rest
+// (refactor audit 2026-12-08, API-4): `describe`, a colour's OKLCH under vitest's name,
+// which an editor's auto-import offered in every test file; the shipped preset list and its
+// lookup. The showcase's palette generator and switcher read those from the modules, which
+// keep them. Named here, not `export *`, so the module's helpers stay off the surface.
+export { derivePalette, auditPalette, deriveChartRamp, auditChartRamp } from "./theme/palette-derive";
 export type {
-  /** @deprecated 0.72 — none: the palette chooser went in 0.60; removed in 0.73 */
   AnchorRole,
-  /** @deprecated 0.72 — none: the palette chooser went in 0.60; removed in 0.73 */
   PaletteAnchors,
-  /** @deprecated 0.72 — none: the palette chooser went in 0.60; removed in 0.73 */
   DeriveOptions,
-  /** @deprecated 0.72 — none: the palette chooser went in 0.60; removed in 0.73 */
   SemanticTokens,
-  /** @deprecated 0.72 — none: the palette chooser went in 0.60; removed in 0.73 */
   ContrastCheck,
-  /** @deprecated 0.72 — none: the palette chooser went in 0.60; removed in 0.73 */
   ContrastReport,
-  /** @deprecated 0.72 — none: the palette chooser went in 0.60; removed in 0.73 */
   DerivedPalette,
-  /** @deprecated 0.72 — none: the palette chooser went in 0.60; removed in 0.73 */
   ChartRampReport,
 } from "./theme/palette-derive";
-export {
-  DEFAULT_PRESET,
-  PAUL_TOL_PRESET,
-  applyTokenSet,
-  /** @deprecated 0.72 — `DEFAULT_PRESET`, `createFixedPalette`: the palette chooser went in 0.60; removed in 0.73 */
-  DERIVED_PRESETS,
-  /** @deprecated 0.72 — `DEFAULT_PRESET`, `createFixedPalette`: the palette chooser went in 0.60; removed in 0.73 */
-  PALETTES,
-  /** @deprecated 0.72 — `DEFAULT_PRESET`, `createFixedPalette`: the palette chooser went in 0.60; removed in 0.73 */
-  presetById,
-} from "./theme/palette-presets";
+export { DEFAULT_PRESET, PAUL_TOL_PRESET, applyTokenSet } from "./theme/palette-presets";
 export type { TokenSet, PalettePreset } from "./theme/palette-presets";
 export * from "./theme/theme-store";
 // 0.59: one palette and no choice of it (no app offers a chart palette since 2026-11-10).
@@ -914,10 +887,9 @@ export * from "./components/column-mapper";
 
 // ── data-table suite ─────────────────────────────────────────────────────────
 // DataTable, its sort, filters, pagination and cells, and a server table's state held by its
-// owner, URL-synced. Named here since 0.72, which deprecates `@eifi1/ui-kit/data-table`: this
-// file re-exported that entry whole, and the tags on its specifiers would have struck these
-// names through as well (refactor audit 2026-12-08, API-5). A Router is needed only for a
-// table with `urlSync` (0.49, KIT-3).
+// owner, URL-synced. Only here since 0.73, which removed `@eifi1/ui-kit/data-table`, a
+// re-slicing of these names nothing imported (refactor audit 2026-12-08, API-5). A Router is
+// needed only for a table with `urlSync` (0.49, KIT-3).
 export * from "./components/data-table-labels";
 export * from "./components/data-table-sort";
 export * from "./components/data-table-filters";
@@ -998,7 +970,7 @@ export * from "./tour";
 
 // ── command palette / global search ──────────────────────────────────────────
 // The palette, its pure matcher and the ⌘K search on it. The list fold every search box
-// shares is lib/text-match, above. Named here since 0.72, which deprecates
+// shares is lib/text-match, above. Only here since 0.73, which removed
 // `@eifi1/ui-kit/search` (API-5, as the data-table suite above).
 export * from "./search/command-palette";
 // Named, not `*`: 0.53 took `SEARCH_TIER_POINTS` and `normalizeSearchText` off the surface

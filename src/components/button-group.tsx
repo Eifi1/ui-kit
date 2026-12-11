@@ -15,7 +15,7 @@ import { pickLinkRenderer } from "./text-link";
 // `<a>` one level down: a router link member (see {@link ButtonGroupLink}) under a
 // tooltip. A bare link is a direct child and needs nothing extra.
 const JOINED_COMMON = cn(
-  "inline-flex rounded-md border border-subtle",
+  "inline-flex rounded-control border border-subtle",
   // The group draws the frame; each member gives up its own border, radius and shadow.
   "[&>*]:rounded-none [&>*]:border-0 [&>*]:shadow-none",
   "[&>*>button]:rounded-none [&>*>button]:border-0 [&>*>button]:shadow-none",
@@ -54,9 +54,9 @@ const JOINED: Record<"horizontal" | "vertical", string> = {
     JOINED_COMMON,
     "flex-row items-stretch",
     "[&>*:not(:first-child)]:border-s",
-    "[&>:first-child]:rounded-s-md [&>:last-child]:rounded-e-md",
-    "[&>:first-child>button]:rounded-s-md [&>:last-child>button]:rounded-e-md",
-    "[&>:first-child>a]:rounded-s-md [&>:last-child>a]:rounded-e-md",
+    "[&>:first-child]:rounded-s-control [&>:last-child]:rounded-e-control",
+    "[&>:first-child>button]:rounded-s-control [&>:last-child>button]:rounded-e-control",
+    "[&>:first-child>a]:rounded-s-control [&>:last-child>a]:rounded-e-control",
     JOINED_WRAP_AT_LARGE,
   ),
   // The block axis is top-to-bottom in both reading directions, so top/bottom are
@@ -65,9 +65,9 @@ const JOINED: Record<"horizontal" | "vertical", string> = {
     JOINED_COMMON,
     "flex-col items-stretch",
     "[&>*:not(:first-child)]:border-t",
-    "[&>:first-child]:rounded-t-md [&>:last-child]:rounded-b-md",
-    "[&>:first-child>button]:rounded-t-md [&>:last-child>button]:rounded-b-md",
-    "[&>:first-child>a]:rounded-t-md [&>:last-child>a]:rounded-b-md",
+    "[&>:first-child]:rounded-t-control [&>:last-child]:rounded-b-control",
+    "[&>:first-child>button]:rounded-t-control [&>:last-child>button]:rounded-b-control",
+    "[&>:first-child>a]:rounded-t-control [&>:last-child>a]:rounded-b-control",
   ),
 };
 
@@ -82,11 +82,11 @@ const GAPPED: Record<"horizontal" | "vertical", string> = {
 // `elevated`, joined: the frame itself floats — a filled surface under the members (a
 // ghost member would otherwise show the content through it) and the shadow of a
 // control lifted over the page.
-const ELEVATED_JOINED = "bg-surface shadow-lg";
+const ELEVATED_JOINED = "bg-surface shadow-overlay";
 // `elevated`, gapped: there is no frame, so each disc carries the shadow. Aimed at the
 // control, not the tooltip's square wrapper span, whose shadow would be a box round a
 // round disc.
-const ELEVATED_GAPPED = "[&>button]:shadow-md [&>a]:shadow-md [&>*>button]:shadow-md [&>*>a]:shadow-md";
+const ELEVATED_GAPPED = "[&>button]:shadow-float [&>a]:shadow-float [&>*>button]:shadow-float [&>*>a]:shadow-float";
 
 export interface ButtonGroupProps extends Omit<ComponentPropsWithRef<"div">, "role"> {
   /** `horizontal` (default): side by side, in reading order. `vertical`: stacked —

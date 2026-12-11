@@ -223,7 +223,7 @@ describe("Date and month fields at Large (0.32.1)", () => {
       "large:max-sm:flex-wrap",
       "large:max-sm:[&>[data-slot=date-step-field]]:order-first",
       "large:max-sm:[&>[data-slot=date-step-field]]:basis-full",
-      "large:max-sm:[&_[role=combobox]]:rounded-md",
+      "large:max-sm:[&_[role=combobox]]:rounded-control",
       "large:max-sm:[&>span]:flex-1",
     );
   });

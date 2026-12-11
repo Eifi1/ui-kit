@@ -560,7 +560,7 @@ export function CalendarHeatmap({
               key={i}
               role="columnheader"
               aria-label={w.long}
-              className="pb-0.5 text-center text-micro uppercase tracking-wide text-muted"
+              className="pb-0.5 text-center text-micro caps tracking-caps text-muted"
             >
               {w.short}
             </div>

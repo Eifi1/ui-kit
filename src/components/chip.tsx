@@ -200,10 +200,10 @@ const DOT_SIZE: Record<ChipSize, string> = { xs: "size-1.5", sm: "size-2", md: "
  *  capitals at body size shout and capitals untracked run together. Per size, so it
  *  replaces the size's own `text-*` through tailwind-merge. */
 const CAPS: Record<ChipSize, string> = {
-  xs: "text-micro font-semibold uppercase tracking-wider",
-  sm: "text-micro font-semibold uppercase tracking-wider",
-  md: "text-caption font-semibold uppercase tracking-wider",
-  lg: "text-xs font-semibold uppercase tracking-wider",
+  xs: "text-micro font-semibold caps tracking-caps-wide",
+  sm: "text-micro font-semibold caps tracking-caps-wide",
+  md: "text-caption font-semibold caps tracking-caps-wide",
+  lg: "text-xs font-semibold caps tracking-caps-wide",
 };
 
 function surfaceOf(tone: ChipTone, variant: ChipVariant, selected: boolean | undefined): string {
@@ -570,7 +570,7 @@ export function Chip({
   const interactive = !!href || !!onClick;
   // One radius for every rounded piece — the pill, the body inside a split pill, the ×
   // — so a square chip has no round focus ring inside it.
-  const radius = shape === "square" ? (size === "sm" || size === "xs" ? "rounded" : "rounded-md") : "rounded-full";
+  const radius = shape === "square" ? (size === "sm" || size === "xs" ? "rounded" : "rounded-control") : "rounded-full";
   const dot = variant === "dot";
   const type = cn(caps && CAPS[size], variant === "solid" && "justify-center tabular-nums");
   const surface = cn(

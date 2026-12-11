@@ -65,6 +65,7 @@ import {
   Settings as SettingsIcon,
   ShieldAlert,
   Sigma,
+  Shapes,
   SwatchBook,
   Table,
   Tags,
@@ -81,6 +82,7 @@ import { lazySection } from "./lib/lazy-section";
 
 const Foundations = lazySection(() => import("./sections/foundations"), "Foundations");
 const PaletteGenerator = lazySection(() => import("./sections/palette-generator"), "PaletteGenerator");
+const Designer = lazySection(() => import("./sections/designer"), "Designer");
 const ButtonsSurfaces = lazySection(() => import("./sections/buttons-surfaces"), "ButtonsSurfaces");
 const ChipsToggles = lazySection(() => import("./sections/chips-toggles"), "ChipsToggles");
 const Fields = lazySection(() => import("./sections/fields"), "Fields");
@@ -538,7 +540,7 @@ export const GROUPS: ShowcaseGroup[] = [
         blurb:
           "Every value in the active TokenSet, live. Flip the theme or the palette in the top bar and watch this page move — anything that does not move is hardcoded.",
         icon: Palette,
-        components: ["TokenSet", "PALETTES", "applyPersistedTheme", "createFixedPalette"],
+        components: ["TokenSet", "DEFAULT_PRESET", "applyPersistedTheme", "createFixedPalette"],
         Body: Foundations,
       },
       {
@@ -607,6 +609,16 @@ export const GROUPS: ShowcaseGroup[] = [
         icon: SwatchBook,
         components: ["derivePalette", "deriveChartRamp", "auditChartRamp"],
         Body: PaletteGenerator,
+      },
+      {
+        slug: "corporate-design",
+        title: "Corporate design",
+        short: "Corporate design",
+        blurb:
+          "Design an app's look in the browser: the company's colours, logo and typeface, its corners, shadows, controls and focus colour — seen at once on a sample app, its sign-in page and its mail, measured for contrast, and handed over as the files an app pastes.",
+        icon: Shapes,
+        components: ["derivePalette", "createFixedPalette", "applyTokenSet", "TopBar", "AuthLayout", "SignInForm"],
+        Body: Designer,
       },
       {
         slug: "localisation",

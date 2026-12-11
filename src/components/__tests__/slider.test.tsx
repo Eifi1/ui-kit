@@ -218,7 +218,7 @@ describe("Slider — the element", () => {
     // stood off the thumb in the card's colour.
     expect(screen.getByRole("slider")).toHaveClass(
       "focus-visible:[&::-webkit-slider-thumb]:ring-focus",
-      "focus-visible:[&::-webkit-slider-thumb]:ring-brand",
+      "focus-visible:[&::-webkit-slider-thumb]:ring-focus-ink",
       "focus-visible:[&::-webkit-slider-thumb]:ring-offset-surface",
       "focus-visible:[&::-moz-range-thumb]:ring-focus",
       "focus-visible:[&::-moz-range-thumb]:ring-offset-surface",

@@ -315,7 +315,7 @@ export function TextLink({
 
   const look = cn(
     "rounded-sm underline-offset-2 transition-colors",
-    "focus-visible:outline-focus focus-visible:outline-offset-2 focus-visible:outline-brand",
+    "focus-visible:outline-focus focus-visible:outline-offset-2 focus-visible:outline-focus-ink",
     TONE[tone],
     UNDERLINE[underline],
     ariaCurrent && "font-semibold",

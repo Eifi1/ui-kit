@@ -37,7 +37,7 @@ describe("the shared focus frame (§5)", () => {
   it("draws its ring --focus-ring-width wide, on keyboard focus", () => {
     // `ring-focus` is tokens.css's `--ring-width-focus: var(--focus-ring-width)` (0.34, DOC-7).
     expect(FOCUS_RING.split(" ")).toContain("focus-visible:ring-focus");
-    expect(FOCUS_RING.split(" ")).toContain("focus-visible:ring-brand");
+    expect(FOCUS_RING.split(" ")).toContain("focus-visible:ring-focus-ink");
     expect(FOCUS_RING_WIDTH).toBe("focus-visible:ring-focus");
     expect(FOCUS_RING.split(" ")).toContain(FOCUS_RING_WIDTH);
   });

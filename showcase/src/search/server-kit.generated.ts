@@ -3,7 +3,7 @@
 // fails while this file is stale.
 
 /** The server-kit release the Server kit pages document. */
-export const SERVER_KIT_VERSION = "0.38.0";
+export const SERVER_KIT_VERSION = "0.39.0";
 
 export interface ServerKitSearchModule {
   /** The Server kit page that documents it. */
@@ -919,7 +919,10 @@ export const SERVER_KIT_MODULES: readonly ServerKitSearchModule[] = [
       ["ConsoleMailer", "class"],
       ["HtmlMailMessage", "class"],
       ["MailBackend", "constant"],
+      ["MailBrand", "class"],
       ["MailConfig", "protocol"],
+      ["MailLink", "class"],
+      ["MailLogo", "class"],
       ["MailMessage", "class"],
       ["MailSettings", "model"],
       ["MailTestResult", "model"],
@@ -931,6 +934,7 @@ export const SERVER_KIT_MODULES: readonly ServerKitSearchModule[] = [
       ["UnsentMailer", "class"],
       ["list_unsubscribe_headers", "function"],
       ["mail_backend", "function"],
+      ["mail_brand", "function"],
       ["pick", "function"],
       ["pick_entry", "function"],
       ["render_mail", "function"],
@@ -938,6 +942,7 @@ export const SERVER_KIT_MODULES: readonly ServerKitSearchModule[] = [
       ["reply_to_address", "function"],
       ["support_address", "function"],
       ["test_mail_message", "function"],
+      ["use_mail_brand", "function"],
     ],
   },
   {

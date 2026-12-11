@@ -298,7 +298,7 @@ export function Lightbox({
   ) : null;
 
   const slide = !item ? null : kind === "file" ? (
-    <div className="flex max-w-sm flex-col items-center gap-3 rounded-lg border border-subtle p-6 text-center">
+    <div className="flex max-w-sm flex-col items-center gap-3 rounded-surface border border-subtle p-6 text-center">
       <FileText aria-hidden className="size-10 text-muted" />
       <p className="break-all font-medium text-primary">{item.fileName ?? item.alt}</p>
       <p className="text-sm text-muted">{labels.noPreview}</p>

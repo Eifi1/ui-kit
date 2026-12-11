@@ -81,7 +81,7 @@ export function AdminToolLinks({
   if (variant === "list") return <>{rows}</>;
   return (
     <nav data-slot="admin-tool-links" aria-labelledby={headingId} className={cn("space-y-1", className)}>
-      <div id={headingId} className="px-3 text-caption font-semibold uppercase tracking-wide text-muted">
+      <div id={headingId} className="px-3 text-caption font-semibold caps tracking-caps text-muted">
         {labels.tools}
       </div>
       <List density="compact">{rows}</List>

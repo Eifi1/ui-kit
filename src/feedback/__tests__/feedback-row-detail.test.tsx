@@ -62,7 +62,7 @@ beforeEach(() => {
   vi.mocked(toast.undo).mockClear();
 });
 
-const headings = () => Array.from(document.querySelectorAll(".uppercase")).map((el) => el.textContent);
+const headings = () => Array.from(document.querySelectorAll(".caps")).map((el) => el.textContent);
 
 describe("FeedbackRowDetail — sections", () => {
   it("renders the contract's sections in order, the body without its file lines", () => {

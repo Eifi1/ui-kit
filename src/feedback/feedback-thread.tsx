@@ -292,7 +292,7 @@ export function FeedbackThread({
           >
             <article
               className={cn(
-                "max-w-[85%] min-w-0 rounded-lg px-3 py-2 text-sm",
+                "max-w-[85%] min-w-0 rounded-surface px-3 py-2 text-sm",
                 message.own ? "rounded-ee-sm bg-brand-soft" : "rounded-es-sm bg-surface-2",
               )}
             >
@@ -303,7 +303,7 @@ export function FeedbackThread({
                   </span>
                 )}
                 {message.staff && (
-                  <span className="rounded border border-subtle bg-surface px-1 text-micro font-medium uppercase tracking-wide text-secondary">
+                  <span className="rounded border border-subtle bg-surface px-1 text-micro font-medium caps tracking-caps text-secondary">
                     {labels.staff}
                   </span>
                 )}

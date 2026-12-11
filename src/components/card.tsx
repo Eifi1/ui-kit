@@ -200,18 +200,18 @@ export function Card({
       {...rest}
       className={cn(
         variant === "inset"
-          ? "rounded-md bg-surface-2 p-3"
+          ? "rounded-box bg-surface-2 p-3"
           : variant === "outline"
             ? // No shadow and no `flush`: it sits on a surface that already has both.
-              "rounded-lg border border-subtle bg-surface p-4"
+              "rounded-surface border border-subtle bg-surface p-4"
             : cn(
                 // Surface + border are theme tokens so the palette switcher (feedback
                 // #307) can re-skin every card; a caller's own bg-*/border-* override
                 // still wins via tailwind-merge.
                 "bg-surface",
                 flush
-                  ? "border-y border-subtle md:rounded-lg md:border md:shadow-sm"
-                  : "rounded-lg border border-subtle shadow-sm",
+                  ? "border-y border-subtle md:rounded-surface md:border md:shadow-raised"
+                  : "rounded-surface border border-subtle shadow-raised",
               ),
         toned && (bordered ? toned.border : toned.fill),
         strong && tone && CARD_TONES_STRONG[tone],

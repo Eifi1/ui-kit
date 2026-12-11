@@ -97,7 +97,7 @@ export function StackedFields<T>({
     >
       {fields.map(({ col, value }) => (
         <div key={col.key} className="min-w-0">
-          <dt className="text-xs uppercase tracking-wide text-muted">{col.header}</dt>
+          <dt className="text-xs caps tracking-caps text-muted">{col.header}</dt>
           <dd
             {...dataAttrsOf(col.cellProps?.(row))}
             className={cn(
@@ -126,7 +126,7 @@ const LIFTED_FIELD = cn(LIFTED_CELL, "w-fit max-w-full justify-self-start");
  * while its title control (`data-card-link`) has the focus.
  */
 const STRETCHED_RING =
-  "has-[[data-card-link]:focus-visible]:ring-inset has-[[data-card-link]:focus-visible]:ring-focus has-[[data-card-link]:focus-visible]:ring-brand";
+  "has-[[data-card-link]:focus-visible]:ring-inset has-[[data-card-link]:focus-visible]:ring-focus has-[[data-card-link]:focus-visible]:ring-focus-ink";
 
 /** The most fields the default phone card shows under its title (0.49 KIT-7). */
 export const MOBILE_CARD_FIELDS = 3;
@@ -578,7 +578,7 @@ export function MobileRow<T>({
                 >
                   {fields.map(({ col, value }) => (
                     <Fragment key={col.key}>
-                      <dt className="text-xs uppercase tracking-wide text-muted self-center">{col.header}</dt>
+                      <dt className="text-xs caps tracking-caps text-muted self-center">{col.header}</dt>
                       <dd
                         {...dataAttrsOf(col.cellProps?.(row))}
                         className={cn(
@@ -895,7 +895,7 @@ export function MobileSelectBar({
           onEnter();
         }}
         className={cn(
-          "sr-only rounded-md text-sm font-medium text-secondary",
+          "sr-only rounded-control text-sm font-medium text-secondary",
           // Padding only once shown: unconditional, it beats sr-only's `padding: 0`
           // (SwipeableRow's 0.32.1 note).
           "focus:not-sr-only focus:m-2 focus:inline-flex focus:px-2 focus:py-1",
@@ -926,7 +926,7 @@ export function MobileSelectBar({
           handOff.current = true;
           onCancel();
         }}
-        className={cn("rounded-md px-2 py-1 text-sm text-muted hover:text-secondary", FOCUS_RING)}
+        className={cn("rounded-control px-2 py-1 text-sm text-muted hover:text-secondary", FOCUS_RING)}
       >
         {labels.cancelSelection}
       </button>
@@ -1014,7 +1014,7 @@ export function MobileFilters<T>({
           setDir(dirOf(e.currentTarget));
           setOpen(true);
         }}
-        className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium text-secondary hover:bg-hover"
+        className="inline-flex items-center gap-1.5 rounded-control px-2 py-1 text-sm font-medium text-secondary hover:bg-hover"
       >
         <Filter className="size-4" />
         <span>{labels.filters}</span>
@@ -1043,7 +1043,7 @@ export function MobileFilters<T>({
         fullBleed
         // Portalled to <body>, so the direction read from the button goes with it.
         dir={dir}
-        className="max-h-[85vh] rounded-b-none md:rounded-b-lg"
+        className="max-h-[85vh] rounded-b-none md:rounded-b-surface"
         // The sections run edge to edge with a rule between them, as before.
         bodyClassName="space-y-0 divide-y divide-subtle px-0 pt-0 pb-0"
         actions={(close) => (
@@ -1060,7 +1060,7 @@ export function MobileFilters<T>({
             <button
               type="button"
               onClick={close}
-              className="rounded-md bg-inverse px-4 py-2 text-sm font-medium text-inverse"
+              className="rounded-control bg-inverse px-4 py-2 text-sm font-medium text-inverse"
             >
               {labels.done}
             </button>

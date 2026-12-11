@@ -207,7 +207,7 @@ export function MonthGrid({
                   FOCUS_RING_WIDTH,
                   "focus-visible:outline-none focus-visible:ring-inset",
                   // A --brand ring on a --brand fill exists only in the DOM.
-                  end && !disabled ? "focus-visible:ring-brand-contrast" : "focus-visible:ring-brand",
+                  end && !disabled ? "focus-visible:ring-brand-contrast" : "focus-visible:ring-focus-ink",
                   disabled
                     ? "cursor-not-allowed text-placeholder"
                     : end

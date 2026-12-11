@@ -24,7 +24,7 @@ describe("Button size", () => {
   it("md is the default and the pre-0.8.0 geometry", () => {
     render(<Button>Save</Button>);
     const cls = screen.getByRole("button").className;
-    for (const c of ["px-3", "py-2", "text-sm", "gap-2"]) expect(cls.split(" ")).toContain(c);
+    for (const c of ["px-control-x", "py-control-y", "text-sm", "gap-2"]) expect(cls.split(" ")).toContain(c);
   });
 
   it("sm is keksdose's px-2 py-1 text-xs, with no md geometry left over", () => {

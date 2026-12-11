@@ -24,7 +24,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "Semantic utility classes",
     "Form-control accent",
     "Animation utilities",
-    "PALETTES",
+    "The presets",
     "Every preset, scoped to one card",
     "createThemeStore · createFixedPalette",
   ],
@@ -63,6 +63,11 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "CSS to paste",
     "Colour maths — theme/color and the audit",
     "The categorical chart ramp",
+  ],
+  "corporate-design": [
+    "Design an app's look",
+    "Checks",
+    "The files it takes",
   ],
   "localisation": [
     "One provider, once",
@@ -1351,6 +1356,9 @@ export const PAGE_SECTIONS: Readonly<Record<string, readonly string[]>> = {
   ],
   "palette": [
     "PaletteGenerator",
+  ],
+  "corporate-design": [
+    "Designer",
   ],
   "localisation": [
     "Localisation",

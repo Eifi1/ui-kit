@@ -21,6 +21,24 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 (commit-and-tag-version); write the entry in the commit, not here.
 
 
+## [0.73.0](https://github.com/Eifi1/ui-kit/compare/v0.72.1...v0.73.0) (2026-12-11)
+
+### ⚠ BREAKING CHANGES
+
+* **api:** @eifi1/ui-kit/data-table and @eifi1/ui-kit/search are gone (import the same
+  names from @eifi1/ui-kit); describe, DERIVED_PRESETS, PALETTES and presetById are gone from
+  @eifi1/ui-kit.
+
+### Added
+
+* **showcase:** a corporate design page over real components ([0b13222](https://github.com/Eifi1/ui-kit/commit/0b13222f26a08ec036f45086aea48fcbb24a349b))
+* **showcase:** a designer for a corporate design, its sample app, sign-in page and mail ([d77f54e](https://github.com/Eifi1/ui-kit/commit/d77f54e4b20e143dd867e687fdd2ae8fc5c840c5))
+* **theme:** corners, shadows, controls, capitals and focus as corporate-design roles ([02d4a53](https://github.com/Eifi1/ui-kit/commit/02d4a53996860e389303a93afe5e657944883b3b))
+
+### Changed
+
+* **api:** remove the 0.72 deprecations; the palette deriver stays for a corporate design ([430b045](https://github.com/Eifi1/ui-kit/commit/430b045eeb5b86be1ef6f2e9398a99d5151eb220))
+
 ## [0.72.1](https://github.com/Eifi1/ui-kit/compare/v0.72.0...v0.72.1) (2026-12-09)
 
 ### Fixed

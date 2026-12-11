@@ -132,7 +132,7 @@ describe("Disclosure", () => {
     for (const b of screen.getAllByRole("button")) {
       // A token: a role utility (0.34) or a `[var(--…)]`.
       expect(b.className).toMatch(
-        /focus-visible:ring-(?:\[var\(--[a-z-]+\)\]|brand|subtle|strong|danger-strong|warning-strong|media-ink)(?![\w-])/,
+        /focus-visible:ring-(?:\[var\(--[a-z-]+\)\]|brand|focus-ink|subtle|strong|danger-strong|warning-strong|media-ink)(?![\w-])/,
       );
     }
   });
@@ -250,7 +250,7 @@ describe("Collapse, with motion", () => {
     // The header is stretched over the row, and the ring moves with it.
     expect(header().className).toContain("after:absolute");
     expect(header().className).toMatch(
-      /focus-visible:after:ring-(?:\[var\(--[a-z-]+\)\]|brand|subtle|strong|danger-strong|warning-strong|media-ink)(?![\w-])/,
+      /focus-visible:after:ring-(?:\[var\(--[a-z-]+\)\]|brand|focus-ink|subtle|strong|danger-strong|warning-strong|media-ink)(?![\w-])/,
     );
     fireEvent.click(header());
     expect(screen.getByText("Body")).toBeInTheDocument();

@@ -433,7 +433,7 @@ export function TopBarActionMenu({
         const footerBody = typeof footer === "function" ? footer(close) : footer;
         const headerExtra = typeof header?.extra === "function" ? header.extra(close) : header?.extra;
         const footerClass =
-          "flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted [&_a:hover]:text-primary [&_a]:rounded-sm [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-focus [&_a:focus-visible]:ring-brand";
+          "flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted [&_a:hover]:text-primary [&_a]:rounded-sm [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-focus [&_a:focus-visible]:ring-focus-ink";
         /** One action or link row — loose, or inside a heading's group. */
         const row = (entry: RowEntry, className?: string) => (
           <li key={entry.key} className={className}>
@@ -485,7 +485,7 @@ export function TopBarActionMenu({
                 id={headingId}
                 role="presentation"
                 className={cn(
-                  "px-3 pb-0.5 text-caption font-semibold uppercase tracking-wide text-muted [overflow-wrap:anywhere]",
+                  "px-3 pb-0.5 text-caption font-semibold caps tracking-caps text-muted [overflow-wrap:anywhere]",
                   // A column's heading lines up with its neighbours' at the top of the
                   // grid row; under `md` the columns stack, and it spaces like the list's.
                   tight ? "pt-1" : cn("pt-2.5", inColumn && "md:pt-1"),
@@ -518,7 +518,7 @@ export function TopBarActionMenu({
             {heading && (
               <li
                 className={cn(
-                  "px-3 py-1 text-micro font-semibold uppercase tracking-wide text-placeholder",
+                  "px-3 py-1 text-micro font-semibold caps tracking-caps text-placeholder",
                   laidOut && SPAN_ALL,
                 )}
               >

@@ -16,11 +16,27 @@ import { extendTailwindMerge } from "tailwind-merge";
  * ring was gone. Registered as widths, they merge like `ring-2` / `outline-2`, as the
  * arbitrary `length:` widths they replaced did. (No class is spelt out here: an app's
  * Tailwind scans the built source maps too, and would generate it.)
+ *
+ * And the shape and type roles of a corporate design (0.73, docs/corporate-design.md):
+ * the corners and shadows by what they are for, a control's padding, a button's weight,
+ * the tracking of small capitals, and `caps` as a text transform. Unknown, a later
+ * `rounded-none` would sit beside the role's corner instead of replacing it.
  */
 const merge = extendTailwindMerge({
   extend: {
-    theme: { text: ["micro", "caption"] },
-    classGroups: { "ring-w": [{ ring: ["focus"] }], "outline-w": [{ outline: ["focus"] }] },
+    theme: {
+      text: ["micro", "caption"],
+      radius: ["control", "popover", "surface", "box", "panel", "sheet"],
+      shadow: ["raised", "float", "overlay", "dialog", "panel"],
+      spacing: ["control-x", "control-y"],
+      "font-weight": ["button"],
+      tracking: ["caps", "caps-wide"],
+    },
+    classGroups: {
+      "ring-w": [{ ring: ["focus"] }],
+      "outline-w": [{ outline: ["focus"] }],
+      "text-transform": ["caps"],
+    },
   },
 });
 

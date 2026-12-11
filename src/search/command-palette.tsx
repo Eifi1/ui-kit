@@ -423,7 +423,7 @@ export function CommandPalette({
         data-fullscreen={isPhone || undefined}
         className={cn(
           "flex w-full flex-col overflow-hidden bg-surface outline-none",
-          isPhone ? "h-full" : "max-h-[70vh] max-w-xl rounded-xl border border-subtle shadow-2xl",
+          isPhone ? "h-full" : "max-h-[70vh] max-w-xl rounded-panel border border-subtle shadow-panel",
         )}
         // Full screen means edge to edge, so the notch, the home indicator and the
         // rounded corners are the panel's to keep clear of.
@@ -525,7 +525,7 @@ export function CommandPalette({
               <div
                 id={groupId(groupIndex)}
                 role="presentation"
-                className="px-3 pb-0.5 pt-2 text-micro font-semibold uppercase tracking-wide text-placeholder"
+                className="px-3 pb-0.5 pt-2 text-micro font-semibold caps tracking-caps text-placeholder"
               >
                 {group}
               </div>

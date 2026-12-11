@@ -174,7 +174,7 @@ describe("tooltip containment", () => {
       <SeriesChart rows={ROWS} series={[{ key: "a", label: "A" }]} tooltip={{ boundary }} />,
       { container: scroller },
     );
-    const tip = () => container.querySelector(".recharts-tooltip-wrapper .shadow-xl") as HTMLElement;
+    const tip = () => container.querySelector(".recharts-tooltip-wrapper .shadow-dialog") as HTMLElement;
     await hover(container, 700);
     expect(tip().style.transform).toBe("translateX(calc(-100% - 12px))");
     await hover(container, 60);

@@ -86,7 +86,7 @@ const KEYS: Key[] = [
 
 // The kit's one focus frame (text-size §5). Until 0.34 the keys rang in `ring-strong` on
 // `focus:`, so a pointer click left a grey ring on the key it pressed (DOC-7).
-const KEY_BASE = `flex h-9 items-center justify-center rounded-md text-sm font-medium transition-colors ${FOCUS_RING}`;
+const KEY_BASE = `flex h-9 items-center justify-center rounded-control text-sm font-medium transition-colors ${FOCUS_RING}`;
 // Two key families, two fills: digits sit on the inset surface and darken on
 // hover, operators sit a step down on `--bg-active` and lift toward that surface —
 // the same split `NumberPadSheet` uses for this keypad on a phone. The tokens
@@ -176,7 +176,7 @@ function CalculatorPanel({
         // with `dir="ltr"` rather than mirrored in a right-to-left form.
         dir="ltr"
         className={cn(
-          "block w-full rounded-md border border-subtle bg-surface px-2 py-1.5 text-right font-mono text-sm text-primary focus:border-strong focus:ring-strong",
+          "block w-full rounded-control border border-subtle bg-surface px-2 py-1.5 text-right font-mono text-sm text-primary focus:border-strong focus:ring-strong",
           FIELD_TOUCH_TEXT,
         )}
       />

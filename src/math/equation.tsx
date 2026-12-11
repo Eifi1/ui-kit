@@ -44,7 +44,7 @@ export interface EquationProps {
 export function Equation({ tex, reads, symbols, className, labels: overrides }: EquationProps) {
   const labels = useKitLabels("equation", DEFAULT_EQUATION_LABELS, overrides);
   return (
-    <div className={cn("space-y-2 rounded-md bg-surface-2 px-3 py-2", className)}>
+    <div className={cn("space-y-2 rounded-box bg-surface-2 px-3 py-2", className)}>
       <Tex block tex={tex} />
       <p className="text-sm text-primary">{reads}</p>
       {symbols.length > 0 && (

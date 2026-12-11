@@ -35,8 +35,8 @@ describe("ButtonGroup", () => {
     );
     const cls = screen.getByRole("group").className;
     expect(cls).toMatch(/\[&>\*:not\(:first-child\)\]:border-s/);
-    expect(cls).toMatch(/\[&>:first-child\]:rounded-s-md/);
-    expect(cls).toMatch(/\[&>:last-child\]:rounded-e-md/);
+    expect(cls).toMatch(/\[&>:first-child\]:rounded-s-control/);
+    expect(cls).toMatch(/\[&>:last-child\]:rounded-e-control/);
     expect(cls).not.toMatch(PHYSICAL);
   });
 
@@ -54,8 +54,8 @@ describe("ButtonGroup", () => {
     const cls = screen.getByRole("group", { name: "Zoom" }).className;
     expect(cls).toMatch(/flex-col/);
     expect(cls).toMatch(/\[&>\*:not\(:first-child\)\]:border-t/);
-    expect(cls).toMatch(/\[&>:first-child\]:rounded-t-md/);
-    expect(cls).toMatch(/\[&>:last-child\]:rounded-b-md/);
+    expect(cls).toMatch(/\[&>:first-child\]:rounded-t-control/);
+    expect(cls).toMatch(/\[&>:last-child\]:rounded-b-control/);
   });
 
   it("reaches a Tooltip-wrapped IconButton's corners too", () => {
@@ -74,7 +74,7 @@ describe("ButtonGroup", () => {
       </ButtonGroup>,
     );
     const cls = screen.getByRole("group").className;
-    expect(cls).toMatch(/\[&>:first-child>button\]:rounded-s-md/);
+    expect(cls).toMatch(/\[&>:first-child>button\]:rounded-s-control/);
     expect(cls).toMatch(/\[&>\*>button\]:rounded-none/);
     expect(screen.getByRole("button", { name: "Zoom in" })).toBeInTheDocument();
   });
@@ -89,7 +89,7 @@ describe("ButtonGroup — elevated, gapped, link members", () => {
     );
     const cls = screen.getByRole("group").className;
     expect(screen.getByRole("group")).toHaveClass("bg-surface");
-    expect(cls).toContain("shadow-lg");
+    expect(cls).toContain("shadow-overlay");
     expect(cls).toContain("[&>*]:rounded-none");
   });
 
@@ -112,7 +112,7 @@ describe("ButtonGroup — elevated, gapped, link members", () => {
     expect(group.className).not.toContain("rounded-none");
     expect(group.className).not.toContain("border-s");
     // The shadow goes on the discs, not on the tooltip's square wrapper.
-    expect(group.className).toContain("[&>button]:shadow-md");
+    expect(group.className).toContain("[&>button]:shadow-float");
     expect(group.className).not.toContain("[&>*]:shadow");
     expect(group.className).not.toMatch(PHYSICAL);
     expect(screen.getByRole("button", { name: "Zoom out" }).className).toContain("rounded-full");
@@ -140,7 +140,7 @@ describe("ButtonGroup — elevated, gapped, link members", () => {
     );
     const cls = screen.getByRole("group").className;
     expect(cls).toMatch(/\[&>\*>a\]:rounded-none/);
-    expect(cls).toMatch(/\[&>:last-child>a\]:rounded-e-md/);
+    expect(cls).toMatch(/\[&>:last-child>a\]:rounded-e-control/);
     const a = screen.getByRole("link", { name: "A" });
     expect(a).toHaveAttribute("href", "/a");
     expect(a).toHaveAttribute("aria-current", "page");

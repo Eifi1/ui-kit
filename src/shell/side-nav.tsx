@@ -198,7 +198,7 @@ export function SideNav({
                 type="button"
                 onClick={() => setCollapsed(false)}
                 aria-label={labels.expand}
-                className="flex w-full items-center justify-center min-h-9 rounded-md text-muted hover:bg-hover hover:text-secondary"
+                className="flex w-full items-center justify-center min-h-9 rounded-control text-muted hover:bg-hover hover:text-secondary"
               >
                 <PanelLeftOpen className="size-4 shrink-0 rtl:-scale-x-100" />
               </button>
@@ -208,7 +208,7 @@ export function SideNav({
               type="button"
               onClick={() => setCollapsed(true)}
               aria-label={labels.collapse}
-              className="flex w-full items-center gap-3 min-h-9 px-3 py-2 rounded-md text-sm text-muted hover:bg-hover hover:text-secondary"
+              className="flex w-full items-center gap-3 min-h-9 px-3 py-2 rounded-control text-sm text-muted hover:bg-hover hover:text-secondary"
             >
               <PanelLeftClose className="size-4 shrink-0 rtl:-scale-x-100" />
               {/* Never drawn at Large (the toggle is not), so the class matters at
@@ -298,7 +298,7 @@ const routerLink: KitLinkComponent = ({ href, ...p }) => <Link to={href} {...p} 
 const plainLink: KitLinkComponent = ({ children, ...p }) => <a {...p}>{children}</a>;
 
 const FOOTER_ICON_LINK =
-  "flex min-h-8 items-center justify-center rounded-md text-muted hover:bg-hover hover:text-secondary";
+  "flex min-h-8 items-center justify-center rounded-control text-muted hover:bg-hover hover:text-secondary";
 
 /** A footer link's count as drawn: nothing for none, "99+" past 99. */
 function footerBadgeText(badge: number | null | undefined): string | null {
@@ -436,7 +436,7 @@ export function SidebarFooterItems({
 const navLinkClass =
   (collapsed: boolean, forceActive: boolean, trail = false) =>
   ({ isActive }: { isActive: boolean }) =>
-    `flex items-center gap-3 min-h-9 ${collapsed ? "justify-center px-2" : "px-3"} py-2 rounded-md text-sm transition-colors duration-150 ${
+    `flex items-center gap-3 min-h-9 ${collapsed ? "justify-center px-2" : "px-3"} py-2 rounded-control text-sm transition-colors duration-150 ${
       isActive || (forceActive && !trail)
         ? "bg-inverse text-inverse"
         : forceActive
@@ -608,7 +608,7 @@ function SidebarGroup({
             aria-controls={listId}
             aria-label={toggleGroupLabel(item.label)}
             onClick={() => setOpenGroup(open ? null : item.to)}
-            className="flex size-9 shrink-0 items-center justify-center rounded-md text-muted hover:bg-hover hover:text-secondary"
+            className="flex size-9 shrink-0 items-center justify-center rounded-control text-muted hover:bg-hover hover:text-secondary"
           >
             <ChevronRight
               aria-hidden
@@ -650,7 +650,7 @@ function SidebarGroup({
                   onClick={onNavigate}
                   className={({ isActive }) =>
                     cn(
-                      "flex min-h-8 items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm transition-colors",
+                      "flex min-h-8 items-center gap-2.5 rounded-control px-2.5 py-1.5 text-sm transition-colors",
                       isActive ? "bg-inverse text-inverse" : "text-secondary hover:bg-hover",
                     )
                   }
@@ -847,9 +847,9 @@ function SidebarFlyout({
             <div
               role="menu"
               aria-label={item.label}
-              className="animate-flyout min-w-52 overflow-hidden rounded-md border border-subtle bg-surface shadow-lg"
+              className="animate-flyout min-w-52 overflow-hidden rounded-popover border border-subtle bg-surface shadow-overlay"
             >
-              <div className="border-b border-subtle px-3 py-2 text-caption font-semibold uppercase tracking-wide text-muted">
+              <div className="border-b border-subtle px-3 py-2 text-caption font-semibold caps tracking-caps text-muted">
                 {item.label}
               </div>
               <ul className="py-1">

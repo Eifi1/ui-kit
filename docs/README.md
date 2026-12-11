@@ -42,6 +42,14 @@ A test, `src/__tests__/contracts.test.ts`, holds the two rules this table rests 
 contract opens with a Status table and none lets a later section "win over" its body, and
 this page lists every contract and every adopt note.
 
+## Guides
+
+How an app does one thing with the kit, end to end.
+
+| Guide | What it covers |
+|---|---|
+| [corporate-design](corporate-design.md) | A company's look: the colours through `derivePalette`, the typeface, the logo, the corners, shadows, controls, small capitals and focus colour as variables, the icons' stroke, server-kit's `MailBrand`; and what a design cannot reach; the showcase's designer sets all of it and hands over the files (ui-kit 0.73, server-kit 0.39) |
+
 ## Adoption notes (`adopt-0.x.md`)
 
 One per minor release: what is new, what every app must change on the bump, each app's
@@ -51,6 +59,7 @@ session as it is. Once every active consumer has adopted a release, its note mov
 
 | Note | Release | What it was | Apps |
 |---|---|---|---|
+| [adopt-0.73](adopt-0.73.md) | ui-kit 0.73, server-kit 0.39 | The 0.72 deprecations removed (`/data-table`, `/search`, `describe`, `DERIVED_PRESETS`, `PALETTES`, `presetById`; the deriver kept public for a corporate design) and a corporate design's levers: corners, shadows, a control's padding, a button's type, small capitals and the focus colour as variables, the components on role utilities, `check:tokens`' third ratchet; server-kit's `MailBrand`; the showcase's designer | released in 0.73.0 with server-kit 0.39.0 |
 | [adopt-0.72](adopt-0.72.md) | ui-kit 0.72, server-kit 0.37 | The refactor audit of 2026-12-08 (DataTable split, one failure reading on the account parts, the focus kept through a lock, the typed comboboxes on one core with Marcel's five rules, `check:i18n` and its pre-commit hook, every component's props exported, `@sealed`; deprecations removed in 0.73) and keksdose's gaps in 0.71's new parts (`OnboardingChecklist storage`, `setChoice`, the provider's queued writes; server-kit's two-deploy rotation, `pending_only`) | released in 0.72.0 with server-kit 0.37.0; dev artifacts 0.72.0-dev.1 / 0.37.0.dev1 with keksdose; 0.72.1: a suffix unit named for a screen reader, the showcase at server-kit 0.38.0 |
 | [adopt-0.71](adopt-0.71.md) | ui-kit 0.71, server-kit 0.36 | keksdose's "Simple / Enhanced + onboarding": `RegisterForm confirmPassword={false}`; an optional last name per app (`lastNameRequired`, `AuthDeps(last_name_required=False)`); the feature level and opt-in areas on the account (`defineFeatureCatalog`, `FeatureProvider`, `useFeature`, `FeatureGate`, `FeatureLevelSetting`; `FeatureColumns`); `OnboardingChecklist` | released in 0.71.0 with server-kit 0.36.0; keksdose's gate green on 0.71.0-dev.2 / 0.36.0.dev1 |
 | [adopt-0.70](adopt-0.70.md) | ui-kit 0.70 | AppShell's sidebar on its own (`SideNav`) and a drawer below it (`NavDrawer`, `NavDrawerButton`) for a site whose window scrolls (Staunlabor); nav entries with a query in `to`, `isActive` and `count` | released in 0.70.0; adopted by keksdose (0.4.83), Kurvenschmiede (v0.5.5) and Staunlabor (0.1.22) |

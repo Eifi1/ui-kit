@@ -133,7 +133,7 @@ export interface TileRadioGroupProps<T extends string> {
  * must not be painted in the colour of the frame it touches.
  */
 const TILE_BASE =
-  "relative inline-flex shrink-0 items-center justify-center rounded-md border transition-colors " +
+  "relative inline-flex shrink-0 items-center justify-center rounded-control border transition-colors " +
   "focus:outline-none " +
   FOCUS_RING +
   " focus-visible:ring-offset-2 focus-visible:ring-offset-surface " +

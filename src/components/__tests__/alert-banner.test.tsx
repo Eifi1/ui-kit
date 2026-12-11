@@ -52,7 +52,7 @@ describe("AlertBanner 0.10.0", () => {
     expect(strip.className).toContain("border-0");
     expect(strip.className).toContain("border-b");
     expect(strip.className).not.toContain("border-2");
-    expect(strip.className).not.toContain("rounded-md");
+    expect(strip.className).not.toContain("rounded-box");
     expect(strip.className).toContain("items-center");
     expect(strip).not.toHaveAttribute("role");
     const action = screen.getByRole("button", { name: "Update payment method" });
@@ -126,7 +126,7 @@ describe("AlertBanner 0.10.0", () => {
     // it), only an image over the opaque surface.
     expect(screen.getByTestId("warn")).not.toHaveClass("bg-warning-soft");
     expect(warn).toContain("bg-[image:linear-gradient(var(--warning-bg),var(--warning-bg))]");
-    expect(warn).toContain("shadow-lg");
+    expect(warn).toContain("shadow-overlay");
     expect(screen.getByTestId("warn")).toHaveClass("border-warning");
     expect(screen.getByTestId("neutral")).toHaveClass("bg-surface");
   });
@@ -135,10 +135,10 @@ describe("AlertBanner 0.10.0", () => {
     const { container } = render(<AlertBanner tone="danger">Failed</AlertBanner>);
     const box = container.firstElementChild!;
     expect(box.className).toContain("text-sm");
-    expect(box.className).toContain("rounded-md");
+    expect(box.className).toContain("rounded-box");
     expect(box.className).toContain("p-[calc(0.75rem-1px)]");
-    expect(box.className).not.toContain("shadow-lg");
-    expect(alertFrameClass("danger")).toBe(`rounded-md p-[calc(0.75rem-1px)] ${toneFrameClass("danger")}`);
+    expect(box.className).not.toContain("shadow-overlay");
+    expect(alertFrameClass("danger")).toBe(`rounded-box p-[calc(0.75rem-1px)] ${toneFrameClass("danger")}`);
   });
 });
 

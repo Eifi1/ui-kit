@@ -122,9 +122,9 @@ function labelEdge(scrollTop: number, lineHeight: number): { height: number; sol
  * on the same ATTRIBUTE selector FIELD_BASE uses, for the reason given there. Focus and
  * `invalid` change only the border and the ring, which are outside the layer, so they
  * need nothing. Both themes come with the variables. The inner corners are the field's
- * radius (`rounded-md`, 0.375rem) less the 1px border, so the rounded border is never
- * cut into — `calc(0.375rem - 1px)` rather than `var(--radius-md)`, which Tailwind emits
- * only where a utility uses it and the kit's token check refuses (token-vars-declared).
+ * radius (`rounded-control`, `--radius-control`) less the 1px border, so the rounded
+ * border is never cut into, and a corporate design's corner reaches it too (0.73): a
+ * square field has square inner corners. Before 0.73 this was `calc(0.375rem - 1px)`.
  * Since 0.32 in rem (§3.2): the field's own corner grows with the text, so a fixed 5px
  * left the strip's corner square of the border's at 125 %.
  *
@@ -139,7 +139,7 @@ function labelEdge(scrollTop: number, lineHeight: number): { height: number; sol
  * is {@link TEXTAREA_LABEL_EDGE} (0.25).
  */
 const TEXTAREA_LABEL_STRIP = cn(
-  "pointer-events-none absolute inset-x-px top-px hidden h-4 rounded-t-[calc(0.375rem-1px)] bg-surface",
+  "pointer-events-none absolute inset-x-px top-px hidden h-4 rounded-t-[max(0px,calc(var(--radius-control)-1px))] bg-surface",
   // Never at Large (0.33, §10.17): the label stands above the field, so there is no
   // strip to keep scrolled text out of, and a layer here would hide the first line.
   "not-large:peer-focus:block not-large:peer-[:not(:placeholder-shown)]:block",

@@ -27,7 +27,7 @@ describe("FormActions — cancelVariant and size (keksdose G3)", () => {
     expect(cancel.className).toContain("border-subtle");
     for (const name of ["Cancel", "Save", "Delete"]) {
       const cls = screen.getByRole("button", { name }).className;
-      expect(cls).toContain("px-3 py-2 text-sm");
+      expect(cls).toContain("px-control-x py-control-y text-sm");
       expect(cls).not.toContain("text-xs");
     }
   });

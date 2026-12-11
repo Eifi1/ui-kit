@@ -33,6 +33,7 @@ export type PageSlug =
   | "colour-roles"
   | "text-size"
   | "palette"
+  | "corporate-design"
   | "localisation"
   | "kit-review"
   | "inputs"

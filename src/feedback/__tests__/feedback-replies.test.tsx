@@ -169,7 +169,7 @@ describe("FeedbackReplyComposer", () => {
     const { container } = render(<FeedbackReplyComposer status="OPEN" onReply={vi.fn()} />);
     const pick = screen.getByRole("combobox", { name: "Status with the reply" });
     // The field's own height: FIELD_BASE's padding, not SELECT_SM's fixed 28 px box.
-    expect(pick).toHaveClass("py-2", "text-sm");
+    expect(pick).toHaveClass("py-control-y", "text-sm");
     expect(pick).not.toHaveClass("h-7");
     expect(pick).not.toHaveClass("text-xs");
     // The action row stretches its two halves to one height and Reply fills it, so a

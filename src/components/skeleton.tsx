@@ -40,7 +40,7 @@ export interface SkeletonProps extends Omit<ComponentPropsWithRef<"div">, "child
 
 const SHAPE: Record<SkeletonShape, string> = {
   line: "h-3 w-full",
-  block: "h-24 w-full rounded-md",
+  block: "h-24 w-full rounded-box",
   circle: "size-10 rounded-full",
 };
 

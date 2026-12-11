@@ -13,7 +13,7 @@ describe("LanguageMenu", () => {
     render(<LanguageMenu options={OPTIONS} current="en" onChange={() => {}} heading="Language" />);
     fireEvent.click(screen.getByRole("button", { name: "Choose language, current: English" }));
     const heading = screen.getByText("Language", { selector: "li" });
-    expect(heading.className).toContain("uppercase");
+    expect(heading.className).toContain("caps");
     const english = screen.getByText("English").closest("button")!;
     expect(heading.compareDocumentPosition(english) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });

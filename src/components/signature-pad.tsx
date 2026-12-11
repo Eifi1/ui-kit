@@ -563,7 +563,7 @@ export function SignaturePad({
           onPointerCancel={endStroke}
           className={cn(
             // `touch-none` stops the page scrolling under a finger that is signing.
-            "block h-40 w-full touch-none select-none rounded-md border border-subtle bg-surface text-primary",
+            "block h-40 w-full touch-none select-none rounded-box border border-subtle bg-surface text-primary",
             typed || disabled ? "cursor-default" : "cursor-crosshair",
             disabled && "opacity-60",
             isInvalid && FIELD_INVALID,
@@ -710,7 +710,7 @@ export function SignatureView({
       )}
       <div
         className={cn(
-          "relative flex h-40 items-center justify-center overflow-hidden rounded-md border border-subtle bg-surface",
+          "relative flex h-40 items-center justify-center overflow-hidden rounded-box border border-subtle bg-surface",
           frameClassName,
         )}
       >

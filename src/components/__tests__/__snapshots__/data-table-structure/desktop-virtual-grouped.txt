@@ -1,6 +1,6 @@
 <body>
   <div>
-    <div class="bg-surface border-y border-subtle md:rounded-lg md:border md:shadow-sm group/table overflow-clip" data-clips="" data-density="comfortable">
+    <div class="bg-surface border-y border-subtle md:rounded-surface md:border md:shadow-raised group/table overflow-clip" data-clips="" data-density="comfortable">
       <span aria-atomic="true" aria-live="polite" class="sr-only-fixed" role="status">
       <div class="flex">
         <div class="relative min-w-0 flex-1">
@@ -17,7 +17,7 @@
                 <tr aria-rowindex="1" class="text-start">
                   <th class="sticky top-0 z-10 bg-surface-2 align-middle backdrop-blur-sm w-10 px-3 py-2" scope="col">
                     <span class="relative inline-flex shrink-0 cursor-pointer align-middle" data-slot="checkbox-box">
-                      <input aria-label="Select all rows" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <input aria-label="Select all rows" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-raised transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
                       <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M20 6 9 17l-5-5">
                   <th aria-sort="none" class="font-medium align-middle whitespace-nowrap px-3 py-2 sticky top-0 z-10 bg-surface-2 backdrop-blur-sm" scope="col">
@@ -95,10 +95,10 @@
                       <div class="sticky start-0 flex w-[var(--dt-visible-w,100%)] max-w-full flex-wrap items-baseline justify-between gap-x-3 px-3 py-1.5">
                         <span class="min-w-0">
                           "Day 2026-11-22"
-                <tr aria-rowindex="5" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand" data-row-index="0" data-row-nav="" tabindex="0">
+                <tr aria-rowindex="5" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-focus-ink" data-row-index="0" data-row-nav="" tabindex="0">
                   <td class="align-top w-10 px-3 py-2">
                     <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
-                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-raised transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
                       <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M20 6 9 17l-5-5">
                   <td class="align-top px-3 py-2" data-col="name">
@@ -111,10 +111,10 @@
                     "2026-11-22"
                   <td class="align-top px-3 py-2" data-col="email">
                     "row1@example.test"
-                <tr aria-rowindex="6" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand" data-row-index="1" data-row-nav="" tabindex="-1">
+                <tr aria-rowindex="6" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-focus-ink" data-row-index="1" data-row-nav="" tabindex="-1">
                   <td class="align-top w-10 px-3 py-2">
                     <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
-                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-raised transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
                       <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M20 6 9 17l-5-5">
                   <td class="align-top px-3 py-2" data-col="name">
@@ -127,10 +127,10 @@
                     "2026-11-22"
                   <td class="align-top px-3 py-2" data-col="email">
                     "row2@example.test"
-                <tr aria-rowindex="7" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand" data-row-index="2" data-row-nav="" tabindex="-1">
+                <tr aria-rowindex="7" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-focus-ink" data-row-index="2" data-row-nav="" tabindex="-1">
                   <td class="align-top w-10 px-3 py-2">
                     <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
-                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-raised transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
                       <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M20 6 9 17l-5-5">
                   <td class="align-top px-3 py-2" data-col="name">
@@ -150,10 +150,10 @@
                       <div class="sticky start-0 flex w-[var(--dt-visible-w,100%)] max-w-full flex-wrap items-baseline justify-between gap-x-3 px-3 py-1.5">
                         <span class="min-w-0">
                           "Day 2026-11-21"
-                <tr aria-rowindex="9" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand" data-row-index="3" data-row-nav="" tabindex="-1">
+                <tr aria-rowindex="9" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-focus-ink" data-row-index="3" data-row-nav="" tabindex="-1">
                   <td class="align-top w-10 px-3 py-2">
                     <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
-                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-raised transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
                       <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M20 6 9 17l-5-5">
                   <td class="align-top px-3 py-2" data-col="name">
@@ -166,10 +166,10 @@
                     "2026-11-21"
                   <td class="align-top px-3 py-2" data-col="email">
                     "row4@example.test"
-                <tr aria-rowindex="10" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand" data-row-index="4" data-row-nav="" tabindex="-1">
+                <tr aria-rowindex="10" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-focus-ink" data-row-index="4" data-row-nav="" tabindex="-1">
                   <td class="align-top w-10 px-3 py-2">
                     <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
-                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-raised transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
                       <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M20 6 9 17l-5-5">
                   <td class="align-top px-3 py-2" data-col="name">
@@ -189,10 +189,10 @@
                       <div class="sticky start-0 flex w-[var(--dt-visible-w,100%)] max-w-full flex-wrap items-baseline justify-between gap-x-3 px-3 py-1.5">
                         <span class="min-w-0">
                           "Day 2026-11-20"
-                <tr aria-rowindex="12" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand" data-row-index="5" data-row-nav="" tabindex="-1">
+                <tr aria-rowindex="12" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-focus-ink" data-row-index="5" data-row-nav="" tabindex="-1">
                   <td class="align-top w-10 px-3 py-2">
                     <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
-                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-raised transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
                       <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M20 6 9 17l-5-5">
                   <td class="align-top px-3 py-2" data-col="name">
@@ -220,10 +220,10 @@
                       <div class="sticky start-0 flex w-[var(--dt-visible-w,100%)] max-w-full flex-wrap items-baseline justify-between gap-x-3 px-3 py-1.5">
                         <span class="min-w-0">
                           "Day 2026-10-30"
-                <tr aria-rowindex="15" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand" data-row-index="6" data-row-nav="" tabindex="-1">
+                <tr aria-rowindex="15" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-focus-ink" data-row-index="6" data-row-nav="" tabindex="-1">
                   <td class="align-top w-10 px-3 py-2">
                     <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
-                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-raised transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
                       <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M20 6 9 17l-5-5">
                   <td class="align-top px-3 py-2" data-col="name">
@@ -236,10 +236,10 @@
                     "2026-10-30"
                   <td class="align-top px-3 py-2" data-col="email">
                     "row7@example.test"
-                <tr aria-rowindex="16" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand" data-row-index="7" data-row-nav="" tabindex="-1">
+                <tr aria-rowindex="16" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-focus-ink" data-row-index="7" data-row-nav="" tabindex="-1">
                   <td class="align-top w-10 px-3 py-2">
                     <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
-                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-raised transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
                       <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M20 6 9 17l-5-5">
                   <td class="align-top px-3 py-2" data-col="name">
@@ -259,10 +259,10 @@
                       <div class="sticky start-0 flex w-[var(--dt-visible-w,100%)] max-w-full flex-wrap items-baseline justify-between gap-x-3 px-3 py-1.5">
                         <span class="min-w-0">
                           "Day 2026-10-29"
-                <tr aria-rowindex="18" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand" data-row-index="8" data-row-nav="" tabindex="-1">
+                <tr aria-rowindex="18" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-focus-ink" data-row-index="8" data-row-nav="" tabindex="-1">
                   <td class="align-top w-10 px-3 py-2">
                     <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
-                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-raised transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
                       <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M20 6 9 17l-5-5">
                   <td class="align-top px-3 py-2" data-col="name">
@@ -275,10 +275,10 @@
                     "2026-10-29"
                   <td class="align-top px-3 py-2" data-col="email">
                     "row9@example.test"
-                <tr aria-rowindex="19" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand" data-row-index="9" data-row-nav="" tabindex="-1">
+                <tr aria-rowindex="19" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-focus-ink" data-row-index="9" data-row-nav="" tabindex="-1">
                   <td class="align-top w-10 px-3 py-2">
                     <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
-                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-raised transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
                       <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M20 6 9 17l-5-5">
                   <td class="align-top px-3 py-2" data-col="name">
@@ -291,10 +291,10 @@
                     "2026-10-29"
                   <td class="align-top px-3 py-2" data-col="email">
                     "row10@example.test"
-                <tr aria-rowindex="20" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand" data-row-index="10" data-row-nav="" tabindex="-1">
+                <tr aria-rowindex="20" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-focus-ink" data-row-index="10" data-row-nav="" tabindex="-1">
                   <td class="align-top w-10 px-3 py-2">
                     <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
-                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-raised transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
                       <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M20 6 9 17l-5-5">
                   <td class="align-top px-3 py-2" data-col="name">
@@ -314,10 +314,10 @@
                       <div class="sticky start-0 flex w-[var(--dt-visible-w,100%)] max-w-full flex-wrap items-baseline justify-between gap-x-3 px-3 py-1.5">
                         <span class="min-w-0">
                           "Day 2026-10-28"
-                <tr aria-rowindex="22" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand" data-row-index="11" data-row-nav="" tabindex="-1">
+                <tr aria-rowindex="22" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-focus-ink" data-row-index="11" data-row-nav="" tabindex="-1">
                   <td class="align-top w-10 px-3 py-2">
                     <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
-                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-raised transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
                       <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M20 6 9 17l-5-5">
                   <td class="align-top px-3 py-2" data-col="name">
@@ -345,10 +345,10 @@
                       <div class="sticky start-0 flex w-[var(--dt-visible-w,100%)] max-w-full flex-wrap items-baseline justify-between gap-x-3 px-3 py-1.5">
                         <span class="min-w-0">
                           "Day 2026-11-22"
-                <tr aria-rowindex="25" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand" data-row-index="12" data-row-nav="" tabindex="-1">
+                <tr aria-rowindex="25" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-focus-ink" data-row-index="12" data-row-nav="" tabindex="-1">
                   <td class="align-top w-10 px-3 py-2">
                     <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
-                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-raised transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
                       <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M20 6 9 17l-5-5">
                   <td class="align-top px-3 py-2" data-col="name">
@@ -361,10 +361,10 @@
                     "2026-11-22"
                   <td class="align-top px-3 py-2" data-col="email">
                     "row1@example.test"
-                <tr aria-rowindex="26" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand" data-row-index="13" data-row-nav="" tabindex="-1">
+                <tr aria-rowindex="26" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-focus-ink" data-row-index="13" data-row-nav="" tabindex="-1">
                   <td class="align-top w-10 px-3 py-2">
                     <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
-                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-raised transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
                       <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M20 6 9 17l-5-5">
                   <td class="align-top px-3 py-2" data-col="name">
@@ -377,10 +377,10 @@
                     "2026-11-22"
                   <td class="align-top px-3 py-2" data-col="email">
                     "row2@example.test"
-                <tr aria-rowindex="27" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand" data-row-index="14" data-row-nav="" tabindex="-1">
+                <tr aria-rowindex="27" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-focus-ink" data-row-index="14" data-row-nav="" tabindex="-1">
                   <td class="align-top w-10 px-3 py-2">
                     <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
-                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-raised transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
                       <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M20 6 9 17l-5-5">
                   <td class="align-top px-3 py-2" data-col="name">
@@ -400,10 +400,10 @@
                       <div class="sticky start-0 flex w-[var(--dt-visible-w,100%)] max-w-full flex-wrap items-baseline justify-between gap-x-3 px-3 py-1.5">
                         <span class="min-w-0">
                           "Day 2026-11-21"
-                <tr aria-rowindex="29" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand" data-row-index="15" data-row-nav="" tabindex="-1">
+                <tr aria-rowindex="29" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-focus-ink" data-row-index="15" data-row-nav="" tabindex="-1">
                   <td class="align-top w-10 px-3 py-2">
                     <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
-                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-raised transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
                       <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M20 6 9 17l-5-5">
                   <td class="align-top px-3 py-2" data-col="name">
@@ -416,10 +416,10 @@
                     "2026-11-21"
                   <td class="align-top px-3 py-2" data-col="email">
                     "row4@example.test"
-                <tr aria-rowindex="30" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand" data-row-index="16" data-row-nav="" tabindex="-1">
+                <tr aria-rowindex="30" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-focus-ink" data-row-index="16" data-row-nav="" tabindex="-1">
                   <td class="align-top w-10 px-3 py-2">
                     <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
-                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-raised transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
                       <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M20 6 9 17l-5-5">
                   <td class="align-top px-3 py-2" data-col="name">
@@ -439,10 +439,10 @@
                       <div class="sticky start-0 flex w-[var(--dt-visible-w,100%)] max-w-full flex-wrap items-baseline justify-between gap-x-3 px-3 py-1.5">
                         <span class="min-w-0">
                           "Day 2026-11-20"
-                <tr aria-rowindex="32" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand" data-row-index="17" data-row-nav="" tabindex="-1">
+                <tr aria-rowindex="32" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-focus-ink" data-row-index="17" data-row-nav="" tabindex="-1">
                   <td class="align-top w-10 px-3 py-2">
                     <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
-                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-raised transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
                       <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M20 6 9 17l-5-5">
                   <td class="align-top px-3 py-2" data-col="name">
@@ -470,10 +470,10 @@
                       <div class="sticky start-0 flex w-[var(--dt-visible-w,100%)] max-w-full flex-wrap items-baseline justify-between gap-x-3 px-3 py-1.5">
                         <span class="min-w-0">
                           "Day 2026-10-30"
-                <tr aria-rowindex="35" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand" data-row-index="18" data-row-nav="" tabindex="-1">
+                <tr aria-rowindex="35" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-focus-ink" data-row-index="18" data-row-nav="" tabindex="-1">
                   <td class="align-top w-10 px-3 py-2">
                     <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
-                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-raised transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
                       <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M20 6 9 17l-5-5">
                   <td class="align-top px-3 py-2" data-col="name">
@@ -486,10 +486,10 @@
                     "2026-10-30"
                   <td class="align-top px-3 py-2" data-col="email">
                     "row7@example.test"
-                <tr aria-rowindex="36" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand" data-row-index="19" data-row-nav="" tabindex="-1">
+                <tr aria-rowindex="36" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-focus-ink" data-row-index="19" data-row-nav="" tabindex="-1">
                   <td class="align-top w-10 px-3 py-2">
                     <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
-                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-raised transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
                       <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M20 6 9 17l-5-5">
                   <td class="align-top px-3 py-2" data-col="name">
@@ -509,10 +509,10 @@
                       <div class="sticky start-0 flex w-[var(--dt-visible-w,100%)] max-w-full flex-wrap items-baseline justify-between gap-x-3 px-3 py-1.5">
                         <span class="min-w-0">
                           "Day 2026-10-29"
-                <tr aria-rowindex="38" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand" data-row-index="20" data-row-nav="" tabindex="-1">
+                <tr aria-rowindex="38" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-focus-ink" data-row-index="20" data-row-nav="" tabindex="-1">
                   <td class="align-top w-10 px-3 py-2">
                     <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
-                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-raised transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
                       <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M20 6 9 17l-5-5">
                   <td class="align-top px-3 py-2" data-col="name">
@@ -525,10 +525,10 @@
                     "2026-10-29"
                   <td class="align-top px-3 py-2" data-col="email">
                     "row9@example.test"
-                <tr aria-rowindex="39" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand" data-row-index="21" data-row-nav="" tabindex="-1">
+                <tr aria-rowindex="39" class="border-t border-subtle cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-focus-ink" data-row-index="21" data-row-nav="" tabindex="-1">
                   <td class="align-top w-10 px-3 py-2">
                     <span class="relative inline-flex shrink-0 cursor-pointer" data-slot="checkbox-box">
-                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
+                      <input aria-label="Select row" class="peer size-4 shrink-0 rounded border border-strong bg-surface shadow-raised transition-colors cursor-pointer appearance-none checked:border-brand checked:bg-brand focus:outline-none focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:cursor-not-allowed" type="checkbox" :checked=false>
                       <svg aria-hidden="true" class="lucide lucide-check pointer-events-none invisible absolute inset-0 m-auto peer-checked:visible size-3 text-brand-contrast" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M20 6 9 17l-5-5">
                   <td class="align-top px-3 py-2" data-col="name">
@@ -553,7 +553,7 @@
         <div aria-label="Columns (5/5)" class="shrink-0 overflow-hidden transition-[width] duration-200 ease-out w-0" id="«id1»" inert="" role="group">
           <div class="flex w-56 flex-col border-s border-subtle p-2">
             <div class="mb-2 flex items-center justify-between gap-1">
-              <div class="text-xs font-medium uppercase tracking-wide text-muted">
+              <div class="text-xs font-medium caps tracking-caps text-muted">
                 "Columns (5/5)"
               <span class="relative inline-flex">
                 <button aria-label="Close" class="rounded p-0.5 text-placeholder hover:bg-hover hover:text-secondary" type="button">

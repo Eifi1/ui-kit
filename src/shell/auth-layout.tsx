@@ -68,7 +68,7 @@ const SAFE_AREA: CSSProperties = {
 };
 
 const FOOTER_CLASS =
-  "flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-muted [&_a:hover]:text-primary [&_a:hover]:underline [&_a]:rounded-sm [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-focus [&_a:focus-visible]:ring-brand";
+  "flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-muted [&_a:hover]:text-primary [&_a:hover]:underline [&_a]:rounded-sm [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-focus [&_a:focus-visible]:ring-focus-ink";
 
 /**
  * The public page frame outside the app shell: sign-in, registration, email
@@ -118,7 +118,7 @@ export function AuthLayout({
     >
       {logo != null &&
         (logoTile ? (
-          <div className="mb-2 flex size-12 items-center justify-center rounded-lg bg-brand text-brand-contrast [&_svg]:size-6">
+          <div className="mb-2 flex size-12 items-center justify-center rounded-surface bg-brand text-brand-contrast [&_svg]:size-6">
             {logo}
           </div>
         ) : (

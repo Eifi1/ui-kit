@@ -1,6 +1,6 @@
 <body>
   <div>
-    <div class="bg-surface border-y border-subtle md:rounded-lg md:border md:shadow-sm group/table overflow-clip" data-clips="" data-density="comfortable">
+    <div class="bg-surface border-y border-subtle md:rounded-surface md:border md:shadow-raised group/table overflow-clip" data-clips="" data-density="comfortable">
       <span aria-atomic="true" aria-live="polite" class="sr-only-fixed" role="status">
       <div class="flex">
         <div class="relative min-w-0 flex-1">
@@ -86,13 +86,13 @@
                   <td class="align-top px-3 py-2 w-px whitespace-nowrap text-end" data-col="__rowActions">
                     <div class="inline-flex items-center gap-0.5 justify-end" data-slot="row-actions">
                       <span class="relative inline-flex">
-                        <button aria-label="Edit" class="inline-flex items-center justify-center transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-focus size-7 rounded [&_svg]:size-4 large:min-h-[48px] large:min-w-[48px] bg-transparent text-primary hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] focus-visible:ring-brand disabled:hover:bg-transparent">
+                        <button aria-label="Edit" class="inline-flex items-center justify-center transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-focus size-7 rounded [&_svg]:size-4 large:min-h-[48px] large:min-w-[48px] bg-transparent text-primary hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] focus-visible:ring-focus-ink disabled:hover:bg-transparent">
                           <svg aria-hidden="true" class="lucide lucide-pencil" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                             <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z">
                             <path d="m15 5 4 4">
                       <div class="relative inline-flex" data-slot="row-actions">
                         <span class="relative inline-flex">
-                          <button aria-expanded="false" aria-haspopup="dialog" aria-label="Actions for Row 1" class="inline-flex items-center justify-center transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-focus size-7 rounded [&_svg]:size-4 large:min-h-[48px] large:min-w-[48px] bg-transparent text-primary hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] focus-visible:ring-brand disabled:hover:bg-transparent">
+                          <button aria-expanded="false" aria-haspopup="dialog" aria-label="Actions for Row 1" class="inline-flex items-center justify-center transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-focus size-7 rounded [&_svg]:size-4 large:min-h-[48px] large:min-w-[48px] bg-transparent text-primary hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] focus-visible:ring-focus-ink disabled:hover:bg-transparent">
                             <svg aria-hidden="true" class="lucide lucide-ellipsis lucide-more-horizontal" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                               <circle cx="12" cy="12" r="1">
                               <circle cx="19" cy="12" r="1">
@@ -100,7 +100,7 @@
                   <td class="align-top px-3 py-2 w-px whitespace-nowrap text-end" data-col="__swipeActions">
                     <div class="relative inline-flex justify-end" data-slot="row-actions">
                       <span class="relative inline-flex">
-                        <button aria-expanded="false" aria-haspopup="dialog" aria-label="Actions for Row 1" class="inline-flex items-center justify-center transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-focus size-7 rounded [&_svg]:size-4 large:min-h-[48px] large:min-w-[48px] bg-transparent text-primary hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] focus-visible:ring-brand disabled:hover:bg-transparent">
+                        <button aria-expanded="false" aria-haspopup="dialog" aria-label="Actions for Row 1" class="inline-flex items-center justify-center transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-focus size-7 rounded [&_svg]:size-4 large:min-h-[48px] large:min-w-[48px] bg-transparent text-primary hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] focus-visible:ring-focus-ink disabled:hover:bg-transparent">
                           <svg aria-hidden="true" class="lucide lucide-ellipsis lucide-more-horizontal" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                             <circle cx="12" cy="12" r="1">
                             <circle cx="19" cy="12" r="1">
@@ -119,13 +119,13 @@
                   <td class="align-top px-3 py-2 w-px whitespace-nowrap text-end" data-col="__rowActions">
                     <div class="inline-flex items-center gap-0.5 justify-end" data-slot="row-actions">
                       <span class="relative inline-flex">
-                        <button aria-label="Edit" class="inline-flex items-center justify-center transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-focus size-7 rounded [&_svg]:size-4 large:min-h-[48px] large:min-w-[48px] bg-transparent text-primary hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] focus-visible:ring-brand disabled:hover:bg-transparent">
+                        <button aria-label="Edit" class="inline-flex items-center justify-center transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-focus size-7 rounded [&_svg]:size-4 large:min-h-[48px] large:min-w-[48px] bg-transparent text-primary hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] focus-visible:ring-focus-ink disabled:hover:bg-transparent">
                           <svg aria-hidden="true" class="lucide lucide-pencil" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                             <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z">
                             <path d="m15 5 4 4">
                       <div class="relative inline-flex" data-slot="row-actions">
                         <span class="relative inline-flex">
-                          <button aria-expanded="false" aria-haspopup="dialog" aria-label="Actions for Row 2" class="inline-flex items-center justify-center transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-focus size-7 rounded [&_svg]:size-4 large:min-h-[48px] large:min-w-[48px] bg-transparent text-primary hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] focus-visible:ring-brand disabled:hover:bg-transparent">
+                          <button aria-expanded="false" aria-haspopup="dialog" aria-label="Actions for Row 2" class="inline-flex items-center justify-center transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-focus size-7 rounded [&_svg]:size-4 large:min-h-[48px] large:min-w-[48px] bg-transparent text-primary hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] focus-visible:ring-focus-ink disabled:hover:bg-transparent">
                             <svg aria-hidden="true" class="lucide lucide-ellipsis lucide-more-horizontal" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                               <circle cx="12" cy="12" r="1">
                               <circle cx="19" cy="12" r="1">
@@ -133,7 +133,7 @@
                   <td class="align-top px-3 py-2 w-px whitespace-nowrap text-end" data-col="__swipeActions">
                     <div class="relative inline-flex justify-end" data-slot="row-actions">
                       <span class="relative inline-flex">
-                        <button aria-expanded="false" aria-haspopup="dialog" aria-label="Actions for Row 2" class="inline-flex items-center justify-center transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-focus size-7 rounded [&_svg]:size-4 large:min-h-[48px] large:min-w-[48px] bg-transparent text-primary hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] focus-visible:ring-brand disabled:hover:bg-transparent">
+                        <button aria-expanded="false" aria-haspopup="dialog" aria-label="Actions for Row 2" class="inline-flex items-center justify-center transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-focus size-7 rounded [&_svg]:size-4 large:min-h-[48px] large:min-w-[48px] bg-transparent text-primary hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] focus-visible:ring-focus-ink disabled:hover:bg-transparent">
                           <svg aria-hidden="true" class="lucide lucide-ellipsis lucide-more-horizontal" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                             <circle cx="12" cy="12" r="1">
                             <circle cx="19" cy="12" r="1">
@@ -152,13 +152,13 @@
                   <td class="align-top px-3 py-2 w-px whitespace-nowrap text-end" data-col="__rowActions">
                     <div class="inline-flex items-center gap-0.5 justify-end" data-slot="row-actions">
                       <span class="relative inline-flex">
-                        <button aria-label="Edit" class="inline-flex items-center justify-center transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-focus size-7 rounded [&_svg]:size-4 large:min-h-[48px] large:min-w-[48px] bg-transparent text-primary hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] focus-visible:ring-brand disabled:hover:bg-transparent">
+                        <button aria-label="Edit" class="inline-flex items-center justify-center transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-focus size-7 rounded [&_svg]:size-4 large:min-h-[48px] large:min-w-[48px] bg-transparent text-primary hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] focus-visible:ring-focus-ink disabled:hover:bg-transparent">
                           <svg aria-hidden="true" class="lucide lucide-pencil" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                             <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z">
                             <path d="m15 5 4 4">
                       <div class="relative inline-flex" data-slot="row-actions">
                         <span class="relative inline-flex">
-                          <button aria-expanded="false" aria-haspopup="dialog" aria-label="Actions for Row 3" class="inline-flex items-center justify-center transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-focus size-7 rounded [&_svg]:size-4 large:min-h-[48px] large:min-w-[48px] bg-transparent text-primary hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] focus-visible:ring-brand disabled:hover:bg-transparent">
+                          <button aria-expanded="false" aria-haspopup="dialog" aria-label="Actions for Row 3" class="inline-flex items-center justify-center transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-focus size-7 rounded [&_svg]:size-4 large:min-h-[48px] large:min-w-[48px] bg-transparent text-primary hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] focus-visible:ring-focus-ink disabled:hover:bg-transparent">
                             <svg aria-hidden="true" class="lucide lucide-ellipsis lucide-more-horizontal" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                               <circle cx="12" cy="12" r="1">
                               <circle cx="19" cy="12" r="1">
@@ -166,7 +166,7 @@
                   <td class="align-top px-3 py-2 w-px whitespace-nowrap text-end" data-col="__swipeActions">
                     <div class="relative inline-flex justify-end" data-slot="row-actions">
                       <span class="relative inline-flex">
-                        <button aria-expanded="false" aria-haspopup="dialog" aria-label="Actions for Row 3" class="inline-flex items-center justify-center transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-focus size-7 rounded [&_svg]:size-4 large:min-h-[48px] large:min-w-[48px] bg-transparent text-primary hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] focus-visible:ring-brand disabled:hover:bg-transparent">
+                        <button aria-expanded="false" aria-haspopup="dialog" aria-label="Actions for Row 3" class="inline-flex items-center justify-center transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-focus size-7 rounded [&_svg]:size-4 large:min-h-[48px] large:min-w-[48px] bg-transparent text-primary hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] focus-visible:ring-focus-ink disabled:hover:bg-transparent">
                           <svg aria-hidden="true" class="lucide lucide-ellipsis lucide-more-horizontal" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                             <circle cx="12" cy="12" r="1">
                             <circle cx="19" cy="12" r="1">
@@ -195,7 +195,7 @@
         <div aria-label="Columns (5/5)" class="shrink-0 overflow-hidden transition-[width] duration-200 ease-out w-0" id="«id1»" inert="" role="group">
           <div class="flex w-56 flex-col border-s border-subtle p-2">
             <div class="mb-2 flex items-center justify-between gap-1">
-              <div class="text-xs font-medium uppercase tracking-wide text-muted">
+              <div class="text-xs font-medium caps tracking-caps text-muted">
                 "Columns (5/5)"
               <span class="relative inline-flex">
                 <button aria-label="Close" class="rounded p-0.5 text-placeholder hover:bg-hover hover:text-secondary" type="button">

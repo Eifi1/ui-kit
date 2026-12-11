@@ -40,7 +40,7 @@ describe("FeedbackMenu", () => {
     expect(rows(menu)).toEqual(["Bug", "Idea", "Question", "Other", "My feedback"]);
     expect(within(menu).queryByText("Crash")).toBeNull();
     // No heading: kastlan's "New submission" and Kurvenschmiede's "Send feedback" went.
-    expect(menu.querySelectorAll("li.uppercase")).toHaveLength(0);
+    expect(menu.querySelectorAll("li.caps")).toHaveLength(0);
     // The divider between the rows and the links, always.
     expect(menu.querySelectorAll("li.border-t")).toHaveLength(1);
     expect(within(menu).getByRole("menuitem", { name: "My feedback" })).toHaveAttribute("href", "/my-feedback");

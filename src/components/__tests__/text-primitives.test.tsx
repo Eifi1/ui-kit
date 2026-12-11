@@ -24,7 +24,7 @@ describe("SectionLabel", () => {
     );
     const legend = screen.getByText("Legend").className.split(/\s+/);
     for (const cls of SECTION_LABEL_CLASS.xs.split(/\s+/)) expect(legend).toContain(cls);
-    expect(screen.getByText("Mine").className).toContain("uppercase");
+    expect(screen.getByText("Mine").className).toContain("caps");
   });
 });
 
@@ -79,7 +79,7 @@ describe("PageHeader", () => {
       />,
     );
     expect(screen.getByRole("heading", { level: 1, name: "Building A" })).toBeInTheDocument();
-    expect(screen.getByText("Property").className).toContain("uppercase");
+    expect(screen.getByText("Property").className).toContain("caps");
     expect(screen.getByText("12 units")).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Edit" }).parentElement!.className).toContain("flex-wrap");

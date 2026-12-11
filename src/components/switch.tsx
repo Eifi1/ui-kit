@@ -62,7 +62,7 @@ const TRACK =
 // match the fill in some presets, and the contrast token is the one guaranteed to read
 // against --brand.
 const THUMB =
-  "pointer-events-none absolute start-0.5 top-1/2 -translate-y-1/2 rounded-full bg-surface shadow-sm " +
+  "pointer-events-none absolute start-0.5 top-1/2 -translate-y-1/2 rounded-full bg-surface shadow-raised " +
   "transition-[inset-inline-start,background-color] motion-reduce:transition-none " +
   "peer-checked:bg-[var(--brand-contrast)]";
 

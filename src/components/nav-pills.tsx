@@ -79,7 +79,7 @@ export interface NavPillsProps<T extends string> extends Omit<
 // in the dark theme, and only the current one looked like something to press. The others
 // now rest in the outline of a secondary Button (`border-subtle`), the current one keeps the
 // inverse fill, its border transparent so every pill has the same box.
-const PILL = `inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-1.5 text-sm font-medium transition-colors focus:outline-none ${FOCUS_RING} [&_svg]:size-4 [&_svg]:shrink-0`;
+const PILL = `inline-flex items-center gap-1.5 whitespace-nowrap rounded-control border px-3 py-1.5 text-sm font-medium transition-colors focus:outline-none ${FOCUS_RING} [&_svg]:size-4 [&_svg]:shrink-0`;
 const PILL_SM = "gap-1 px-2 py-1 text-xs [&_svg]:size-3.5";
 const PILL_CURRENT = "border-transparent bg-inverse text-inverse";
 const PILL_IDLE = "border-subtle text-secondary hover:bg-hover hover:text-primary";

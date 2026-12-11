@@ -247,7 +247,7 @@ export function FullBleedDialog({
     >
       <div
         className={cn(
-          "flex h-full w-full flex-col overflow-hidden bg-surface shadow-xl",
+          "flex h-full w-full flex-col overflow-hidden bg-surface shadow-dialog",
           closing ? "animate-sheet-out" : "animate-sheet",
           className,
         )}

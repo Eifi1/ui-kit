@@ -338,7 +338,7 @@ export interface LegendGroupProps {
 export function LegendGroup({ title, children }: LegendGroupProps) {
   return (
     <div className="flex min-w-0 flex-col items-start gap-1">
-      <span className="text-micro font-semibold uppercase tracking-wide text-muted">{title}</span>
+      <span className="text-micro font-semibold caps tracking-caps text-muted">{title}</span>
       <div className="flex flex-col items-start gap-y-0.5">{children}</div>
     </div>
   );

@@ -451,7 +451,7 @@ export function ChartTooltipContent({
       // labels) made the box wider than a 390px chart, and recharts, which keeps a box
       // inside the plot only when it fits, let it run off the edge with the values cut.
       // Names wrap inside the cap; the values never do.
-      className="min-w-[9rem] max-w-[min(20rem,calc(100vw-2rem))] rounded-lg border border-subtle bg-surface px-2.5 py-2 text-xs shadow-xl"
+      className="min-w-[9rem] max-w-[min(20rem,calc(100vw-2rem))] rounded-surface border border-subtle bg-surface px-2.5 py-2 text-xs shadow-dialog"
     >
       {!hideLabel && label != null && (
         <div className="mb-1.5 font-medium text-primary">{labelFormatter ? labelFormatter(label) : label}</div>

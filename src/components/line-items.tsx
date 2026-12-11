@@ -433,7 +433,7 @@ export function LineItems<T>({
       )}
 
       {items.length === 0 && hasContent(empty) && (
-        <div className="rounded-md border border-dashed border-subtle px-3 py-4 text-center text-sm text-muted">
+        <div className="rounded-box border border-dashed border-subtle px-3 py-4 text-center text-sm text-muted">
           {empty}
         </div>
       )}
@@ -468,7 +468,7 @@ export function LineItems<T>({
               // still fit a figure each; on anything narrower they stack after all.
               pairs && "@2xs:grid-cols-2",
               // Stacked, each row is a card of its own so the rows stay apart.
-              "@max-lg:rounded-md @max-lg:border @max-lg:border-subtle @max-lg:p-3",
+              "@max-lg:rounded-box @max-lg:border @max-lg:border-subtle @max-lg:p-3",
               extra?.className,
             )}
           >

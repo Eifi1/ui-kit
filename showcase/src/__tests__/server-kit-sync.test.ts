@@ -73,6 +73,7 @@ type Api = {
     members: Array<Record<string, unknown>>;
   }>;
   mails: Array<Record<string, unknown>>;
+  branded_mails?: Array<Record<string, unknown>>;
 };
 
 function exportOf(): Api {
@@ -145,6 +146,36 @@ describe("validation", () => {
     expect(errors).toContain("eifi1_server_kit.settings.apply_patch is listed twice");
     expect(errors).toContain("eifi1_server_kit.settings.apply_patch: signature is not a string");
     expect(errors).toContain("mails[1]: notice in en is listed twice");
+  });
+
+  it("checks a mail's parts and the branded samples where a release has them, and needs neither", () => {
+    const api = exportOf();
+    expect(validate(api)).toEqual([]);
+    const parts = { lang: "en", intro: "Hello", body: "Body", cta: "Go", link: "https://example.com", outro: "Bye" };
+    const brand = {
+      name: "Ada",
+      colour: "#1d6b46",
+      on_colour: "#ffffff",
+      logo: null,
+      font: "Arial",
+      button_radius: 4,
+      address: [],
+      links: {},
+    };
+    api.mails[0].parts = parts;
+    api.branded_mails = [{ id: "notice", locale: "en", brand, html: "<p>Hello</p>" }];
+    expect(validate(api)).toEqual([]);
+    api.mails[0].parts = { ...parts, outro: 3 };
+    api.branded_mails.push(
+      { id: "elsewhere", locale: "en", brand, html: "" },
+      { id: "notice", locale: "en", brand: { ...brand, logo: { url: "x" }, links: { en: [{ label: 1 }] } }, html: "" },
+    );
+    expect(validate(api)).toEqual([
+      "mails[0]: parts.outro is not a string",
+      "branded_mails[1]: no mail elsewhere in en",
+      "branded_mails[2]: brand.logo is neither null nor {url, width, height}",
+      "branded_mails[2]: brand.links is not {lang: [{label, url}]}",
+    ]);
   });
 
   it("accepts a nested module, and refuses what is not a module of the package", () => {

@@ -267,7 +267,7 @@ export function Input(props: InputProps) {
       // Centred on the input: the size sweep measures it (FieldChevron's note).
       data-field-part="reveal"
       className={cn(
-        "absolute inset-y-0 end-0 flex items-center rounded-e-md px-2.5 text-placeholder transition-colors hover:text-secondary focus:outline-none disabled:cursor-default disabled:opacity-50",
+        "absolute inset-y-0 end-0 flex items-center rounded-e-control px-2.5 text-placeholder transition-colors hover:text-secondary focus:outline-none disabled:cursor-default disabled:opacity-50",
         FOCUS_RING,
       )}
     >

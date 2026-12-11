@@ -1,7 +1,7 @@
 {
   "format": "eifi1-server-kit-api",
   "version": 1,
-  "kit_version": "0.38.0",
+  "kit_version": "0.39.0",
   "modules": [
     {
       "name": "eifi1_server_kit.auth",
@@ -13580,7 +13580,7 @@
     {
       "name": "eifi1_server_kit.mail",
       "summary": "Outbound account mail: the words per language, one layout, two transports.",
-      "doc": "Outbound account mail: the words per language, one layout, two transports.\n\n``docs/auth-harmonization.md`` §8 in ``Eifi1/ui-kit``. Lifted from keksdose\n``backend/keksdose/infrastructure/email.py`` and ``domain/server_text.py`` and from\nKurvenschmiede ``infrastructure/email.py`` (``MailText``), which agree on everything\nhere; kastlan built its own on the same shape.\n\n* **The words are the app's.** A mail's texts are a table per language of\n  :class:`MailText` rows — the subject and the five parts :func:`render_message` lays\n  out — and :func:`pick` chooses the row for the recipient's locale. Which mails exist\n  and what they say stays in each app (§8 \"App-side: the texts of the mails\").\n* **One layout, escaped at the boundary** (:func:`render_message`): a greeting is built\n  from a person's name, and a name is free text, so an account called\n  ``<a href=\"…\">Reset here</a>`` must not put that anchor into the app's own mail.\n* **A whole HTML document**, with the language and a title: Outlook junked a fully\n  authenticated Kurvenschmiede reset mail (SCL 5 — a new domain on shared sending IPs),\n  and a bare fragment with no ``<html lang>`` and no ``<title>`` is one more mark against\n  a mail. :func:`render_mail` picks the row AND its language in one call.\n* **A ``Reply-To``** (:class:`ResendClient`'s ``reply_to``): the mails come from a\n  ``noreply@`` address, and a reply must reach a person. Each app's ``*_EMAIL_REPLY_TO``\n  setting defaults to ``support@<its domain>`` (:func:`support_address`), which\n  Cloudflare Email Routing forwards on all three domains.\n* **Two transports behind one protocol** (:class:`Mailer`): :class:`ResendClient` for\n  production — the ``mail`` extra (``eifi1-server-kit[mail]``, httpx) — and\n  :class:`ConsoleMailer` for a fresh checkout, which logs the message, link and all.\n  **Sending never raises**: a sign-up must not fail because a provider is down, and every\n  link can be asked for again. ``send`` answers whether the mail went; the caller decides\n  who is told.\n* **A word for every mail** — the ``kind`` it is sent and logged under, which an\n  operator greps three apps' logs for: a mail with a one-time link by its token's\n  :class:`~eifi1_server_kit.auth.OneTimeTokenKind`, billing's notices by\n  :class:`~eifi1_server_kit.billing.BillingNoticeKind`, and the account notices with no\n  token by :class:`AccountNoticeKind`.\n\n* **A notification mail** (``docs/notifications-harmonization.md`` §3.6) is sent under its\n  notification type's id and carries RFC 8058's one-click unsubscribe:\n  :func:`list_unsubscribe_headers` on :attr:`MailMessage.headers`, and a footer line\n  linking the app's unsubscribe page (:class:`MailUnsubscribe`, which\n  :func:`render_mail` lays out and turns into the headers). Account mail and billing's\n  notices carry none: the recipient asked for them, and has no switch to turn them off.\n  One a job sends is owed until it went (§9.4): it carries\n  :attr:`MailMessage.idempotency_key` from\n  :meth:`~eifi1_server_kit.notifications.MailMarker.idempotency_key`, so two runs on one\n  day send it once.\n* **The admin's test mail** (``docs/admin-harmonization.md`` §9.2, 0.15):\n  :func:`test_mail_message` in seven languages, sent under :data:`MAIL_TEST_KIND`\n  through the app's own send, awaited inline (never an after-commit hook), and answered\n  as :class:`MailTestResult`; :data:`MAIL_TEST_LIMIT` for the app's limiter. No router:\n  each app's route is a few lines over its own transport.\n* **The transport from the settings** (0.34, round B of the kit inventory):\n  :class:`MailSettings` for the app's settings to inherit (``email_backend``,\n  ``resend_api_key``, ``email_from``, ``email_reply_to``) and :class:`SettingsMailer`, the\n  one :class:`Mailer` built from them — Kurvenschmiede's ``mailer()``, keksdose's\n  ``send_email``, kastlan's ``account_mailer`` and Staunlabor's ``mailer_for`` as one: only\n  ``resend`` named sends, a missing key or sender fails each mail with one log line by its\n  kind, a demo address is skipped as sent, and a deployment may refuse the console.",
+      "doc": "Outbound account mail: the words per language, one layout, two transports.\n\n``docs/auth-harmonization.md`` §8 in ``Eifi1/ui-kit``. Lifted from keksdose\n``backend/keksdose/infrastructure/email.py`` and ``domain/server_text.py`` and from\nKurvenschmiede ``infrastructure/email.py`` (``MailText``), which agree on everything\nhere; kastlan built its own on the same shape.\n\n* **The words are the app's.** A mail's texts are a table per language of\n  :class:`MailText` rows — the subject and the five parts :func:`render_message` lays\n  out — and :func:`pick` chooses the row for the recipient's locale. Which mails exist\n  and what they say stays in each app (§8 \"App-side: the texts of the mails\").\n* **One layout, escaped at the boundary** (:func:`render_message`): a greeting is built\n  from a person's name, and a name is free text, so an account called\n  ``<a href=\"…\">Reset here</a>`` must not put that anchor into the app's own mail.\n* **A whole HTML document**, with the language and a title: Outlook junked a fully\n  authenticated Kurvenschmiede reset mail (SCL 5 — a new domain on shared sending IPs),\n  and a bare fragment with no ``<html lang>`` and no ``<title>`` is one more mark against\n  a mail. :func:`render_mail` picks the row AND its language in one call.\n* **A ``Reply-To``** (:class:`ResendClient`'s ``reply_to``): the mails come from a\n  ``noreply@`` address, and a reply must reach a person. Each app's ``*_EMAIL_REPLY_TO``\n  setting defaults to ``support@<its domain>`` (:func:`support_address`), which\n  Cloudflare Email Routing forwards on all three domains.\n* **Two transports behind one protocol** (:class:`Mailer`): :class:`ResendClient` for\n  production — the ``mail`` extra (``eifi1-server-kit[mail]``, httpx) — and\n  :class:`ConsoleMailer` for a fresh checkout, which logs the message, link and all.\n  **Sending never raises**: a sign-up must not fail because a provider is down, and every\n  link can be asked for again. ``send`` answers whether the mail went; the caller decides\n  who is told.\n* **A word for every mail** — the ``kind`` it is sent and logged under, which an\n  operator greps three apps' logs for: a mail with a one-time link by its token's\n  :class:`~eifi1_server_kit.auth.OneTimeTokenKind`, billing's notices by\n  :class:`~eifi1_server_kit.billing.BillingNoticeKind`, and the account notices with no\n  token by :class:`AccountNoticeKind`.\n\n* **A notification mail** (``docs/notifications-harmonization.md`` §3.6) is sent under its\n  notification type's id and carries RFC 8058's one-click unsubscribe:\n  :func:`list_unsubscribe_headers` on :attr:`MailMessage.headers`, and a footer line\n  linking the app's unsubscribe page (:class:`MailUnsubscribe`, which\n  :func:`render_mail` lays out and turns into the headers). Account mail and billing's\n  notices carry none: the recipient asked for them, and has no switch to turn them off.\n  One a job sends is owed until it went (§9.4): it carries\n  :attr:`MailMessage.idempotency_key` from\n  :meth:`~eifi1_server_kit.notifications.MailMarker.idempotency_key`, so two runs on one\n  day send it once.\n* **The admin's test mail** (``docs/admin-harmonization.md`` §9.2, 0.15):\n  :func:`test_mail_message` in seven languages, sent under :data:`MAIL_TEST_KIND`\n  through the app's own send, awaited inline (never an after-commit hook), and answered\n  as :class:`MailTestResult`; :data:`MAIL_TEST_LIMIT` for the app's limiter. No router:\n  each app's route is a few lines over its own transport.\n* **The transport from the settings** (0.34, round B of the kit inventory):\n  :class:`MailSettings` for the app's settings to inherit (``email_backend``,\n  ``resend_api_key``, ``email_from``, ``email_reply_to``) and :class:`SettingsMailer`, the\n  one :class:`Mailer` built from them — Kurvenschmiede's ``mailer()``, keksdose's\n  ``send_email``, kastlan's ``account_mailer`` and Staunlabor's ``mailer_for`` as one: only\n  ``resend`` named sends, a missing key or sender fails each mail with one log line by its\n  kind, a demo address is skipped as sent, and a deployment may refuse the console.\n* **The sender's brand** (0.39): :class:`MailBrand` — the logo, the brand colour and the\n  button's text on it, the font, the button's corners and a footer with the company's\n  address and links — given once at startup (:func:`use_mail_brand`) lays every mail out\n  as a branded card: the kit's own (sign-in links, the admin's test mail, the legal\n  notices) and the app's. Without one, every mail is the plain layout it always was, to\n  the byte.",
       "contract": {
         "doc": "docs/auth-harmonization.md",
         "section": "§8",
@@ -13740,6 +13740,62 @@
           "doc": "The transports a setting can name: ``resend`` sends, ``console`` logs."
         },
         {
+          "name": "MailBrand",
+          "kind": "class",
+          "signature": "@dataclass(frozen=True, slots=True) class MailBrand",
+          "doc": "How a company's mail looks (0.39), for :func:`use_mail_brand` or a ``brand=``.\n\nThe layout is a card on a light grey canvas, 600 px wide: a rule in ``colour`` along\nits top, the logo (or ``name`` in bold), the greeting and the paragraph, the action as\na button filled with ``colour`` and labelled in ``on_colour``, and a footer with the\nmail's own last line, its unsubscribe line, the company's ``address`` and its\n``links``. The plain text gets the footer's address and links too.\n\n* ``name`` — the company or product, the logo's ``alt`` text.\n* ``colour`` and ``on_colour`` — ``#rrggbb``. The button's label must read on its fill:\n  under 4.5:1 is a :class:`ValueError` naming the ratio. A brand colour too light for\n  white text takes a dark ``on_colour``, or the darker shade the app's palette already\n  uses for its own buttons (ui-kit's ``--brand`` and ``--brand-contrast``).\n* ``font`` — a CSS font stack. A mail client has only the fonts installed on the\n  reader's device, so a corporate typeface comes first and a common one after it.\n* ``button_radius`` — the button's corners in pixels, 0 to 24; Outlook on Windows\n  draws them square whatever this is.\n* ``address`` — the footer's lines as written, one per line: the company's legal name,\n  its street, its register.\n* ``links`` — a table per language like a mail's texts (``{\"de-CH\": (MailLink(…), …),\n  \"en\": …}``), picked for the mail's language with :func:`pick_entry`'s fallback; it\n  must hold ``de-CH``, ``de`` or ``en``, so every mail finds a row.\n\nOnly ``name`` and ``colour`` are needed. The body text, the footer and the canvas keep\nthe kit's colours, so their contrast does not depend on the brand. Every value is\nescaped where it is written, a URL as an attribute.",
+          "fields": [
+            {
+              "name": "name",
+              "type": "str",
+              "default": null,
+              "doc": ""
+            },
+            {
+              "name": "colour",
+              "type": "str",
+              "default": null,
+              "doc": ""
+            },
+            {
+              "name": "on_colour",
+              "type": "str",
+              "default": "'#ffffff'",
+              "doc": ""
+            },
+            {
+              "name": "logo",
+              "type": "MailLogo | None",
+              "default": "None",
+              "doc": ""
+            },
+            {
+              "name": "font",
+              "type": "str",
+              "default": "'Arial, Helvetica, sans-serif'",
+              "doc": ""
+            },
+            {
+              "name": "button_radius",
+              "type": "int",
+              "default": "4",
+              "doc": ""
+            },
+            {
+              "name": "address",
+              "type": "Sequence[str]",
+              "default": "()",
+              "doc": ""
+            },
+            {
+              "name": "links",
+              "type": "Mapping[str, Sequence[MailLink]]",
+              "default": "dict()",
+              "doc": ""
+            }
+          ]
+        },
+        {
           "name": "MailConfig",
           "kind": "protocol",
           "signature": "class MailConfig(Protocol)",
@@ -13763,6 +13819,52 @@
             {
               "name": "email_reply_to",
               "signature": "@property email_reply_to -> str",
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "MailLink",
+          "kind": "class",
+          "signature": "@dataclass(frozen=True, slots=True) class MailLink",
+          "doc": "One link in a branded mail's footer (:attr:`MailBrand.links`): the imprint, the\nprivacy policy. ``label`` in the table's language, ``url`` http(s).",
+          "fields": [
+            {
+              "name": "label",
+              "type": "str",
+              "default": null,
+              "doc": ""
+            },
+            {
+              "name": "url",
+              "type": "str",
+              "default": null,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "MailLogo",
+          "kind": "class",
+          "signature": "@dataclass(frozen=True, slots=True) class MailLogo",
+          "doc": "The logo at the top of a branded mail (:class:`MailBrand`).\n\n``url`` is an ``https://`` image the app serves itself, a PNG or a JPEG: Gmail and\nOutlook show no SVG, and a client that loads remote images only over https shows no\n``http://`` one. ``width`` and ``height`` are its size in CSS pixels as the mail draws\nit, at most 536 wide (the card's content): Outlook draws an image without them at its\nfile's size. Serve it at twice that size for a sharp logo on a high-density screen.\n\nA logo on a transparent background can vanish in a client that darkens mail on its\nown (Outlook's dark mode, Gmail's app): give the image its own background.",
+          "fields": [
+            {
+              "name": "url",
+              "type": "str",
+              "default": null,
+              "doc": ""
+            },
+            {
+              "name": "width",
+              "type": "int",
+              "default": null,
+              "doc": ""
+            },
+            {
+              "name": "height",
+              "type": "int",
+              "default": null,
               "doc": ""
             }
           ]
@@ -13897,8 +13999,8 @@
           "methods": [
             {
               "name": "render",
-              "signature": "render(*, link: str, lang: str, unsubscribe: MailUnsubscribe | None = None, **values: object) -> MailMessage",
-              "doc": "The mail with ``values`` filled in and the layout of :func:`render_message`;\n``lang`` is the language this row is written in (its key in the table), so no\ntemplate may use a ``{lang}`` or ``{unsubscribe}`` placeholder.\n\n``str.format`` runs on the TEMPLATE only, so braces in a person's name are text,\nnever a format field; the name is HTML-escaped by the layout. A literal brace in a\ntemplate is doubled (``{{``).\n\n``unsubscribe`` makes it a notification mail: the footer line, and\n:attr:`MailMessage.headers` from its ``one_click``. Its ``label`` is used as\nwritten, never formatted."
+              "signature": "render(*, link: str, lang: str, unsubscribe: MailUnsubscribe | None = None, brand: MailBrand | None = None, **values: object) -> MailMessage",
+              "doc": "The mail with ``values`` filled in and the layout of :func:`render_message`;\n``lang`` is the language this row is written in (its key in the table), so no\ntemplate may use a ``{lang}`` or ``{unsubscribe}`` placeholder.\n\n``str.format`` runs on the TEMPLATE only, so braces in a person's name are text,\nnever a format field; the name is HTML-escaped by the layout. A literal brace in a\ntemplate is doubled (``{{``).\n\n``unsubscribe`` makes it a notification mail: the footer line, and\n:attr:`MailMessage.headers` from its ``one_click``. Its ``label`` is used as\nwritten, never formatted. ``brand`` as :func:`render_message` takes it."
             }
           ]
         },
@@ -14035,6 +14137,12 @@
           "doc": "``\"resend\"`` only when Resend is named (any case, any blanks around it); ``\"console\"``\nfor everything else — the one place a setting becomes a transport, so the admin's page\nnever reports a third value (Kurvenschmiede's and keksdose's ``active_backend``)."
         },
         {
+          "name": "mail_brand",
+          "kind": "function",
+          "signature": "mail_brand() -> MailBrand | None",
+          "doc": "The brand :func:`use_mail_brand` set, or ``None``."
+        },
+        {
           "name": "pick",
           "kind": "function",
           "signature": "pick[T](locale: str | None, texts: Mapping[str, T], *, fallback: Sequence[str] = FALLBACK_LOCALES) -> T",
@@ -14049,14 +14157,14 @@
         {
           "name": "render_mail",
           "kind": "function",
-          "signature": "render_mail(locale: str | None, texts: Mapping[str, MailText], *, link: str, fallback: Sequence[str] = FALLBACK_LOCALES, unsubscribe: MailUnsubscribe | None = None, **values: object) -> MailMessage",
+          "signature": "render_mail(locale: str | None, texts: Mapping[str, MailText], *, link: str, fallback: Sequence[str] = FALLBACK_LOCALES, unsubscribe: MailUnsubscribe | None = None, brand: MailBrand | None = None, **values: object) -> MailMessage",
           "doc": "The recipient's mail from a table: :func:`pick_entry` for ``locale``, then\n:meth:`MailText.render` with the row's own language in ``<html lang>``::\n\n    message = render_mail(user.locale, RESET_TEXTS, link=link, name=greeting, hours=1)\n\nA notification mail passes ``unsubscribe`` (:class:`MailUnsubscribe`, its label picked\nfor the same ``locale``): the footer line and the ``List-Unsubscribe`` headers::\n\n    message = render_mail(user.locale, SHARED_TEXTS, link=link, actor=name, unsubscribe=way_out)\n    await mailer.send(user.email, message, kind=\"share_granted\")"
         },
         {
           "name": "render_message",
           "kind": "function",
-          "signature": "render_message(*, subject: str, lang: str, intro: str, body: str, cta: str, link: str, outro: str, unsubscribe: MailUnsubscribe | None = None) -> tuple[str, str]",
-          "doc": "``(html, text)`` for a transactional mail: greeting, one paragraph, one link, footer\n(keksdose ``infrastructure/email.py:50``).\n\nThe one place a mail's layout is decided; the callers own the words. ``html`` is a\nWHOLE document — ``<!doctype html><html lang=\"{lang}\"><head><meta charset=\"utf-8\">\n<title>{subject}</title></head><body>…</body></html>`` — because a bare fragment is one\nmore mark against a mail with a spam filter (Kurvenschmiede's Outlook finding).\n``lang`` is the language the words are in (``de-CH``, ``en``; :func:`pick_entry`'s\nkey), ``subject`` the mail's subject.\n\n**Escaped here**, not by each caller: ``intro`` is built from a name, and a name may\nhold markup; the subject may hold one too. The plain-text half is not markup and stays\nexactly as written.\n\n``link`` must be ``http(s)``; it is server-built from the app's base URL and a token\nthe server minted. Unlike keksdose it is escaped inside the ``href`` too: ``&amp;`` in\nan attribute IS ``&`` to every HTML parser, so a query string survives, and a link can\nno longer close the attribute.\n\nThe plain text's link line is ``{cta}: {link}``, typeset for ``lang``: French takes a\nno-break space before the colon (``Choisir : https://…``), Chinese the full-width\ncolon with no space (``阅读新条款：https://…``, 0.23), every other language ``: ``.\n\n``unsubscribe`` (a notification mail, :class:`MailUnsubscribe`) adds a last line after\nthe footer, linking its ``page``: escaped and typeset like the action line —\n``{label}: {page}`` in the text half."
+          "signature": "render_message(*, subject: str, lang: str, intro: str, body: str, cta: str, link: str, outro: str, unsubscribe: MailUnsubscribe | None = None, brand: MailBrand | None = None) -> tuple[str, str]",
+          "doc": "``(html, text)`` for a transactional mail: greeting, one paragraph, one link, footer\n(keksdose ``infrastructure/email.py:50``).\n\nThe one place a mail's layout is decided; the callers own the words. ``html`` is a\nWHOLE document — ``<!doctype html><html lang=\"{lang}\"><head><meta charset=\"utf-8\">\n<title>{subject}</title></head><body>…</body></html>`` — because a bare fragment is one\nmore mark against a mail with a spam filter (Kurvenschmiede's Outlook finding).\n``lang`` is the language the words are in (``de-CH``, ``en``; :func:`pick_entry`'s\nkey), ``subject`` the mail's subject.\n\n**Escaped here**, not by each caller: ``intro`` is built from a name, and a name may\nhold markup; the subject may hold one too. The plain-text half is not markup and stays\nexactly as written.\n\n``link`` must be ``http(s)``; it is server-built from the app's base URL and a token\nthe server minted. Unlike keksdose it is escaped inside the ``href`` too: ``&amp;`` in\nan attribute IS ``&`` to every HTML parser, so a query string survives, and a link can\nno longer close the attribute.\n\nThe plain text's link line is ``{cta}: {link}``, typeset for ``lang``: French takes a\nno-break space before the colon (``Choisir : https://…``), Chinese the full-width\ncolon with no space (``阅读新条款：https://…``, 0.23), every other language ``: ``.\n\n``unsubscribe`` (a notification mail, :class:`MailUnsubscribe`) adds a last line after\nthe footer, linking its ``page``: escaped and typeset like the action line —\n``{label}: {page}`` in the text half.\n\n``brand`` (0.39, :class:`MailBrand`) lays it out as the company's card; without it the\nbrand :func:`use_mail_brand` set, and without that the plain layout. The text half then\nends with the brand's address and links, typeset like the action line."
         },
         {
           "name": "reply_to_address",
@@ -14073,8 +14181,14 @@
         {
           "name": "test_mail_message",
           "kind": "function",
-          "signature": "test_mail_message(locale: str | None, *, app_name: str, backend: str, sent_at: datetime) -> HtmlMailMessage",
-          "doc": "The admin's test mail (§9.2.3) in the admin's language, through :func:`pick_entry`'s\nfallback: subject \"Test mail from {app}\", a body naming the transport and the time\n(UTC, ``2026-10-19 14:05 UTC``). It names no recipient, so the route's log line and\nthe mail never carry the address. No link: a whole escaped document as\n:func:`render_message` lays one out, the plain text beside it.\n\nThe route awaits the app's own send and returns its bool — never an after-commit hook::\n\n    message = test_mail_message(admin.locale, app_name=\"Kurvenschmiede\", backend=backend, sent_at=now)\n    sent = await mailer.send(admin.email, message, kind=MAIL_TEST_KIND)\n    return MailTestResult(sent=sent, mail_backend=backend)\n\n``sent_at`` must be aware; a naive one is a :class:`ValueError`. The answer is an\n:class:`HtmlMailMessage`: its ``html`` is a ``str``, never ``None``."
+          "signature": "test_mail_message(locale: str | None, *, app_name: str, backend: str, sent_at: datetime, brand: MailBrand | None = None) -> HtmlMailMessage",
+          "doc": "The admin's test mail (§9.2.3) in the admin's language, through :func:`pick_entry`'s\nfallback: subject \"Test mail from {app}\", a body naming the transport and the time\n(UTC, ``2026-10-19 14:05 UTC``). It names no recipient, so the route's log line and\nthe mail never carry the address. No link: a whole escaped document as\n:func:`render_message` lays one out, the plain text beside it.\n\nThe route awaits the app's own send and returns its bool — never an after-commit hook::\n\n    message = test_mail_message(admin.locale, app_name=\"Kurvenschmiede\", backend=backend, sent_at=now)\n    sent = await mailer.send(admin.email, message, kind=MAIL_TEST_KIND)\n    return MailTestResult(sent=sent, mail_backend=backend)\n\n``sent_at`` must be aware; a naive one is a :class:`ValueError`. The answer is an\n:class:`HtmlMailMessage`: its ``html`` is a ``str``, never ``None``. It is laid out with\nthe app's brand (:func:`use_mail_brand`, or ``brand``), so it shows what a real mail\nwill look like."
+        },
+        {
+          "name": "use_mail_brand",
+          "kind": "function",
+          "signature": "use_mail_brand(brand: MailBrand | None) -> None",
+          "doc": "Lay every mail out with ``brand`` from now on (0.39), once at the app's startup::\n\n    use_mail_brand(MailBrand(name=\"Acme\", colour=\"#0b5cad\", logo=MailLogo(url, 160, 40)))\n\nIt reaches the mails the kit sends itself (the sign-in links, the admin's test mail,\nthe legal notices) as well as the app's own :func:`render_mail`. A ``brand=`` on a call\nwins over it; ``None`` goes back to the plain layout."
         }
       ]
     },
@@ -20200,7 +20314,7 @@
             {
               "name": "queue",
               "type": "Collection[FeedbackStatus]",
-              "default": "frozenset({<FeedbackStatus.IN_PROGRESS: 'IN_PROGRESS'>, <FeedbackStatus.READY: 'READY'>, <FeedbackStatus.REWORK: 'REWORK'>})",
+              "default": "frozenset({<FeedbackStatus.READY: 'READY'>, <FeedbackStatus.REWORK: 'REWORK'>, <FeedbackStatus.IN_PROGRESS: 'IN_PROGRESS'>})",
               "doc": "The statuses a bare run lists."
             },
             {
@@ -24196,7 +24310,7 @@
           "kind": "constant",
           "signature": "RUN_TOKEN = f\"p{os.getpid()}\"",
           "doc": "This process's token in every database name it builds: unique across concurrent runs, and\nanswerable afterwards — a crashed run's database names a pid that is gone.",
-          "value": "p3704"
+          "value": "p3474"
         },
         {
           "name": "URL_VARIABLE",
@@ -27617,42 +27731,365 @@
       "title": "Reset your password",
       "locale": "en",
       "subject": "Reset your password",
-      "html": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Reset your password</title></head><body><p>Hello Ada,</p><p>Someone asked to reset the password of your Ada&#x27;s Garden Planner account. The link works for 1 hour, and only once.</p><p><a href=\"https://garden.example.com/reset-password?token=sample-token\">Reset your password</a></p><p style=\"color:#64748b;font-size:12px\">If that wasn&#x27;t you, ignore this mail: your password stays as it is.</p></body></html>"
+      "html": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Reset your password</title></head><body><p>Hello Ada,</p><p>Someone asked to reset the password of your Ada&#x27;s Garden Planner account. The link works for 1 hour, and only once.</p><p><a href=\"https://garden.example.com/reset-password?token=sample-token\">Reset your password</a></p><p style=\"color:#64748b;font-size:12px\">If that wasn&#x27;t you, ignore this mail: your password stays as it is.</p></body></html>",
+      "parts": {
+        "lang": "en",
+        "intro": "Hello Ada,",
+        "body": "Someone asked to reset the password of your Ada's Garden Planner account. The link works for 1 hour, and only once.",
+        "cta": "Reset your password",
+        "link": "https://garden.example.com/reset-password?token=sample-token",
+        "outro": "If that wasn't you, ignore this mail: your password stays as it is."
+      }
     },
     {
       "id": "password-reset",
       "title": "Reset your password",
       "locale": "de-CH",
       "subject": "Passwort zurücksetzen",
-      "html": "<!doctype html><html lang=\"de-CH\"><head><meta charset=\"utf-8\"><title>Passwort zurücksetzen</title></head><body><p>Hallo Ada</p><p>Jemand möchte das Passwort Ihres Kontos bei Ada&#x27;s Garden Planner zurücksetzen. Der Link gilt 1 Stunde lang und nur einmal.</p><p><a href=\"https://garden.example.com/reset-password?token=sample-token\">Passwort zurücksetzen</a></p><p style=\"color:#64748b;font-size:12px\">Falls Sie das nicht waren, ignorieren Sie diese Mail: Ihr Passwort bleibt, wie es ist.</p></body></html>"
+      "html": "<!doctype html><html lang=\"de-CH\"><head><meta charset=\"utf-8\"><title>Passwort zurücksetzen</title></head><body><p>Hallo Ada</p><p>Jemand möchte das Passwort Ihres Kontos bei Ada&#x27;s Garden Planner zurücksetzen. Der Link gilt 1 Stunde lang und nur einmal.</p><p><a href=\"https://garden.example.com/reset-password?token=sample-token\">Passwort zurücksetzen</a></p><p style=\"color:#64748b;font-size:12px\">Falls Sie das nicht waren, ignorieren Sie diese Mail: Ihr Passwort bleibt, wie es ist.</p></body></html>",
+      "parts": {
+        "lang": "de-CH",
+        "intro": "Hallo Ada",
+        "body": "Jemand möchte das Passwort Ihres Kontos bei Ada's Garden Planner zurücksetzen. Der Link gilt 1 Stunde lang und nur einmal.",
+        "cta": "Passwort zurücksetzen",
+        "link": "https://garden.example.com/reset-password?token=sample-token",
+        "outro": "Falls Sie das nicht waren, ignorieren Sie diese Mail: Ihr Passwort bleibt, wie es ist."
+      }
     },
     {
       "id": "email-change",
       "title": "Confirm your new address",
       "locale": "en",
       "subject": "Confirm your new address",
-      "html": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Confirm your new address</title></head><body><p>Hello Ada,</p><p>Confirm that ada.example@example.com is your new address for Ada&#x27;s Garden Planner. Until you do, you sign in with your current one. The link works for 48 hours.</p><p><a href=\"https://garden.example.com/settings/account?email-token=sample-token\">Confirm the address</a></p><p style=\"color:#64748b;font-size:12px\">If you didn&#x27;t ask for this, ignore this mail and nothing changes.</p></body></html>"
+      "html": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Confirm your new address</title></head><body><p>Hello Ada,</p><p>Confirm that ada.example@example.com is your new address for Ada&#x27;s Garden Planner. Until you do, you sign in with your current one. The link works for 48 hours.</p><p><a href=\"https://garden.example.com/settings/account?email-token=sample-token\">Confirm the address</a></p><p style=\"color:#64748b;font-size:12px\">If you didn&#x27;t ask for this, ignore this mail and nothing changes.</p></body></html>",
+      "parts": {
+        "lang": "en",
+        "intro": "Hello Ada,",
+        "body": "Confirm that ada.example@example.com is your new address for Ada's Garden Planner. Until you do, you sign in with your current one. The link works for 48 hours.",
+        "cta": "Confirm the address",
+        "link": "https://garden.example.com/settings/account?email-token=sample-token",
+        "outro": "If you didn't ask for this, ignore this mail and nothing changes."
+      }
     },
     {
       "id": "email-change",
       "title": "Confirm your new address",
       "locale": "de-CH",
       "subject": "Bestätigen Sie Ihre neue Adresse",
-      "html": "<!doctype html><html lang=\"de-CH\"><head><meta charset=\"utf-8\"><title>Bestätigen Sie Ihre neue Adresse</title></head><body><p>Hallo Ada</p><p>Bestätigen Sie, dass ada.example@example.com Ihre neue Adresse bei Ada&#x27;s Garden Planner ist. Bis dahin melden Sie sich mit der bisherigen an. Der Link gilt 48 Stunden.</p><p><a href=\"https://garden.example.com/settings/account?email-token=sample-token\">Adresse bestätigen</a></p><p style=\"color:#64748b;font-size:12px\">Falls Sie das nicht verlangt haben, ignorieren Sie diese Mail; es ändert sich nichts.</p></body></html>"
+      "html": "<!doctype html><html lang=\"de-CH\"><head><meta charset=\"utf-8\"><title>Bestätigen Sie Ihre neue Adresse</title></head><body><p>Hallo Ada</p><p>Bestätigen Sie, dass ada.example@example.com Ihre neue Adresse bei Ada&#x27;s Garden Planner ist. Bis dahin melden Sie sich mit der bisherigen an. Der Link gilt 48 Stunden.</p><p><a href=\"https://garden.example.com/settings/account?email-token=sample-token\">Adresse bestätigen</a></p><p style=\"color:#64748b;font-size:12px\">Falls Sie das nicht verlangt haben, ignorieren Sie diese Mail; es ändert sich nichts.</p></body></html>",
+      "parts": {
+        "lang": "de-CH",
+        "intro": "Hallo Ada",
+        "body": "Bestätigen Sie, dass ada.example@example.com Ihre neue Adresse bei Ada's Garden Planner ist. Bis dahin melden Sie sich mit der bisherigen an. Der Link gilt 48 Stunden.",
+        "cta": "Adresse bestätigen",
+        "link": "https://garden.example.com/settings/account?email-token=sample-token",
+        "outro": "Falls Sie das nicht verlangt haben, ignorieren Sie diese Mail; es ändert sich nichts."
+      }
     },
     {
       "id": "notice",
       "title": "A plain notice",
       "locale": "en",
       "subject": "Your password was changed",
-      "html": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Your password was changed</title></head><body><p>Hello Ada,</p><p>The password of your Ada&#x27;s Garden Planner account was changed on 7.10.2026. If that was you, there is nothing to do.</p><p><a href=\"https://garden.example.com/settings/security\">Review your sessions</a></p><p style=\"color:#64748b;font-size:12px\">If it wasn&#x27;t you, reset your password now and write to support@example.com.</p></body></html>"
+      "html": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Your password was changed</title></head><body><p>Hello Ada,</p><p>The password of your Ada&#x27;s Garden Planner account was changed on 7.10.2026. If that was you, there is nothing to do.</p><p><a href=\"https://garden.example.com/settings/security\">Review your sessions</a></p><p style=\"color:#64748b;font-size:12px\">If it wasn&#x27;t you, reset your password now and write to support@example.com.</p></body></html>",
+      "parts": {
+        "lang": "en",
+        "intro": "Hello Ada,",
+        "body": "The password of your Ada's Garden Planner account was changed on 7.10.2026. If that was you, there is nothing to do.",
+        "cta": "Review your sessions",
+        "link": "https://garden.example.com/settings/security",
+        "outro": "If it wasn't you, reset your password now and write to support@example.com."
+      }
     },
     {
       "id": "notice",
       "title": "A plain notice",
       "locale": "de-CH",
       "subject": "Ihr Passwort wurde geändert",
-      "html": "<!doctype html><html lang=\"de-CH\"><head><meta charset=\"utf-8\"><title>Ihr Passwort wurde geändert</title></head><body><p>Hallo Ada</p><p>Das Passwort Ihres Kontos bei Ada&#x27;s Garden Planner wurde am 7.10.2026 geändert. Wenn Sie das waren, ist nichts zu tun.</p><p><a href=\"https://garden.example.com/settings/security\">Sitzungen ansehen</a></p><p style=\"color:#64748b;font-size:12px\">Falls nicht, setzen Sie Ihr Passwort jetzt zurück und schreiben Sie an support@example.com.</p></body></html>"
+      "html": "<!doctype html><html lang=\"de-CH\"><head><meta charset=\"utf-8\"><title>Ihr Passwort wurde geändert</title></head><body><p>Hallo Ada</p><p>Das Passwort Ihres Kontos bei Ada&#x27;s Garden Planner wurde am 7.10.2026 geändert. Wenn Sie das waren, ist nichts zu tun.</p><p><a href=\"https://garden.example.com/settings/security\">Sitzungen ansehen</a></p><p style=\"color:#64748b;font-size:12px\">Falls nicht, setzen Sie Ihr Passwort jetzt zurück und schreiben Sie an support@example.com.</p></body></html>",
+      "parts": {
+        "lang": "de-CH",
+        "intro": "Hallo Ada",
+        "body": "Das Passwort Ihres Kontos bei Ada's Garden Planner wurde am 7.10.2026 geändert. Wenn Sie das waren, ist nichts zu tun.",
+        "cta": "Sitzungen ansehen",
+        "link": "https://garden.example.com/settings/security",
+        "outro": "Falls nicht, setzen Sie Ihr Passwort jetzt zurück und schreiben Sie an support@example.com."
+      }
+    }
+  ],
+  "branded_mails": [
+    {
+      "id": "password-reset",
+      "locale": "en",
+      "brand": {
+        "name": "Ada's Garden Planner",
+        "colour": "#1d6b46",
+        "on_colour": "#ffffff",
+        "logo": {
+          "url": "https://garden.example.com/mail-logo.png",
+          "width": 160,
+          "height": 40
+        },
+        "font": "'Garden Sans', Arial, Helvetica, sans-serif",
+        "button_radius": 8,
+        "address": [
+          "Ada's Garden Planner Ltd",
+          "1 Example Road, Example Town"
+        ],
+        "links": {
+          "de": [
+            {
+              "label": "Impressum",
+              "url": "https://garden.example.com/de/impressum"
+            },
+            {
+              "label": "Datenschutz",
+              "url": "https://garden.example.com/de/datenschutz"
+            }
+          ],
+          "en": [
+            {
+              "label": "Imprint",
+              "url": "https://garden.example.com/imprint"
+            },
+            {
+              "label": "Privacy",
+              "url": "https://garden.example.com/privacy"
+            }
+          ]
+        }
+      },
+      "html": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"color-scheme\" content=\"light\"><meta name=\"supported-color-schemes\" content=\"light\"><title>Reset your password</title></head><body style=\"margin:0;padding:0;background:#f4f4f5\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"background:#f4f4f5\"><tr><td align=\"center\" style=\"padding:24px 12px\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"600\" style=\"width:100%;max-width:600px;background:#ffffff;border-top:4px solid #1d6b46\"><tr><td style=\"padding:24px 32px 0\"><img src=\"https://garden.example.com/mail-logo.png\" width=\"160\" height=\"40\" alt=\"Ada&#x27;s Garden Planner\" style=\"display:block;border:0;outline:none;text-decoration:none\"></td></tr><tr><td style=\"padding:24px 32px 8px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:16px;line-height:1.5;color:#1f2937\"><p style=\"margin:0 0 16px\">Hello Ada,</p><p style=\"margin:0 0 24px\">Someone asked to reset the password of your Ada&#x27;s Garden Planner account. The link works for 1 hour, and only once.</p><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td style=\"background:#1d6b46;border-radius:8px\"><a href=\"https://garden.example.com/reset-password?token=sample-token\" style=\"display:inline-block;padding:12px 24px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:16px;font-weight:600;line-height:1.25;color:#ffffff;text-decoration:none;border-radius:8px\">Reset your password</a></td></tr></table></td></tr><tr><td style=\"padding:24px 32px\"><p style=\"margin:0 0 8px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:12px;line-height:1.5;color:#64748b\">If that wasn&#x27;t you, ignore this mail: your password stays as it is.</p><p style=\"margin:0 0 8px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:12px;line-height:1.5;color:#64748b\">Ada&#x27;s Garden Planner Ltd<br>1 Example Road, Example Town</p><p style=\"margin:0 0 8px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:12px;line-height:1.5;color:#64748b\"><a href=\"https://garden.example.com/imprint\" style=\"color:#64748b\">Imprint</a> · <a href=\"https://garden.example.com/privacy\" style=\"color:#64748b\">Privacy</a></p></td></tr></table></td></tr></table></body></html>"
+    },
+    {
+      "id": "password-reset",
+      "locale": "de-CH",
+      "brand": {
+        "name": "Ada's Garden Planner",
+        "colour": "#1d6b46",
+        "on_colour": "#ffffff",
+        "logo": {
+          "url": "https://garden.example.com/mail-logo.png",
+          "width": 160,
+          "height": 40
+        },
+        "font": "'Garden Sans', Arial, Helvetica, sans-serif",
+        "button_radius": 8,
+        "address": [
+          "Ada's Garden Planner Ltd",
+          "1 Example Road, Example Town"
+        ],
+        "links": {
+          "de": [
+            {
+              "label": "Impressum",
+              "url": "https://garden.example.com/de/impressum"
+            },
+            {
+              "label": "Datenschutz",
+              "url": "https://garden.example.com/de/datenschutz"
+            }
+          ],
+          "en": [
+            {
+              "label": "Imprint",
+              "url": "https://garden.example.com/imprint"
+            },
+            {
+              "label": "Privacy",
+              "url": "https://garden.example.com/privacy"
+            }
+          ]
+        }
+      },
+      "html": "<!doctype html><html lang=\"de-CH\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"color-scheme\" content=\"light\"><meta name=\"supported-color-schemes\" content=\"light\"><title>Passwort zurücksetzen</title></head><body style=\"margin:0;padding:0;background:#f4f4f5\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"background:#f4f4f5\"><tr><td align=\"center\" style=\"padding:24px 12px\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"600\" style=\"width:100%;max-width:600px;background:#ffffff;border-top:4px solid #1d6b46\"><tr><td style=\"padding:24px 32px 0\"><img src=\"https://garden.example.com/mail-logo.png\" width=\"160\" height=\"40\" alt=\"Ada&#x27;s Garden Planner\" style=\"display:block;border:0;outline:none;text-decoration:none\"></td></tr><tr><td style=\"padding:24px 32px 8px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:16px;line-height:1.5;color:#1f2937\"><p style=\"margin:0 0 16px\">Hallo Ada</p><p style=\"margin:0 0 24px\">Jemand möchte das Passwort Ihres Kontos bei Ada&#x27;s Garden Planner zurücksetzen. Der Link gilt 1 Stunde lang und nur einmal.</p><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td style=\"background:#1d6b46;border-radius:8px\"><a href=\"https://garden.example.com/reset-password?token=sample-token\" style=\"display:inline-block;padding:12px 24px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:16px;font-weight:600;line-height:1.25;color:#ffffff;text-decoration:none;border-radius:8px\">Passwort zurücksetzen</a></td></tr></table></td></tr><tr><td style=\"padding:24px 32px\"><p style=\"margin:0 0 8px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:12px;line-height:1.5;color:#64748b\">Falls Sie das nicht waren, ignorieren Sie diese Mail: Ihr Passwort bleibt, wie es ist.</p><p style=\"margin:0 0 8px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:12px;line-height:1.5;color:#64748b\">Ada&#x27;s Garden Planner Ltd<br>1 Example Road, Example Town</p><p style=\"margin:0 0 8px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:12px;line-height:1.5;color:#64748b\"><a href=\"https://garden.example.com/de/impressum\" style=\"color:#64748b\">Impressum</a> · <a href=\"https://garden.example.com/de/datenschutz\" style=\"color:#64748b\">Datenschutz</a></p></td></tr></table></td></tr></table></body></html>"
+    },
+    {
+      "id": "email-change",
+      "locale": "en",
+      "brand": {
+        "name": "Ada's Garden Planner",
+        "colour": "#1d6b46",
+        "on_colour": "#ffffff",
+        "logo": {
+          "url": "https://garden.example.com/mail-logo.png",
+          "width": 160,
+          "height": 40
+        },
+        "font": "'Garden Sans', Arial, Helvetica, sans-serif",
+        "button_radius": 8,
+        "address": [
+          "Ada's Garden Planner Ltd",
+          "1 Example Road, Example Town"
+        ],
+        "links": {
+          "de": [
+            {
+              "label": "Impressum",
+              "url": "https://garden.example.com/de/impressum"
+            },
+            {
+              "label": "Datenschutz",
+              "url": "https://garden.example.com/de/datenschutz"
+            }
+          ],
+          "en": [
+            {
+              "label": "Imprint",
+              "url": "https://garden.example.com/imprint"
+            },
+            {
+              "label": "Privacy",
+              "url": "https://garden.example.com/privacy"
+            }
+          ]
+        }
+      },
+      "html": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"color-scheme\" content=\"light\"><meta name=\"supported-color-schemes\" content=\"light\"><title>Confirm your new address</title></head><body style=\"margin:0;padding:0;background:#f4f4f5\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"background:#f4f4f5\"><tr><td align=\"center\" style=\"padding:24px 12px\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"600\" style=\"width:100%;max-width:600px;background:#ffffff;border-top:4px solid #1d6b46\"><tr><td style=\"padding:24px 32px 0\"><img src=\"https://garden.example.com/mail-logo.png\" width=\"160\" height=\"40\" alt=\"Ada&#x27;s Garden Planner\" style=\"display:block;border:0;outline:none;text-decoration:none\"></td></tr><tr><td style=\"padding:24px 32px 8px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:16px;line-height:1.5;color:#1f2937\"><p style=\"margin:0 0 16px\">Hello Ada,</p><p style=\"margin:0 0 24px\">Confirm that ada.example@example.com is your new address for Ada&#x27;s Garden Planner. Until you do, you sign in with your current one. The link works for 48 hours.</p><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td style=\"background:#1d6b46;border-radius:8px\"><a href=\"https://garden.example.com/settings/account?email-token=sample-token\" style=\"display:inline-block;padding:12px 24px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:16px;font-weight:600;line-height:1.25;color:#ffffff;text-decoration:none;border-radius:8px\">Confirm the address</a></td></tr></table></td></tr><tr><td style=\"padding:24px 32px\"><p style=\"margin:0 0 8px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:12px;line-height:1.5;color:#64748b\">If you didn&#x27;t ask for this, ignore this mail and nothing changes.</p><p style=\"margin:0 0 8px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:12px;line-height:1.5;color:#64748b\">Ada&#x27;s Garden Planner Ltd<br>1 Example Road, Example Town</p><p style=\"margin:0 0 8px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:12px;line-height:1.5;color:#64748b\"><a href=\"https://garden.example.com/imprint\" style=\"color:#64748b\">Imprint</a> · <a href=\"https://garden.example.com/privacy\" style=\"color:#64748b\">Privacy</a></p></td></tr></table></td></tr></table></body></html>"
+    },
+    {
+      "id": "email-change",
+      "locale": "de-CH",
+      "brand": {
+        "name": "Ada's Garden Planner",
+        "colour": "#1d6b46",
+        "on_colour": "#ffffff",
+        "logo": {
+          "url": "https://garden.example.com/mail-logo.png",
+          "width": 160,
+          "height": 40
+        },
+        "font": "'Garden Sans', Arial, Helvetica, sans-serif",
+        "button_radius": 8,
+        "address": [
+          "Ada's Garden Planner Ltd",
+          "1 Example Road, Example Town"
+        ],
+        "links": {
+          "de": [
+            {
+              "label": "Impressum",
+              "url": "https://garden.example.com/de/impressum"
+            },
+            {
+              "label": "Datenschutz",
+              "url": "https://garden.example.com/de/datenschutz"
+            }
+          ],
+          "en": [
+            {
+              "label": "Imprint",
+              "url": "https://garden.example.com/imprint"
+            },
+            {
+              "label": "Privacy",
+              "url": "https://garden.example.com/privacy"
+            }
+          ]
+        }
+      },
+      "html": "<!doctype html><html lang=\"de-CH\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"color-scheme\" content=\"light\"><meta name=\"supported-color-schemes\" content=\"light\"><title>Bestätigen Sie Ihre neue Adresse</title></head><body style=\"margin:0;padding:0;background:#f4f4f5\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"background:#f4f4f5\"><tr><td align=\"center\" style=\"padding:24px 12px\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"600\" style=\"width:100%;max-width:600px;background:#ffffff;border-top:4px solid #1d6b46\"><tr><td style=\"padding:24px 32px 0\"><img src=\"https://garden.example.com/mail-logo.png\" width=\"160\" height=\"40\" alt=\"Ada&#x27;s Garden Planner\" style=\"display:block;border:0;outline:none;text-decoration:none\"></td></tr><tr><td style=\"padding:24px 32px 8px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:16px;line-height:1.5;color:#1f2937\"><p style=\"margin:0 0 16px\">Hallo Ada</p><p style=\"margin:0 0 24px\">Bestätigen Sie, dass ada.example@example.com Ihre neue Adresse bei Ada&#x27;s Garden Planner ist. Bis dahin melden Sie sich mit der bisherigen an. Der Link gilt 48 Stunden.</p><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td style=\"background:#1d6b46;border-radius:8px\"><a href=\"https://garden.example.com/settings/account?email-token=sample-token\" style=\"display:inline-block;padding:12px 24px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:16px;font-weight:600;line-height:1.25;color:#ffffff;text-decoration:none;border-radius:8px\">Adresse bestätigen</a></td></tr></table></td></tr><tr><td style=\"padding:24px 32px\"><p style=\"margin:0 0 8px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:12px;line-height:1.5;color:#64748b\">Falls Sie das nicht verlangt haben, ignorieren Sie diese Mail; es ändert sich nichts.</p><p style=\"margin:0 0 8px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:12px;line-height:1.5;color:#64748b\">Ada&#x27;s Garden Planner Ltd<br>1 Example Road, Example Town</p><p style=\"margin:0 0 8px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:12px;line-height:1.5;color:#64748b\"><a href=\"https://garden.example.com/de/impressum\" style=\"color:#64748b\">Impressum</a> · <a href=\"https://garden.example.com/de/datenschutz\" style=\"color:#64748b\">Datenschutz</a></p></td></tr></table></td></tr></table></body></html>"
+    },
+    {
+      "id": "notice",
+      "locale": "en",
+      "brand": {
+        "name": "Ada's Garden Planner",
+        "colour": "#1d6b46",
+        "on_colour": "#ffffff",
+        "logo": {
+          "url": "https://garden.example.com/mail-logo.png",
+          "width": 160,
+          "height": 40
+        },
+        "font": "'Garden Sans', Arial, Helvetica, sans-serif",
+        "button_radius": 8,
+        "address": [
+          "Ada's Garden Planner Ltd",
+          "1 Example Road, Example Town"
+        ],
+        "links": {
+          "de": [
+            {
+              "label": "Impressum",
+              "url": "https://garden.example.com/de/impressum"
+            },
+            {
+              "label": "Datenschutz",
+              "url": "https://garden.example.com/de/datenschutz"
+            }
+          ],
+          "en": [
+            {
+              "label": "Imprint",
+              "url": "https://garden.example.com/imprint"
+            },
+            {
+              "label": "Privacy",
+              "url": "https://garden.example.com/privacy"
+            }
+          ]
+        }
+      },
+      "html": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"color-scheme\" content=\"light\"><meta name=\"supported-color-schemes\" content=\"light\"><title>Your password was changed</title></head><body style=\"margin:0;padding:0;background:#f4f4f5\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"background:#f4f4f5\"><tr><td align=\"center\" style=\"padding:24px 12px\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"600\" style=\"width:100%;max-width:600px;background:#ffffff;border-top:4px solid #1d6b46\"><tr><td style=\"padding:24px 32px 0\"><img src=\"https://garden.example.com/mail-logo.png\" width=\"160\" height=\"40\" alt=\"Ada&#x27;s Garden Planner\" style=\"display:block;border:0;outline:none;text-decoration:none\"></td></tr><tr><td style=\"padding:24px 32px 8px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:16px;line-height:1.5;color:#1f2937\"><p style=\"margin:0 0 16px\">Hello Ada,</p><p style=\"margin:0 0 24px\">The password of your Ada&#x27;s Garden Planner account was changed on 7.10.2026. If that was you, there is nothing to do.</p><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td style=\"background:#1d6b46;border-radius:8px\"><a href=\"https://garden.example.com/settings/security\" style=\"display:inline-block;padding:12px 24px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:16px;font-weight:600;line-height:1.25;color:#ffffff;text-decoration:none;border-radius:8px\">Review your sessions</a></td></tr></table></td></tr><tr><td style=\"padding:24px 32px\"><p style=\"margin:0 0 8px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:12px;line-height:1.5;color:#64748b\">If it wasn&#x27;t you, reset your password now and write to support@example.com.</p><p style=\"margin:0 0 8px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:12px;line-height:1.5;color:#64748b\">Ada&#x27;s Garden Planner Ltd<br>1 Example Road, Example Town</p><p style=\"margin:0 0 8px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:12px;line-height:1.5;color:#64748b\"><a href=\"https://garden.example.com/imprint\" style=\"color:#64748b\">Imprint</a> · <a href=\"https://garden.example.com/privacy\" style=\"color:#64748b\">Privacy</a></p></td></tr></table></td></tr></table></body></html>"
+    },
+    {
+      "id": "notice",
+      "locale": "de-CH",
+      "brand": {
+        "name": "Ada's Garden Planner",
+        "colour": "#1d6b46",
+        "on_colour": "#ffffff",
+        "logo": {
+          "url": "https://garden.example.com/mail-logo.png",
+          "width": 160,
+          "height": 40
+        },
+        "font": "'Garden Sans', Arial, Helvetica, sans-serif",
+        "button_radius": 8,
+        "address": [
+          "Ada's Garden Planner Ltd",
+          "1 Example Road, Example Town"
+        ],
+        "links": {
+          "de": [
+            {
+              "label": "Impressum",
+              "url": "https://garden.example.com/de/impressum"
+            },
+            {
+              "label": "Datenschutz",
+              "url": "https://garden.example.com/de/datenschutz"
+            }
+          ],
+          "en": [
+            {
+              "label": "Imprint",
+              "url": "https://garden.example.com/imprint"
+            },
+            {
+              "label": "Privacy",
+              "url": "https://garden.example.com/privacy"
+            }
+          ]
+        }
+      },
+      "html": "<!doctype html><html lang=\"de-CH\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"color-scheme\" content=\"light\"><meta name=\"supported-color-schemes\" content=\"light\"><title>Ihr Passwort wurde geändert</title></head><body style=\"margin:0;padding:0;background:#f4f4f5\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"background:#f4f4f5\"><tr><td align=\"center\" style=\"padding:24px 12px\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"600\" style=\"width:100%;max-width:600px;background:#ffffff;border-top:4px solid #1d6b46\"><tr><td style=\"padding:24px 32px 0\"><img src=\"https://garden.example.com/mail-logo.png\" width=\"160\" height=\"40\" alt=\"Ada&#x27;s Garden Planner\" style=\"display:block;border:0;outline:none;text-decoration:none\"></td></tr><tr><td style=\"padding:24px 32px 8px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:16px;line-height:1.5;color:#1f2937\"><p style=\"margin:0 0 16px\">Hallo Ada</p><p style=\"margin:0 0 24px\">Das Passwort Ihres Kontos bei Ada&#x27;s Garden Planner wurde am 7.10.2026 geändert. Wenn Sie das waren, ist nichts zu tun.</p><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td style=\"background:#1d6b46;border-radius:8px\"><a href=\"https://garden.example.com/settings/security\" style=\"display:inline-block;padding:12px 24px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:16px;font-weight:600;line-height:1.25;color:#ffffff;text-decoration:none;border-radius:8px\">Sitzungen ansehen</a></td></tr></table></td></tr><tr><td style=\"padding:24px 32px\"><p style=\"margin:0 0 8px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:12px;line-height:1.5;color:#64748b\">Falls nicht, setzen Sie Ihr Passwort jetzt zurück und schreiben Sie an support@example.com.</p><p style=\"margin:0 0 8px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:12px;line-height:1.5;color:#64748b\">Ada&#x27;s Garden Planner Ltd<br>1 Example Road, Example Town</p><p style=\"margin:0 0 8px;font-family:&#x27;Garden Sans&#x27;, Arial, Helvetica, sans-serif;font-size:12px;line-height:1.5;color:#64748b\"><a href=\"https://garden.example.com/de/impressum\" style=\"color:#64748b\">Impressum</a> · <a href=\"https://garden.example.com/de/datenschutz\" style=\"color:#64748b\">Datenschutz</a></p></td></tr></table></td></tr></table></body></html>"
+    },
+    {
+      "id": "password-reset",
+      "locale": "en",
+      "brand": {
+        "name": "Ada's Garden Planner",
+        "colour": "#f2c94c",
+        "on_colour": "#1f2937",
+        "logo": null,
+        "font": "Arial, Helvetica, sans-serif",
+        "button_radius": 4,
+        "address": [],
+        "links": {}
+      },
+      "html": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"color-scheme\" content=\"light\"><meta name=\"supported-color-schemes\" content=\"light\"><title>Reset your password</title></head><body style=\"margin:0;padding:0;background:#f4f4f5\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"background:#f4f4f5\"><tr><td align=\"center\" style=\"padding:24px 12px\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"600\" style=\"width:100%;max-width:600px;background:#ffffff;border-top:4px solid #f2c94c\"><tr><td style=\"padding:24px 32px 0\"><span style=\"font-family:Arial, Helvetica, sans-serif;font-size:20px;font-weight:700;color:#1f2937\">Ada&#x27;s Garden Planner</span></td></tr><tr><td style=\"padding:24px 32px 8px;font-family:Arial, Helvetica, sans-serif;font-size:16px;line-height:1.5;color:#1f2937\"><p style=\"margin:0 0 16px\">Hello Ada,</p><p style=\"margin:0 0 24px\">Someone asked to reset the password of your Ada&#x27;s Garden Planner account. The link works for 1 hour, and only once.</p><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td style=\"background:#f2c94c;border-radius:4px\"><a href=\"https://garden.example.com/reset-password?token=sample-token\" style=\"display:inline-block;padding:12px 24px;font-family:Arial, Helvetica, sans-serif;font-size:16px;font-weight:600;line-height:1.25;color:#1f2937;text-decoration:none;border-radius:4px\">Reset your password</a></td></tr></table></td></tr><tr><td style=\"padding:24px 32px\"><p style=\"margin:0 0 8px;font-family:Arial, Helvetica, sans-serif;font-size:12px;line-height:1.5;color:#64748b\">If that wasn&#x27;t you, ignore this mail: your password stays as it is.</p></td></tr></table></td></tr></table></body></html>"
     }
   ]
 }

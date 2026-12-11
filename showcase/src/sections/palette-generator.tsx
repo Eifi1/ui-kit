@@ -6,9 +6,13 @@ import {
   FIELD_BASE,
   Slider,
   applyTokenSet,
+  auditChartRamp,
+  auditPalette,
   cn,
   contrast,
   deltaE,
+  deriveChartRamp,
+  derivePalette,
   hexToOklch,
   luminance,
   oklchToHex,
@@ -19,25 +23,21 @@ import {
   solveLightness,
   toHex,
 } from "@eifi1/ui-kit";
-import type { CvdType, TokenSet } from "@eifi1/ui-kit";
-// The deriver is the kit's module, not its surface: 0.72 deprecates its exports (refactor
-// audit 2026-12-08, API-4), and this page is what it is kept for.
-import {
-  auditChartRamp,
-  auditPalette,
-  deriveChartRamp,
-  derivePalette,
-  describe,
-} from "../../../src/theme/palette-derive";
 import type {
   AnchorRole,
   ChartRampReport,
   ContrastCheck,
   ContrastReport,
+  CvdType,
   DerivedPalette,
   PaletteAnchors,
   SemanticTokens,
-} from "../../../src/theme/palette-derive";
+  TokenSet,
+} from "@eifi1/ui-kit";
+// A colour's OKLCH, the kit's module and not its surface: 0.73 took it off, under vitest's
+// name (refactor audit 2026-12-08, API-4). The deriver itself is public again, for a
+// corporate design (docs/corporate-design.md).
+import { describe } from "../../../src/theme/palette-derive";
 import { Example, Note, OutTable, Row, Swatch } from "../lib/section";
 import { useActiveTokenSet, useTheme } from "../stores";
 

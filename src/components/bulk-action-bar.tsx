@@ -363,7 +363,7 @@ export function BulkActionBar({
   // one the surface wraps the row and the panel, so both share its tint and position.
   const surfaceClass = floating
     ? cn(
-        "fixed z-30 rounded-2xl border border-subtle bg-surface shadow-lg",
+        "fixed z-30 rounded-sheet border border-subtle bg-surface shadow-overlay",
         shown ? "animate-sheet" : "animate-sheet-out",
       )
     : cn(

@@ -34,7 +34,7 @@ export type {
 const STEP_ROW_STACK_AT_LARGE = cn(
   "large:max-sm:flex-wrap large:max-sm:gap-y-2",
   "large:max-sm:[&>[data-slot=date-step-field]]:order-first large:max-sm:[&>[data-slot=date-step-field]]:basis-full",
-  "large:max-sm:[&>[data-slot=date-step-field]]:ms-0 large:max-sm:[&_[role=combobox]]:rounded-md",
+  "large:max-sm:[&>[data-slot=date-step-field]]:ms-0 large:max-sm:[&_[role=combobox]]:rounded-control",
   // The buttons (each in its tooltip's wrapper) share the line under the field.
   "large:max-sm:[&>span]:flex-1 large:max-sm:[&>span>button]:w-full",
 );

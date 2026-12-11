@@ -54,7 +54,7 @@ console.log("✓ the showcase CSS carries the kit utilities");
 const TEXT_SIZE_CSS = [
   ["the Large root size", /html\[data-text-size="?large"?\]\{font-size:125%\}/],
   ["the Extra large root size", /html\[data-text-size="?xlarge"?\]\{font-size:150%\}/],
-  ["the focus frame's width", /:root\{--focus-ring-width:2px\}/],
+  ["the focus frame's width and colour", /:root\{--focus-ring-width:2px;--focus-ink:var\(--brand\)\}/],
   ["the focus frame under More contrast", /:root\[data-contrast="?more"?\]\{--focus-ring-width:3px\}/],
   // 0.36 (docs/colour-roles-harmonization.md §13.4): the light literals and `--bg-active`
   // step for More contrast's darker well, in a block of custom properties only — and the
@@ -118,6 +118,16 @@ const COLOUR_ROLES_CSS = [
     /\.focus-visible\\:ring-offset-surface:focus-visible\{--tw-ring-offset-color:var\(--bg-surface\)\}/,
   ],
   ["a money role utility", /\.text-money-income\{color:var\(--money-income\)\}/],
+  // 0.73 (docs/corporate-design.md): a corporate design's roles survive the build and READ
+  // their variables, so an app's `:root` override reaches them — a theme shadow would be
+  // written into its utility instead, which is why the shadows are the kit's own utilities.
+  ["a corner role", /\.rounded-control\{border-radius:var\(--radius-control\)\}/],
+  ["a derived corner", /--radius-box:calc\(var\(--radius-surface\) ?\* ?\.75\)/],
+  ["a shadow role reading its variable", /\.shadow-overlay\{--tw-shadow:var\(--shadow-overlay\);box-shadow:/],
+  ["a control's padding", /\.py-control-y\{padding-block:var\(--spacing-control-y\)\}/],
+  ["a button's weight", /\.font-button\{[^}]*font-weight:var\(--font-weight-button\)\}/],
+  ["the capitals", /\.caps\{text-transform:var\(--caps-case, ?uppercase\)\}/],
+  ["the focus ink as a ring", /\.focus-visible\\:ring-focus-ink:focus-visible\{--tw-ring-color:var\(--focus-ink\)\}/],
 ];
 for (const [what, re] of COLOUR_ROLES_CSS) {
   if (!re.test(text)) {

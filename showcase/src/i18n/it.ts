@@ -197,6 +197,12 @@ export const it: Dictionary = {
       blurb:
         "Un colore del brand in ingresso, entrambi i temi in uscita — ogni rapporto di contrasto misurato anziché dichiarato, e ogni compromesso chiamato per nome.",
     },
+    "corporate-design": {
+      title: "Immagine aziendale",
+      short: "Immagine aziendale",
+      blurb:
+        "Progettare l’aspetto di un’app nel browser: i colori, il logo e il carattere dell’azienda, i suoi angoli, ombre, controlli e colore del focus — visibili subito su un’app di esempio, la sua pagina di accesso e la sua e-mail, misurati per il contrasto e consegnati come i file che l’app incolla.",
+    },
     localisation: {
       title: "Localizzazione",
       short: "Localizzazione",
@@ -742,6 +748,20 @@ export const it: Dictionary = {
       "scala di colori accessibile",
       "ricavare i colori del tema scuro",
       "tema personalizzato da un solo colore",
+    ],
+    "corporate-design": [
+      "applicare un’immagine aziendale",
+      "rendere squadrati i pulsanti",
+      "cambiare il raggio degli angoli",
+      "togliere le ombre per uno stile piatto",
+      "pulsanti in maiuscolo",
+      "togliere il maiuscolo dalle etichette",
+      "cambiare il colore del focus",
+      "pulsanti e campi più alti",
+      "progettare la propria interfaccia",
+      "colori e logo aziendali",
+      "vedere il marchio nell’app",
+      "e-mail con il marchio",
     ],
     localisation: [
       "tradurre l’interfaccia",
