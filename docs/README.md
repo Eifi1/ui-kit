@@ -48,7 +48,7 @@ How an app does one thing with the kit, end to end.
 
 | Guide | What it covers |
 |---|---|
-| [corporate-design](corporate-design.md) | A company's look: the colours through `derivePalette`, the typeface, the logo, the corners, shadows, controls, small capitals and focus colour as variables, the icons' stroke, server-kit's `MailBrand`; and what a design cannot reach (ui-kit 0.73, server-kit 0.39) |
+| [corporate-design](corporate-design.md) | A company's look: the colours through `derivePalette`, the typeface, the logo, the corners, shadows, controls, small capitals and focus colour as variables, the icons' stroke, server-kit's `MailBrand`; and what a design cannot reach; the showcase's designer sets all of it and hands over the files (ui-kit 0.73, server-kit 0.39) |
 
 ## Adoption notes (`adopt-0.x.md`)
 

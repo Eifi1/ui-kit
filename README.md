@@ -415,7 +415,10 @@ Theme values: `text-micro` (font size 0.625rem), `text-caption` (font size 0.687
 ### A corporate design
 
 The company's colours become a palette through `derivePalette`, which solves them for
-contrast in light, dark and More contrast, painted by `createFixedPalette`. Besides the
+contrast in light, dark and More contrast, painted by `createFixedPalette`; the status
+colours stay the kit's. The showcase's "Corporate design" page is a designer for all of it:
+it shows a design on a sample app, its sign-in page and its mail, measures it, and hands
+over the files an app pastes. Besides the
 palette, a company's look reaches the kit through a few variables an app sets in its own
 stylesheet, after the kit's tokens (0.73). The corners by what they are for:
 `--radius-control` (buttons, fields), `--radius-popover` (menus, tooltips) and

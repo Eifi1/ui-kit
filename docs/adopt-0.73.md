@@ -51,8 +51,11 @@ still wins: `cn` merges `rounded-none` over `rounded-control` as it did over `ro
   `--shadow-raised` … `--shadow-panel`; `--spacing-control-x/-y`; `--font-weight-button`, `--button-case`,
   `--button-tracking`; `--caps-case`, `--tracking-caps`, `--tracking-caps-wide`; `--focus-ink` (the brand
   unless set; keep it 3:1 against the page and the card). The colours: `derivePalette` from the company's
-  anchors, painted by `createFixedPalette`. The showcase's new page "Corporate design" shows the components
-  under the kit's look and two sample designs.
+  brand, painted by `createFixedPalette`; the status colours stay the kit's.
+- **The designer**: the showcase's page "Corporate design" sets all of it in the browser and shows it at once on
+  a sample app, its sign-in page and its mail, in both themes, at More contrast and at every text size; it
+  measures the palette, the focus colour and the mail button, and hands over `palette-store.ts`, the stylesheet's
+  rule and `mail_brand.py`. The logo and a font file stay in the browser.
 - **The utilities** for an app's own parts that should follow the design: `rounded-control`,
   `rounded-surface`, `shadow-raised`, `caps tracking-caps`, `button-case`, `ring-focus-ink` and the rest of
   the table above.
@@ -61,7 +64,8 @@ still wins: `cn` merges `rounded-none` over `rounded-control` as it did over `ro
   imprint and privacy links per language). Set once at startup with `use_mail_brand(brand)`; it reaches the
   kit's own mails too. A brand whose button label stands under 4.5:1 on its colour is refused where it is built
   (`ValueError`, naming the ratio).
-  Without one, every mail is byte for byte what 0.38 sent.
+  Without one, every mail is byte for byte what 0.38 sent. Its API export carries each sample mail's words and
+  samples under a brand, from which the designer lays out a mail; the showcase holds its copy of the layout to them.
 
 ## Checks
 

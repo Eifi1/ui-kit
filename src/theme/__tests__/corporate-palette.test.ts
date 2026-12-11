@@ -13,7 +13,7 @@ import type { ThemeMode } from "../theme-store";
  */
 
 const DOC = readFileSync(join(process.cwd(), "docs/corporate-design.md"), "utf8");
-const anchors: PaletteAnchors = { brand: "#0b4f8a", accent: "#e0701b" };
+const anchors: PaletteAnchors = { brand: "#0b4f8a" };
 
 /** The doc's `corporateSet`, line for line. */
 function corporateSet(mode: ThemeMode): TokenSet {
@@ -23,7 +23,7 @@ function corporateSet(mode: ThemeMode): TokenSet {
 
 describe("a corporate palette, as docs/corporate-design.md builds it", () => {
   it("is the doc's recipe", () => {
-    expect(DOC).toContain('const anchors: PaletteAnchors = { brand: "#0b4f8a", accent: "#e0701b" };');
+    expect(DOC).toContain('const anchors: PaletteAnchors = { brand: "#0b4f8a" };');
     expect(DOC).toContain("const { tokens } = derivePalette({ anchors, mode, surfaceTint: 0 });");
     expect(DOC).toContain("return { ...tokens, chart: DEFAULT_PRESET[mode].chart };");
   });
@@ -46,6 +46,14 @@ describe("a corporate palette, as docs/corporate-design.md builds it", () => {
 
   it("takes the brand into the brand role", () => {
     expect(corporateSet("light").brand).not.toBe(DEFAULT_PRESET.light.brand);
+  });
+
+  it("paints no other anchor: a TokenSet has no status colour, so the guide names none", () => {
+    // An `accent` anchor moved only `semantic.accent`, which nothing paints: the guide's
+    // first recipe named one, and it changed nothing on screen.
+    const withAccent = derivePalette({ anchors: { ...anchors, accent: "#e0701b" }, mode: "light", surfaceTint: 0 });
+    expect(withAccent.tokens).toEqual(derivePalette({ anchors, mode: "light", surfaceTint: 0 }).tokens);
+    expect(DOC).not.toMatch(/anchors: PaletteAnchors = \{[^}]*(accent|danger|warning|success|info)/);
   });
 });
 

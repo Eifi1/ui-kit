@@ -4,9 +4,17 @@ How an app gives the kit a company's look: what it reaches, where, and what it d
 Since ui-kit 0.73 and server-kit 0.39. Everything here is the app's to set; an app that
 sets nothing looks exactly as it did in 0.72.
 
+**The designer.** The showcase's page "Corporate design" sets every lever below in the
+browser and shows it at once on a sample app made of the kit's components, on its sign-in
+page and on its mail, in light and dark, at More contrast and at the three text sizes. It
+measures the palette, the focus colour and the mail button, and hands the design over as
+the three files this guide describes: `palette-store.ts`, the stylesheet's rule and
+`mail_brand.py`. Nothing leaves the browser: the logo and a font file are read there, and
+a link to a design carries neither.
+
 | Lever | Where | Reach |
 |---|---|---|
-| Colours | A palette preset (`createFixedPalette`, `derivePalette`) | every colour role, light, dark and More contrast |
+| Colours | A palette preset (`createFixedPalette`, `derivePalette`) | the brand, the surfaces, lines, text and money colours, light, dark and More contrast; the status colours stay the kit's |
 | Typeface | The app's `@font-face` and Tailwind's `--font-sans` | all text |
 | Logo | `TopBar brand`, `TopBarBrand logo`, `AuthLayout logo` | the shell and the sign-in pages |
 | Corners | `--radius-control`, `--radius-popover`, `--radius-surface` | every corner but pills and focus frames |
@@ -28,7 +36,7 @@ import { createFixedPalette, DEFAULT_PRESET, derivePalette } from "@eifi1/ui-kit
 import type { PaletteAnchors, PalettePreset, ThemeMode, TokenSet } from "@eifi1/ui-kit";
 import { useTheme } from "./theme-store";
 
-const anchors: PaletteAnchors = { brand: "#0b4f8a", accent: "#e0701b" }; // the rest keep their home hues
+const anchors: PaletteAnchors = { brand: "#0b4f8a" };
 
 function corporateSet(mode: ThemeMode): TokenSet {
   const { tokens } = derivePalette({ anchors, mode, surfaceTint: 0 });
@@ -47,10 +55,14 @@ export const corporate: PalettePreset = {
 export const { applyPalette, useApplyPalette, useChartHex } = createFixedPalette(useTheme, { preset: corporate });
 ```
 
-Only `brand` is required; `accent`, `danger`, `warning`, `success` and `info` move only as
-far as they still mean what they mean. A brand colour that is too light or too dark for text
-on the page is moved in lightness until it reads; keep the exact value for the logo and
-large areas. Each result's `warnings` says, in words, what the deriver had to give up, and
+The brand is the one anchor the palette store paints. Around it the deriver solves the
+page, the card, the well, the lines, the three text colours and the money colours, and a
+brand colour too light or too dark for text on the page is moved in lightness until it
+reads; keep the exact value for the logo and large areas. The status colours (danger,
+warning, info, success) stay the kit's: they are solved for both themes and for More
+contrast, and a corporate design does not move what danger means. The deriver takes those
+as anchors too, and its `semantic` result shows where they would land, but
+`createFixedPalette` paints a `TokenSet` and nothing else. Each result's `warnings` says, in words, what the deriver had to give up, and
 its `audit` holds every contrast pair at both levels (`passes`, `failures`; `auditPalette`
 measures a hand-made set the same way): an app's test that expects `audit.passes` keeps a
 later change of the colours honest. `surfaceTint` (0 to 1) sets how warm the page is: 0 is
