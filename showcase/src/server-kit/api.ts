@@ -69,6 +69,38 @@ export interface ApiMail {
   locale: string;
   subject: string;
   html: string;
+  /** The words the layout took (server-kit 0.39): the designer lays them out again. */
+  parts?: ApiMailParts;
+}
+
+export interface ApiMailParts {
+  /** The language the row is written in, `<html lang>`. */
+  lang: string;
+  intro: string;
+  body: string;
+  cta: string;
+  link: string;
+  outro: string;
+}
+
+/** A `MailBrand`'s fields as server-kit's export writes them (0.39). */
+export interface ApiMailBrand {
+  name: string;
+  colour: string;
+  on_colour: string;
+  logo: { url: string; width: number; height: number } | null;
+  font: string;
+  button_radius: number;
+  address: string[];
+  links: Record<string, Array<{ label: string; url: string }>>;
+}
+
+/** A sample mail under a brand (0.39), for the designer's copy of the layout to match. */
+export interface ApiBrandedMail {
+  id: string;
+  locale: string;
+  brand: ApiMailBrand;
+  html: string;
 }
 
 export interface ServerKitApi {
@@ -77,6 +109,7 @@ export interface ServerKitApi {
   kit_version: string;
   modules: ApiModule[];
   mails: ApiMail[];
+  branded_mails?: ApiBrandedMail[];
 }
 
 export const SERVER_KIT_API = data as unknown as ServerKitApi;

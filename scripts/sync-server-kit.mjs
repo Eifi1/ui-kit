@@ -240,7 +240,58 @@ export function validate(api, { tag } = {}) {
       const key = `${mail.id} ${mail.locale}`;
       if (seen.has(key)) errors.push(`${at}: ${mail.id} in ${mail.locale} is listed twice`);
       seen.add(key);
+      // server-kit 0.39: the words the layout took, for the designer's mail. Optional in
+      // format version 1, checked where present.
+      if (mail.parts !== undefined) {
+        if (!isObj(mail.parts)) errors.push(`${at}: parts is not an object`);
+        else {
+          for (const part of ["lang", "intro", "body", "cta", "link", "outro"]) {
+            if (!isStr(mail.parts[part])) errors.push(`${at}: parts.${part} is not a string`);
+          }
+        }
+      }
     });
+    // server-kit 0.39: samples under a MailBrand, which the designer's copy of the branded
+    // layout is held to. Each names a mail above, whose parts it was laid out from.
+    if (api.branded_mails !== undefined) {
+      if (!Array.isArray(api.branded_mails)) errors.push("branded_mails is not a list");
+      else {
+        api.branded_mails.forEach((sample, i) => {
+          const at = `branded_mails[${i}]`;
+          if (!isObj(sample)) return errors.push(`${at} is not an object`);
+          for (const key of ["id", "locale", "html"])
+            if (!isStr(sample[key])) errors.push(`${at}: ${key} is not a string`);
+          if (!seen.has(`${sample.id} ${sample.locale}`))
+            errors.push(`${at}: no mail ${sample.id} in ${sample.locale}`);
+          const b = sample.brand;
+          if (!isObj(b)) return errors.push(`${at}: brand is not an object`);
+          for (const key of ["name", "colour", "on_colour", "font"])
+            if (!isStr(b[key])) errors.push(`${at}: brand.${key} is not a string`);
+          if (typeof b.button_radius !== "number") errors.push(`${at}: brand.button_radius is not a number`);
+          if (
+            b.logo !== null &&
+            !(
+              isObj(b.logo) &&
+              isStr(b.logo.url) &&
+              typeof b.logo.width === "number" &&
+              typeof b.logo.height === "number"
+            )
+          ) {
+            errors.push(`${at}: brand.logo is neither null nor {url, width, height}`);
+          }
+          if (!Array.isArray(b.address) || !b.address.every(isStr))
+            errors.push(`${at}: brand.address is not a list of lines`);
+          if (
+            !isObj(b.links) ||
+            !Object.values(b.links).every(
+              (row) => Array.isArray(row) && row.every((l) => isObj(l) && isStr(l.label) && isStr(l.url)),
+            )
+          ) {
+            errors.push(`${at}: brand.links is not {lang: [{label, url}]}`);
+          }
+        });
+      }
+    }
   }
   return errors;
 }
