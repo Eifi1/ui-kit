@@ -275,14 +275,20 @@ const BUDGETS = [
   // focus to its new self when its lock flips (0.66 browser probe) — meant growth.
   // 21,260 B (8,000 gzip) in 0.72: the same hand-over serves Checkbox, Switch, ListItem,
   // ToggleGroup, SwatchPicker, DangerConfirm and InlineEditField now (FLD-1, refactor audit
-  // 2026-12-08), +60 B — meant growth.
-  { label: "{ Button }", names: ["Button"], max: 21_500 },
+  // 2026-12-08), +60 B — meant growth. 21,564 B (8,135 gzip) in 0.73: `cn` registers the
+  // corporate design's roles with tailwind-merge, and a button's classes name them
+  // (docs/corporate-design.md), +300 B — meant growth.
+  { label: "{ Button }", names: ["Button"], max: 21_800 },
   // 1,721 B in 0.48: the common labels Spinner reads gained showMore / showLess (AlertBanner
-  // clampMobile, keksdose dev #611) — meant growth.
-  { label: "{ Spinner }", names: ["Spinner"], max: 1_760 },
+  // clampMobile, keksdose dev #611) — meant growth. 1,950 B in 0.73: `cn`, which it imports,
+  // registers the corporate design's roles with tailwind-merge (docs/corporate-design.md),
+  // +190 B — meant growth.
+  { label: "{ Spinner }", names: ["Spinner"], max: 2_000 },
   // 247 B since 0.34 (DOC-7): cn registers `ring-focus` / `outline-focus` as widths with
-  // tailwind-merge (the merger itself is a dependency, outside this count).
-  { label: "{ cn }", names: ["cn"], max: 272 },
+  // tailwind-merge (the merger itself is a dependency, outside this count). 476 B in 0.73:
+  // the corporate design's roles too — corners, shadows, a control's padding, a button's
+  // weight, the capitals (docs/corporate-design.md) — meant growth.
+  { label: "{ cn }", names: ["cn"], max: 500 },
   // 81,343 B in 0.48: the top-bar menu triggers name themselves in the kit's Tooltip
   // (keksdose dev #610) — meant growth. 84,949 B in 0.49: AppShell's phone tab bar
   // (KIT-6: mobileMaxItems, mobilePriority, the parent sheet), hideWhenOverlay (KIT-11),

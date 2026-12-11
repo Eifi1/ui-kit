@@ -303,7 +303,7 @@ export function DescriptionItem({
     <dt
       className={cn(
         "flex min-w-0 flex-wrap items-center gap-x-1 text-muted",
-        cards && (density === "tight" ? "text-micro uppercase tracking-wide" : "text-xs uppercase tracking-wide"),
+        cards && (density === "tight" ? "text-micro caps tracking-caps" : "text-xs caps tracking-caps"),
         // Stacked terms are a step smaller than the detail, as kastlan's dialogs set
         // them; in a list that is already small they stay the list's own size.
         stacked && density === "comfortable" && "text-xs",
@@ -349,7 +349,7 @@ export function DescriptionItem({
     return (
       <div
         {...rest}
-        className={cn("min-w-0 rounded-md border border-subtle bg-surface", CARD_PAD[density], spanClass, className)}
+        className={cn("min-w-0 rounded-box border border-subtle bg-surface", CARD_PAD[density], spanClass, className)}
       >
         {termNode}
         {detail}

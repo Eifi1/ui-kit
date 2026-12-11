@@ -676,7 +676,7 @@ function MultipleField({
           {chips.map((chip, index) => (
             <li
               key={fileKey(chip.file)}
-              className="flex min-w-0 items-center gap-2 rounded-md border border-subtle bg-surface p-1"
+              className="flex min-w-0 items-center gap-2 rounded-box border border-subtle bg-surface p-1"
             >
               <ChipPreview file={chip.file} screenshot={chip.screenshot} />
               <div className="min-w-0 flex-1">
@@ -931,7 +931,7 @@ function RefsField({
           {value.map((ref, index) => (
             <li
               key={`ref:${ref.key}`}
-              className="flex min-w-0 items-center gap-2 rounded-md border border-subtle bg-surface p-1"
+              className="flex min-w-0 items-center gap-2 rounded-box border border-subtle bg-surface p-1"
             >
               <RefGlyph type={ref.type} />
               <div className="min-w-0 flex-1">
@@ -953,7 +953,7 @@ function RefsField({
               key={`upload:${upload.id}`}
               aria-busy="true"
               data-attachment-uploading=""
-              className="flex min-w-0 items-center gap-2 rounded-md border border-dashed border-subtle bg-surface p-1"
+              className="flex min-w-0 items-center gap-2 rounded-box border border-dashed border-subtle bg-surface p-1"
             >
               <span className="flex size-12 shrink-0 items-center justify-center rounded border border-subtle bg-surface-2 text-placeholder">
                 <Spinner label={null} className="size-5" />
@@ -1054,7 +1054,7 @@ function RefGlyph({ type }: { type?: string }) {
 
 function Heading({ text, className }: { text?: string; className?: string }) {
   if (!text) return null;
-  return <div className={cn("mb-1 text-xs font-medium uppercase tracking-wide text-muted", className)}>{text}</div>;
+  return <div className={cn("mb-1 text-xs font-medium caps tracking-caps text-muted", className)}>{text}</div>;
 }
 
 /**

@@ -543,7 +543,7 @@ export function ColumnMapper<R extends string>({
         autoCorrect="off"
         value={state.text}
         disabled={disabled}
-        className={cn("font-mono text-xs", dragOver && "rounded-md ring-2 ring-brand")}
+        className={cn("font-mono text-xs", dragOver && "rounded-control ring-2 ring-brand")}
         data-drag-over={dragOver || undefined}
         onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
           setRefusal(null);

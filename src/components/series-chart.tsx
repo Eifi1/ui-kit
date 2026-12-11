@@ -1173,9 +1173,9 @@ function PointKeys({
             pointerEvents="none"
             strokeWidth={2}
             className={cn(
-              "outline-none focus-visible:fill-[var(--brand)]/10",
+              "outline-none focus-visible:fill-[var(--focus-ink)]/10",
               // A bar outlines ITSELF (see `FOCUSED_BAR`); a slot has nothing else to.
-              stop.key === undefined && "focus-visible:stroke-[var(--brand)]",
+              stop.key === undefined && "focus-visible:stroke-[var(--focus-ink)]",
             )}
             onFocus={(event) => {
               keys.focused(at);

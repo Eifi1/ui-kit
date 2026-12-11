@@ -82,7 +82,7 @@ export function PageHeaderSkeleton({
               {Array.from({ length: actions }, (_, i) => (
                 <Skeleton
                   key={i}
-                  className="h-[calc(1lh+1rem+2px)] w-24 rounded-md text-sm large:min-h-[48px]"
+                  className="h-[calc(1lh+1rem+2px)] w-24 rounded-control text-sm large:min-h-[48px]"
                   data-skeleton-part="action"
                 />
               ))}

@@ -166,7 +166,7 @@ export function BottomSheet({
         // Never taller than the screen less a strip of the page, so it reads as a sheet
         // over the page; what does not fit scrolls inside it.
         className={cn(
-          "fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto overscroll-contain rounded-t-2xl border-t border-subtle bg-surface shadow-lg outline-none",
+          "fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto overscroll-contain rounded-t-sheet border-t border-subtle bg-surface shadow-overlay outline-none",
           className,
         )}
         style={{ ...style, ...padding }}

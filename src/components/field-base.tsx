@@ -43,7 +43,7 @@ import { DEFAULT_CHARACTER_COUNT_LABELS, DEFAULT_PASSWORD_REVEAL_LABELS } from "
 export const FIELD_TOUCH_TEXT = "pointer-coarse:text-[length:max(0.875rem,16px)]";
 
 export const FIELD_BASE =
-  "block w-full rounded-md border border-subtle bg-surface px-3 py-2 text-sm text-primary shadow-sm placeholder:text-placeholder focus:border-brand " +
+  "block w-full rounded-control border border-subtle bg-surface px-control-x py-control-y text-sm text-primary shadow-raised placeholder:text-placeholder focus:border-focus-ink " +
   // The focus line, whole at fractional display scaling (K5 follow-up, keksdose run 78):
   // at 125 % a 1px border covers 1.25 device pixels, and the sides that fall across a
   // pixel boundary read half-strength. A 1px INSET ring in the focus colour beside it
@@ -55,7 +55,7 @@ export const FIELD_BASE =
   // gives every `FOCUS_RING` there, and what `appearance.contrastHelp` promises ("thickens
   // focus frames"); before 0.52 a text field kept its 2px (refactor audit 2026-10-30,
   // DOC-2). Still inset, so nothing moves.
-  "focus:ring-1 contrast:focus:ring-2 focus:ring-inset focus:ring-brand " +
+  "focus:ring-1 contrast:focus:ring-2 focus:ring-inset focus:ring-focus-ink " +
   // §10.1: at least 16 px on a touch screen, or iOS zooms the page on focus.
   FIELD_TOUCH_TEXT +
   " " +
@@ -149,7 +149,7 @@ export const FLOATING_INPUT_CLASS = cn(FIELD_BASE, FIELD_FLOATING_PAD, "peer pla
  * wants a heading — so each control adds its own on top.
  */
 export const FIELD_DISPLAY =
-  "block w-full border-x-0 border-t-0 border-b border-subtle bg-transparent px-0 pt-0 pb-1 text-primary shadow-none placeholder:text-placeholder focus:border-brand focus:shadow-[inset_0_-1px_0_var(--brand)] contrast:focus:shadow-[inset_0_-2px_0_var(--brand)] focus:outline-none focus:ring-0 disabled:opacity-60";
+  "block w-full border-x-0 border-t-0 border-b border-subtle bg-transparent px-0 pt-0 pb-1 text-primary shadow-none placeholder:text-placeholder focus:border-focus-ink focus:shadow-[inset_0_-1px_0_var(--focus-ink)] contrast:focus:shadow-[inset_0_-2px_0_var(--focus-ink)] focus:outline-none focus:ring-0 disabled:opacity-60";
 
 // A field-styled button trigger for the custom dropdown controls (MultiSelect,
 // CurrencySelect) — the field look (border/bg) as a flex row for the value + chevron,

@@ -122,7 +122,7 @@ describe("ChatComposer attachment button look", () => {
   it("hands buttonVariant / buttonSize to the built-in field; default as before", () => {
     const { unmount } = render(<ChatComposer onSend={vi.fn()} attachment />);
     const md = screen.getByRole("button", { name: /Add attachment/ });
-    expect(md).toHaveClass("border", "px-3");
+    expect(md).toHaveClass("border", "px-control-x");
     unmount();
 
     render(<ChatComposer onSend={vi.fn()} attachment={{ buttonVariant: "ghost", buttonSize: "sm" }} />);

@@ -202,7 +202,7 @@ export function FeatureRow({
     >
       <div className="lg:group-even/feature:order-last">
         {(icon != null || eyebrow != null) && (
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brand">
+          <p className="flex items-center gap-2 text-xs font-semibold caps tracking-caps-wide text-brand">
             {icon != null && (
               <span aria-hidden className="flex shrink-0 [&_svg]:size-4">
                 {icon}

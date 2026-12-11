@@ -432,7 +432,7 @@ export function FileDropzone({
           // own offset, which produces a second, whole-document scrollbar alongside the
           // app shell's own — one that scrolls past the end of the content into nothing.
           // Measured on the showcase: body 900px, document 47,919px.
-          "relative flex flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed px-4 py-6 text-center transition-colors",
+          "relative flex flex-col items-center justify-center gap-2 rounded-box border-2 border-dashed px-4 py-6 text-center transition-colors",
           // Three states out of two border tokens: the target rests on the plain
           // hairline, hover pulls it to `--border-strong`, and a live drag keeps that
           // border and adds the `--bg-active` wash on top — so "let go here" still reads

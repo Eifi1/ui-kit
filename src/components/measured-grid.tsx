@@ -565,7 +565,7 @@ function CellGrid({
   const problems = filled.flat().filter((cell) => cell.trim() !== "" && !isCellNumber(cell)).length;
 
   return (
-    <div className="rounded-md border border-subtle bg-surface">
+    <div className="rounded-box border border-subtle bg-surface">
       <div ref={scrollRef} className="max-h-72 overflow-auto">
         <div
           role="grid"

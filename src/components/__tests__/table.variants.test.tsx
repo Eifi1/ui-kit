@@ -20,7 +20,7 @@ describe("Table framed", () => {
     );
     const wrapper = screen.getByRole("table").parentElement!;
     expect(wrapper).toHaveAttribute("data-framed", "true");
-    expect(wrapper).toHaveClass("rounded-md", "border");
+    expect(wrapper).toHaveClass("rounded-box", "border");
   });
 
   it("is off by default", () => {

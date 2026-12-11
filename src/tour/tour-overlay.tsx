@@ -727,7 +727,7 @@ export function TourOverlay({
       {spot && !bare && <SpotlightShields spot={spot} />}
       {spot ? (
         <div
-          className="pointer-events-none fixed rounded-lg transition-all duration-200 ease-out"
+          className="pointer-events-none fixed rounded-surface transition-all duration-200 ease-out"
           style={{
             top: spot.top,
             left: spot.left,
@@ -1085,7 +1085,7 @@ function TourCard({
       data-tour-card=""
       data-tour-docked={edge ?? undefined}
       className={cn(
-        "pointer-events-auto fixed z-[61] w-80 max-w-[calc(100vw-1.5rem)] rounded-lg border border-subtle bg-surface p-4 shadow-xl outline-none transition-all duration-200 ease-out",
+        "pointer-events-auto fixed z-[61] w-80 max-w-[calc(100vw-1.5rem)] rounded-surface border border-subtle bg-surface p-4 shadow-dialog outline-none transition-all duration-200 ease-out",
         // Docked, the height is capped: the body scrolls, the title and buttons stay.
         docked && "flex flex-col",
       )}

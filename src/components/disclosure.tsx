@@ -353,13 +353,13 @@ export function Disclosure({
             // card's hover paint on the stretched area / the row, not the text box.
             cn(
               "min-w-0 flex-1 after:absolute after:inset-0 after:content-['']",
-              "focus-visible:after:ring-focus focus-visible:after:ring-inset focus-visible:after:ring-brand",
-              card ? cn("after:rounded-lg", joined && "after:rounded-b-none") : !menu && "after:rounded-sm",
+              "focus-visible:after:ring-focus focus-visible:after:ring-inset focus-visible:after:ring-focus-ink",
+              card ? cn("after:rounded-surface", joined && "after:rounded-b-none") : !menu && "after:rounded-sm",
             )
           : FOCUS_RING,
         card
           ? cn(
-              "items-center justify-between rounded-lg p-4",
+              "items-center justify-between rounded-surface p-4",
               trailingBeside ? "pe-0" : "hover:bg-hover focus-visible:ring-inset",
               joined && "rounded-b-none",
             )
@@ -409,13 +409,16 @@ export function Disclosure({
   );
 
   return (
-    <div {...rest} className={cn(card && "rounded-lg border border-subtle bg-surface shadow-sm", className)}>
+    <div {...rest} className={cn(card && "rounded-surface border border-subtle bg-surface shadow-raised", className)}>
       {trailingBeside ? (
         <div
           className={cn(
             "relative flex items-center gap-2",
             card &&
-              cn("rounded-lg pe-4 has-[[data-disclosure-trigger]:enabled:hover]:bg-hover", joined && "rounded-b-none"),
+              cn(
+                "rounded-surface pe-4 has-[[data-disclosure-trigger]:enabled:hover]:bg-hover",
+                joined && "rounded-b-none",
+              ),
           )}
         >
           {header}

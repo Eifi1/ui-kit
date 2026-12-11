@@ -427,7 +427,7 @@ export function DataTablePhoneList<T>({
           ? mobileGroups.map((g) => (
               <Fragment key={`hb-group:${g.key}`}>
                 <li
-                  className="sticky top-0 z-10 flex flex-wrap items-baseline justify-between gap-x-3 bg-surface-2 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted backdrop-blur"
+                  className="sticky top-0 z-10 flex flex-wrap items-baseline justify-between gap-x-3 bg-surface-2 px-4 py-1.5 text-xs font-semibold caps tracking-caps text-muted backdrop-blur"
                   style={leadingRow && leadingRowSticky ? { top: phoneLeadHeight } : undefined}
                 >
                   <span className="min-w-0">
@@ -514,7 +514,7 @@ export function DataTablePhoneList<T>({
               .filter((c) => c.footer)
               .map((col) => (
                 <Fragment key={col.key}>
-                  <dt className="self-center text-xs uppercase tracking-wide text-muted">{col.header}</dt>
+                  <dt className="self-center text-xs caps tracking-caps text-muted">{col.header}</dt>
                   <dd className="min-w-0 self-center font-semibold text-primary">{view.footerValue(col)}</dd>
                 </Fragment>
               ))}

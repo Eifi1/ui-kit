@@ -364,9 +364,9 @@ export function Table({
           "relative w-full overflow-x-auto",
           // On the scroll wrapper itself, so its clipping keeps the rows inside the
           // rounded corners.
-          framed && "rounded-md border border-subtle",
+          framed && "rounded-box border border-subtle",
           THIN_SCROLLBAR_CLASS,
-          "focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-brand",
+          "focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-focus-ink",
           wrapperClassName,
         )}
       >

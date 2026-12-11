@@ -333,7 +333,7 @@ export function SettingsLayout<G extends string>({
                 route.back();
               }}
               className={cn(
-                "-ms-1 inline-flex items-center gap-0.5 self-start rounded-md pe-1 text-sm font-medium text-muted hover:text-primary",
+                "-ms-1 inline-flex items-center gap-0.5 self-start rounded-control pe-1 text-sm font-medium text-muted hover:text-primary",
                 FOCUS_RING,
               )}
             >
@@ -361,7 +361,7 @@ export function SettingsLayout<G extends string>({
                   leading={
                     <span
                       aria-hidden
-                      className="flex size-8 shrink-0 items-center justify-center rounded-md bg-surface-2 text-secondary [&_svg]:size-4"
+                      className="flex size-8 shrink-0 items-center justify-center rounded-control bg-surface-2 text-secondary [&_svg]:size-4"
                     >
                       {g.icon}
                     </span>

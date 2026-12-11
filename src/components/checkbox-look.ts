@@ -4,7 +4,8 @@
 // these, so a row's box cannot drift from a Checkbox's. Internal: not in any barrel.
 
 /** The box: 1rem (16px at Normal), so it grows with the text, on the surface colour. */
-export const CHECKBOX_BOX_CLASS = "size-4 shrink-0 rounded border border-strong bg-surface shadow-sm transition-colors";
+export const CHECKBOX_BOX_CLASS =
+  "size-4 shrink-0 rounded border border-strong bg-surface shadow-raised transition-colors";
 
 /** Checked or mixed: the brand fill under the tick or the dash. */
 export const CHECKBOX_BOX_ON_CLASS = "border-brand bg-brand";

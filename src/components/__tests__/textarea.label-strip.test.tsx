@@ -51,8 +51,8 @@ describe("Textarea label strip (Kurvenschmiede, 0.24)", () => {
     // ring are never painted over.
     expect(el).toHaveClass("absolute", "top-px", "inset-x-px");
     // The field's radius less its border, so the rounded corner is not cut into.
-    expect(field).toHaveClass("rounded-md");
-    expect(el).toHaveClass("rounded-t-[calc(0.375rem-1px)]");
+    expect(field).toHaveClass("rounded-control");
+    expect(el).toHaveClass("rounded-t-[max(0px,calc(var(--radius-control)-1px))]");
   });
 
   it("wears the field's own surface in every state the field paints one", () => {

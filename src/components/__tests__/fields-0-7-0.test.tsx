@@ -58,7 +58,7 @@ describe("RTL: no physical sides in the field chrome", () => {
     expect(physicalClasses(container)).toEqual([]);
     const toggle = screen.getAllByRole("button", { name: "Show password" })[0];
     expect(toggle.className).toMatch(/(^|\s)end-0(\s|$)/);
-    expect(toggle.className).toContain("rounded-e-md");
+    expect(toggle.className).toContain("rounded-e-control");
     expect(screen.getByText("Name").className).toContain("start-3");
   });
 

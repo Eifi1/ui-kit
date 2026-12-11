@@ -124,7 +124,7 @@ describe("AuthLayout", () => {
       </AuthLayout>,
     );
     const card = screen.getByText("status").closest(".custom-card")!;
-    expect(card.className).toContain("rounded-lg");
+    expect(card.className).toContain("rounded-surface");
     expect(within(card as HTMLElement).getByRole("heading", { name: "Verify email" })).toBeInTheDocument();
   });
 });

@@ -318,7 +318,7 @@ An app guards the other direction — a `var(--x)` that nothing declares paints 
 
 <!-- BEGIN GENERATED: styling — node scripts/gen-styling-inventory.mjs -->
 
-**116 role utilities over 72 tokens.** Find the token, then take the utility in
+**119 role utilities over 73 tokens.** Find the token, then take the utility in
 the column of the property you set. An empty cell is deliberate: the namespaces are
 property-scoped, so `bg-muted` and `text-surface` do not exist.
 
@@ -329,6 +329,7 @@ between the markers.
 | Token | `text-*` | `bg-*` | `border-*` `divide-*` | `ring-offset-*` | `ring-*` | `ring-*` (width) | `outline-*` | `outline-*` (width) | `fill-*` | `stroke-*` |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `--focus-ring-width` |  |  |  |  |  | `ring-focus` |  | `outline-focus` |  |  |
+| `--focus-ink` |  |  | `border-focus-ink` |  | `ring-focus-ink` |  | `outline-focus-ink` |  |  |  |
 | `--bg-page` |  | `bg-page` |  | `ring-offset-page` |  |  |  |  |  |  |
 | `--bg-surface` |  | `bg-surface` |  | `ring-offset-surface` |  |  |  |  | `fill-surface` | `stroke-surface` |
 | `--bg-surface-2` |  | `bg-surface-2` |  |  |  |  |  |  |  |  |
@@ -405,11 +406,27 @@ Plain classes (unlayered, so they win over Tailwind's colour utilities and take 
 
 Variants: `dark:` `sm:` `md:` `lg:` `xl:` `2xl:` `3xl:` `max-3xl:` `max-2xl:` `max-xl:` `max-lg:` `max-md:` `max-sm:` `large:` `xlarge:` `contrast:`.
 
-Utilities: `truncate-until-large`, `truncate-until-large-words`.
+Utilities: `shadow-raised`, `shadow-float`, `shadow-overlay`, `shadow-dialog`, `shadow-panel`, `caps`, `button-case`, `truncate-until-large`, `truncate-until-large-words`.
 
-Theme values: `text-micro` (font size 0.625rem), `text-caption` (font size 0.6875rem), `3xl:` (breakpoint, 150rem at Normal).
+Theme values: `text-micro` (font size 0.625rem), `text-caption` (font size 0.6875rem), `3xl:` (breakpoint, 150rem at Normal), `--radius-control` (0.375rem), `--radius-popover` (0.375rem), `--radius-surface` (0.5rem), `--radius-box` (calc(var(--radius-surface) * 0.75)), `--radius-panel` (calc(var(--radius-surface) * 1.5)), `--radius-sheet` (calc(var(--radius-surface) * 2)), `--spacing-control-x` (0.75rem), `--spacing-control-y` (0.5rem), `--font-weight-button` (500), `--tracking-caps` (0.025em), `--tracking-caps-wide` (0.05em).
 
 <!-- END GENERATED: styling -->
+
+### A corporate design
+
+Besides the palette, a company's look reaches the kit through a few variables an app sets in
+its own stylesheet, after the kit's tokens (0.73). The corners by what they are for:
+`--radius-control` (buttons, fields), `--radius-popover` (menus, tooltips) and
+`--radius-surface` (cards, dialogs), which the box, panel and sheet corners follow. The
+shadows by height: `--shadow-raised`, `--shadow-float`, `--shadow-overlay`, `--shadow-dialog`,
+`--shadow-panel`. A control's padding (`--spacing-control-x`, `--spacing-control-y`), a
+button's weight, case and tracking (`--font-weight-button`, `--button-case`,
+`--button-tracking`), the small capitals of labels and badges (`--caps-case`,
+`--tracking-caps`, `--tracking-caps-wide`) and the focus frame's colour (`--focus-ink`). Each
+default is what the kit drew before, so an app that sets none looks as it did. The
+utilities are `rounded-control`, `shadow-overlay`, `caps` and so on; `check:tokens` keeps the
+kit on them. The whole list, with an example, is `docs/corporate-design.md` in the
+repository.
 
 ### Lint: the role utilities in an app
 

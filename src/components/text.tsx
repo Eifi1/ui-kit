@@ -41,9 +41,9 @@ export type SectionLabelSize = "xs" | "md" | "sm";
  * size like everything around it (docs/text-size-harmonization.md §3.2).
  */
 export const SECTION_LABEL_CLASS: Record<SectionLabelSize, string> = {
-  xs: "text-micro font-semibold uppercase tracking-wide text-muted",
-  md: "text-caption font-semibold uppercase tracking-wide text-muted",
-  sm: "text-xs font-semibold uppercase tracking-wide text-muted",
+  xs: "text-micro font-semibold caps tracking-caps text-muted",
+  md: "text-caption font-semibold caps tracking-caps text-muted",
+  sm: "text-xs font-semibold caps tracking-caps text-muted",
 };
 
 /**
@@ -69,7 +69,7 @@ const SECTION_LABEL_BAND_CLASS: Record<SectionLabelSize, string> = {
   md: "text-caption",
   sm: "text-xs",
 };
-const BAND = "block border-b border-subtle bg-surface-2 px-4 py-2 font-medium uppercase tracking-wide text-secondary";
+const BAND = "block border-b border-subtle bg-surface-2 px-4 py-2 font-medium caps tracking-caps text-secondary";
 
 type SectionLabelElement = "h2" | "h3" | "h4" | "h5" | "h6" | "p" | "span" | "div" | "legend";
 

@@ -41,7 +41,7 @@ describe.each(modes)("FeedbackAttachmentField (%s) buttons", (mode) => {
   it("are secondary / md by default, as before", () => {
     render(field(mode));
     for (const button of buttons()) {
-      expect(button).toHaveClass("border", "px-3", "py-2", "text-sm");
+      expect(button).toHaveClass("border", "px-control-x", "py-control-y", "text-sm");
       expect(button.querySelector("svg")).toHaveClass("size-4");
     }
   });

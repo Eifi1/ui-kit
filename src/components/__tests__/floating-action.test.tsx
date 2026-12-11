@@ -150,7 +150,7 @@ describe("FloatingActionGroup", () => {
     const group = screen.getByRole("group", { name: "Register" });
     expect(group.parentElement).toBe(document.body);
     expect(group.className).toContain("fixed");
-    expect(group.className).toContain("rounded-2xl");
+    expect(group.className).toContain("rounded-sheet");
     expect(group.className).toContain("[&>*:not(:first-child)]:border-s");
     expect(group.className).not.toMatch(PHYSICAL);
     expect(group.style.insetInlineEnd).not.toBe("");

@@ -166,6 +166,26 @@ export function hardcodedColours(code) {
   );
 }
 
+/* ── The shape-role ratchet (0.73, docs/corporate-design.md) ──────────────────────────
+ *
+ * A corner, a shadow or small capitals in the kit say what they are FOR — `rounded-control`,
+ * `shadow-overlay`, `caps` — so an app's corporate design reaches them through one
+ * variable each. A Tailwind step (`rounded-md`, `shadow-lg`, `uppercase`) would be a
+ * corner no design can reach. `rounded-sm`, `rounded-full`, `rounded-none` and
+ * `shadow-none` stay: a focus frame's small corner, a pill, a switch, no corner at all.
+ * The count is zero and stays there. */
+const RAW_SHAPE = new RegExp(
+  "(?<=^|[\\s\"'`:(\\[{])" +
+    "(?:rounded(?:-(?:s|e|t|b|l|r|ss|se|es|ee|tl|tr|bl|br|x|y))?-(?:md|lg|xl|2xl|3xl)|shadow-(?:xs|sm|md|lg|xl|2xl)|uppercase)" +
+    "(?=$|[\\s\"'`)\\],}])",
+  "gm",
+);
+
+/** The Tailwind steps a corner, a shadow or a capital is spelt with instead of its role. */
+export function rawShapeClasses(code) {
+  return code.match(RAW_SHAPE) ?? [];
+}
+
 function main() {
   const perFile = [];
   let total = 0;
@@ -257,8 +277,25 @@ function main() {
       );
     }
   }
+  const shapePerFile = [];
+  for (const file of walk(SRC)) {
+    const hits = rawShapeClasses(stripComments(readFileSync(file, "utf8")));
+    if (hits.length) shapePerFile.push([file.slice(SRC.length + 1), hits]);
+  }
+  if (shapePerFile.length) {
+    for (const [file, hits] of shapePerFile) console.error(`  ${file}: ${hits.join(" ")}`);
+    console.error(
+      `\n::error::a Tailwind step where a corporate design's role belongs (docs/corporate-design.md).\n` +
+        `Corners: rounded-control (a button, a field), rounded-popover (a menu), rounded-surface (a card,\n` +
+        `a dialog), rounded-box (a box in a page), rounded-panel, rounded-sheet. Shadows: shadow-raised,\n` +
+        `shadow-float, shadow-overlay, shadow-dialog, shadow-panel. Capitals: caps tracking-caps.`,
+    );
+    failed = true;
+  } else {
+    console.log("✓ corners, shadows and capitals in src/ by their role: 0 Tailwind steps");
+  }
   if (failed) process.exit(1);
 }
 
-// Run as a script; imported (by its test), it only offers hardcodedColours.
+// Run as a script; imported (by its test), it only offers hardcodedColours and rawShapeClasses.
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) main();

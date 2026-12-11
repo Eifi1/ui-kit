@@ -331,7 +331,7 @@ function MonthHeadingTrigger({
       aria-labelledby={aria["aria-labelledby"]}
       aria-describedby={aria["aria-describedby"]}
       className={cn(
-        "-ms-1.5 inline-flex h-9 min-w-0 items-center gap-1 rounded-md px-1.5 text-lg font-semibold text-primary transition-colors",
+        "-ms-1.5 inline-flex h-9 min-w-0 items-center gap-1 rounded-control px-1.5 text-lg font-semibold text-primary transition-colors",
         "hover:bg-hover",
         FOCUS_RING,
         (disabled || locked) && "cursor-not-allowed opacity-50",
@@ -719,7 +719,7 @@ function YearGrid({
                     "h-11 rounded px-1 text-sm tabular-nums transition-colors",
                     FOCUS_RING_WIDTH,
                     "focus-visible:outline-none focus-visible:ring-inset",
-                    selected && !disabled ? "focus-visible:ring-brand-contrast" : "focus-visible:ring-brand",
+                    selected && !disabled ? "focus-visible:ring-brand-contrast" : "focus-visible:ring-focus-ink",
                     disabled
                       ? "cursor-not-allowed text-placeholder"
                       : selected

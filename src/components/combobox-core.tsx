@@ -545,7 +545,7 @@ export function OptionGroup({
         <li
           role="presentation"
           id={id}
-          className={cn(GROUP_HEADING_STICKY, "font-semibold uppercase tracking-wide text-muted", className)}
+          className={cn(GROUP_HEADING_STICKY, "font-semibold caps tracking-caps text-muted", className)}
         >
           {heading}
         </li>
@@ -624,7 +624,7 @@ export const anchoredHeadingClass = (run: GroupRun<unknown>, first = true) =>
 export const SHEET_HEADING_CLASS = "px-4 pb-0.5 pt-3 text-caption";
 
 export const SUGGESTION_LIST_CLASS =
-  "max-h-64 overflow-y-auto rounded-md border border-subtle bg-surface py-1 shadow-lg";
+  "max-h-64 overflow-y-auto rounded-popover border border-subtle bg-surface py-1 shadow-overlay";
 
 // One line at Normal; from Large up a long suggestion wraps and its row grows (text size
 // §10.17, round 0.34 T1), like every other option list of the kit.
@@ -1178,7 +1178,7 @@ export function ComboboxPanel<V extends string | number>({
           // GroupedOptions keys a run, so a filter does not rebuild the later columns.
           <li key={key} role="presentation" className="mb-3 break-inside-avoid">
             {run.group !== null && (
-              <div aria-hidden className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">
+              <div aria-hidden className="mb-1 text-xs font-semibold caps tracking-caps text-muted">
                 {run.group}
               </div>
             )}
@@ -1311,7 +1311,7 @@ export function ComboboxPanel<V extends string | number>({
         ...(fit ? { width: "max-content", minWidth: least, maxWidth: most } : { width: panelWidth }),
         maxHeight: placement.maxHeight,
       }}
-      className={cn("z-50 flex flex-col rounded-md border border-subtle bg-surface shadow-lg", className)}
+      className={cn("z-50 flex flex-col rounded-popover border border-subtle bg-surface shadow-overlay", className)}
     >
       <DropdownSearchHeader
         query={query}

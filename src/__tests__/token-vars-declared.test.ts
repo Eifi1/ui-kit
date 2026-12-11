@@ -51,9 +51,20 @@ describe("every token the kit emits is defined somewhere", () => {
     // and `--app-subnav-h` are AppShell's measured heights, which this form accepts as it
     // does in an app. What is left are the knobs an APP sets and the
     // kit reads with a default — CalendarHeatmap's cell and label sizes, documented on
-    // its props. Listing them here is the inventory: a new fallback read either names a
-    // token or joins this list on purpose.
-    const KNOBS = ["--heatmap-cell", "--heatmap-label"];
+    // its props, and a corporate design's case (0.73, docs/corporate-design.md): the
+    // capitals of `caps` and a button's case and letter spacing. Listing them here is the
+    // inventory: a new fallback read either names a token or joins this list on purpose.
+    // And Tailwind's own ring and inset layers, which the corporate design's shadow
+    // utilities compose with as Tailwind's `shadow-*` do: Tailwind registers them
+    // (`@property`) wherever a build has a ring, and the fallbacks hold where it has none.
+    const KNOBS = [
+      "--heatmap-cell",
+      "--heatmap-label",
+      "--caps-case",
+      "--button-case",
+      "--button-tracking",
+      /^--tw-(?:inset-shadow|inset-ring-shadow|ring-offset-shadow|ring-shadow)$/,
+    ];
     expect(
       undeclaredCssVariables({ ...SOURCES, "tokens.css": TOKENS_CSS }, { checkFallbacks: true, runtime: KNOBS }),
     ).toEqual([]);

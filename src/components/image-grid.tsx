@@ -131,8 +131,8 @@ export function ImageGrid({
                 aria-label={name}
                 onClick={() => (onOpen ? onOpen(i) : setOpenIndex(i))}
                 className={cn(
-                  "block w-full overflow-hidden rounded-md border border-subtle bg-hover",
-                  "focus-visible:outline-focus focus-visible:outline-offset-2 focus-visible:outline-brand",
+                  "block w-full overflow-hidden rounded-box border border-subtle bg-hover",
+                  "focus-visible:outline-focus focus-visible:outline-offset-2 focus-visible:outline-focus-ink",
                   ASPECT_CLASS[aspect],
                 )}
               >

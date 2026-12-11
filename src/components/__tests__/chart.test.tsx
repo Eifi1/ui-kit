@@ -426,7 +426,7 @@ describe("ChartTooltip — the missing-value path runs by default", () => {
         <ChartTooltipContent active payload={[{ dataKey: "revenue", value: 1, hide: true }]} />
       </ChartContainer>,
     );
-    expect(container.querySelector(".shadow-xl")).toBeNull();
+    expect(container.querySelector(".shadow-dialog")).toBeNull();
   });
 });
 
@@ -480,7 +480,7 @@ describe("chart shell in RTL", () => {
       </ChartContainer>,
       { container: scroller },
     );
-    const tip = container.querySelector(".shadow-xl") as HTMLElement;
+    const tip = container.querySelector(".shadow-dialog") as HTMLElement;
     expect(tip.style.transform).toBe("translateX(12px)");
     scroller.remove();
   });

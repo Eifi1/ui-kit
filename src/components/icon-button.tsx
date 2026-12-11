@@ -48,7 +48,7 @@ import type { ButtonVariant } from "./button-look";
 // Draws its colours from the same `buttonVariantClasses` map as <Button>, so the
 // two re-skin together with the palette.
 const ICON_BUTTON_BASE = cn(
-  "inline-flex items-center justify-center rounded-md transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed",
+  "inline-flex items-center justify-center rounded-control transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed",
   FOCUS_RING_WIDTH,
 );
 

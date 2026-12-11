@@ -92,7 +92,7 @@ describe("PageHeaderSkeleton (0.55)", () => {
     // A text-sm line, py-2 and the outlined variants' 1px border (button-look.ts).
     expect(action).toHaveClass("text-sm", "h-[calc(1lh+1rem+2px)]", "large:min-h-[48px]");
     const button = render(<Button>New</Button>).getByRole("button");
-    expect(button).toHaveClass("py-2", "text-sm", "border", "large:min-h-[48px]");
+    expect(button).toHaveClass("py-control-y", "text-sm", "border", "large:min-h-[48px]");
   });
 
   it("puts props and ref on its root", () => {

@@ -404,16 +404,16 @@ export function StatTile({
   const labelText = name ?? plainText(label);
 
   // Spaced capitals, or the label as written (`labelCase`).
-  const caps = labelCase === "upper" ? "uppercase tracking-wide" : undefined;
+  const caps = labelCase === "upper" ? "caps tracking-caps" : undefined;
 
   // ── The label, which is also the link/button when the tile is interactive ──
   const stretched = cn(
     "text-start",
     caps,
-    "after:absolute after:inset-0 after:rounded-lg after:content-['']",
+    "after:absolute after:inset-0 after:rounded-surface after:content-['']",
     // The kit's focus frame (0.32, §5), on the overlay — `FOCUS_RING`'s classes cannot
     // carry the `after:`, so its width is spelt out.
-    "focus-visible:outline-none focus-visible:after:ring-focus focus-visible:after:ring-inset focus-visible:after:ring-brand",
+    "focus-visible:outline-none focus-visible:after:ring-focus focus-visible:after:ring-inset focus-visible:after:ring-focus-ink",
   );
   const describedBy = d ? `${valueId} ${deltaId}` : valueId;
   let labelNode: ReactNode = label;

@@ -238,7 +238,7 @@ export function FloatingActionButton({
         !wrapped && "fixed z-40",
         "inline-flex items-center justify-center rounded-full",
         extended ? "h-12 gap-2 px-4 text-sm font-medium [&_svg]:size-5" : "size-12 [&_svg]:size-6",
-        "shadow-lg transition-colors disabled:cursor-default",
+        "shadow-overlay transition-colors disabled:cursor-default",
         !toggle && variant === "accent" && "bg-brand text-brand-contrast hover:bg-brand-hover",
         !toggle &&
           variant === "surface" &&
@@ -510,12 +510,12 @@ export function FloatingPanel({
             }
             className={cn(
               "animate-sheet fixed z-40 flex flex-col overflow-hidden outline-none",
-              "border border-subtle bg-surface shadow-2xl",
+              "border border-subtle bg-surface shadow-panel",
               // Phone: full width, docked, rounded only where it meets the page.
-              "inset-x-0 bottom-[var(--fp-bottom)] max-h-[min(85dvh,calc(100dvh_-_var(--fp-bottom)_-_1rem))] rounded-t-xl border-x-0 border-b-0",
+              "inset-x-0 bottom-[var(--fp-bottom)] max-h-[min(85dvh,calc(100dvh_-_var(--fp-bottom)_-_1rem))] rounded-t-panel border-x-0 border-b-0",
               "pb-[env(safe-area-inset-bottom,0px)] md:pb-0",
               // md+: a card in the corner, above the FAB.
-              "md:inset-x-auto md:bottom-[var(--fp-bottom-md)] md:w-[24rem] md:max-h-[min(36rem,calc(100dvh_-_var(--fp-bottom-md)_-_1rem))] md:rounded-xl md:border",
+              "md:inset-x-auto md:bottom-[var(--fp-bottom-md)] md:w-[24rem] md:max-h-[min(36rem,calc(100dvh_-_var(--fp-bottom-md)_-_1rem))] md:rounded-panel md:border",
               corner === "bottom-start" ? "md:start-[var(--fp-side)]" : "md:end-[var(--fp-side)]",
               className,
             )}
@@ -604,8 +604,8 @@ export function FloatingActionGroup({
             data-corner={corner}
             style={{ ...cornerStyle(corner, offset), ...style }}
             className={cn(
-              "fixed z-40 inline-flex flex-row overflow-hidden rounded-2xl",
-              "border border-subtle bg-surface shadow-lg",
+              "fixed z-40 inline-flex flex-row overflow-hidden rounded-sheet",
+              "border border-subtle bg-surface shadow-overlay",
               // Dividers on the logical start edge of every member but the first, so
               // they sit between the same two members in RTL. The member is the
               // tooltip's wrapper span, which is the direct child.

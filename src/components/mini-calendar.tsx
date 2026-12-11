@@ -566,14 +566,14 @@ export function MiniCalendar({
           "grid",
           // The month view is RULED: a 1px gap over a border-coloured ground draws the
           // lines between the cells, the way a wall calendar does.
-          lg ? "gap-px overflow-hidden rounded-lg border border-subtle bg-[var(--border)]" : "gap-y-0.5",
+          lg ? "gap-px overflow-hidden rounded-surface border border-subtle bg-[var(--border)]" : "gap-y-0.5",
         )}
       >
         <div
           role="row"
           className={cn(
             "grid grid-cols-7 text-center font-medium",
-            lg ? "gap-px text-xs text-muted" : "text-micro uppercase text-placeholder",
+            lg ? "gap-px text-xs text-muted" : "text-micro caps text-placeholder",
           )}
         >
           {weekdayLabels.map((w, i) => (
@@ -731,7 +731,7 @@ export function MiniCalendar({
                             // that exists only in the DOM.
                             FOCUS_RING_WIDTH,
                             "focus-visible:outline-none focus-visible:ring-inset",
-                            isStart || isEnd ? "focus-visible:ring-brand-contrast" : "focus-visible:ring-brand",
+                            isStart || isEnd ? "focus-visible:ring-brand-contrast" : "focus-visible:ring-focus-ink",
                             disabled
                               ? "cursor-not-allowed text-placeholder"
                               : // The two selected states are the BRAND, not a fixed sky: the endpoints

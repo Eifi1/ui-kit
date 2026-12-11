@@ -45,7 +45,7 @@ export type ButtonVariant = "default" | "accent" | "secondary" | "ghost" | "dang
 // and a two-line label squeezed it to a sliver ("New invoice" in a page header at 360 px
 // / Extra large).
 const BUTTON_BASE = cn(
-  "inline-flex items-center justify-center rounded-md font-medium transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:shrink-0",
+  "inline-flex items-center justify-center rounded-control font-button transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:shrink-0",
   FOCUS_RING_WIDTH,
 );
 
@@ -78,13 +78,19 @@ export type ButtonSize = "sm" | "md";
 // 1rem line as tall as `md`'s 1.25rem one — and both reach the 48 px touch target. The
 // type stays `sm`'s: the compact button is still the quieter one. Not on `link`, which
 // is a word in a sentence and has no box to grow (see `buttonLook`).
+//
+// `md`'s padding is the control's (0.73, docs/corporate-design.md): `--spacing-control-x`
+// and `-y`, which a text field's box reads too, so a corporate design that makes the
+// controls taller moves a button and the field beside it together.
 const BUTTON_SIZES: Record<ButtonSize, string> = {
-  md: "gap-2 px-3 py-2 text-sm",
+  md: "gap-2 px-control-x py-control-y text-sm",
   sm: "gap-1.5 px-2 py-1 text-xs",
 };
+// A boxed button's case and letter spacing are a corporate design's (`button-case`,
+// 0.73): unset, it inherits both, as before. Not on a `link`, a word in a sentence.
 const BUTTON_SIZES_LARGE: Record<ButtonSize, string> = {
-  md: "large:min-h-[48px]",
-  sm: "large:min-h-[48px] large:py-2.5",
+  md: "large:min-h-[48px] button-case",
+  sm: "large:min-h-[48px] large:py-2.5 button-case",
 };
 
 /**
@@ -109,11 +115,11 @@ export const buttonVariantClasses: Record<ButtonVariant, string> = {
   default:
     // Hovers onto `--bg-active`, not `--border` (0.33, §12.9): More contrast steps the
     // border until it is a 3:1 LINE, and as a fill under the label that left 2.7:1.
-    "border border-subtle bg-surface-2 text-primary hover:bg-active focus-visible:ring-brand",
-  secondary: `border border-subtle bg-transparent text-primary ${HOVER_INK} focus-visible:ring-brand`,
-  ghost: `bg-transparent text-primary ${HOVER_INK} focus-visible:ring-brand`,
+    "border border-subtle bg-surface-2 text-primary hover:bg-active focus-visible:ring-focus-ink",
+  secondary: `border border-subtle bg-transparent text-primary ${HOVER_INK} focus-visible:ring-focus-ink`,
+  ghost: `bg-transparent text-primary ${HOVER_INK} focus-visible:ring-focus-ink`,
   danger: "bg-danger text-danger-contrast hover:bg-danger-hover focus-visible:ring-danger-strong",
-  accent: "bg-brand text-brand-contrast hover:bg-brand-hover focus-visible:ring-brand",
+  accent: "bg-brand text-brand-contrast hover:bg-brand-hover focus-visible:ring-focus-ink",
   // A text link that is still a `<button>` — keksdose's six hand-rolled
   // `<button className="text-brand underline">` sites ("Resend code", "Show all",
   // "Undo" in a toast…), which act rather than navigate and so must not be anchors.
@@ -126,7 +132,7 @@ export const buttonVariantClasses: Record<ButtonVariant, string> = {
   // colour-roles §13.3 decision 8): `--brand` is solved as a mark (3:1), and on More
   // contrast's darker light well Moss's read 3.68:1; the derived dark brands sit at 3.0
   // as text too. Both modes, since `contrast:` does not split them.
-  link: "rounded-sm p-0 bg-transparent text-brand underline-offset-4 hover:underline focus-visible:ring-brand contrast:text-brand-muted",
+  link: "rounded-sm p-0 bg-transparent text-brand underline-offset-4 hover:underline focus-visible:ring-focus-ink contrast:text-brand-muted",
 };
 
 /**

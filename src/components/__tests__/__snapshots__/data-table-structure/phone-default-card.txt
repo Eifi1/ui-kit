@@ -1,23 +1,23 @@
 <body>
   <div>
-    <div class="bg-surface border-y border-subtle md:rounded-lg md:border md:shadow-sm group/table overflow-clip" data-clips="" data-density="comfortable">
+    <div class="bg-surface border-y border-subtle md:rounded-surface md:border md:shadow-raised group/table overflow-clip" data-clips="" data-density="comfortable">
       <span aria-atomic="true" aria-live="polite" class="sr-only-fixed" role="status">
       <div class="">
         <div class="flex items-center justify-between gap-2 border-b border-subtle px-4 py-2">
-          <button class="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium text-secondary hover:bg-hover" type="button">
+          <button class="inline-flex items-center gap-1.5 rounded-control px-2 py-1 text-sm font-medium text-secondary hover:bg-hover" type="button">
             <svg aria-hidden="true" class="lucide lucide-funnel lucide-filter size-4" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
               <path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z">
             <span>
               "Filters"
         <ul aria-label="Data table" class="divide-y divide-subtle">
-          <li class="sticky top-0 z-10 flex flex-wrap items-baseline justify-between gap-x-3 bg-surface-2 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted backdrop-blur">
+          <li class="sticky top-0 z-10 flex flex-wrap items-baseline justify-between gap-x-3 bg-surface-2 px-4 py-1.5 text-xs font-semibold caps tracking-caps text-muted backdrop-blur">
             <span class="min-w-0">
               "Period 2026-12"
             <span class="ms-auto tabular-nums">
               "0 rows"
           <li class="text-muted px-4 py-3 text-sm" data-group-empty="">
             "No entries"
-          <li class="sticky top-0 z-10 flex flex-wrap items-baseline justify-between gap-x-3 bg-surface-2 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted backdrop-blur">
+          <li class="sticky top-0 z-10 flex flex-wrap items-baseline justify-between gap-x-3 bg-surface-2 px-4 py-1.5 text-xs font-semibold caps tracking-caps text-muted backdrop-blur">
             <span class="min-w-0">
               "Period 2026-11"
             <span class="ms-auto tabular-nums">
@@ -29,7 +29,7 @@
                 <span class="truncate transition-all">
                   "Archive"
               <div class="relative bg-surface transition-transform duration-150 motion-reduce:transition-none" style="touch-action: pan-y;">
-                <div class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 cursor-pointer transition-transform duration-100 active:scale-[0.995] active:bg-active motion-reduce:transition-none motion-reduce:active:scale-100 relative [-webkit-tap-highlight-color:transparent] has-[[data-card-link]:focus-visible]:ring-inset has-[[data-card-link]:focus-visible]:ring-focus has-[[data-card-link]:focus-visible]:ring-brand" data-card-stretched="">
+                <div class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 cursor-pointer transition-transform duration-100 active:scale-[0.995] active:bg-active motion-reduce:transition-none motion-reduce:active:scale-100 relative [-webkit-tap-highlight-color:transparent] has-[[data-card-link]:focus-visible]:ring-inset has-[[data-card-link]:focus-visible]:ring-focus has-[[data-card-link]:focus-visible]:ring-focus-ink" data-card-stretched="">
                   <div class="flex min-w-0 flex-1 flex-col gap-2 large:gap-3 large:[&_.truncate]:whitespace-normal large:[&_.truncate]:[overflow-wrap:anywhere]">
                     <div class="flex min-w-0 items-start justify-between gap-2" data-card-head="">
                       <div class="min-w-0 flex-1 break-words font-medium" data-card-title="">
@@ -37,19 +37,19 @@
                           "Row 1"
                       <div class="flex shrink-0 flex-wrap items-center justify-end gap-1">
                         <span class="inline-flex" data-card-status="">
-                          <span class="inline-flex max-w-full items-center border transition-colors focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface gap-1 px-2 py-0.5 text-xs rounded-full border-subtle bg-surface-2 text-secondary" data-tone="neutral">
+                          <span class="inline-flex max-w-full items-center border transition-colors focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface gap-1 px-2 py-0.5 text-xs rounded-full border-subtle bg-surface-2 text-secondary" data-tone="neutral">
                             <span class="min-w-0 truncate-until-large">
                               "paid"
                     <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Amount"
                       <dd class="min-w-0 text-secondary self-center">
                         "10.50"
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Date"
                       <dd class="min-w-0 text-secondary self-center">
                         "2026-11-22"
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Email"
                       <dd class="min-w-0 text-secondary self-center">
                         "row1@example.test"
@@ -61,9 +61,9 @@
                   <svg aria-hidden="true" class="lucide lucide-chevron-down size-4 shrink-0 text-placeholder transition-transform" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                     <path d="m6 9 6 6 6-6">
               <div aria-label="Row actions" class="pointer-events-none absolute inset-y-0 end-0 z-10 flex items-center gap-1 pe-2" role="group">
-                <button class="sr-only whitespace-nowrap rounded-md border-subtle bg-surface text-xs font-medium text-primary shadow-sm focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand" type="button">
+                <button class="sr-only whitespace-nowrap rounded-control border-subtle bg-surface text-xs font-medium text-primary shadow-raised focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink" type="button">
                   "Archive"
-                <button class="sr-only whitespace-nowrap rounded-md border-subtle bg-surface text-xs font-medium text-primary shadow-sm focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand" type="button">
+                <button class="sr-only whitespace-nowrap rounded-control border-subtle bg-surface text-xs font-medium text-primary shadow-raised focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink" type="button">
                   "Reject"
           <li class="" data-row-index="1">
             <div class="relative overflow-hidden">
@@ -72,7 +72,7 @@
                 <span class="truncate transition-all">
                   "Archive"
               <div class="relative bg-surface transition-transform duration-150 motion-reduce:transition-none" style="touch-action: pan-y;">
-                <div class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 cursor-pointer transition-transform duration-100 active:scale-[0.995] active:bg-active motion-reduce:transition-none motion-reduce:active:scale-100 relative [-webkit-tap-highlight-color:transparent] has-[[data-card-link]:focus-visible]:ring-inset has-[[data-card-link]:focus-visible]:ring-focus has-[[data-card-link]:focus-visible]:ring-brand" data-card-stretched="">
+                <div class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 cursor-pointer transition-transform duration-100 active:scale-[0.995] active:bg-active motion-reduce:transition-none motion-reduce:active:scale-100 relative [-webkit-tap-highlight-color:transparent] has-[[data-card-link]:focus-visible]:ring-inset has-[[data-card-link]:focus-visible]:ring-focus has-[[data-card-link]:focus-visible]:ring-focus-ink" data-card-stretched="">
                   <div class="flex min-w-0 flex-1 flex-col gap-2 large:gap-3 large:[&_.truncate]:whitespace-normal large:[&_.truncate]:[overflow-wrap:anywhere]">
                     <div class="flex min-w-0 items-start justify-between gap-2" data-card-head="">
                       <div class="min-w-0 flex-1 break-words font-medium" data-card-title="">
@@ -80,19 +80,19 @@
                           "Row 2"
                       <div class="flex shrink-0 flex-wrap items-center justify-end gap-1">
                         <span class="inline-flex" data-card-status="">
-                          <span class="inline-flex max-w-full items-center border transition-colors focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface gap-1 px-2 py-0.5 text-xs rounded-full border-subtle bg-surface-2 text-secondary" data-tone="neutral">
+                          <span class="inline-flex max-w-full items-center border transition-colors focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface gap-1 px-2 py-0.5 text-xs rounded-full border-subtle bg-surface-2 text-secondary" data-tone="neutral">
                             <span class="min-w-0 truncate-until-large">
                               "open"
                     <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Amount"
                       <dd class="min-w-0 text-secondary self-center">
                         "21.00"
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Date"
                       <dd class="min-w-0 text-secondary self-center">
                         "2026-11-22"
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Email"
                       <dd class="min-w-0 text-secondary self-center">
                         "row2@example.test"
@@ -104,23 +104,23 @@
                   <svg aria-hidden="true" class="lucide lucide-chevron-down size-4 shrink-0 text-placeholder transition-transform rotate-180" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                     <path d="m6 9 6 6 6-6">
               <div aria-label="Row actions" class="pointer-events-none absolute inset-y-0 end-0 z-10 flex items-center gap-1 pe-2" role="group">
-                <button class="sr-only whitespace-nowrap rounded-md border-subtle bg-surface text-xs font-medium text-primary shadow-sm focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand" type="button">
+                <button class="sr-only whitespace-nowrap rounded-control border-subtle bg-surface text-xs font-medium text-primary shadow-raised focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink" type="button">
                   "Archive"
-                <button class="sr-only whitespace-nowrap rounded-md border-subtle bg-surface text-xs font-medium text-primary shadow-sm focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand" type="button">
+                <button class="sr-only whitespace-nowrap rounded-control border-subtle bg-surface text-xs font-medium text-primary shadow-raised focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink" type="button">
                   "Reject"
             <div class="bg-surface-2 border-t border-subtle px-4 py-3">
               <div class="flex flex-col gap-3" data-row-details="">
                 <dl class="relative flex min-w-0 flex-col gap-2.5 text-sm large:[&_.truncate]:whitespace-normal large:[&_.truncate]:[overflow-wrap:anywhere]" data-card-fields="stacked">
                   <div class="min-w-0">
-                    <dt class="text-xs uppercase tracking-wide text-muted">
+                    <dt class="text-xs caps tracking-caps text-muted">
                       "Actions"
                     <dd class="mt-0.5 min-w-0 break-words text-secondary">
                       <div class="inline-flex items-center gap-0.5 justify-end" data-slot="row-actions">
-                        <button class="inline-flex items-center justify-center rounded-md font-medium transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:shrink-0 focus-visible:ring-focus gap-1.5 px-2 py-1 text-xs large:min-h-[48px] large:py-2.5 bg-transparent hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] focus-visible:ring-brand text-secondary hover:text-primary disabled:hover:text-secondary contrast:text-secondary" data-tone="muted" type="button">
+                        <button class="inline-flex items-center justify-center rounded-control font-button transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:shrink-0 focus-visible:ring-focus gap-1.5 px-2 py-1 text-xs large:min-h-[48px] large:py-2.5 button-case bg-transparent hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] focus-visible:ring-focus-ink text-secondary hover:text-primary disabled:hover:text-secondary contrast:text-secondary" data-tone="muted" type="button">
                           "Archive"
                         <div class="relative inline-flex" data-slot="row-actions">
                           <span class="relative inline-flex">
-                            <button aria-expanded="false" aria-haspopup="dialog" aria-label="Actions" class="inline-flex items-center justify-center transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-focus size-7 rounded [&_svg]:size-4 large:min-h-[48px] large:min-w-[48px] bg-transparent text-primary hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] focus-visible:ring-brand disabled:hover:bg-transparent">
+                            <button aria-expanded="false" aria-haspopup="dialog" aria-label="Actions" class="inline-flex items-center justify-center transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-focus size-7 rounded [&_svg]:size-4 large:min-h-[48px] large:min-w-[48px] bg-transparent text-primary hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] focus-visible:ring-focus-ink disabled:hover:bg-transparent">
                               <svg aria-hidden="true" class="lucide lucide-ellipsis lucide-more-horizontal" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                                 <circle cx="12" cy="12" r="1">
                                 <circle cx="19" cy="12" r="1">
@@ -135,7 +135,7 @@
                 <span class="truncate transition-all">
                   "Archive"
               <div class="relative bg-surface transition-transform duration-150 motion-reduce:transition-none" style="touch-action: pan-y;">
-                <div class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 cursor-pointer transition-transform duration-100 active:scale-[0.995] active:bg-active motion-reduce:transition-none motion-reduce:active:scale-100 relative [-webkit-tap-highlight-color:transparent] has-[[data-card-link]:focus-visible]:ring-inset has-[[data-card-link]:focus-visible]:ring-focus has-[[data-card-link]:focus-visible]:ring-brand" data-card-stretched="">
+                <div class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 cursor-pointer transition-transform duration-100 active:scale-[0.995] active:bg-active motion-reduce:transition-none motion-reduce:active:scale-100 relative [-webkit-tap-highlight-color:transparent] has-[[data-card-link]:focus-visible]:ring-inset has-[[data-card-link]:focus-visible]:ring-focus has-[[data-card-link]:focus-visible]:ring-focus-ink" data-card-stretched="">
                   <div class="flex min-w-0 flex-1 flex-col gap-2 large:gap-3 large:[&_.truncate]:whitespace-normal large:[&_.truncate]:[overflow-wrap:anywhere]">
                     <div class="flex min-w-0 items-start justify-between gap-2" data-card-head="">
                       <div class="min-w-0 flex-1 break-words font-medium" data-card-title="">
@@ -143,19 +143,19 @@
                           "Row 3"
                       <div class="flex shrink-0 flex-wrap items-center justify-end gap-1">
                         <span class="inline-flex" data-card-status="">
-                          <span class="inline-flex max-w-full items-center border transition-colors focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface gap-1 px-2 py-0.5 text-xs rounded-full border-subtle bg-surface-2 text-secondary" data-tone="neutral">
+                          <span class="inline-flex max-w-full items-center border transition-colors focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface gap-1 px-2 py-0.5 text-xs rounded-full border-subtle bg-surface-2 text-secondary" data-tone="neutral">
                             <span class="min-w-0 truncate-until-large">
                               "open"
                     <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Amount"
                       <dd class="min-w-0 text-secondary self-center">
                         "31.50"
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Date"
                       <dd class="min-w-0 text-secondary self-center">
                         "2026-11-22"
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Email"
                       <dd class="min-w-0 text-secondary self-center">
                         "row3@example.test"
@@ -167,9 +167,9 @@
                   <svg aria-hidden="true" class="lucide lucide-chevron-down size-4 shrink-0 text-placeholder transition-transform" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                     <path d="m6 9 6 6 6-6">
               <div aria-label="Row actions" class="pointer-events-none absolute inset-y-0 end-0 z-10 flex items-center gap-1 pe-2" role="group">
-                <button class="sr-only whitespace-nowrap rounded-md border-subtle bg-surface text-xs font-medium text-primary shadow-sm focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand" type="button">
+                <button class="sr-only whitespace-nowrap rounded-control border-subtle bg-surface text-xs font-medium text-primary shadow-raised focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink" type="button">
                   "Archive"
-                <button class="sr-only whitespace-nowrap rounded-md border-subtle bg-surface text-xs font-medium text-primary shadow-sm focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand" type="button">
+                <button class="sr-only whitespace-nowrap rounded-control border-subtle bg-surface text-xs font-medium text-primary shadow-raised focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink" type="button">
                   "Reject"
           <li class="" data-row-index="3">
             <div class="relative overflow-hidden">
@@ -178,7 +178,7 @@
                 <span class="truncate transition-all">
                   "Archive"
               <div class="relative bg-surface transition-transform duration-150 motion-reduce:transition-none" style="touch-action: pan-y;">
-                <div class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 cursor-pointer transition-transform duration-100 active:scale-[0.995] active:bg-active motion-reduce:transition-none motion-reduce:active:scale-100 relative [-webkit-tap-highlight-color:transparent] has-[[data-card-link]:focus-visible]:ring-inset has-[[data-card-link]:focus-visible]:ring-focus has-[[data-card-link]:focus-visible]:ring-brand" data-card-stretched="">
+                <div class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 cursor-pointer transition-transform duration-100 active:scale-[0.995] active:bg-active motion-reduce:transition-none motion-reduce:active:scale-100 relative [-webkit-tap-highlight-color:transparent] has-[[data-card-link]:focus-visible]:ring-inset has-[[data-card-link]:focus-visible]:ring-focus has-[[data-card-link]:focus-visible]:ring-focus-ink" data-card-stretched="">
                   <div class="flex min-w-0 flex-1 flex-col gap-2 large:gap-3 large:[&_.truncate]:whitespace-normal large:[&_.truncate]:[overflow-wrap:anywhere]">
                     <div class="flex min-w-0 items-start justify-between gap-2" data-card-head="">
                       <div class="min-w-0 flex-1 break-words font-medium" data-card-title="">
@@ -186,19 +186,19 @@
                           "Row 4"
                       <div class="flex shrink-0 flex-wrap items-center justify-end gap-1">
                         <span class="inline-flex" data-card-status="">
-                          <span class="inline-flex max-w-full items-center border transition-colors focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface gap-1 px-2 py-0.5 text-xs rounded-full border-subtle bg-surface-2 text-secondary" data-tone="neutral">
+                          <span class="inline-flex max-w-full items-center border transition-colors focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface gap-1 px-2 py-0.5 text-xs rounded-full border-subtle bg-surface-2 text-secondary" data-tone="neutral">
                             <span class="min-w-0 truncate-until-large">
                               "paid"
                     <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Amount"
                       <dd class="min-w-0 text-secondary self-center">
                         "42.00"
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Date"
                       <dd class="min-w-0 text-secondary self-center">
                         "2026-11-21"
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Email"
                       <dd class="min-w-0 text-secondary self-center">
                         "row4@example.test"
@@ -210,9 +210,9 @@
                   <svg aria-hidden="true" class="lucide lucide-chevron-down size-4 shrink-0 text-placeholder transition-transform" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                     <path d="m6 9 6 6 6-6">
               <div aria-label="Row actions" class="pointer-events-none absolute inset-y-0 end-0 z-10 flex items-center gap-1 pe-2" role="group">
-                <button class="sr-only whitespace-nowrap rounded-md border-subtle bg-surface text-xs font-medium text-primary shadow-sm focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand" type="button">
+                <button class="sr-only whitespace-nowrap rounded-control border-subtle bg-surface text-xs font-medium text-primary shadow-raised focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink" type="button">
                   "Archive"
-                <button class="sr-only whitespace-nowrap rounded-md border-subtle bg-surface text-xs font-medium text-primary shadow-sm focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand" type="button">
+                <button class="sr-only whitespace-nowrap rounded-control border-subtle bg-surface text-xs font-medium text-primary shadow-raised focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink" type="button">
                   "Reject"
           <li class="" data-row-index="4">
             <div class="relative overflow-hidden">
@@ -221,7 +221,7 @@
                 <span class="truncate transition-all">
                   "Archive"
               <div class="relative bg-surface transition-transform duration-150 motion-reduce:transition-none" style="touch-action: pan-y;">
-                <div class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 cursor-pointer transition-transform duration-100 active:scale-[0.995] active:bg-active motion-reduce:transition-none motion-reduce:active:scale-100 relative [-webkit-tap-highlight-color:transparent] has-[[data-card-link]:focus-visible]:ring-inset has-[[data-card-link]:focus-visible]:ring-focus has-[[data-card-link]:focus-visible]:ring-brand" data-card-stretched="">
+                <div class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 cursor-pointer transition-transform duration-100 active:scale-[0.995] active:bg-active motion-reduce:transition-none motion-reduce:active:scale-100 relative [-webkit-tap-highlight-color:transparent] has-[[data-card-link]:focus-visible]:ring-inset has-[[data-card-link]:focus-visible]:ring-focus has-[[data-card-link]:focus-visible]:ring-focus-ink" data-card-stretched="">
                   <div class="flex min-w-0 flex-1 flex-col gap-2 large:gap-3 large:[&_.truncate]:whitespace-normal large:[&_.truncate]:[overflow-wrap:anywhere]">
                     <div class="flex min-w-0 items-start justify-between gap-2" data-card-head="">
                       <div class="min-w-0 flex-1 break-words font-medium" data-card-title="">
@@ -229,19 +229,19 @@
                           "Row 5"
                       <div class="flex shrink-0 flex-wrap items-center justify-end gap-1">
                         <span class="inline-flex" data-card-status="">
-                          <span class="inline-flex max-w-full items-center border transition-colors focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface gap-1 px-2 py-0.5 text-xs rounded-full border-subtle bg-surface-2 text-secondary" data-tone="neutral">
+                          <span class="inline-flex max-w-full items-center border transition-colors focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface gap-1 px-2 py-0.5 text-xs rounded-full border-subtle bg-surface-2 text-secondary" data-tone="neutral">
                             <span class="min-w-0 truncate-until-large">
                               "open"
                     <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Amount"
                       <dd class="min-w-0 text-secondary self-center">
                         "52.50"
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Date"
                       <dd class="min-w-0 text-secondary self-center">
                         "2026-11-21"
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Email"
                       <dd class="min-w-0 text-secondary self-center">
                         "row5@example.test"
@@ -253,9 +253,9 @@
                   <svg aria-hidden="true" class="lucide lucide-chevron-down size-4 shrink-0 text-placeholder transition-transform" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                     <path d="m6 9 6 6 6-6">
               <div aria-label="Row actions" class="pointer-events-none absolute inset-y-0 end-0 z-10 flex items-center gap-1 pe-2" role="group">
-                <button class="sr-only whitespace-nowrap rounded-md border-subtle bg-surface text-xs font-medium text-primary shadow-sm focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand" type="button">
+                <button class="sr-only whitespace-nowrap rounded-control border-subtle bg-surface text-xs font-medium text-primary shadow-raised focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink" type="button">
                   "Archive"
-                <button class="sr-only whitespace-nowrap rounded-md border-subtle bg-surface text-xs font-medium text-primary shadow-sm focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand" type="button">
+                <button class="sr-only whitespace-nowrap rounded-control border-subtle bg-surface text-xs font-medium text-primary shadow-raised focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink" type="button">
                   "Reject"
           <li class="" data-row-index="5">
             <div class="relative overflow-hidden">
@@ -264,7 +264,7 @@
                 <span class="truncate transition-all">
                   "Archive"
               <div class="relative bg-surface transition-transform duration-150 motion-reduce:transition-none" style="touch-action: pan-y;">
-                <div class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 cursor-pointer transition-transform duration-100 active:scale-[0.995] active:bg-active motion-reduce:transition-none motion-reduce:active:scale-100 relative [-webkit-tap-highlight-color:transparent] has-[[data-card-link]:focus-visible]:ring-inset has-[[data-card-link]:focus-visible]:ring-focus has-[[data-card-link]:focus-visible]:ring-brand" data-card-stretched="">
+                <div class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 cursor-pointer transition-transform duration-100 active:scale-[0.995] active:bg-active motion-reduce:transition-none motion-reduce:active:scale-100 relative [-webkit-tap-highlight-color:transparent] has-[[data-card-link]:focus-visible]:ring-inset has-[[data-card-link]:focus-visible]:ring-focus has-[[data-card-link]:focus-visible]:ring-focus-ink" data-card-stretched="">
                   <div class="flex min-w-0 flex-1 flex-col gap-2 large:gap-3 large:[&_.truncate]:whitespace-normal large:[&_.truncate]:[overflow-wrap:anywhere]">
                     <div class="flex min-w-0 items-start justify-between gap-2" data-card-head="">
                       <div class="min-w-0 flex-1 break-words font-medium" data-card-title="">
@@ -272,19 +272,19 @@
                           "Row 6"
                       <div class="flex shrink-0 flex-wrap items-center justify-end gap-1">
                         <span class="inline-flex" data-card-status="">
-                          <span class="inline-flex max-w-full items-center border transition-colors focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface gap-1 px-2 py-0.5 text-xs rounded-full border-subtle bg-surface-2 text-secondary" data-tone="neutral">
+                          <span class="inline-flex max-w-full items-center border transition-colors focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface gap-1 px-2 py-0.5 text-xs rounded-full border-subtle bg-surface-2 text-secondary" data-tone="neutral">
                             <span class="min-w-0 truncate-until-large">
                               "open"
                     <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Amount"
                       <dd class="min-w-0 text-secondary self-center">
                         "63.00"
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Date"
                       <dd class="min-w-0 text-secondary self-center">
                         "2026-11-20"
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Email"
                       <dd class="min-w-0 text-secondary self-center">
                         "row6@example.test"
@@ -296,11 +296,11 @@
                   <svg aria-hidden="true" class="lucide lucide-chevron-down size-4 shrink-0 text-placeholder transition-transform" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                     <path d="m6 9 6 6 6-6">
               <div aria-label="Row actions" class="pointer-events-none absolute inset-y-0 end-0 z-10 flex items-center gap-1 pe-2" role="group">
-                <button class="sr-only whitespace-nowrap rounded-md border-subtle bg-surface text-xs font-medium text-primary shadow-sm focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand" type="button">
+                <button class="sr-only whitespace-nowrap rounded-control border-subtle bg-surface text-xs font-medium text-primary shadow-raised focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink" type="button">
                   "Archive"
-                <button class="sr-only whitespace-nowrap rounded-md border-subtle bg-surface text-xs font-medium text-primary shadow-sm focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand" type="button">
+                <button class="sr-only whitespace-nowrap rounded-control border-subtle bg-surface text-xs font-medium text-primary shadow-raised focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink" type="button">
                   "Reject"
-          <li class="sticky top-0 z-10 flex flex-wrap items-baseline justify-between gap-x-3 bg-surface-2 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted backdrop-blur">
+          <li class="sticky top-0 z-10 flex flex-wrap items-baseline justify-between gap-x-3 bg-surface-2 px-4 py-1.5 text-xs font-semibold caps tracking-caps text-muted backdrop-blur">
             <span class="min-w-0">
               "Period 2026-10"
             <span class="ms-auto tabular-nums">
@@ -312,7 +312,7 @@
                 <span class="truncate transition-all">
                   "Archive"
               <div class="relative bg-surface transition-transform duration-150 motion-reduce:transition-none" style="touch-action: pan-y;">
-                <div class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 cursor-pointer transition-transform duration-100 active:scale-[0.995] active:bg-active motion-reduce:transition-none motion-reduce:active:scale-100 relative [-webkit-tap-highlight-color:transparent] has-[[data-card-link]:focus-visible]:ring-inset has-[[data-card-link]:focus-visible]:ring-focus has-[[data-card-link]:focus-visible]:ring-brand" data-card-stretched="">
+                <div class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 cursor-pointer transition-transform duration-100 active:scale-[0.995] active:bg-active motion-reduce:transition-none motion-reduce:active:scale-100 relative [-webkit-tap-highlight-color:transparent] has-[[data-card-link]:focus-visible]:ring-inset has-[[data-card-link]:focus-visible]:ring-focus has-[[data-card-link]:focus-visible]:ring-focus-ink" data-card-stretched="">
                   <div class="flex min-w-0 flex-1 flex-col gap-2 large:gap-3 large:[&_.truncate]:whitespace-normal large:[&_.truncate]:[overflow-wrap:anywhere]">
                     <div class="flex min-w-0 items-start justify-between gap-2" data-card-head="">
                       <div class="min-w-0 flex-1 break-words font-medium" data-card-title="">
@@ -320,19 +320,19 @@
                           "Row 7"
                       <div class="flex shrink-0 flex-wrap items-center justify-end gap-1">
                         <span class="inline-flex" data-card-status="">
-                          <span class="inline-flex max-w-full items-center border transition-colors focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface gap-1 px-2 py-0.5 text-xs rounded-full border-subtle bg-surface-2 text-secondary" data-tone="neutral">
+                          <span class="inline-flex max-w-full items-center border transition-colors focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface gap-1 px-2 py-0.5 text-xs rounded-full border-subtle bg-surface-2 text-secondary" data-tone="neutral">
                             <span class="min-w-0 truncate-until-large">
                               "paid"
                     <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Amount"
                       <dd class="min-w-0 text-secondary self-center">
                         "73.50"
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Date"
                       <dd class="min-w-0 text-secondary self-center">
                         "2026-10-30"
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Email"
                       <dd class="min-w-0 text-secondary self-center">
                         "row7@example.test"
@@ -344,9 +344,9 @@
                   <svg aria-hidden="true" class="lucide lucide-chevron-down size-4 shrink-0 text-placeholder transition-transform" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                     <path d="m6 9 6 6 6-6">
               <div aria-label="Row actions" class="pointer-events-none absolute inset-y-0 end-0 z-10 flex items-center gap-1 pe-2" role="group">
-                <button class="sr-only whitespace-nowrap rounded-md border-subtle bg-surface text-xs font-medium text-primary shadow-sm focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand" type="button">
+                <button class="sr-only whitespace-nowrap rounded-control border-subtle bg-surface text-xs font-medium text-primary shadow-raised focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink" type="button">
                   "Archive"
-                <button class="sr-only whitespace-nowrap rounded-md border-subtle bg-surface text-xs font-medium text-primary shadow-sm focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand" type="button">
+                <button class="sr-only whitespace-nowrap rounded-control border-subtle bg-surface text-xs font-medium text-primary shadow-raised focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink" type="button">
                   "Reject"
           <li class="" data-row-index="7">
             <div class="relative overflow-hidden">
@@ -355,7 +355,7 @@
                 <span class="truncate transition-all">
                   "Archive"
               <div class="relative bg-surface transition-transform duration-150 motion-reduce:transition-none" style="touch-action: pan-y;">
-                <div class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 cursor-pointer transition-transform duration-100 active:scale-[0.995] active:bg-active motion-reduce:transition-none motion-reduce:active:scale-100 relative [-webkit-tap-highlight-color:transparent] has-[[data-card-link]:focus-visible]:ring-inset has-[[data-card-link]:focus-visible]:ring-focus has-[[data-card-link]:focus-visible]:ring-brand" data-card-stretched="">
+                <div class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 cursor-pointer transition-transform duration-100 active:scale-[0.995] active:bg-active motion-reduce:transition-none motion-reduce:active:scale-100 relative [-webkit-tap-highlight-color:transparent] has-[[data-card-link]:focus-visible]:ring-inset has-[[data-card-link]:focus-visible]:ring-focus has-[[data-card-link]:focus-visible]:ring-focus-ink" data-card-stretched="">
                   <div class="flex min-w-0 flex-1 flex-col gap-2 large:gap-3 large:[&_.truncate]:whitespace-normal large:[&_.truncate]:[overflow-wrap:anywhere]">
                     <div class="flex min-w-0 items-start justify-between gap-2" data-card-head="">
                       <div class="min-w-0 flex-1 break-words font-medium" data-card-title="">
@@ -363,19 +363,19 @@
                           "Row 8"
                       <div class="flex shrink-0 flex-wrap items-center justify-end gap-1">
                         <span class="inline-flex" data-card-status="">
-                          <span class="inline-flex max-w-full items-center border transition-colors focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface gap-1 px-2 py-0.5 text-xs rounded-full border-subtle bg-surface-2 text-secondary" data-tone="neutral">
+                          <span class="inline-flex max-w-full items-center border transition-colors focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface gap-1 px-2 py-0.5 text-xs rounded-full border-subtle bg-surface-2 text-secondary" data-tone="neutral">
                             <span class="min-w-0 truncate-until-large">
                               "open"
                     <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Amount"
                       <dd class="min-w-0 text-secondary self-center">
                         "84.00"
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Date"
                       <dd class="min-w-0 text-secondary self-center">
                         "2026-10-30"
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Email"
                       <dd class="min-w-0 text-secondary self-center">
                         "row8@example.test"
@@ -387,9 +387,9 @@
                   <svg aria-hidden="true" class="lucide lucide-chevron-down size-4 shrink-0 text-placeholder transition-transform" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                     <path d="m6 9 6 6 6-6">
               <div aria-label="Row actions" class="pointer-events-none absolute inset-y-0 end-0 z-10 flex items-center gap-1 pe-2" role="group">
-                <button class="sr-only whitespace-nowrap rounded-md border-subtle bg-surface text-xs font-medium text-primary shadow-sm focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand" type="button">
+                <button class="sr-only whitespace-nowrap rounded-control border-subtle bg-surface text-xs font-medium text-primary shadow-raised focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink" type="button">
                   "Archive"
-                <button class="sr-only whitespace-nowrap rounded-md border-subtle bg-surface text-xs font-medium text-primary shadow-sm focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand" type="button">
+                <button class="sr-only whitespace-nowrap rounded-control border-subtle bg-surface text-xs font-medium text-primary shadow-raised focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink" type="button">
                   "Reject"
           <li class="" data-row-index="8">
             <div class="relative overflow-hidden">
@@ -398,7 +398,7 @@
                 <span class="truncate transition-all">
                   "Archive"
               <div class="relative bg-surface transition-transform duration-150 motion-reduce:transition-none" style="touch-action: pan-y;">
-                <div class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 cursor-pointer transition-transform duration-100 active:scale-[0.995] active:bg-active motion-reduce:transition-none motion-reduce:active:scale-100 relative [-webkit-tap-highlight-color:transparent] has-[[data-card-link]:focus-visible]:ring-inset has-[[data-card-link]:focus-visible]:ring-focus has-[[data-card-link]:focus-visible]:ring-brand" data-card-stretched="">
+                <div class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 cursor-pointer transition-transform duration-100 active:scale-[0.995] active:bg-active motion-reduce:transition-none motion-reduce:active:scale-100 relative [-webkit-tap-highlight-color:transparent] has-[[data-card-link]:focus-visible]:ring-inset has-[[data-card-link]:focus-visible]:ring-focus has-[[data-card-link]:focus-visible]:ring-focus-ink" data-card-stretched="">
                   <div class="flex min-w-0 flex-1 flex-col gap-2 large:gap-3 large:[&_.truncate]:whitespace-normal large:[&_.truncate]:[overflow-wrap:anywhere]">
                     <div class="flex min-w-0 items-start justify-between gap-2" data-card-head="">
                       <div class="min-w-0 flex-1 break-words font-medium" data-card-title="">
@@ -406,19 +406,19 @@
                           "Row 9"
                       <div class="flex shrink-0 flex-wrap items-center justify-end gap-1">
                         <span class="inline-flex" data-card-status="">
-                          <span class="inline-flex max-w-full items-center border transition-colors focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface gap-1 px-2 py-0.5 text-xs rounded-full border-subtle bg-surface-2 text-secondary" data-tone="neutral">
+                          <span class="inline-flex max-w-full items-center border transition-colors focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface gap-1 px-2 py-0.5 text-xs rounded-full border-subtle bg-surface-2 text-secondary" data-tone="neutral">
                             <span class="min-w-0 truncate-until-large">
                               "open"
                     <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Amount"
                       <dd class="min-w-0 text-secondary self-center">
                         "94.50"
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Date"
                       <dd class="min-w-0 text-secondary self-center">
                         "2026-10-29"
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Email"
                       <dd class="min-w-0 text-secondary self-center">
                         "row9@example.test"
@@ -430,9 +430,9 @@
                   <svg aria-hidden="true" class="lucide lucide-chevron-down size-4 shrink-0 text-placeholder transition-transform" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                     <path d="m6 9 6 6 6-6">
               <div aria-label="Row actions" class="pointer-events-none absolute inset-y-0 end-0 z-10 flex items-center gap-1 pe-2" role="group">
-                <button class="sr-only whitespace-nowrap rounded-md border-subtle bg-surface text-xs font-medium text-primary shadow-sm focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand" type="button">
+                <button class="sr-only whitespace-nowrap rounded-control border-subtle bg-surface text-xs font-medium text-primary shadow-raised focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink" type="button">
                   "Archive"
-                <button class="sr-only whitespace-nowrap rounded-md border-subtle bg-surface text-xs font-medium text-primary shadow-sm focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand" type="button">
+                <button class="sr-only whitespace-nowrap rounded-control border-subtle bg-surface text-xs font-medium text-primary shadow-raised focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink" type="button">
                   "Reject"
           <li class="" data-row-index="9">
             <div class="relative overflow-hidden">
@@ -441,7 +441,7 @@
                 <span class="truncate transition-all">
                   "Archive"
               <div class="relative bg-surface transition-transform duration-150 motion-reduce:transition-none" style="touch-action: pan-y;">
-                <div class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 cursor-pointer transition-transform duration-100 active:scale-[0.995] active:bg-active motion-reduce:transition-none motion-reduce:active:scale-100 relative [-webkit-tap-highlight-color:transparent] has-[[data-card-link]:focus-visible]:ring-inset has-[[data-card-link]:focus-visible]:ring-focus has-[[data-card-link]:focus-visible]:ring-brand" data-card-stretched="">
+                <div class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 cursor-pointer transition-transform duration-100 active:scale-[0.995] active:bg-active motion-reduce:transition-none motion-reduce:active:scale-100 relative [-webkit-tap-highlight-color:transparent] has-[[data-card-link]:focus-visible]:ring-inset has-[[data-card-link]:focus-visible]:ring-focus has-[[data-card-link]:focus-visible]:ring-focus-ink" data-card-stretched="">
                   <div class="flex min-w-0 flex-1 flex-col gap-2 large:gap-3 large:[&_.truncate]:whitespace-normal large:[&_.truncate]:[overflow-wrap:anywhere]">
                     <div class="flex min-w-0 items-start justify-between gap-2" data-card-head="">
                       <div class="min-w-0 flex-1 break-words font-medium" data-card-title="">
@@ -449,19 +449,19 @@
                           "Row 10"
                       <div class="flex shrink-0 flex-wrap items-center justify-end gap-1">
                         <span class="inline-flex" data-card-status="">
-                          <span class="inline-flex max-w-full items-center border transition-colors focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface gap-1 px-2 py-0.5 text-xs rounded-full border-subtle bg-surface-2 text-secondary" data-tone="neutral">
+                          <span class="inline-flex max-w-full items-center border transition-colors focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface gap-1 px-2 py-0.5 text-xs rounded-full border-subtle bg-surface-2 text-secondary" data-tone="neutral">
                             <span class="min-w-0 truncate-until-large">
                               "paid"
                     <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Amount"
                       <dd class="min-w-0 text-secondary self-center">
                         "105.00"
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Date"
                       <dd class="min-w-0 text-secondary self-center">
                         "2026-10-29"
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Email"
                       <dd class="min-w-0 text-secondary self-center">
                         "row10@example.test"
@@ -473,9 +473,9 @@
                   <svg aria-hidden="true" class="lucide lucide-chevron-down size-4 shrink-0 text-placeholder transition-transform" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                     <path d="m6 9 6 6 6-6">
               <div aria-label="Row actions" class="pointer-events-none absolute inset-y-0 end-0 z-10 flex items-center gap-1 pe-2" role="group">
-                <button class="sr-only whitespace-nowrap rounded-md border-subtle bg-surface text-xs font-medium text-primary shadow-sm focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand" type="button">
+                <button class="sr-only whitespace-nowrap rounded-control border-subtle bg-surface text-xs font-medium text-primary shadow-raised focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink" type="button">
                   "Archive"
-                <button class="sr-only whitespace-nowrap rounded-md border-subtle bg-surface text-xs font-medium text-primary shadow-sm focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand" type="button">
+                <button class="sr-only whitespace-nowrap rounded-control border-subtle bg-surface text-xs font-medium text-primary shadow-raised focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink" type="button">
                   "Reject"
           <li class="" data-row-index="10">
             <div class="relative overflow-hidden">
@@ -484,7 +484,7 @@
                 <span class="truncate transition-all">
                   "Archive"
               <div class="relative bg-surface transition-transform duration-150 motion-reduce:transition-none" style="touch-action: pan-y;">
-                <div class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 cursor-pointer transition-transform duration-100 active:scale-[0.995] active:bg-active motion-reduce:transition-none motion-reduce:active:scale-100 relative [-webkit-tap-highlight-color:transparent] has-[[data-card-link]:focus-visible]:ring-inset has-[[data-card-link]:focus-visible]:ring-focus has-[[data-card-link]:focus-visible]:ring-brand" data-card-stretched="">
+                <div class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 cursor-pointer transition-transform duration-100 active:scale-[0.995] active:bg-active motion-reduce:transition-none motion-reduce:active:scale-100 relative [-webkit-tap-highlight-color:transparent] has-[[data-card-link]:focus-visible]:ring-inset has-[[data-card-link]:focus-visible]:ring-focus has-[[data-card-link]:focus-visible]:ring-focus-ink" data-card-stretched="">
                   <div class="flex min-w-0 flex-1 flex-col gap-2 large:gap-3 large:[&_.truncate]:whitespace-normal large:[&_.truncate]:[overflow-wrap:anywhere]">
                     <div class="flex min-w-0 items-start justify-between gap-2" data-card-head="">
                       <div class="min-w-0 flex-1 break-words font-medium" data-card-title="">
@@ -492,19 +492,19 @@
                           "Row 11"
                       <div class="flex shrink-0 flex-wrap items-center justify-end gap-1">
                         <span class="inline-flex" data-card-status="">
-                          <span class="inline-flex max-w-full items-center border transition-colors focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface gap-1 px-2 py-0.5 text-xs rounded-full border-subtle bg-surface-2 text-secondary" data-tone="neutral">
+                          <span class="inline-flex max-w-full items-center border transition-colors focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface gap-1 px-2 py-0.5 text-xs rounded-full border-subtle bg-surface-2 text-secondary" data-tone="neutral">
                             <span class="min-w-0 truncate-until-large">
                               "open"
                     <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Amount"
                       <dd class="min-w-0 text-secondary self-center">
                         "115.50"
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Date"
                       <dd class="min-w-0 text-secondary self-center">
                         "2026-10-29"
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Email"
                       <dd class="min-w-0 text-secondary self-center">
                         "row11@example.test"
@@ -516,9 +516,9 @@
                   <svg aria-hidden="true" class="lucide lucide-chevron-down size-4 shrink-0 text-placeholder transition-transform" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                     <path d="m6 9 6 6 6-6">
               <div aria-label="Row actions" class="pointer-events-none absolute inset-y-0 end-0 z-10 flex items-center gap-1 pe-2" role="group">
-                <button class="sr-only whitespace-nowrap rounded-md border-subtle bg-surface text-xs font-medium text-primary shadow-sm focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand" type="button">
+                <button class="sr-only whitespace-nowrap rounded-control border-subtle bg-surface text-xs font-medium text-primary shadow-raised focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink" type="button">
                   "Archive"
-                <button class="sr-only whitespace-nowrap rounded-md border-subtle bg-surface text-xs font-medium text-primary shadow-sm focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand" type="button">
+                <button class="sr-only whitespace-nowrap rounded-control border-subtle bg-surface text-xs font-medium text-primary shadow-raised focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink" type="button">
                   "Reject"
           <li class="" data-row-index="11">
             <div class="relative overflow-hidden">
@@ -527,7 +527,7 @@
                 <span class="truncate transition-all">
                   "Archive"
               <div class="relative bg-surface transition-transform duration-150 motion-reduce:transition-none" style="touch-action: pan-y;">
-                <div class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 cursor-pointer transition-transform duration-100 active:scale-[0.995] active:bg-active motion-reduce:transition-none motion-reduce:active:scale-100 relative [-webkit-tap-highlight-color:transparent] has-[[data-card-link]:focus-visible]:ring-inset has-[[data-card-link]:focus-visible]:ring-focus has-[[data-card-link]:focus-visible]:ring-brand" data-card-stretched="">
+                <div class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 cursor-pointer transition-transform duration-100 active:scale-[0.995] active:bg-active motion-reduce:transition-none motion-reduce:active:scale-100 relative [-webkit-tap-highlight-color:transparent] has-[[data-card-link]:focus-visible]:ring-inset has-[[data-card-link]:focus-visible]:ring-focus has-[[data-card-link]:focus-visible]:ring-focus-ink" data-card-stretched="">
                   <div class="flex min-w-0 flex-1 flex-col gap-2 large:gap-3 large:[&_.truncate]:whitespace-normal large:[&_.truncate]:[overflow-wrap:anywhere]">
                     <div class="flex min-w-0 items-start justify-between gap-2" data-card-head="">
                       <div class="min-w-0 flex-1 break-words font-medium" data-card-title="">
@@ -535,19 +535,19 @@
                           "Row 12"
                       <div class="flex shrink-0 flex-wrap items-center justify-end gap-1">
                         <span class="inline-flex" data-card-status="">
-                          <span class="inline-flex max-w-full items-center border transition-colors focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface gap-1 px-2 py-0.5 text-xs rounded-full border-subtle bg-surface-2 text-secondary" data-tone="neutral">
+                          <span class="inline-flex max-w-full items-center border transition-colors focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink focus-visible:ring-offset-1 focus-visible:ring-offset-surface gap-1 px-2 py-0.5 text-xs rounded-full border-subtle bg-surface-2 text-secondary" data-tone="neutral">
                             <span class="min-w-0 truncate-until-large">
                               "open"
                     <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Amount"
                       <dd class="min-w-0 text-secondary self-center">
                         "126.00"
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Date"
                       <dd class="min-w-0 text-secondary self-center">
                         "2026-10-28"
-                      <dt class="text-xs uppercase tracking-wide text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-center">
                         "Email"
                       <dd class="min-w-0 text-secondary self-center">
                         "row12@example.test"
@@ -559,7 +559,7 @@
                   <svg aria-hidden="true" class="lucide lucide-chevron-down size-4 shrink-0 text-placeholder transition-transform" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                     <path d="m6 9 6 6 6-6">
               <div aria-label="Row actions" class="pointer-events-none absolute inset-y-0 end-0 z-10 flex items-center gap-1 pe-2" role="group">
-                <button class="sr-only whitespace-nowrap rounded-md border-subtle bg-surface text-xs font-medium text-primary shadow-sm focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand" type="button">
+                <button class="sr-only whitespace-nowrap rounded-control border-subtle bg-surface text-xs font-medium text-primary shadow-raised focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink" type="button">
                   "Archive"
-                <button class="sr-only whitespace-nowrap rounded-md border-subtle bg-surface text-xs font-medium text-primary shadow-sm focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-brand" type="button">
+                <button class="sr-only whitespace-nowrap rounded-control border-subtle bg-surface text-xs font-medium text-primary shadow-raised focus:not-sr-only focus:pointer-events-auto focus:inline-flex focus:items-center focus:gap-1.5 focus:border focus:px-2 focus:py-1 focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink" type="button">
                   "Reject"

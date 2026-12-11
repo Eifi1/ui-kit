@@ -266,8 +266,8 @@ export function ChipInput({
         // `relative` so the live region below can be `sr-only` without escaping to the
         // initial containing block and inflating the document height.
         className={cn(
-          "relative flex flex-wrap items-center gap-1.5 rounded-md border border-subtle bg-surface px-2 py-1.5 shadow-sm",
-          "focus-within:border-brand focus-within:ring-1 focus-within:ring-brand",
+          "relative flex flex-wrap items-center gap-1.5 rounded-control border border-subtle bg-surface px-2 py-1.5 shadow-raised",
+          "focus-within:border-focus-ink focus-within:ring-1 focus-within:ring-focus-ink",
           disabled && "cursor-default bg-surface-2",
           isInvalid && FIELD_INVALID,
         )}

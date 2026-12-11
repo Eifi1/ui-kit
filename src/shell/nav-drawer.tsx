@@ -154,7 +154,7 @@ function NavDrawerPanel({
         className={cn(
           // Never wider than most of a phone, so a strip of the page shows beside it and
           // it reads as a panel over the page.
-          "fixed inset-y-0 start-0 z-50 flex w-[min(18rem,85vw)] flex-col border-e border-subtle bg-surface shadow-lg outline-none",
+          "fixed inset-y-0 start-0 z-50 flex w-[min(18rem,85vw)] flex-col border-e border-subtle bg-surface shadow-overlay outline-none",
           closing ? "animate-drawer-out" : "animate-drawer",
           className,
         )}

@@ -294,7 +294,7 @@ const TILE_ICON: Record<AttachTile, LucideIcon> = {
 
 /** A phone sheet's tile: icon over word, a 44 px+ target (it is 72 px tall at Normal). */
 const SHEET_TILE = cn(
-  "flex min-h-18 min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl bg-surface-2 px-2 py-3",
+  "flex min-h-18 min-w-0 flex-col items-center justify-center gap-1.5 rounded-panel bg-surface-2 px-2 py-3",
   "text-center text-sm break-words text-primary hover:bg-hover active:bg-active",
   FOCUS_RING,
 );

@@ -655,7 +655,7 @@ export function TwoFactorSetting({
               second factor, and demo mode blurs it like any other secret. */}
           {"otpauthUri" in setup ? (
             // No backing of its own: QrCode draws its quiet zone white inside the SVG.
-            <div data-private className="inline-block overflow-hidden rounded-md">
+            <div data-private className="inline-block overflow-hidden rounded-box">
               {renderQr ? (
                 renderQr(setup.otpauthUri)
               ) : (
@@ -663,7 +663,7 @@ export function TwoFactorSetting({
               )}
             </div>
           ) : (
-            <div data-private className="inline-block rounded-md bg-white p-2">
+            <div data-private className="inline-block rounded-box bg-white p-2">
               <img alt={labels.qrAlt} src={`data:image/svg+xml;base64,${setup.qrSvg}`} className="h-48 w-48" />
             </div>
           )}

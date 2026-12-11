@@ -251,14 +251,14 @@ describe("StatTile variant (P9)", () => {
     const { container } = render(<StatTile label="Revenue" value={1} />);
     const tile = container.firstElementChild as HTMLElement;
     expect(tile.className).toContain("border");
-    expect(tile.className).toContain("shadow-sm");
+    expect(tile.className).toContain("shadow-raised");
   });
 
   it("drops the frame inset and plain", () => {
     const { container, rerender } = render(<StatTile label="Revenue" value={1} variant="inset" />);
     let tile = container.firstElementChild as HTMLElement;
     expect(tile.className).toContain("bg-surface-2");
-    expect(tile.className).not.toContain("shadow-sm");
+    expect(tile.className).not.toContain("shadow-raised");
     expect(tile.className).not.toMatch(/(^| )border( |$)/);
     rerender(<StatTile label="Revenue" value={1} variant="plain" />);
     tile = container.firstElementChild as HTMLElement;

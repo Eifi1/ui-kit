@@ -1,6 +1,6 @@
 <body>
   <div>
-    <div class="bg-surface border-y border-subtle md:rounded-lg md:border md:shadow-sm group/table overflow-clip" data-clips="" data-density="comfortable">
+    <div class="bg-surface border-y border-subtle md:rounded-surface md:border md:shadow-raised group/table overflow-clip" data-clips="" data-density="comfortable">
       <span aria-atomic="true" aria-live="polite" class="sr-only-fixed" role="status">
       <div class="flex">
         <div class="relative min-w-0 flex-1">
@@ -322,7 +322,7 @@
         <div aria-label="Columns (5/5)" class="shrink-0 overflow-hidden transition-[width] duration-200 ease-out w-0" id="«id1»" inert="" role="group">
           <div class="flex w-56 flex-col border-s border-subtle p-2">
             <div class="mb-2 flex items-center justify-between gap-1">
-              <div class="text-xs font-medium uppercase tracking-wide text-muted">
+              <div class="text-xs font-medium caps tracking-caps text-muted">
                 "Columns (5/5)"
               <span class="relative inline-flex">
                 <button aria-label="Close" class="rounded p-0.5 text-placeholder hover:bg-hover hover:text-secondary" type="button">

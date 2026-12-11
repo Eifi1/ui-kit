@@ -157,7 +157,7 @@ export function GroupedPicker({
         // The kit's focus frame: the one picker trigger that had none, so a keyboard user
         // could not see it focused (refactor audit 2026-12-08, CBX-7).
         className={cn(
-          "flex w-full items-center justify-between gap-2 rounded-md border border-strong bg-surface px-2.5 py-1.5 text-sm text-primary hover:bg-hover",
+          "flex w-full items-center justify-between gap-2 rounded-control border border-strong bg-surface px-2.5 py-1.5 text-sm text-primary hover:bg-hover",
           FOCUS_RING,
         )}
       >

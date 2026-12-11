@@ -172,7 +172,7 @@ describe("the step row's focus frame (keksdose live #394)", () => {
     for (const name of ["Previous day", "Next day", "Today"]) {
       const tokens = screen.getByRole("button", { name }).className.split(/\s+/);
       expect(tokens, name).toEqual(
-        expect.arrayContaining(["focus:border-brand", "focus:ring-brand", "focus:ring-1", "focus:ring-inset"]),
+        expect.arrayContaining(["focus:border-focus-ink", "focus:ring-focus-ink", "focus:ring-1", "focus:ring-inset"]),
       );
       // A box-shadow, inset: nothing outside the part moves.
       expect(tokens, name).not.toContain("focus:ring-2");
@@ -184,7 +184,7 @@ describe("the step row's focus frame (keksdose live #394)", () => {
     const trigger = screen.getByRole("combobox");
     const row = trigger.closest<HTMLElement>(".items-stretch")!.className.split(/\s+/);
     expect(trigger.className.split(/\s+/)).toEqual(
-      expect.arrayContaining(["focus:border-brand", "focus:ring-brand", "focus:ring-1", "focus:ring-inset"]),
+      expect.arrayContaining(["focus:border-focus-ink", "focus:ring-focus-ink", "focus:ring-1", "focus:ring-inset"]),
     );
     // Not every button in the row: the label's "?" keeps its own 2px focus frame.
     expect(row.some((t) => t.includes("[&_button"))).toBe(false);

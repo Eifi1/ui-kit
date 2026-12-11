@@ -679,7 +679,7 @@ export function LegalPage({
   const SummaryHeading = context.sectionHeading;
   const summaryBox =
     summary !== undefined && summary.length > 0 ? (
-      <section id="summary" className="rounded-lg border border-subtle bg-surface p-4 sm:p-5">
+      <section id="summary" className="rounded-surface border border-subtle bg-surface p-4 sm:p-5">
         <SummaryHeading className="text-lg font-semibold break-words text-primary">
           {summaryLabels.title}
         </SummaryHeading>

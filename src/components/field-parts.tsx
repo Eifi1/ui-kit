@@ -303,7 +303,7 @@ export interface FieldSuggestionProps {
 // imports this module (Button's among them), used or not; a string is dropped where unused.
 export const SUGGESTION_BUTTON_CLASS =
   "rounded-sm font-medium text-secondary underline underline-offset-2 transition-colors hover:text-primary " +
-  "focus-visible:outline-focus focus-visible:outline-offset-2 focus-visible:outline-brand " +
+  "focus-visible:outline-focus focus-visible:outline-offset-2 focus-visible:outline-focus-ink " +
   "disabled:cursor-default disabled:no-underline disabled:opacity-50";
 
 /**

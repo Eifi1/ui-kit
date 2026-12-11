@@ -53,7 +53,7 @@ describe("AccountRoleChip", () => {
     );
     // The same chip RoleChip draws with `variant="solid"`: its defaults are sm, square, caps.
     expect(screen.getByTestId("kit").className).toBe(screen.getByTestId("roster").className);
-    expect(screen.getByTestId("kit").className).toMatch(/uppercase/);
+    expect(screen.getByTestId("kit").className).toMatch(/(^| )caps( |$)/);
     expect(screen.getByRole("link", { name: "Admin" }).querySelector("svg")).not.toBeNull();
   });
 

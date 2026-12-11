@@ -114,7 +114,7 @@ export interface DialogFrameProps extends Omit<ModalProps, "labelledBy" | "child
  * bound, so a tall form keeps its heading and its Save button on screen instead of
  * scrolling them away with the fields. A caller's own `className` still wins (it is
  * tailwind-merged last), which is how a full-screen phone sheet is spelt:
- * `fullBleed className="h-[100dvh] max-w-full rounded-none md:h-auto md:rounded-lg"`.
+ * `fullBleed className="h-[100dvh] max-w-full rounded-none md:h-auto md:rounded-surface"`.
  *
  * ## Kept mounted
  *

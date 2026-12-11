@@ -48,7 +48,7 @@ describe("SectionLabel variant=band (keksdose F5)", () => {
       "border-b",
       "border-subtle",
       "font-medium",
-      "uppercase",
+      "caps",
       "text-xs",
       "text-secondary",
     );

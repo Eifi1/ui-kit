@@ -240,7 +240,7 @@ describe("Chip 0.8.0", () => {
         x
       </Chip>,
     );
-    expect(screen.getByTestId("c").className).toContain("rounded-md");
+    expect(screen.getByTestId("c").className).toContain("rounded-control");
     expect(screen.getByTestId("c").className).not.toContain("rounded-full");
     rerender(
       <Chip shape="square" onClick={() => {}} onRemove={() => {}} data-testid="c">
@@ -249,7 +249,7 @@ describe("Chip 0.8.0", () => {
     );
     const body = screen.getByTestId("c");
     expect(body.className).not.toContain("rounded-full");
-    expect(body.parentElement!.className).toContain("rounded-md");
+    expect(body.parentElement!.className).toContain("rounded-control");
   });
 
   it("caps sets the tracked uppercase status-badge type in place of the size's", () => {
@@ -259,8 +259,8 @@ describe("Chip 0.8.0", () => {
       </Chip>,
     );
     const chip = screen.getByTestId("c");
-    expect(chip.className).toContain("uppercase");
-    expect(chip.className).toContain("tracking-wider");
+    expect(chip.className).toContain("caps");
+    expect(chip.className).toContain("tracking-caps-wide");
     expect(chip.className).toContain("text-micro");
     expect(chip.className).not.toMatch(/\btext-xs\b/);
     // The text is still what the caller wrote: case is paint.
@@ -414,7 +414,7 @@ describe("Card variant=inset", () => {
     );
     expect(screen.getByTestId("c").className).not.toContain("p-3");
     rerender(<Card data-testid="c">x</Card>);
-    expect(screen.getByTestId("c").className).toContain("shadow-sm");
+    expect(screen.getByTestId("c").className).toContain("shadow-raised");
   });
 });
 

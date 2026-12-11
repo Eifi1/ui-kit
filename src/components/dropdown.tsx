@@ -411,7 +411,7 @@ export function DropdownPanel({
         onKeyDown={handleKeyDown}
         onPointerDownCapture={handlePointerDownCapture}
         className={cn(
-          "absolute z-30 mt-1 rounded-md border border-subtle bg-surface shadow-lg",
+          "absolute z-30 mt-1 rounded-popover border border-subtle bg-surface shadow-overlay",
           "[&>ul]:max-h-64",
           className,
         )}
@@ -454,7 +454,7 @@ export function DropdownPanel({
         maxHeight: anchored.maxHeight,
       }}
       className={cn(
-        "z-50 flex flex-col overflow-hidden rounded-md border border-subtle bg-surface shadow-lg",
+        "z-50 flex flex-col overflow-hidden rounded-popover border border-subtle bg-surface shadow-overlay",
         // The list, not the panel, is what scrolls: the search header has to stay put
         // while the options move under it.
         "[&>ul]:min-h-0 [&>ul]:flex-1",

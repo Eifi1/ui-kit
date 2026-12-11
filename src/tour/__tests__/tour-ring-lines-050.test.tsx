@@ -99,7 +99,7 @@ async function ring(step: TourStep, describedBy: string) {
   // The decision point, not 20 ms of real time (refactor audit 2026-10-30, TST-3): the
   // ring is drawn once the step is located, a chunk load after the start (MOD-1).
   const el = await waitFor(() => {
-    const spot = document.querySelector<HTMLElement>("[data-tour-overlay] .rounded-lg");
+    const spot = document.querySelector<HTMLElement>("[data-tour-overlay] .rounded-surface");
     expect(spot).not.toBeNull();
     return spot;
   });

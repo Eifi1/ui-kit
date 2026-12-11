@@ -644,7 +644,7 @@ export function ToggleGroup<T extends string>(props: ToggleGroupProps<T>): React
         // (The hover fill is the DESKTOP half of that report: Tailwind v4 wraps every
         // `hover:` in `@media (hover: hover)`, so a phone never paints it. The half a
         // phone does see is the focus ring — see the segment's own note below.)
-        "inline-flex w-full gap-0.5 rounded-md border border-strong bg-surface p-0.5 shadow-sm",
+        "inline-flex w-full gap-0.5 rounded-control border border-strong bg-surface p-0.5 shadow-raised",
         // Block-level under the strip, so it adds no line box's leading — STRIP_GROUP.
         strip && STRIP_GROUP,
         overflow === "wrap" && "flex-wrap",
@@ -799,7 +799,7 @@ export function ToggleGroup<T extends string>(props: ToggleGroupProps<T>): React
       <FloatingField className="flex flex-col" label={<span id={labelId}>{label}</span>} staticLabel hint={labelHint}>
         <div
           className={cn(
-            "flex flex-col justify-center rounded-md border border-subtle bg-surface px-1 shadow-sm",
+            "flex flex-col justify-center rounded-control border border-subtle bg-surface px-1 shadow-raised",
             CHROME_PAD[size],
             CHROME_MIN_AT_LARGE,
             dimmed && "bg-surface-2 opacity-60",

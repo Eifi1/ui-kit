@@ -268,17 +268,17 @@ describe("aria-invalid from a form library paints the field (0.6.0)", () => {
  */
 describe("the focus line keeps full strength at fractional display scaling (K5)", () => {
   it("FIELD_BASE: a 1px inset ring in the focus colour beside the 1px border", () => {
-    for (const token of ["focus:border-brand", "focus:ring-1", "focus:ring-inset", "focus:ring-brand"]) {
+    for (const token of ["focus:border-focus-ink", "focus:ring-1", "focus:ring-inset", "focus:ring-focus-ink"]) {
       expect(FIELD_BASE.split(/\s+/)).toContain(token);
     }
     render(<Input label="Name" />);
-    expect(screen.getByLabelText("Name")).toHaveClass("focus:ring-1", "focus:ring-inset", "focus:ring-brand");
+    expect(screen.getByLabelText("Name")).toHaveClass("focus:ring-1", "focus:ring-inset", "focus:ring-focus-ink");
   });
 
   it("FIELD_DISPLAY: the bottom line doubled inward on focus, no ring round the figure", () => {
     const tokens = FIELD_DISPLAY.split(/\s+/);
-    expect(tokens).toContain("focus:border-brand");
-    expect(tokens).toContain("focus:shadow-[inset_0_-1px_0_var(--brand)]");
+    expect(tokens).toContain("focus:border-focus-ink");
+    expect(tokens).toContain("focus:shadow-[inset_0_-1px_0_var(--focus-ink)]");
     expect(tokens).toContain("focus:ring-0");
   });
 });
@@ -308,7 +308,7 @@ describe("the focus line thickens under More contrast", () => {
   // line under the figure 3px, like FIELD_BASE's.
   it("FIELD_DISPLAY: a 2px inset line under `contrast:`, beside the 1px border", () => {
     const tokens = FIELD_DISPLAY.split(/\s+/);
-    expect(tokens).toContain("focus:shadow-[inset_0_-1px_0_var(--brand)]");
-    expect(tokens).toContain("contrast:focus:shadow-[inset_0_-2px_0_var(--brand)]");
+    expect(tokens).toContain("focus:shadow-[inset_0_-1px_0_var(--focus-ink)]");
+    expect(tokens).toContain("contrast:focus:shadow-[inset_0_-2px_0_var(--focus-ink)]");
   });
 });

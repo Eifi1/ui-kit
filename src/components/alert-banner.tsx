@@ -52,7 +52,7 @@ const TONE_ELEVATED: Record<AlertTone, string> = {
   success: "bg-[image:linear-gradient(var(--success-bg),var(--success-bg))]",
   neutral: "",
 };
-const ELEVATED = "bg-surface shadow-lg";
+const ELEVATED = "bg-surface shadow-overlay";
 
 /** The tone's border + surface on their own — for a caller that already has a box
  * with its own radius and padding (e.g. a Card). Remember to shave 1px off that
@@ -73,11 +73,11 @@ export function alertFrameClass(tone: AlertTone, size: AlertSize = "md"): string
   const box =
     size === "sm"
       ? tone === "neutral"
-        ? "rounded-md px-2.5 py-1.5"
-        : "rounded-md px-[calc(0.625rem-1px)] py-[calc(0.375rem-1px)]"
+        ? "rounded-box px-2.5 py-1.5"
+        : "rounded-box px-[calc(0.625rem-1px)] py-[calc(0.375rem-1px)]"
       : tone === "neutral"
-        ? "rounded-md p-3"
-        : "rounded-md p-[calc(0.75rem-1px)]";
+        ? "rounded-box p-3"
+        : "rounded-box p-[calc(0.75rem-1px)]";
   return `${box} ${TONE_FRAME[tone]}`;
 }
 
@@ -609,8 +609,8 @@ export function AlertBanner({
         sm ? "gap-1.5" : "gap-2",
         inlineRow || strip ? "items-center" : "items-start",
         "outline-none after:absolute after:inset-0 after:content-['']",
-        strip ? "after:rounded-none" : "after:rounded-md",
-        "focus-visible:after:ring-focus focus-visible:after:ring-brand",
+        strip ? "after:rounded-none" : "after:rounded-box",
+        "focus-visible:after:ring-focus focus-visible:after:ring-focus-ink",
       )
     : cn(row, !inlineRow && "w-full", frame, TONE_TEXT[tone], hover, focusRing, className);
   // The div's attributes are the row element's: an `id`, a test id or an

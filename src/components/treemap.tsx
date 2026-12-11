@@ -664,7 +664,7 @@ function Tile({
       cursor={activate ? "pointer" : undefined}
       // CSS beats a presentation attribute, so this recolours the rect's own stroke
       // for as long as the tile has keyboard focus.
-      className={focusable ? "outline-none [&:focus-visible>rect]:stroke-[var(--brand)]" : undefined}
+      className={focusable ? "outline-none [&:focus-visible>rect]:stroke-[var(--focus-ink)]" : undefined}
     >
       {/* The 2px gutter: the page's ground (`uniform`, the same dark line round every
           tile in the dark theme) or the card showing through (`contrast`). Never a white
