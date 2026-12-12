@@ -16,14 +16,12 @@ It is built from two read-only audits (the first during ui-kit 0.27, refreshed o
 - the legal round (`docs/legal-harmonization.md` decision 7): the release that turns
   billing on updates the legal texts.
 
-**kk** = keksdose, **ka** = kastlan, **KS** = Kurvenschmiede.
-
 ## Status
 
 The body says what the build does as of ui-kit 0.34.0 and server-kit 0.8.0; the reviews
 and adoptions that amended a section are folded into it, and the table names them.
 Snapshots, per-repo to-dos and the review logs are in
-[archive/billing-history.md](archive/billing-history.md).
+[archive/billing-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/billing-history.md).
 
 | § | Section | Shipped in | Amended by |
 |---|---|---|---|
@@ -61,24 +59,24 @@ Snapshots, per-repo to-dos and the review logs are in
 
 ## 1. Where each one stands
 
-Moved to [archive/billing-history.md](archive/billing-history.md): the three apps and the
+Moved to [archive/billing-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/billing-history.md): the three apps and the
 kits before billing (2026-10-07).
 
 ## 2. Decisions (Marcel, 2026-10-07)
 
 1. **All three apps charge.**
 2. **A Merchant of Record** (such as Paddle or Lemon Squeezy) sells in its own name and
-   handles VAT/MWST, invoices and tax registration. kastlan's direct Stripe integration
+   handles VAT/MWST, invoices and tax registration. App B's direct Stripe integration
    is replaced.
 3. **A lapsed or failed subscription makes the account read-only, never locked.** People
    keep signing in, seeing and exporting everything; only creating and changing is
    blocked until they pay.
 4. **Today's beta users stay free for 12 months** from the day billing goes on, then move
    to a normal plan.
-5. **Who pays:** kastlan the company; keksdose the user (the person who owns budgets;
-   guests never pay); Kurvenschmiede the user.
-6. **Prices in CHF and EUR**; **keksdose in CHF only** (Marcel, 2026-11-09: Swiss customers
-   only; keksdose 0.4.75). Its `PlanPicker` gets `currency="CHF"` and no `onCurrencyChange`,
+5. **Who pays:** App B the company; App A the user (the person who owns budgets;
+   guests never pay); App C the user.
+6. **Prices in CHF and EUR**; **App A in CHF only** (Marcel, 2026-11-09: Swiss customers
+   only; App A 0.4.75). Its `PlanPicker` gets `currency="CHF"` and no `onCurrencyChange`,
    so the currency toggle hides itself; no kit change.
 7. **New users get a 30-day trial without a card.** After it, an account without a plan
    is read-only (decision 3).
@@ -94,18 +92,18 @@ Settled by the kit, and kept by the reviews:
 
 After the reviews (Marcel, 2026-10-07/08):
 
-11. **The owner's standing decides an edit** to an existing item that someone else owns (a
-    keksdose guest in a budget, a Kurvenschmiede colleague on a curve). A create follows
+11. **The owner's standing decides an edit** to an existing item that someone else owns (an
+    App A guest in a budget, an App C colleague on a curve). A create follows
     the creator's standing.
 12. **No metered overage at launch.** Plans limit what can be created (§3.4), nothing more.
-13. **kastlan counts every unit**, parking, storage and cellars included.
-14. **Leaving never depends on paying.** Before billing goes on, kastlan has a whole-company
-    export, and keksdose lets a read-only owner delete whole budgets or erase all.
-15. **kastlan gets a tenant portal, and tenants stay free.** Seats count staff only
+13. **App B counts every unit**, parking, storage and cellars included.
+14. **Leaving never depends on paying.** Before billing goes on, App B has a whole-company
+    export, and App A lets a read-only owner delete whole budgets or erase all.
+15. **App B gets a tenant portal, and tenants stay free.** Seats count staff only
     (admin, manager, accountant).
 
 16. **The provider is Paddle** (Marcel, 2026-10-09; compared in §9).
-17. **kastlan quotes gross prices too**, VAT included, as §12.17 says for every app
+17. **App B quotes gross prices too**, VAT included, as §12.17 says for every app
     (Marcel, 2026-10-09). §13.1's open point is closed.
 
 Round 0.33 (Marcel, 2026-10-09, all as the round-033 audits recommended; §14):
@@ -115,19 +113,19 @@ Round 0.33 (Marcel, 2026-10-09, all as the round-033 audits recommended; §14):
     app (§14.3). Confirm with Paddle at signing that one account may sell three brands on
     three domains. This settles decision 10.
 19. **The checkout opens on each app's pay page** with Paddle.js (as amended after
-    keksdose's review, 2026-10-09): a standalone static page that ui-kit 0.33 ships, which
+    App A's review, 2026-10-09): a standalone static page that ui-kit 0.33 ships, which
     every app serves on its own subdomain `pay.<app domain>`, a separate origin approved
     as a domain in Paddle (§14.4). No app mounts it as a route, and no app's own CSP
-    changes: Paddle.js on an app's origin would run beside keksdose's extractable data key
+    changes: Paddle.js on an app's origin would run beside App A's extractable data key
     and every app's session tokens, and a CSP relaxed on one route can't help, since
     storage is per origin. The card fields stay in Paddle's frame, so decision 8 holds.
-    kastlan's hosted-checkout setting stays for the sandbox review, and for live if Paddle
+    App B's hosted-checkout setting stays for the sandbox review, and for live if Paddle
     approves it. Round 0.39 (2026-10-14): every pay page serves any app's transaction,
-    named by its custom data and the kit's app map; `pay.keksdose.app` is the account's
+    named by its custom data and the kit's app map; App A's pay host is the account's
     default payment link (§15.2.1).
 20. **No success URL on the checkout request.** The way back is `?checkout=done` on the
     subscription page (`isCheckoutReturn()`, `checkoutReturnUrl()`), and ui-kit ships the
-    processing hook: keksdose's fingerprint-based, bounded logic, router-agnostic (§14.4).
+    processing hook: App A's fingerprint-based, bounded logic, router-agnostic (§14.4).
 21. **A second checkout while subscribed is refused** (409 `billing_already_subscribed`).
     Plan changes go through Paddle's customer portal, once the sandbox shows that the
     portal's plan switch works; Paddle's docs disagree (§14.6).
@@ -136,14 +134,14 @@ Round 0.33 (Marcel, 2026-10-09, all as the round-033 audits recommended; §14):
     `billing_` prefix of the existing ones.
 23. **Trial and grant end notices (§12.22)** keep a "notice sent" marker on each payer's
     row. In production one Cloud Scheduler HTTP job calls a token-protected endpoint in
-    Kurvenschmiede and kastlan; keksdose adds a job next to its `notifications` job. The
+    App C and App B; App A adds a job next to its `notifications` job. The
     kit only decides which payers are owed a notice and gives the kind, the date and the
     days left; the mail's words are each app's (§14.7).
 24. **Sandbox or live is `billing_environment`**, read from the API key's prefix. It
-    replaces kastlan's free `billing_api_base_url` (§14.2).
+    replaces App B's free `billing_api_base_url` (§14.2).
 25. **Lemon Squeezy is deprecated** in server-kit 0.7 and removed in 0.8 (§14.13).
 26. **Under a billing lock, the kit's parts follow §3.3 and §12.13 by themselves** (as
-    amended after Kurvenschmiede's review, 2026-10-09). Add, invite, resend and raising a
+    amended after App C's review, 2026-10-09). Add, invite, resend and raising a
     role stay locked; lowering a role is allowed, since it removes access (§12.13), and
     ShareCard's role toggle follows by itself. A lock says its kind, and `commit` takes
     `{ except: kinds }` (§12.36).
@@ -166,7 +164,7 @@ The checks with Paddle and in the sandbox are listed in §14.15; they need no de
 
 ### 3.1 The plan catalogue lives in code
 
-- Each app declares its plans in code (keksdose's rule: the dict that sets the limits is
+- Each app declares its plans in code (App A's rule: the dict that sets the limits is
   the only list), as server-kit `PlanSpec`, gathered by `plan_catalogue` (which refuses
   two plans with one code, and plans that name different dimensions):
   - `code`: lowercase, stable on the wire (`normalize_plan`). Stored codes became
@@ -188,21 +186,21 @@ The checks with Paddle and in the sandbox are listed in §14.15; they need no de
 
 The payer (§2.5) has exactly one row, **created with the payer** wherever a payer is
 created, plus a migration for the existing ones and a test that each payer has exactly
-one row (§12.12): keksdose `register_user`; kastlan `_new_company`, `create_company_for`,
-the demo company (comped) and the seed; Kurvenschmiede `auth_service.register` and the
-seed. kastlan's GRANDFATHERED maps to `comped`/`beta`.
+one row (§12.12): App A `register_user`; App B `_new_company`, `create_company_for`,
+the demo company (comped) and the seed; App C `auth_service.register` and the
+seed. App B's GRANDFATHERED maps to `comped`/`beta`.
 
-**Not payers** (§12.8): Kurvenschmiede's reviewers; kastlan's tenants (decision 15).
-Kurvenschmiede's customers, who read, were not either, until its migration 0060 made them
+**Not payers** (§12.8): App C's reviewers; App B's tenants (decision 15).
+App C's customers, who read, were not either, until its migration 0060 made them
 members (2026-11-12). The operator's admin accounts are `comped`, `manual`, with no end
-(keksdose's first user's UNLIMITED became this).
+(App A's first user's UNLIMITED became this).
 
 **No row, always in good standing** (§12.7): demo users, the demo's system account,
-ownerless items (keksdose's preview budget). They are never gated and never counted:
+ownerless items (App A's preview budget). They are never gated and never counted:
 `in_good_standing(None, now)` is True. That fails open when a row exists but is hidden, so
 **an app with row-level security on its subscription table reads the payer's row with the
 RLS bypass** (§12.33): a guest reading the owner's row would otherwise get nothing back
-(keksdose pins it with a Postgres test).
+(App A pins it with a Postgres test).
 
 | Column | Meaning |
 |---|---|
@@ -218,7 +216,7 @@ RLS bypass** (§12.33): a guest reading the owner's row would otherwise get noth
   (§2.7; server-kit `trial_ends_at(now)`).
 - **A pure guest's trial starts at their first owned item**, not at registration (§12.9):
   the row is created at registration with `trial_ends_at` empty, and an empty trial end is
-  in good standing until then (keksdose: an invited guest owns nothing; after day 30 their
+  in good standing until then (App A: an invited guest owns nothing; after day 30 their
   first own budget would be refused).
 - **A beta user or company** (one that exists when billing goes on) gets `comped`,
   `source = beta`, `comped_until = launch + 12 months` (§2.4). **Beta goes by the
@@ -229,7 +227,7 @@ RLS bypass** (§12.33): a guest reading the owner's row would otherwise get noth
   `comped_until = null`; the kit reads `source = beta` with a null end as launch + 12
   months, from the settings' launch date, at read time (server-kit 0.6.1
   `effective_comped_until`, the `launch` argument of `in_good_standing` and `grant_holds`;
-  Kurvenschmiede's 0.32 report). A moved launch date then needs no data change.
+  App C's 0.32 report). A moved launch date then needs no data change.
 - **An operator's grant** is `comped`, `source = manual`, with or without an end date.
   It clears `trial_ends_at` (§14.17): the row describes one state, and a trial date left
   behind on a grant feeds a trial banner or notice the payer is no longer owed.
@@ -251,12 +249,12 @@ RLS bypass** (§12.33): a guest reading the owner's row would otherwise get noth
     for an event that never arrived;
   - `canceled` and `expired` never.
 - **Whose standing** (§12.1, decision 11): **the payer's, not the caller's.**
-  - keksdose: a write into a budget follows the budget OWNER's standing (a paying guest in
+  - App A: a write into a budget follows the budget OWNER's standing (a paying guest in
     a lapsed owner's budget is refused; a lapsed guest in a paying owner's budget may
     write);
-  - Kurvenschmiede: the row owner's for an edit, the creator's for a create; a team
+  - App C: the row owner's for an edit, the creator's for a create; a team
     manager adding or re-inviting a member, the manager's own (§14.16.4);
-  - kastlan: the acting company's (the token's `company_id`). Someone in two companies
+  - App B: the acting company's (the token's `company_id`). Someone in two companies
     can be read-only in one and not the other. Account routes aren't company-scoped and
     always pass.
 - **Otherwise the payer's data is read-only.**
@@ -271,14 +269,14 @@ RLS bypass** (§12.33): a guest reading the owner's row would otherwise get noth
     receiving sync. **Adding seats or guests stays blocked** (invitations, role grants;
     lowering a role is removing access, decision 26).
   - **Per app** (§12.14):
-    - keksdose allows support chat, finishing a running re-seal sweep, one's own key
+    - App A allows support chat, finishing a running re-seal sweep, one's own key
       wraps and sending a guest the household key, push and notification preferences,
       withdrawing price-pool consent, accepting an invitation into someone else's budget,
       switching the active budget, deleting whole budgets and erase-all; it refuses E2EE
       enrolment and mode changes (they start a sweep) and the help assistant (billed AI);
-    - kastlan allows offboarding and `POST /sync` (refusing only when changes are
+    - App B allows offboarding and `POST /sync` (refusing only when changes are
       present);
-    - Kurvenschmiede allows its five compute POSTs, deleting own rows, a team manager
+    - App C allows its five compute POSTs, deleting own rows, a team manager
       removing a member, and translation verdicts; it refuses "Copy to my account", which
       is a create.
   - **Every other write** answers **`402 billing_read_only`**.
@@ -287,21 +285,21 @@ RLS bypass** (§12.33): a guest reading the owner's row would otherwise get noth
   `billing_write_allowed(method, path, *, standing, allow=…)` at the auth dependency, the
   demo's shape (landing §6.3) with the standing as an input and an app-supplied
   allow-list; or the app's own write choke points, which already resolve the owner
-  (keksdose `require_write_access`, Kurvenschmiede `get_owner` and `access.claim`), with
+  (App A `require_write_access`, App C `get_owner` and `access.claim`), with
   `refuse_billing_read_only(in_good_standing, what)`. Either way, a compute-only POST
-  (Kurvenschmiede's five previews) isn't a write.
+  (App C's five previews) isn't a write.
 - **The order of refusals** (§12.3): the demo's 403 first, then billing's 402; a lapsed
   payer creating gets `billing_read_only`, never `plan_limit`.
 - **Scheduled jobs are outside the HTTP gate** and skip a lapsed payer's data (§12.4;
-  keksdose: recurring, bank sync, the two extract jobs, which also bill Gemini; kastlan:
+  App A: recurring, bank sync, the two extract jobs, which also bill Gemini; App B:
   recurring rent — its lease-status sweep only follows the dates and keeps running).
 - **Sync: a 402 is not a refusal of one change** (§12.5, §12.31, §12.32).
   - Sync endpoints stay on the allow-list. Inside them, a lapsed payer's changes are
     refused as `billing_read_only` and not applied, and the reply still sends updates and
     carries the refused changes as server-kit `SyncRefusal {code, detail, change_ids}`
-    (keksdose's E2EE gate is the precedent; its 409 path does the same).
+    (App A's E2EE gate is the precedent; its 409 path does the same).
   - **The refusals in the reply are opt-in per request:** the client sends
-    `refusals: true` on its sync request (keksdose's flag). Without it, a lapsed payer's
+    `refusals: true` on its sync request (App A's flag). Without it, a lapsed payer's
     push is refused whole (402 `billing_read_only`, or the app's existing 409), since an
     installed client from before reads a 2xx reply as "delivered" and drops what was
     refused.
@@ -327,17 +325,17 @@ RLS bypass** (§12.33): a guest reading the owner's row would otherwise get noth
 
 ### 3.4 Plan limits
 
-- **A limit gates creation only** (keksdose's rule). A downgrade never deletes or hides
+- **A limit gates creation only** (App A's rule). A downgrade never deletes or hides
   anything over the new limit; it only stops creating more. A copy counts; an admin
   transfer or an erasure hand-over never checks a limit (§12.15).
 - **The dimensions** (§12.15; the plans are §13):
-  - keksdose: owned, non-deleted budgets (shared-in budgets and the preview never count);
-  - Kurvenschmiede: curves (setpoint sessions owned), optionally collaborators later;
-  - kastlan: units (every unit, decision 13), seats (staff only, decision 15), storage
+  - App A: owned, non-deleted budgets (shared-in budgets and the preview never count);
+  - App C: curves (setpoint sessions owned), optionally collaborators later;
+  - App B: units (every unit, decision 13), seats (staff only, decision 15), storage
     (all company files at plaintext size, in bytes).
 - **The refusal:** `402 {detail, code: "plan_limit", dimension, plan, limit, used}`
   (server-kit `check_limit` raising `PlanLimitError`; `used` is the count before the
-  create). keksdose's `plan_budget_limit` became `plan_limit` with `dimension: "budgets"`
+  create). App A's `plan_budget_limit` became `plan_limit` with `dimension: "budgets"`
   over two releases (§12.16): release N's frontend accepts both (installed PWAs run the
   previous bundle), release N+1's server switches. The kit's `isPlanLimit` reads the old
   code as `budgets`. The roster's `plan_budget_limit` field became `limits.budgets` in the
@@ -357,20 +355,20 @@ While off:
 - the UI hides the billing page, nav entry, banners and search entries;
 - the read-only gate is off: everyone is in good standing (`billing_standing`).
 
-kastlan's `test_billing_off.py` route sweep is the contract test in every app.
+App B's billing-off route sweep is the contract test in every app.
 
 **The routes:**
 
 | Route | Who | What |
 |---|---|---|
-| `GET /billing/status` | signed in (kastlan: staff) | `{billing_enabled}` |
-| `GET /billing/overview` | the payer (kastlan: a company admin) | `{plan, status, source, in_good_standing, trial_ends_at, comped_until, current_period_end, cancel_at_period_end, limits, usage, currency, at_provider, paid, switching}` (`at_provider`: §14.5; `paid`: §15.2.10, 0.12; `switching`: §15.2.10, 0.13) |
+| `GET /billing/status` | signed in (App B: staff) | `{billing_enabled}` |
+| `GET /billing/overview` | the payer (App B: a company admin) | `{plan, status, source, in_good_standing, trial_ends_at, comped_until, current_period_end, cancel_at_period_end, limits, usage, currency, at_provider, paid, switching}` (`at_provider`: §14.5; `paid`: §15.2.10, 0.12; `switching`: §15.2.10, 0.13) |
 | `GET /billing/plans` | the payer | the catalogue with this payer's currency and the prices |
 | `POST /billing/checkout {plan, interval, currency}` | the payer | `{url}`: the provider's checkout, on the kit's pay page at the app's pay host (§14.4) |
 | `POST /billing/portal {target?}` | the payer | `{url}`: the provider's hosted customer portal (payment method, invoices, cancel; §14.5) |
 | `POST /webhooks/<provider>` | the provider | signed events (§5) |
 | `POST /admin/…/{id}/plan {plan, comped_until?, acknowledged}` | an admin or the operator | a manual plan or grant (§6) |
-| `GET /admin/plans` (kastlan `/platform/plans`) | an admin or the operator | the catalogue's codes, limits and sort, whatever the switch (§14.12) |
+| `GET /admin/plans` (App B `/platform/plans`) | an admin or the operator | the catalogue's codes, limits and sort, whatever the switch (§14.12) |
 
 The shapes are server-kit's `billing.schemas` (`BillingStatus`, `BillingOverview` with
 `from_row`, `PlanOut`, `CheckoutRequest`, `PortalRequest`, `CheckoutAnswer`,
@@ -380,7 +378,7 @@ parts read for a hand-written client (`BillingOverview`, `SubscriptionSource`,
 
 **The currency:** the payer's currency is picked at checkout from the plan's prices (CHF
 or EUR, §2.6). Its default is the subscription's, else the account's stored currency where
-the app keeps one (keksdose `reporting_currency`), else the locale's (§12.18). Money
+the app keeps one (App A `reporting_currency`), else the locale's (§12.18). Money
 crosses the wire as integer minor units plus an ISO currency, never as a float. Pages
 format it with the kit's `formatMoney`.
 
@@ -398,7 +396,7 @@ the page (§12.19).
 - **The webhook writes rows for any payer** (§12.20): its tables sit outside tenant RLS,
   or the handler uses the bypass explicitly.
 - **Answers** (`webhook_answer`): a duplicate or an unknown type answers 2xx; a poison
-  event answers 2xx and is logged (keksdose's Pub/Sub rule); a transient failure answers
+  event answers 2xx and is logged (App A's Pub/Sub rule); a transient failure answers
   5xx so the provider retries.
 - **A raced duplicate** (§14.16.17): two deliveries of one event both pass `seen`, and the
   loser's insert hits the unique key. The app's store undoes the insert and raises
@@ -415,25 +413,25 @@ the page (§12.19).
 
 - **A plan change is a user-admin action** (`AdminAction.PLAN`, level `acknowledge`),
   written to `admin_actions` with `detail {from, to, comped_until, counts}`. It is the
-  kastlan company's action when the payer is a company. The request and the answer are
+  App B company's action when the payer is a company. The request and the answer are
   server-kit's `PlanChangeRequest` and `PlanChangeResponse` (§14.12).
 - **The roster** shows the plan and the standing in its `extra` column with the kit's
   `planColumn` (its `SubscriptionStatusChip` beside the name), and the dialog is
   `PlanChangeConfirm` (§14.12).
 - **The operator can grant** `comped` with or without an end (a friend, a school, a
   support case), and end a grant. A grant clears `trial_ends_at` (§14.17).
-- **A change before launch keeps the beta** (§12.34, keksdose's `kept_beta`): a running
+- **A change before launch keeps the beta** (§12.34, App A's `kept_beta`): a running
   beta grant given no new end keeps `source = beta` and its end; only the plan changes,
   and the answer says `kept_beta`. Otherwise every pre-launch move would become a
   lifetime grant.
 
 ## 7. The pages
 
-- **kastlan:** the admin section `/admin/billing` (hidden while billing is off, settings
+- **App B:** the admin section `/admin/billing` (hidden while billing is off, settings
   §5), with the plan, the usage, "Change plan" and "Payment and invoices" (the portal).
-- **keksdose and Kurvenschmiede:** a settings group `subscription` before `data`, hidden
+- **App A and App C:** a settings group `subscription` before `data`, hidden
   while billing is off, with the same parts, at `/settings/subscription` (§14.4). Its
-  English name is **"Subscription"**, since "plan" already means keksdose's monthly budget
+  English name is **"Subscription"**, since "plan" already means App A's monthly budget
   plan; German says "Tarif" for the plan and "Abonnement" for the subscription (§12.24).
 - **"Cancel subscription" is visible** on the subscription page (§12.26), beside "Payment
   and invoices": the EU withdrawal function (Directive (EU) 2023/2673, from 19 June 2026)
@@ -458,9 +456,9 @@ the page (§12.19).
   - `PlanLimitNotice` (mode `upgrade` or `contact`) and `usePlanLimitToast` (§14.11);
   - `SubscriptionStanding` (ui-kit 0.55), the muted line under the plan's name, and
     `subscriptionStanding(overview, labels, format)`, the same line as a string or
-    `null`. kastlan and keksdose each wrote it and drifted (kastlan reuse audit
-    2026-11-02, proposal 3): kastlan said nothing for an ended plan or a failed payment,
-    and keksdose's `past_due` said "Renews on …". **The first that applies, in this
+    `null`. App B and App A each wrote it and drifted (App B reuse audit
+    2026-11-02, proposal 3): App B said nothing for an ended plan or a failed payment,
+    and App A's `past_due` said "Renews on …". **The first that applies, in this
     order** (Marcel, 2026-11-04):
     1. not in good standing → "Your plan has ended." (`billing.standing.ended`, the first
        sentence of the plan-ended banner's words);
@@ -476,14 +474,14 @@ the page (§12.19).
     The date is a day in a sentence: the provider's `formatDate` (the app's date
     preference), else the kit's `formatDate`, `"medium"`, in the provider's locale and
     time zone — as `CancelSubscriptionConfirm` names the same day. The words are
-    keksdose's reviewed ones, in the `billing.standing` labels;
+    App A's reviewed ones, in the `billing.standing` labels;
   - `UsageMeter` (ui-kit 0.55) on `ProgressBar`'s meter variant: the dimension, "3 of 10"
     (`billing.usage`), and **a tone for what one more create would do** (Marcel,
     2026-11-04): neutral below the limit, warning AT it (nothing more can be created,
     §3.4), danger PAST it (after a downgrade, with `overage` saying by how much), and no
     tone and no bar for an unlimited limit (`null`) — the count and "Unlimited" as text.
     Every figure goes through the kit's number formatting with its digit grouping, or the
-    app's `formatValue` (kastlan's storage in bytes), never `n.toString()`.
+    app's `formatValue` (App B's storage in bytes), never `n.toString()`.
   None sends a request.
 
 ## 8. Legal, in the release that turns billing on (legal decision 7)
@@ -497,14 +495,14 @@ The **Merchant of Record is the seller**:
 - the app never sees a card.
 
 Also:
-- **The prices** go into each app's terms and the landing's JSON-LD `offers` (keksdose's
+- **The prices** go into each app's terms and the landing's JSON-LD `offers` (App A's
   `price: "0"` changes).
 - **The disclaimer:** the kit's "private, non-commercial" disclaimer has a **commercial
   variant**, chosen per app: `<LegalKitSection section="disclaimer" variant="commercial">`
   (`src/components/legal-page.tsx`; the words in `src/components/legal.tsx`), in seven
   languages (ui-kit 0.32).
 - **The beta's wording** ("free of charge, closed beta") changes in the same release.
-- **keksdose's legal brief question Q13** (terms without liability or governing-law
+- **App A's legal brief question Q13** (terms without liability or governing-law
   clauses) is answered first (its own condition). The legal keys it changes in that
   release are listed in its review (§12.27).
 
@@ -559,14 +557,14 @@ What server-kit 0.6 and ui-kit 0.32 shipped. server-kit 0.7 and ui-kit 0.33 add 
 
 ## 11. Per repo (summary; the reviews refine it)
 
-Moved to [archive/billing-history.md](archive/billing-history.md): the 0.32 round's
+Moved to [archive/billing-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/billing-history.md): the 0.32 round's
 per-repo to-dos, with §12.28–29's app notes; round 0.33's are §14.14 there.
 
 ## 12. Settled after the reviews (2026-10-07/08)
 
 The reviews' items keep their numbers, which the code cites. An item that amended a
 section above is folded into it and points there; an item that is a rule of its own
-stands here. The reviews' wording is in [archive/billing-history.md](archive/billing-history.md).
+stands here. The reviews' wording is in [archive/billing-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/billing-history.md).
 
 **Whose standing, and where the gate sits**
 1. **The payer's standing, not the caller's** → §3.3.
@@ -607,11 +605,11 @@ stands here. The reviews' wording is in [archive/billing-history.md](archive/bil
 24. **The settings group is "Subscription"** → §7.
 25. **The Merchant of Record is an independent controller** → §8.
 26. **Consumer law in the provider's portal; a visible "Cancel"** → §7, §14.5.
-27. **keksdose's legal keys** → §8; the list → archive.
+27. **App A's legal keys** → §8; the list → archive.
 
 **App-side notes**
-28. **kastlan keeps and drops** → archive.
-29. **keksdose moves the GCP receiver off `/billing`** → archive.
+28. **App B keeps and drops** → archive.
+29. **App A moves the GCP receiver off `/billing`** → archive.
 30. **Kit additions from the reviews** → §10.
 
 **After the 0.32 / 0.6 adoption**
@@ -625,7 +623,7 @@ stands here. The reviews' wording is in [archive/billing-history.md](archive/bil
 36. **A lock says its source; a control can be exempt** (decision 26 as amended; ui-kit
     0.33, `src/components/write-lock.tsx`, `src/billing/billing-lock.ts`).
     1. **Every lock source has a kind.** `"demo"` and `"billing"` are the kit's; an app
-       names its own (Kurvenschmiede's `"access"`; its `"customer"` went with the role in
+       names its own (App C's `"access"`; its `"customer"` went with the role in
        its migration 0060). A source without a
        kind is never exempted.
     2. **The provider holds every locked source, in refusal order** (§3.3), as `holds`,
@@ -637,7 +635,7 @@ stands here. The reviews' wording is in [archive/billing-history.md](archive/bil
     4. **The kit's parts follow §3.3 by themselves**, with no per-part prop. These take
        `COMMIT_EXCEPT_BILLING` built in:
        - ShareCard: remove a grantee, revoke a pending invitation, and a role toggle that
-         lowers (`SharePanelProps.roles` is read narrowest first, as Kurvenschmiede lists
+         lowers (`SharePanelProps.roles` is read narrowest first, as App C lists
          them: viewer, editor; the options before the grantee's role are a lowering);
        - InvitationsPanel: revoke;
        - SessionsSetting: revoke one, and sign out everywhere;
@@ -704,7 +702,7 @@ stands here. The reviews' wording is in [archive/billing-history.md](archive/bil
     - **An app** names the kinds on its own lock sources, so the parts above reopen by
       themselves, and its own controls of the same sort (leaving a company, new backup
       codes, an operator's page) take `COMMIT_EXCEPT_BILLING`. A control that billing
-      refuses but the demo allows takes `{ except: ["demo"] }` (kastlan's help assistant,
+      refuses but the demo allows takes `{ except: ["demo"] }` (App B's help assistant,
       whose backend answers 402 under billing).
 37. **Cancelling at a deletion request** → §14.8.
 
@@ -712,10 +710,10 @@ stands here. The reviews' wording is in [archive/billing-history.md](archive/bil
 
 Marcel: "Propose like that." Starting points, not market research. Billing stays off in
 production; the apps wire these catalogues now so the whole path can be reviewed
-locally (§13.4). Prices are gross (§3.1), the same figure in CHF and EUR (keksdose: CHF only,
+locally (§13.4). Prices are gross (§3.1), the same figure in CHF and EUR (App A: CHF only,
 decision 6), and yearly is ten months.
 
-### 13.1 kastlan: per company, by units
+### 13.1 App B: per company, by units
 
 Every unit counts, parking, storage and cellars included (decision 13), so a building of
 12 flats already holds about 36 units. Seats count staff only (decision 15).
@@ -730,9 +728,9 @@ Every unit counts, parking, storage and cellars included (decision 13), so a bui
 500 units: an operator's grant at a quoted price (§3.4 "Ask for more"). This
 replaces the placeholders CHF 49 / 149 / 399 for 50 / 250 / 1,000 units. Comparable:
 ImmoSync (Switzerland) CHF 30 / 99 / 299; immocloud €39.99 up to 50 units.
-Gross, as §3.1 says (decision 17), though kastlan sells to businesses.
+Gross, as §3.1 says (decision 17), though App B sells to businesses.
 
-### 13.2 keksdose: per owner, by budgets and scans
+### 13.2 App A: per owner, by budgets and scans
 
 Most people need one budget, so budgets alone separate only the heavy users. The scans
 are what costs Marcel money (Gemini per receipt and statement; `user_cost_service` has
@@ -750,7 +748,7 @@ the real figures, to check before launch).
 - The help assistant stays outside the plans, under its rate limit.
 - Comparable: YNAB $109, Monarch $99.99, Copilot $95 a year.
 
-### 13.3 Kurvenschmiede: per user, by curves
+### 13.3 App C: per user, by curves
 
 Its running costs are close to nothing, so the price follows the value to an engineer.
 The calculator stays open to anyone, without an account.
@@ -785,13 +783,12 @@ usually buy for a team, by invoice; a company payer may follow.
 Marcel's decisions 18–27 (19 and 26 as amended after the three apps' reviews), shipped as
 server-kit 0.7 and ui-kit 0.33, with the fixes of server-kit 0.7.1 and ui-kit 0.33.1 and
 the jobs token of server-kit 0.8. Paths are repo-relative: server-kit's under
-`src/eifi1_server_kit/`, ui-kit's under `src/`; an app's backend under `kastlan/`,
-`backend/keksdose/` or `backend/kurvenschmiede/`, its frontend under `frontend/src/`.
+`src/eifi1_server_kit/`, ui-kit's under `src/`.
 
 ### 14.1 Scope
 
 **server-kit 0.7:**
-- one shared Paddle client, lifted from kastlan, behind a provider-neutral port (§14.2);
+- one shared Paddle client, lifted from App B, behind a provider-neutral port (§14.2);
 - the `app` tag, for one account and three apps (§14.3);
 - the checkout return convention (§14.4), `at_provider` (§14.5) and the double-checkout
   refusal (§14.6);
@@ -819,7 +816,7 @@ the jobs token of server-kit 0.8. Paths are repo-relative: server-kit's under
   ceiling). It is imported lazily, as `mail.ResendClient` does, so
   `import eifi1_server_kit.billing` never needs it. The apps install
   `eifi1-server-kit[billing,…]` from the release wheel's URL; extras work with a URL
-  source (kastlan `[billing,images,mail]`, keksdose `[billing,images]`, Kurvenschmiede
+  source (App B `[billing,images,mail]`, App A `[billing,images]`, App C
   `[billing,mail]`; §14.16.18).
 
 ### 14.2 The Paddle client (server-kit)
@@ -860,7 +857,7 @@ def sold_plan(
     catalogue: Mapping[str, PlanSpec], request: CheckoutRequest, *,
     sold: Collection[str] | None = None,
 ) -> PlanSpec:
-    """The plan a checkout asks for, or 422 billing_plan_not_sold (keksdose's SOLD as sold)."""
+    """The plan a checkout asks for, or 422 billing_plan_not_sold (App A's SOLD as sold)."""
 
 def require_new_checkout(row: SubscriptionRow, now: datetime) -> None: ...      # §14.6
 
@@ -905,7 +902,7 @@ class PaddleClient:             # a BillingProviderClient
     ) -> None: ...
 ```
 
-**Behaviour** (lifted from kastlan's client):
+**Behaviour** (lifted from App B's client):
 - **`checkout_url`:** `POST /transactions` with `{items: [{price_id, quantity: 1}],
   custom_data: {**custom_data, "app": app}, customer_id?, checkout: {url:
   checkout_page_url}?}`.
@@ -970,7 +967,7 @@ class PaddleEnvironment(enum.StrEnum):
 class BillingSettings(BaseModel):
     ...
     #: The app's name in every checkout's custom data (§14.3). Set as the default in the
-    #: app's Settings subclass, not per deployment (billing_app: str | None = "keksdose").
+    #: app's Settings subclass, not per deployment (billing_app: str | None = "app-a").
     #: Lowercase, a letter first, ^[a-z][a-z0-9_-]{0,63}$: the mixin's model validator
     #: checks it whatever annotation the subclass redeclares (server-kit 0.7.1, §14.16.29).
     billing_app: str | None = None
@@ -993,9 +990,9 @@ class BillingSettings(BaseModel):
 ```
 
 - **Env names:** `<APP>_BILLING_APP` (set in code), `<APP>_BILLING_ENVIRONMENT`,
-  `<APP>_BILLING_CHECKOUT_PAGE_URL`, `<APP>_BILLING_HOSTED_CHECKOUT_URL` (kastlan's
+  `<APP>_BILLING_CHECKOUT_PAGE_URL`, `<APP>_BILLING_HOSTED_CHECKOUT_URL` (App B's
   existing name keeps working). Every app's `.env.example` lists all four, `_APP` with
-  "set in code" (§14.16.16; Kurvenschmiede's docs test requires every Settings field
+  "set in code" (§14.16.16; App C's docs test requires every Settings field
   there). Not backend settings: the web build's Paddle client-side token and environment,
   and the web service's `PAY_HOST` (§14.4).
 - **The URL fields** accept `https://`, or `http://` for localhost only. A blank variable
@@ -1022,8 +1019,8 @@ class BillingSettings(BaseModel):
   product, price or custom data. On one account every app's endpoint receives every app's
   subscription events. Each destination has its own secret, which proves only that the
   event came from Paddle.
-- keksdose and Kurvenschmiede both tag payers `user:<id>`, so Kurvenschmiede's user 42
-  matches keksdose's user 42. While a grant holds, `dispatch` writes the foreign
+- App A and App C both tag payers `user:<id>`, so App C's user 42
+  matches App A's user 42. While a grant holds, `dispatch` writes the foreign
   subscription's link and dates onto that row (`row_changes`), and a beta user gets
   another app's portal.
 - One account has one default payment link.
@@ -1066,8 +1063,8 @@ and it is one of two:
 - **the kit's pay page on the app's pay host** (the baseline): a static page ui-kit ships,
   served by each app at `pay.<app domain>`. The server sends its URL as the transaction's
   `checkout.url` (`billing_checkout_page_url`);
-- **a Paddle hosted checkout** (`billing_hosted_checkout_url`, kastlan's setting). Every
-  sandbox has it, so kastlan's sandbox review works. On live it needs Paddle's approval
+- **a Paddle hosted checkout** (`billing_hosted_checkout_url`, App B's setting). Every
+  sandbox has it, so App B's sandbox review works. On live it needs Paddle's approval
   (sellers@paddle.com) and is aimed at mobile apps; its redirect is set in Paddle's
   dashboard.
 
@@ -1078,8 +1075,8 @@ Paddle's create-transaction takes none. The way back is configuration: Paddle.js
 locale either; the pay page sets it in Paddle.js, and the hosted URL takes `locale`.
 
 **The convention is `?checkout=done` on the app's subscription page:**
-- kastlan `/admin/billing`;
-- keksdose and Kurvenschmiede `/settings/subscription`.
+- App B `/admin/billing`;
+- App A and App C `/settings/subscription`.
 
 server-kit exports `CHECKOUT_RETURN_PARAM`, `CHECKOUT_RETURN_VALUE` and
 `checkout_return_url(app_base_url, path)` for the deploy notes and the tests. The page
@@ -1087,15 +1084,15 @@ drops the marker with `replace` once it has read it.
 
 #### The pay host (decision 19 as amended)
 
-**Why a separate origin** (keksdose's review). Paddle.js is a third-party script, always
+**Why a separate origin** (App A's review). Paddle.js is a third-party script, always
 the latest from Paddle's CDN. On an app's own origin it would run beside what one
-injected script could take: keksdose's extractable data key in IndexedDB, and every
+injected script could take: App A's extractable data key in IndexedDB, and every
 app's session tokens in localStorage. A CSP relaxed only on a `/pay` route can't help:
-IndexedDB and localStorage are per origin, not per path, and keksdose's service worker
+IndexedDB and localStorage are per origin, not per path, and App A's service worker
 answers every navigation from its precached shell with the strict headers anyway. On
 `pay.<app domain>` Paddle.js shares its origin with
 nothing: no sign-in, no app code, no storage, no service worker, no API. The hosts are
-`pay.kastlan.app`, `pay.keksdose.app` and `pay.kurvenschmiede.app`, and
+each app's `pay.<app domain>`, and
 `billing_checkout_page_url` is `https://pay.<app domain>/`.
 
 **What the kit ships** (`dist/pay/`, in the npm package; no React, nothing from an app):
@@ -1129,10 +1126,10 @@ nothing: no sign-in, no app code, no storage, no service worker, no API. The hos
 {
   "token": "live_…",
   "environment": "live",
-  "returnUrl": "https://keksdose.app/settings/subscription",
-  "appName": "Keksdose",
-  "termsUrl": "https://keksdose.app/terms",
-  "privacyUrl": "https://keksdose.app/privacy"
+  "returnUrl": "https://app-a.example/settings/subscription",
+  "appName": "App A",
+  "termsUrl": "https://app-a.example/terms",
+  "privacyUrl": "https://app-a.example/privacy"
 }
 ```
 
@@ -1164,7 +1161,7 @@ nothing: no sign-in, no app code, no storage, no service worker, no API. The hos
   unknown `lang` falls back to the browser's languages matched to the kit's, then to
   English. A wrong `lang` costs nothing but the language.
 
-**The locale map** (keksdose's review), inside the page and exported for tests. Paddle's
+**The locale map** (App A's review), inside the page and exported for tests. Paddle's
 checkout locales (`Paddle.Checkout.open`, `settings.locale`, read 2026-10-09) are `ar`,
 `zh-Hans`, `zh-TW`, `da`, `nl`, `en`, `fr`, `de`, `it`, `ja`, `ko`, `no`, `pl`, `pt`,
 `pt-BR`, `tr`, `ru`, `es` and `sv`; left out, Paddle uses the browser's.
@@ -1230,7 +1227,7 @@ http://{$PAY_HOST:pay.invalid}:{$PORT} {
   loads its overlay stylesheet (`/paddle/v2/assets/css/paddle.css`) into the pay page
   itself, from `sandbox-cdn.paddle.com` once `Paddle.Environment.set("sandbox")` ran and
   presumably from `cdn.paddle.com` live — while the script itself always comes from
-  `cdn.paddle.com`, so `script-src` stays as it is. Evidence (keksdose, 2026-10-16: its
+  `cdn.paddle.com`, so `script-src` stays as it is. Evidence (App A, 2026-10-16: its
   pay page served with this block's two headers before the change, headless Chromium
   with a `securitypolicyviolation` listener, the whole flow): exactly one violation on
   every load, `style-src-elem` blocking
@@ -1243,12 +1240,12 @@ http://{$PAY_HOST:pay.invalid}:{$PORT} {
   that predates `style-src-elem` (Safari before 15.4, Firefox before 108) ignores it and
   would still block the stylesheet; one directive also can't drift from a second.
 - **`Permissions-Policy` allows `payment` for Paddle's frame**, so Apple Pay and Google Pay
-  work in it. The app's own origin keeps what it has (keksdose's `payment=()`).
+  work in it. The app's own origin keeps what it has (App A's `payment=()`).
 - **No `Cross-Origin-Opener-Policy: same-origin`:** on a domain not verified for Apple Pay,
   Paddle opens Apple Pay in a popup from a Paddle domain.
 - **The Apple Pay file** answers 200 without a redirect, as Paddle's verification requires.
 - **noindex** on every answer; no `robots.txt` Disallow, which would hide the header from
-  the crawler (keksdose's rule).
+  the crawler (App A's rule).
 - **Nothing else is served:** no `/api` proxy, no service worker, no cookie. An app's
   cookie, if one ever comes, stays host-only (no `Domain=`), and no CORS allow-list names
   the pay host.
@@ -1262,7 +1259,7 @@ http://{$PAY_HOST:pay.invalid}:{$PORT} {
   `--update-env-vars`. A deploy with `--set-env-vars` replaces every variable and drops
   one set by hand.
 - **Locally**, the same files on a second localhost port, which is a separate origin too:
-  Compose's Caddy (`deploy/Caddyfile` in keksdose and Kurvenschmiede) gets a second site
+  Compose's Caddy (in App A and App C) gets a second site
   block. The sandbox has no website approval (§15.6, 2026-10-16), and Paddle refuses
   `localhost` as its default payment link, so a local run leaves
   `<APP>_BILLING_CHECKOUT_PAGE_URL` unset and opens on the default payment link, which
@@ -1293,7 +1290,7 @@ http://{$PAY_HOST:pay.invalid}:{$PORT} {
    answers as 503 `billing_not_configured`. Unset, the transaction opens on the default
    payment link, as in the sandbox (§15.6).
 
-**No app CSP changes** (§14.16.26): kastlan and Kurvenschmiede send none, keksdose keeps
+**No app CSP changes** (§14.16.26): App B and App C send none, App A keeps
 its app CSP and `payment=()`, and an app's tests that read the CSP from its Caddyfiles
 read the app's block, not the pay host's. No app has a `/pay` route, so nothing in an app
 (public paths, last-visited page, noindex matchers) names one. The token and the
@@ -1302,7 +1299,7 @@ environment are the web image's build arguments for the pay page, not `VITE_` se
 #### The way back
 
 **ui-kit 0.33** (`src/billing/checkout-return.ts`, `src/billing/checkout-processing.ts`):
-keksdose's `checkout-return.ts`, made router-agnostic.
+App A's checkout-return helper, made router-agnostic.
 
 ```ts
 export const CHECKOUT_RETURN_PARAM = "checkout";
@@ -1341,13 +1338,13 @@ export function useCheckoutProcessing(options: {
 ```
 
 1. **"Landed" is judged against the overview at departure, not "is it active"**
-   (keksdose's rule). A payer who buys under a running grant keeps `comped` (§12.11), and
+   (App A's rule). A payer who buys under a running grant keeps `comped` (§12.11), and
    only `current_period_end` moves. With no departure on record, landed needs `active`.
 2. **Processing is bounded** (10 minutes by default) and remembered across the
    whole-page return, per payer, through the kit's safe storage (a throwing storage
    doesn't break it).
 3. **One state for every instance** (§14.16.19): an app may mount the hook twice
-   (keksdose: app-wide in its banner and on the subscription page). The kit's store is
+   (App A: app-wide in its banner and on the subscription page). The kit's store is
    module-level: the first instance that sees the marker consumes it, one timer polls
    with the latest mounted `refetch`, and `onLanded` runs once.
 4. **The hook polls through the app's `refetch`**, since the app owns its overview query.
@@ -1356,9 +1353,9 @@ export function useCheckoutProcessing(options: {
 5. **The kit has no router:** the app says whether the URL returned and how to drop the
    marker.
 6. **The mark is a browser entry** on the app's origin, so an app whose privacy text lists
-   its entries names it (Kurvenschmiede passes its own `storageKey`).
+   its entries names it (App C passes its own `storageKey`).
 
-**Settled in the sandbox** (keksdose, 2026-10-16): the pay host end to end, and the CSP
+**Settled in the sandbox** (App A, 2026-10-16): the pay host end to end, and the CSP
 it needs (`style-src` above; §15.6).
 
 ### 14.5 Whether the payer reached the provider (decision 22)
@@ -1409,7 +1406,7 @@ export interface BillingLabels {
 `billing.notAtProvider` comes in all seven languages. **The overview's types:** the kit
 exports `BillingOverview` (with `at_provider`), `SubscriptionSource`, `PortalTarget` and
 `PortalRequest`, server-kit's shapes field for field under their wire names, for an app
-whose client is hand-written (kastlan's, Kurvenschmiede's), where no mirror test catches a
+whose client is hand-written (App B's, App C's), where no mirror test catches a
 missing field (§14.16.24).
 
 ### 14.6 A second checkout while subscribed (decision 21)
@@ -1504,17 +1501,17 @@ def billing_notices_owed(
    filter in Python);
 3. **skip a payer whose account is deactivated or has a deletion request.** A
    deletion-requested account keeps its subscription row until the erasure, and "a
-   deactivated account is sent nothing" is each app's rule. kastlan skips a company
+   deactivated account is sent nothing" is each app's rule. App B skips a company
    flagged for deletion, and a company without an active admin;
 4. `billing_notice_due(row, now, launch=settings.billing_launch_at,
    sent=row.billing_notice_sent)`;
-5. **the recipients and the words are the app's:** keksdose and Kurvenschmiede mail the
-   user, kastlan the company's active admins, each in their own locale. Each app sends
+5. **the recipients and the words are the app's:** App A and App C mail the
+   user, App B the company's active admins, each in their own locale. Each app sends
    through its `Mailer` with `kind=str(notice.kind)` and its own `MailText` per kind, in
-   every locale it has (kastlan and keksdose: four). The kit's docstring has an English
+   every locale it has (App B and App A: four). The kit's docstring has an English
    reference text;
 6. set `row.billing_notice_sent = notice.key` once the mail went out (`send` returned
-   True; kastlan: for at least one admin);
+   True; App B: for at least one admin);
 7. commit per row.
 
 **`billing_notices_owed` does steps 1, 3 and 4** over the app's candidates (adopt-0.33):
@@ -1533,7 +1530,7 @@ VARCHAR(64) NULL`.
   request logs record the URL with its query. The route reads `X-Jobs-Token` and compares
   it in constant time with the app's `<APP>_JOBS_TOKEN` secret; a missing or wrong token,
   or none set, answers 401. Cloud Scheduler's HTTP jobs send it with `--headers`.
-  keksdose's Pub/Sub receiver keeps its `?token=`, since a push subscription can't send a
+  App A's Pub/Sub receiver keeps its `?token=`, since a push subscription can't send a
   header.
 - **server-kit 0.8 ships it** (`eifi1_server_kit.jobs`): `require_jobs_token(getter)`, the
   FastAPI dependency (`Depends(require_jobs_token(lambda: settings.jobs_token))`, the
@@ -1541,21 +1538,21 @@ VARCHAR(64) NULL`.
   bytes with `hmac.compare_digest`; `JobsTokenError` (401, in `CONTRACT_ERRORS`; no token
   set is also logged at WARNING); `JOBS_TOKEN_HEADER`; and the `JobsSettings` mixin's
   `jobs_token: SecretStr | None` (`<APP>_JOBS_TOKEN`; blank is unset).
-- **Kurvenschmiede:** `POST /api/v1/ops/billing-notices`, one daily Cloud Scheduler HTTP
+- **App C:** `POST /api/v1/ops/billing-notices`, one daily Cloud Scheduler HTTP
   job, the Cloud Scheduler API enabled in its project; no Cloud Run Job. Compose has no
   scheduler, and gets none: a local run calls the job through the app's billing CLI, or
   POSTs the route with the header.
-- **kastlan:** every daily job is a token route, not only the notices (§14.16.13): each
+- **App B:** every daily job is a token route, not only the notices (§14.16.13): each
   of `recurring_rent_daily`, `lease_status_daily`, `invoices_overdue_daily`,
   `assistant_retention_daily` and the notices gets `POST /api/v1/ops/jobs/<name>` behind
-  `X-Jobs-Token` (`KASTLAN_JOBS_TOKEN`), and one daily Cloud Scheduler HTTP job. Its
-  in-process APScheduler runs only with `KASTLAN_SCHEDULER_ENABLED`, for local runs;
+  `X-Jobs-Token` (its `<APP>_JOBS_TOKEN`), and one daily Cloud Scheduler HTTP job. Its
+  in-process APScheduler runs only with its `<APP>_SCHEDULER_ENABLED`, for local runs;
   production leaves it off (its hosting plan: off on autoscaled, scale-to-zero Cloud Run).
-- **keksdose:** a `billing_notices` `JobSpec` next to `notifications` (06:00 daily), a
+- **App A:** a `billing_notices` `JobSpec` next to `notifications` (06:00 daily), a
   Cloud Run Job that Cloud Scheduler starts through the Run API with its service account,
   so no token (§14.16.14).
 - **Cost:** Cloud Scheduler is free for three jobs per billing account and charged per job
-  and month after that; keksdose is past the free three already.
+  and month after that; App A is past the free three already.
 
 ### 14.8 Cancelling at a deletion request, and undoing it (§12.23, §12.37)
 
@@ -1574,7 +1571,7 @@ async def resume_after_withdrawal(
 ) -> ResumeOutcome | None:
 ```
 
-**`cancel_for_deletion`** (lifted from keksdose's `billing_service.cancel_for_deletion`):
+**`cancel_for_deletion`** (lifted from App A's `billing_service.cancel_for_deletion`):
 - `None`: nothing to cancel (no `provider_subscription_id`, `canceled`, or already
   `cancel_at_period_end`: the payer cancelled before asking to leave).
 - `expired` (Paddle's paused, which Paddle cancels only immediately) cancels at once, so
@@ -1583,9 +1580,9 @@ async def resume_after_withdrawal(
 - It never raises (decision 14): a failure is logged at ERROR ("cancel it by hand") and
   answered `"failed"`.
 - The app calls it when the deletion is requested, not at erasure.
-- **Each outcome goes into the request's audit detail** (§14.16.7): keksdose's
-  `provider_cancellation`; kastlan's per flagged company, beside `companies_flagged`;
-  Kurvenschmiede's in `erasure_service.request`'s entry.
+- **Each outcome goes into the request's audit detail** (§14.16.7): App A's
+  `provider_cancellation`; App B's per flagged company, beside `companies_flagged`;
+  App C's in `erasure_service.request`'s entry.
 - Paddle's side: a `past_due` subscription can be cancelled (it stays `past_due` to the
   period's end); a paused one only immediately; a cancellation at the period's end leaves
   it `active` with `scheduled_change.action = cancel`.
@@ -1617,21 +1614,21 @@ account comes back.
 
 **The seam is module-level, not a FastAPI override** (§14.16.9). Both helpers run in the
 service layer, where a request's dependency overrides don't reach. Each app keeps one
-module-level function that answers `billing_provider_client(get_settings())` (keksdose's
+module-level function that answers `billing_provider_client(get_settings())` (App A's
 seam), and its tests replace it with the kit's `FakeBillingProvider`.
 
 ### 14.9 Test helpers: `eifi1_server_kit.billing.testing`
 
 - **In the wheel**, because the apps' local CLIs import it at runtime; not re-exported from
   `billing/__init__`; stdlib only, the API fake imports httpx lazily.
-- **It replaces four copies of one recipe:** keksdose's and Kurvenschmiede's
-  `billing_fixtures.py`, kastlan's hand signing in its `tests/api/test_billing.py`, and
+- **It replaces four copies of one recipe:** App A's and App C's
+  billing fixtures, App B's hand signing in its billing API tests, and
   server-kit's own test helpers.
 
 ```python
 PaddleStep = Literal["trial", "checkout", "renewal", "cancel_scheduled", "payment_failed", "cancelled"]
 PADDLE_STEPS: Mapping[PaddleStep, tuple[str, str]]       # event type, status
-PADDLE_STEP_PERIODS: Mapping[PaddleStep, timedelta]      # keksdose's and Kurvenschmiede's _PERIOD
+PADDLE_STEP_PERIODS: Mapping[PaddleStep, timedelta]      # App A's and App C's _PERIOD
 
 def paddle_event(
     step: PaddleStep, *, payer_ref: str, price_id: str, app: str | None = None,
@@ -1729,7 +1726,7 @@ limitUsageLine: (dimension: string, used: string, limit: string) => string;
 
 ### 14.12 The operator's plan parts (decision 27)
 
-Every app has the route `POST /admin/…/{id}/plan` (kastlan `/platform/companies/{id}/plan`)
+Every app has the route `POST /admin/…/{id}/plan` (App B `/platform/companies/{id}/plan`)
 on server-kit's `PlanChangeRequest`/`Response`, and the kit gives the operator's page its
 column, its dialog and its result lines (`src/admin/plan-change.tsx`):
 
@@ -1759,7 +1756,7 @@ export interface PlanColumnOptions<T> {
 /** The grant: AdminActionConfirm at `acknowledge`, a plan Select, and the end of a free
  *  grant. Its confirm is COMMIT_EXCEPT_BILLING, built in (§12.36). */
 export interface PlanChangeConfirmProps {
-  target: AdminPerson & { email?: string | null };     // a user, or kastlan's company (no address)
+  target: AdminPerson & { email?: string | null };     // a user, or App B's company (no address)
   plans: readonly { code: string; name: string }[];
   current: string | null;
   usage?: PlanColumnUsage | ReactNode;   // planColumn's shape, said with its sentence and plural (0.34), or the app's own node
@@ -1802,7 +1799,7 @@ export function usePlanChangeResult(): (
   `key` (`"plan"`), and the server orders the rows.
 - **The confirm** is held while nothing changes; "Free until" shows only with `grantEnd`;
   `comped_until` is sent only when given, as the **end** of the picked day in the
-  operator's time zone (keksdose's `endOfDay`): a grant "until 31 January" lasts through
+  operator's time zone (App A's `endOfDay`): a grant "until 31 January" lasts through
   it. A running beta keeps its end (§6, §12.34, `kept_beta`).
 - **The dialog's `usage`** (ui-kit 0.34) takes the column's shape and says it with the
   same sentence and plural rule as the column's tooltip, so the two can't disagree; a
@@ -1822,9 +1819,9 @@ export function usePlanChangeResult(): (
   comped_until=None)`; `over_limit` comes from `dimensions_over_limit`.
 - **Every app answers `kept_beta`** as §6 and §12.34 say (§14.16.22).
 - **The server half** (§14.16.23, for all three apps):
-  - the roster's rows carry the plan and the status (Kurvenschmiede's `GET /admin/users`,
-    kastlan's companies list);
-  - the admin reads the plan codes whatever the switch: **`GET /admin/plans`** (kastlan
+  - the roster's rows carry the plan and the status (App C's `GET /admin/users`,
+    App B's companies list);
+  - the admin reads the plan codes whatever the switch: **`GET /admin/plans`** (App B
     `GET /platform/plans`), admins and the operator only, the catalogue's codes with their
     limits and sort and no prices: server-kit's `AdminPlan {code, limits, sort}` and
     `admin_plans_out(catalogue)` (0.7.1), every plan in `sort` order, the retired ones
@@ -1857,7 +1854,7 @@ export function usePlanChangeResult(): (
 
 ### 14.14 What each app changes
 
-Moved to [archive/billing-history.md](archive/billing-history.md): round 0.33's per-app
+Moved to [archive/billing-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/billing-history.md): round 0.33's per-app
 changes and the defects found on the way (adopt-0.33's §3 carried them out). The rules
 they implement are §12.36 and §14.2–§14.12.
 
@@ -1892,7 +1889,7 @@ All come before billing goes on, after Marcel's sandbox run; none blocks the cod
 ### 14.16 Settled after the reviews (2026-10-09)
 
 The reviews' items keep their numbers, which the code cites; each points to the § it is
-folded into. The reviews' wording is in [archive/billing-history.md](archive/billing-history.md).
+folded into. The reviews' wording is in [archive/billing-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/billing-history.md).
 
 **The two amended decisions**
 1. **The pay page is a static page on each app's pay host** → decision 19, §14.4.
@@ -1900,23 +1897,23 @@ folded into. The reviews' wording is in [archive/billing-history.md](archive/bil
 
 **Locks**
 3. **PlanChangeConfirm is exempt from billing, built in** → §12.36, §14.12.
-4. **Kurvenschmiede's locks** → §3.3 (a team manager's standing), §12.36; the app's
+4. **App C's locks** → §3.3 (a team manager's standing), §12.36; the app's
    changes → archive.
 
 **The portal and the deletion**
 5. **The portal's targets** → §14.5.
 6. **A reactivation undoes the deletion's cancellation** → §14.8.
 7. **Each cancellation's outcome is audited** → §14.8.
-8. **keksdose's paused subscriptions** → §14.8.
+8. **App A's paused subscriptions** → §14.8.
 9. **The provider seam is module-level** → §14.8.
 
 **Notices**
 10. **The kit answers per row** → §14.7.
 11. **Who is skipped** → §14.7.
 12. **The trigger token goes in a header** → §14.7.
-13. **kastlan moves every daily job to a token route** → §14.7.
-14. **keksdose's Job** → §14.7; its deploy steps → archive.
-15. **Kurvenschmiede's notices** → §14.7; its deploy steps → archive.
+13. **App B moves every daily job to a token route** → §14.7.
+14. **App A's Job** → §14.7; its deploy steps → archive.
+15. **App C's notices** → §14.7; its deploy steps → archive.
 
 **Webhooks and settings**
 16. **Untagged events are dropped; the new settings in `.env.example`** → §14.2, §14.3.
@@ -1927,12 +1924,12 @@ folded into. The reviews' wording is in [archive/billing-history.md](archive/bil
 19. **`useCheckoutProcessing`** → §14.4.
 20. **The pay page's locale** → §14.4.
 21. **The plan change's result** → §14.12.
-22. **Kurvenschmiede's `change_plan` keeps a running beta** → §6, §14.12.
+22. **App C's `change_plan` keeps a running beta** → §6, §14.12.
 23. **The roster's server half** → §14.12.
 24. **Hand-written `BillingOverview` types** → §14.5.
 
 **Per app, re-stated**
-25. **kastlan's deploy and tests** → archive.
+25. **App B's deploy and tests** → archive.
 26. **The CSP notes** → §14.4.
 27. **Line references corrected** → archive.
 28. **Confirmed as written** → archive.
@@ -1949,7 +1946,7 @@ for a `comped` row (§3.3), so a trial date left behind decides nothing there; i
 what reads it without the status: a "trial ends in 7 days" banner, a trial-end notice
 (§14.7). A beta kept by a plan change before launch (§6, §12.34) is not a manual grant and
 keeps its own dates. The row is the app's, so the rule lives in each app's plan change
-(keksdose's `change_plan`, Kurvenschmiede's `change_plan`, kastlan's
+(App A's `change_plan`, App C's `change_plan`, App B's
 `billing_service.set_plan`).
 
 ## 15. Round 0.39: pay pages that serve any app, a shared plan switch and customer
@@ -1963,23 +1960,18 @@ the portal", and closes §14.3's open point on the customer.
 ### 15.1 Where each one stands (2026-10-14)
 
 **The pay host (§14.4).** No pay host is live: billing is off everywhere.
-- **keksdose** builds the kit's page into its web image (`deploy/gcp/Dockerfile.web:38-44`,
-  `--app-name Keksdose` and URLs from `PAY_APP_URL`; the same in
-  `deploy/Dockerfile.web:28-34`) and serves it in a last site block
-  (`deploy/gcp/Caddyfile.cloudrun:257`, `deploy/Caddyfile:156`) with §14.4's headers.
-  `_PAY_HOST: ''` (`deploy/gcp/cloudbuild.yaml:145`), `PAY_APP_URL=${_APP_BASE_URL}`
-  (`:336`); the dev build the same (`cloudbuild.dev.yaml:93-97`, `:182-184`, `:336-338`).
-  The steps are in `deploy/gcp/README.md:407-437`. Its tests read the pay block
-  (`csp-inline-script.test.ts:30`, `:82`; `plausible-wiring.test.ts:30-36` skips it).
-- **Kurvenschmiede** the same: `deploy/gcp/Dockerfile.web:39-43`,
-  `deploy/Dockerfile.web:31-35`, `deploy/gcp/Caddyfile.cloudrun:121`, `deploy/Caddyfile:75`,
-  compose `deploy/docker-compose.yml:95-106`, `cloudbuild.yaml:40-46`, `:82`; a test pins
-  the bin's flags (`backend/tests/unit/test_deploy_files.py:123-142`); the steps in
-  `deploy/gcp/README.md:350-400` and `docs/configuration.md:124-127`.
-- **kastlan has no pay host.** Its web image (`deploy/gcp/Dockerfile.web`), Caddyfile and
-  `cloudbuild.yaml` name no pay block; `.env.example:57-58` and
-  `deploy/gcp/.env.gcp.example:32-33` already name `https://pay.kastlan.app/` (commented)
-  and the hosted checkout.
+- **App A** builds the kit's page into its web image (its name as `--app-name` and
+  URLs from `PAY_APP_URL`; the same in its local web image) and serves it in a last site
+  block (in its Cloud Run and its local Caddyfile) with §14.4's headers.
+  `_PAY_HOST: ''` and `PAY_APP_URL=${_APP_BASE_URL}` in its Cloud Build config; the dev
+  build the same. The steps are in its deploy README. Its tests read the pay block
+  (its inline-script CSP test; its analytics-wiring test skips it).
+- **App C** the same: both web images, both Caddyfiles, compose and its Cloud
+  Build config; a test pins the bin's flags; the steps in its deploy README and its
+  configuration docs.
+- **App B has no pay host.** Its web image, Caddyfile and Cloud Build config name no pay
+  block; its two environment examples already name its pay host (commented) and the
+  hosted checkout.
 - **The kit:** the page reads one app's `pay-config.json` (`src/billing/pay-page.ts:175-187`:
   `returnUrl`, `appName`, `termsUrl`, `privacyUrl`) and hands Paddle.js a `successUrl`
   built from it (`pay-page/pay.ts:163-176`); the bin takes one app's flags
@@ -1988,37 +1980,33 @@ the portal", and closes §14.3's open point on the customer.
 
 **Plan changes (§14.6).** All three pages send every pick in `PlanPicker` to
 `POST /billing/checkout`, which answers 409 `billing_already_subscribed` while a
-subscription runs: keksdose `frontend/src/features/billing/subscription-cards.tsx:211-218`
-(the 409's words `:57`), kastlan `features/billing/components/subscription-section.tsx:143-160`
-(`billing-refusals.ts:18`), Kurvenschmiede `features/billing/subscription-settings.tsx:151-158`
-(`shared/api/client.ts:255`). The server refuses in each checkout (keksdose
-`adapters/api/billing_router.py:123`, its docstring `:107-110` sends plan changes to the
-portal; kastlan `domain/services/billing_service.py:226`; server-kit
+subscription runs: App A's subscription cards (and the 409's words there), App B's
+subscription section (and its refusal map), App C's subscription settings (and its
+API client). The server refuses in each checkout (App A's billing router, whose
+docstring sends plan changes to the portal; App B's billing service; server-kit
 `billing/provider.py:253`). Paddle's port has no plan change (`billing/provider.py:93-137`).
 A `subscription.updated` snapshot sets `plan_code` from the price, unless a grant holds
 (`billing/webhooks.py:121-169`, `:244-252`); no row keeps the price itself.
 
 **The customer (§14.3).** No app looks a customer up. The checkout passes the row's
-`provider_customer_id` once a webhook has set it (keksdose `billing_router.py:128`, kastlan
-`billing_service.py:230`, Kurvenschmiede `adapters/api/billing_router.py:119`); before that,
+`provider_customer_id` once a webhook has set it (App A's and App C's billing
+routers, App B's billing service); before that,
 Paddle's checkout asks for an e-mail. Each app's webhook lookup goes payer reference, then
-subscription id, then **customer id**: keksdose `domain/services/billing_service.py:432-438`
-(in `payer_row_for`, `:420-439`), Kurvenschmiede `domain/services/billing_service.py:429-450`,
-kastlan `domain/services/billing_service.py:313-330`. The portal opens on the row's
-customer (keksdose `billing_router.py:134-160`, the call `:151-155`; Kurvenschmiede
-`billing_router.py:143-147`; kastlan `billing_service.py:234-241`).
+subscription id, then **customer id**: App A's billing service (in `payer_row_for`),
+App C's and App B's billing services. The portal opens on the row's
+customer (App A's and App C's billing routers; App B's billing service).
 
 ### 15.2 Decisions
 
 All settled 2026-10-14 (Marcel; §15.7). The numbers are the ones the reviews cite.
 
 1. **P2: each app keeps its own pay page, and every pay page serves any app.** The hosts
-   stay `pay.keksdose.app`, `pay.kastlan.app` and `pay.kurvenschmiede.app` (decision 19
+   stay each app's `pay.<app domain>` (decision 19
    stands; "a neutral shared page" meant the kit's one page). Paddle's single default
    payment link is met by the page, not by one host: every pay page reads the app from
    the transaction's custom data, not from its domain, and takes that app's name, Terms,
    Privacy and return URL from an app map in its `pay-config.json` (6). **The account's
-   default payment link is `pay.keksdose.app`** ("That is acceptable"). The neutral host
+   default payment link is App A's pay host** ("That is acceptable"). The neutral host
    and an `Eifi1/pay` repo are dropped.
 2. **P3: the plan switch is built once in the kits** (server-kit's preview and switch
    routes' parts, ui-kit's `PlanSwitchConfirm`) and used by all three, not Paddle's portal.
@@ -2027,8 +2015,8 @@ All settled 2026-10-14 (Marcel; §15.7). The numbers are the ones the reviews ci
    app's subscription.
 4. **Hosting: as today.** Each app deploys its own pay host from its own web image (Caddy
    on Cloud Run, §14.4's site block, `PAY_HOST`, the one-time steps), built from the kit's
-   page. kastlan builds its pay host first, in its 0.39 adoption, as keksdose's and
-   Kurvenschmiede's are (§14.4, docs/archive/adopt/adopt-0.33.md §4).
+   page. App B builds its pay host first, in its 0.39 adoption, as App A's and
+   App C's are (§14.4, [docs/archive/adopt/adopt-0.33.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/adopt/adopt-0.33.md) §4).
 5. **How the page learns the app: from the transaction's custom data.** Paddle.js gets no
    `successUrl`. On `checkout.loaded` the page reads `data.custom_data.app` (§14.3's tag,
    on every transaction an app creates) and looks it up in the map; on
@@ -2046,17 +2034,17 @@ All settled 2026-10-14 (Marcel; §15.7). The numbers are the ones the reviews ci
    {
      "token": "live_…",
      "environment": "live",
-     "app": "keksdose",
+     "app": "app-a",
      "apps": {
-       "keksdose": { "name": "Keksdose",
-                     "returnUrl": "https://keksdose.app/settings/subscription",
-                     "termsUrl": "https://keksdose.app/terms",
-                     "privacyUrl": "https://keksdose.app/privacy" },
-       "kastlan": { "name": "kastlan", "returnUrl": "https://kastlan.app/admin/billing",
-                    "…": "…" },
-       "kurvenschmiede": { "name": "Kurvenschmiede",
-                           "returnUrl": "https://kurvenschmiede.app/settings/subscription",
-                           "…": "…" }
+       "app-a": { "name": "App A",
+                  "returnUrl": "https://app-a.example/settings/subscription",
+                  "termsUrl": "https://app-a.example/terms",
+                  "privacyUrl": "https://app-a.example/privacy" },
+       "app-b": { "name": "App B", "returnUrl": "https://app-b.example/admin/billing",
+                  "…": "…" },
+       "app-c": { "name": "App C",
+                  "returnUrl": "https://app-c.example/settings/subscription",
+                  "…": "…" }
      }
    }
    ```
@@ -2082,7 +2070,7 @@ All settled 2026-10-14 (Marcel; §15.7). The numbers are the ones the reviews ci
    still work.
 9. **Paddle's own e-mails** come from Paddle in the account's business name, list the
    product and price names, and link payment-method updates to the default payment link,
-   `pay.keksdose.app`. Every Paddle product name starts with the app's brand ("Keksdose
+   App A's pay host. Every Paddle product name starts with the app's brand ("App A
    Plus"), so a receipt says which app it is for; the page names the app from the
    transaction (5). What the e-mails show is checked in the sandbox (§15.6).
 10. **The plan switch** (server-kit §15.3, ui-kit §15.4).
@@ -2095,13 +2083,13 @@ All settled 2026-10-14 (Marcel; §15.7). The numbers are the ones the reviews ci
     - **Interval and currency.** Monthly ↔ yearly is a switch like any other (another
       price). The currency stays the subscription's; another currency is a new checkout
       after the old one ends.
-    - **Who switches: whoever may check out.** keksdose the user; any kastlan company
-      ADMIN (`billing_router.py:35`); a Kurvenschmiede MEMBER or ADMIN. A kastlan admin
+    - **Who switches: whoever may check out.** App A the user; any App B company
+      ADMIN; an App C MEMBER or ADMIN. An App B admin
       who isn't the buyer charges the buyer's card at once on an upgrade, as a renewal
       does; the confirm shows the figure. No buyer-only rule for the switch.
     - **Plans no longer sold.** No switch TO one: 422 `billing_plan_not_sold`. A payer ON
       one keeps it until switching away, to any sold plan. `PlanPicker` never offers it:
-      `GET /billing/plans` lists sold plans only (keksdose `billing_router.py:92` already),
+      `GET /billing/plans` lists sold plans only (App A's already),
       so the 422 is a guard, not a path.
     - **A downgrade with usage over the new limit is allowed** (§3.4: a limit gates
       creation only). The confirm shows the over-limit lines before the payer agrees, as
@@ -2123,7 +2111,7 @@ All settled 2026-10-14 (Marcel; §15.7). The numbers are the ones the reviews ci
     - **The page polls as after a checkout, under the same storage key.**
       `checkoutFingerprint` includes `paid`'s plan and interval, so a switch (which keeps
       `active`, and under a grant the plan too) changes the fingerprint; one key serves
-      checkout and switch (Kurvenschmiede keeps `kurvenschmiede.billingCheckout`).
+      checkout and switch (App C keeps its own key).
     - **The UI:** `PlanPicker` stays. While a provider subscription runs, the app sends a
       pick to the preview and opens the kit's `PlanSwitchConfirm`; otherwise to the
       checkout. Since server-kit 0.13 / ui-kit 0.40 the overview says which:
@@ -2132,17 +2120,17 @@ All settled 2026-10-14 (Marcel; §15.7). The numbers are the ones the reviews ci
       subscription id, not set to cancel, and a provider row `active`, `trialing` or
       `past_due`, or a purchase under a grant whose period still runs. True: the pick
       opens `PlanSwitchConfirm`; false: the checkout. Apps read it and drop their client
-      mirrors of the rule (kastlan's and Kurvenschmiede's); the TS type has it optional
+      mirrors of the rule (App B's and App C's); the TS type has it optional
       for older servers (absent = false). A 409 either way still sends the payer to the
       other path, for an overview read before the state moved. `PlanPicker` takes no
       `switching` prop: the kit doesn't choose, the app's `onChoose` does. The confirm never takes the write lock (`COMMIT_EXCEPT_BILLING` built in:
-      a read-only payer may change plan; keksdose's demo-budget lock never applies).
+      a read-only payer may change plan; App A's demo-budget lock never applies).
     - **The words.** `billing_already_subscribed`'s words stop pointing at the portal
-      ("You already have a subscription. Change your plan above."), and so does keksdose's
-      409 docstring (`billing_router.py:107-110`).
+      ("You already have a subscription. Change your plan above."), and so does App A's
+      409 docstring.
 11. **The shared customer.**
     - **Finding or creating it:** the row's `provider_customer_id` when it has one; else
-      `customer_for(email)` with the payer's sign-in e-mail (kastlan: the admin who checks
+      `customer_for(email)` with the payer's sign-in e-mail (App B: the admin who checks
       out): `GET /customers?email=`, else `POST /customers {email}`; the transaction
       carries that `customer_id`. The id isn't written to the row at checkout:
       `at_provider` keeps meaning "the webhook linked this payer" (§14.5).
@@ -2153,15 +2141,15 @@ All settled 2026-10-14 (Marcel; §15.7). The numbers are the ones the reviews ci
     - **An app reads only its own subscription**, by the id its own tagged events gave
       it. The port gains no list call for a customer's subscriptions or transactions.
     - **The webhook lookup drops the customer-id fallback** in all three apps (§15.1): with
-      one customer per person it lands one payer's event on another's row (kastlan: one
+      one customer per person it lands one payer's event on another's row (App B: one
       person paying for two companies). Payer reference, then subscription id. An event
       with neither (a payment-method update without the subscription id; §15.6 step 15)
       lands on no row: logged, nothing written, which is the right failure.
     - **Erasure.** An app never archives or changes the shared customer. It cancels its
       own subscription at the request (§14.8) and drops its row at erasure. Paddle is an
       independent controller (§8) and keeps its records under its own retention.
-    - **kastlan's portal: only the buying admin opens the overview.** The checkout's
-      custom data carries the buying admin's user id (`buyer: "user:<id>"`), and kastlan's
+    - **App B's portal: only the buying admin opens the overview.** The checkout's
+      custom data carries the buying admin's user id (`buyer: "user:<id>"`), and App B's
       webhook stores it on the row (`provider_payer_user_id`). The portal's `overview` (which
       lists that person's other subscriptions) opens only for that user id; every other
       company admin gets the subscription's `cancel` and `payment_method` targets, and
@@ -2171,16 +2159,16 @@ All settled 2026-10-14 (Marcel; §15.7). The numbers are the ones the reviews ci
       work; Paddle can't move a subscription to another customer, so the company buys
       anew after the period ends.
     - **The privacy texts** are written before billing goes live (none names Paddle yet),
-      from keksdose's draft: "Payments are handled by Paddle (Paddle.com Market Ltd), the
+      from App A's draft: "Payments are handled by Paddle (Paddle.com Market Ltd), the
       merchant of record, on a payment page shared by the apps of the same seller. If you
       pay for more than one of them with the same e-mail address, Paddle keeps one customer
       record for you, and its customer portal lists all your subscriptions. <App> never
       sees your card; it receives your subscription's status and plan." Each app adds what
       Paddle.js stores on the pay host (§15.6 step 11) and that a person asks Paddle for
       Paddle's records.
-12. **Nothing moves at Paddle:** none is live. keksdose and Kurvenschmiede keep their pay
-    blocks and change only the bin's call; kastlan builds its pay host. Every app sets
-    `<APP>_BILLING_CHECKOUT_PAGE_URL=https://pay.<app domain>/`, as today. kastlan's hosted
+12. **Nothing moves at Paddle:** none is live. App A and App C keep their pay
+    blocks and change only the bin's call; App B builds its pay host. Every app sets
+    `<APP>_BILLING_CHECKOUT_PAGE_URL=https://pay.<app domain>/`, as today. App B's hosted
     checkout setting stays (config only, a sandbox fallback).
 13. **P5.** `PADDLE_API_EXAMPLES` are replaced by recorded sandbox answers, and
     `billing.testing` pins removing a scheduled cancellation (§14.8) with the recorded
@@ -2211,7 +2199,7 @@ Beside the translation-review change already on `feat/0.12.0` (breaking). Size *
   app adds the column); `row_changes` sets it from `plan_price_id` on every snapshot,
   grant or not.
 - **Custom data** (`billing/events.py`): `checkout_custom_data(payer_ref, *, app=None,
-  buyer: str | None = None)`, `BUYER_KEY = "buyer"` (kastlan's buying admin).
+  buyer: str | None = None)`, `BUYER_KEY = "buyer"` (App B's buying admin).
 - **Shapes** (`billing/schemas.py`): `PlanSwitchRequest {plan, interval}`
   (`extra="forbid"`); `ProviderSwitchPreview {currency, now_minor, next_minor,
   next_billed_at}` (`now_minor` negative for a credit); `PlanSwitchPreview` = that plus
@@ -2276,31 +2264,31 @@ Beside what `feat/0.39.0` already has. Size **M**.
   the payer's sign-in e-mail; drop the customer-id fallback from the payer lookup; the
   words `billing_not_subscribed` and `billing_plan_unchanged` in the app's refusal map;
   the privacy text (§15.2.11). **S–M each.**
-- **keksdose:** the bin's call in both `Dockerfile.web`s (`--app keksdose --app-url
-  "$PAY_APP_URL"`); `deploy/gcp/README.md:407-437` says the host serves every app and is
-  the default payment link; the switch in `subscription-cards.tsx:211-218`; the 409
-  docstring (`billing_router.py:107-110`, and `openapi-schema.d.ts`);
-  `billing_service.py:432-438`. The pay block, its tests and `billing_router.py:103` stay.
-- **Kurvenschmiede:** the bin's call in both `Dockerfile.web`s (`--app kurvenschmiede
-  --app-url "$PAY_APP_URL"`) and the flags `test_deploy_files.py:123-142` pins; the docs'
-  flags (`deploy/gcp/README.md:357`, `docs/configuration.md:124-127`); the switch in
-  `subscription-settings.tsx`; `billing_service.py:429-450`. The pay block, compose and
-  `cloudbuild.yaml` stay.
-- **kastlan:** builds its pay host as §14.4 and docs/archive/adopt/adopt-0.33.md §4 say (the bin in
-  `deploy/gcp/Dockerfile.web` with `--app kastlan`, the site block in
-  `Caddyfile.cloudrun`, `_PAY_HOST`, the token and environment in `cloudbuild.yaml`, a
-  test pinning the block's order, the README's steps); `.env.example:57` and
-  `deploy/gcp/.env.gcp.example:32-33` stay; the switch in `subscription-section.tsx`
+- **App A:** the bin's call in both web images (`--app <its tag> --app-url
+  "$PAY_APP_URL"`); its deploy README says the host serves every app and is
+  the default payment link; the switch in its subscription cards; the 409
+  docstring (in its billing router, and its generated OpenAPI types);
+  its billing service's payer lookup. The pay block, its tests and the rest of its billing router stay.
+- **App C:** the bin's call in both web images (`--app <its tag>
+  --app-url "$PAY_APP_URL"`) and the flags its deploy-files test pins; the docs'
+  flags (its deploy README and its configuration docs); the switch in
+  its subscription settings; its billing service's payer lookup. The pay block, compose and
+  its Cloud Build config stay.
+- **App B:** builds its pay host as §14.4 and [docs/archive/adopt/adopt-0.33.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/adopt/adopt-0.33.md) §4 say (the bin in
+  its Cloud Run web image with `--app <its tag>`, the site block in
+  its Cloud Run Caddyfile, `_PAY_HOST`, the token and environment in its Cloud Build config, a
+  test pinning the block's order, the README's steps); its two environment examples
+  stay; the switch in its subscription section
   (any company admin); `buyer` in the checkout's custom data and
   `provider_payer_user_id` (a migration); the portal by user id (§15.2.11);
-  `billing_service.py:313-330`; the docstring at `billing_service.py:220`.
+  its billing service's payer lookup and its checkout's docstring.
 
 ### 15.6 Marcel's sandbox run (P1, P5)
 
 Before:
 1. Create the Paddle sandbox account (sandbox-vendors.paddle.com) under the business name.
 2. Catalog → Products: one product per app plan, named with the app's brand; prices in
-   CHF and EUR (keksdose: CHF only, decision 6), monthly and yearly (§13). Copy the price
+   CHF and EUR (App A: CHF only, decision 6), monthly and yearly (§13). Copy the price
    ids.
 3. Developer tools → Authentication: one API key per app (`pdl_sdbx_apikey_…`) with
    transaction write, customer-portal-session write, subscription write and customer
@@ -2313,33 +2301,33 @@ Before:
    unset** (note 1 below): the transaction then opens on the default payment link.
 6. Run the pay pages: each app's on a localhost port behind a tunnel for the first runs
    (Paddle refuses `localhost` as a URL), or its pay host once deployed. Checkout →
-   Checkout configuration: make keksdose's page the default payment link, and switch on
+   Checkout configuration: make App A's page the default payment link, and switch on
    Google Pay (note 2). Website approval is live only (note 6).
 7. Apple Pay verification of each host: live only (note 6).
 
-Runs (note what you see; the kit's agent records the answers). keksdose ran them alone on
+Runs (note what you see; the kit's agent records the answers). App A ran them alone on
 2026-10-16; a run marked **settled in the sandbox** is settled for every app, since the
-pay page, the routes and the webhooks are the kits'. kastlan and Kurvenschmiede repeat 8
+pay page, the routes and the webhooks are the kits'. App B and App C repeat 8
 on their own setup when they reach it.
 8. In each app, a checkout with Paddle's test card: the overlay opens; the webhook lands
    (`?checkout=done`, then active); the footer names the right app. — **Settled in the
-   sandbox** (keksdose, 2026-10-16): the frame `sandbox-buy.paddle.com/checkout/che_…`
+   sandbox** (App A, 2026-10-16): the frame `sandbox-buy.paddle.com/checkout/che_…`
    (wide overlay, multi-page); step 1 asks for the e-mail and the country only, the card
    comes after "Continue" (note 5); back in the app "payment processing" showed and
    turned active by itself (`useCheckoutProcessing` and the webhook);
    `subscription.created` and `.activated` applied in the same second, no `transaction.*`
    recorded; the row got its subscription id, `provider_price_id` and period end, and
    under Marcel's admin grant the grant's plan, status and source stayed (§12.11). The
-   pay page's footer named Keksdose; Paddle's names the seller ("Your data will be shared
+   pay page's footer named App A; Paddle's names the seller ("Your data will be shared
    with <the account's name> for product fulfilment"). Declined card
    (4000 0000 0000 0002): Paddle's own words in the app's locale, nothing charged, the
    transaction stays unpaid.
-9. Another app's transaction on keksdose's page (open a kastlan checkout's `_ptxn` on
-   `pay.keksdose.app`): `checkout.loaded` carries the custom data; the page names kastlan
-   and returns to it. — Open: waits for kastlan or Kurvenschmiede in the sandbox.
+9. Another app's transaction on App A's page (open an App B checkout's `_ptxn` on
+   App A's pay host): `checkout.loaded` carries the custom data; the page names App B
+   and returns to it. — Open: waits for App B or App C in the sandbox.
 10. Headers, in any browser (DevTools → Network → the document): the CSP and
     `Permissions-Policy` arrive; the console shows no CSP violation; list the Paddle hosts
-    the page loads from. — **Settled in the sandbox** (keksdose, 2026-10-16): one
+    the page loads from. — **Settled in the sandbox** (App A, 2026-10-16): one
     violation, Paddle.js's overlay stylesheet from `sandbox-cdn.paddle.com` → `style-src`
     gains both Paddle CDNs (§14.4, ui-kit 0.40). The hosts of the whole flow: the pay
     host, `cdn.paddle.com`, `sandbox-cdn.paddle.com`, `sandbox-buy.paddle.com`,
@@ -2348,36 +2336,36 @@ on their own setup when they reach it.
     `fonts.gstatic.com`, `o522631.ingest.sentry.io`, `js.stripe.com`, `m.stripe.network`,
     `m.stripe.com`.
 11. Application tab: what Paddle.js stores (for the privacy texts). — **Settled in the
-    sandbox** (keksdose, 2026-10-16): the pay page's localStorage stays empty; cookies
+    sandbox** (App A, 2026-10-16): the pay page's localStorage stays empty; cookies
     `__cf_bm` on `.paddle.com` (Cloudflare's bot management) and `m` on `m.stripe.com`
     (Stripe's fraud signal), both from Paddle's frame.
 12. Google Pay in Chrome on Windows or Android: the button shows and a test payment goes
     through. Apple Pay: set up, not device-verified (§15.2.8). — **Settled in the
-    sandbox** (keksdose, 2026-10-16) for Google Pay once switched on (note 2): the button
+    sandbox** (App A, 2026-10-16) for Google Pay once switched on (note 2): the button
     shows on the tunnelled pay page without any domain approval. Apple Pay: live only
     (note 6).
 13. The same e-mail in two apps: one `ctm_` (expected) or two? Open the portal from one
-    app: does the overview list both subscriptions? — Open: waits for kastlan or
-    Kurvenschmiede in the sandbox. (`customer_for` created keksdose's sandbox customer,
+    app: does the overview list both subscriptions? — Open: waits for App B or
+    App C in the sandbox. (`customer_for` created App A's sandbox customer,
     and the portal opened from the app on the webhook-linked customer shows the right
     subscription and invoice.)
-14. kastlan: the per-subscription `cancel` and `payment_method` links: can they navigate
+14. App B: the per-subscription `cancel` and `payment_method` links: can they navigate
     to the overview? (If yes, only the buyer gets any portal link, §15.2.11.) — Open:
-    kastlan's run.
+    App B's run.
 15. Paddle's e-mails (receipt, payment-method update): which name, which products, which
     link. Open the update link: does the page get the app's tag, and does the
     payment-method-update transaction carry the subscription id? — **Settled in the
-    sandbox** (keksdose, 2026-10-16) for the cancellation mail and the update link:
+    sandbox** (App A, 2026-10-16) for the cancellation mail and the update link:
     "[TEST]-Your subscription for <seller> will be canceled" from
     `Paddle <help@paddle.com>`, shown as "<seller> via paddle.com" (the seller's business
-    name — live, the name Marcel registers); the line "Keksdose Plus · CHF 89.00 · Amount
+    name — live, the name Marcel registers); the line "App A Plus · CHF 89.00 · Amount
     every year" (brand-first product names read well); dates in UTC only; Paddle.com
     Market Ltd in the footer; no pay-page link in this mail. The payment-method update
     link works and took a card. Still open: whether the update page gets the app's tag,
     and whether that transaction carries the subscription id.
 16. The portal: "Cancel" at the period's end, then the app's reactivation removing it
     (§14.8): the `subscription.updated` arrives (P5). — **Settled in the sandbox**
-    (keksdose, 2026-10-16), from the portal and from the app (`SubscriptionActions` →
+    (App A, 2026-10-16), from the portal and from the app (`SubscriptionActions` →
     the portal's cancel target, then reactivate): "scheduled to be canceled on
     <period end>"; `subscription.updated` set `cancel_at_period_end`, and removing the
     cancellation sent `subscription.updated` back to false (P5 records them as
@@ -2385,7 +2373,7 @@ on their own setup when they reach it.
 17. Plan switch (after server-kit 0.12): an upgrade and a downgrade, monthly to yearly,
     the preview's figures against the charge and the credit; a declined card on an
     upgrade changes nothing; under a grant, `paid` moves and the page stops processing.
-    — **Settled in the sandbox** (keksdose, 2026-10-16), but for the declined switch
+    — **Settled in the sandbox** (App A, 2026-10-16), but for the declined switch
     (note 3): downgrade Plus CHF yearly (89.00) → Standard CHF monthly: a
     `subscription_update` transaction, completed, total −84.00, nothing charged, the
     credit on the customer; upgrade back to Plus yearly: total 84.01, 83.41 taken from
@@ -2400,7 +2388,7 @@ Notes from the run (2026-10-16), for every app's sandbox and deploy notes:
    400 `transaction_checkout_url_domain_is_not_approved`, unless Paddle approved the
    domain — and the sandbox has no approval UI (Checkout configuration offers only the
    default payment link). So in the sandbox leave the setting unset: the transaction
-   opens on the default payment link, which is a pay page (keksdose's) serving every
+   opens on the default payment link, which is a pay page (App A's) serving every
    app (§15.2). Live, set it once the pay host's domain passes Paddle's website review
    (§14.4, step 3). server-kit 0.13 answers the refusal as 503 `billing_not_configured`,
    the Paddle code in the log, no longer 502 `billing_provider_unavailable`.
@@ -2410,7 +2398,7 @@ Notes from the run (2026-10-16), for every app's sandbox and deploy notes:
    decline card (4000 0000 0000 0002) as the subscription's payment method, so
    `on_payment_failure: prevent_change` is never reached there. The kits' tests cover it
    (server-kit's `PaddleApiFake`; the refusal's words in ui-kit).
-4. **Paddle's portal lists a plan switch as "Renewal"** ("Renewal for Keksdose Standard/
+4. **Paddle's portal lists a plan switch as "Renewal"** ("Renewal for App A Standard/
    Plus + 1 more", CHF 0.00 or the charged difference), beside "Purchase of …" for the
    first checkout. An app's help text says so.
 5. **Checkout step 1 is the e-mail and the country only;** the card fields come after
@@ -2425,17 +2413,17 @@ Notes from the run (2026-10-16), for every app's sandbox and deploy notes:
   "There shall be a neutral shared payment page."; P3 and P4 "Also shared for P3 and p4."
   P1 and P5 wait for his sandbox run. The DRAFT read P2 as one neutral host.
 - **The reviews, 2026-10-14:**
-  - **kastlan** (kastlan-d1, at origin/main `80eb418` = v0.13.6): the portal by the
+  - **App B** (App B's session, at origin/main `80eb418` = v0.13.6): the portal by the
     buyer's user id, not e-mail, and the sandbox question on per-subscription links;
     keep the hosted-checkout setting; any company admin switches, no buyer-only rule;
-    the customer-id fallback is a bug with a shared customer; `.env.gcp.example:32-33`.
-  - **keksdose** (keksdose-cb, at `a30ff0f8`, feat/kit-0.38; full text in its
-    `.feedback-live/kit039-review.md`): more readers of the pay block (moot now: the block
+    the customer-id fallback is a bug with a shared customer; its GCP environment example.
+  - **App A** (App A's session, at `a30ff0f8`, feat/kit-0.38; full text in its
+    own review notes): more readers of the pay block (moot now: the block
     stays); no switch to an unsold plan, and a payer on one may switch away; the fallback
     is unused; a payment-method-update transaction must carry the subscription id; the
     409 docstring and `alreadySubscribed` stop pointing at the portal; the privacy text
     from scratch; `PlanSwitchConfirm` takes no write lock; two cites corrected.
-  - **Kurvenschmiede** (kurvenschmiede-1b, at main `7366ed6` = v0.2.17): a removal list
+  - **App C** (App C's session, at main `7366ed6` = v0.2.17): a removal list
     (moot now: the block stays); one storage key if the fingerprint sees the plan and
     interval; the fallback drop passes its 1,377 tests; the two new words; the routes
     behind the demo guard and `billing_disabled`; MEMBER and ADMIN pay; no write lock;
@@ -2443,30 +2431,30 @@ Notes from the run (2026-10-16), for every app's sandbox and deploy notes:
 - **Marcel's decisions, 2026-10-14, after the reviews and a Paddle explainer:**
   - P2 changed: "I thought individual pages … That is acceptable." The pages stay per
     app; every page serves any app's transaction from the custom data and an app map;
-    the default payment link is `pay.keksdose.app` (§15.2.1, 5, 6, 9).
+    the default payment link is App A's pay host (§15.2.1, 5, 6, 9).
   - Hosting as recommended: Cloud Run, in each app's web image (§15.2.4).
   - P3: the switch built once in the kits (§15.2.2, 10). P4: one customer per e-mail
     address, the overview listing all subscriptions accepted, no app touches another's
     (§15.2.3, 11).
   - The switch: immediate, prorated, a credit on a downgrade.
-  - kastlan's portal: only the buyer by user id opens the overview (§15.2.11).
+  - App B's portal: only the buyer by user id opens the overview (§15.2.11).
   - Every review point above adopted, and the sandbox steps added (§15.6 steps 9, 14,
     15); Apple Pay set up, not device-verified.
 
 ## 16. Round 0.42: the portal for the buyer only, an in-app cancel, the permanent-grant warning
 
 **Settled 2026-10-17** (Marcel, in the ui-kit session, after the three app reviews; §16.7, §16.8).
-The decisions are Marcel's, made 2026-10-17 in the ui-kit session and in kastlan's, after
-kastlan's sandbox run of §15.6 steps 13 and 14; the reviews' proposals (§16.7) and his
+The decisions are Marcel's, made 2026-10-17 in the ui-kit session and in App B's, after
+App B's sandbox run of §15.6 steps 13 and 14; the reviews' proposals (§16.7) and his
 settle of them (§16.8) are folded into §16.2–§16.5 (ui-kit 0.52, refactor audit
 2026-10-30 DOC-3). It amends §15.2.11. Paths as in §14.
 
-### 16.1 What the sandbox showed (kastlan, 2026-10-17)
+### 16.1 What the sandbox showed (App B, 2026-10-17)
 
-- **One customer across the apps** (§15.6 step 13, settled): the checkout in kastlan, made
-  with the e-mail of keksdose's run, reused keksdose's `ctm_`. It now holds two
-  subscriptions, one tagged `app=keksdose` and one `app=kastlan`. `provider_payer_user_id`
-  landed on kastlan's row.
+- **One customer across the apps** (§15.6 step 13, settled): the checkout in App B, made
+  with the e-mail of App A's run, reused App A's `ctm_`. It now holds two
+  subscriptions, one with App A's `app` tag and one with App B's. `provider_payer_user_id`
+  landed on App B's row.
 - **The portal overview lists both** subscriptions, whichever app opened it.
 - **A subscription's `cancel` link reaches the overview** (§15.6 step 14, settled): from the
   page it opens, the buyer can navigate to the list of all their subscriptions. Whether
@@ -2481,7 +2469,7 @@ settle of them (§16.8) are folded into §16.2–§16.5 (ui-kit 0.52, refactor a
 1. **Every portal target is for the buyer only, where a buyer is stored.** §15.2.11's
    branch "if those links reach the overview, only the buyer gets any portal link" now
    applies. A row with `provider_payer_user_id` set opens `overview`, `cancel` and
-   `payment_method` only for that user. A row without it (keksdose and Kurvenschmiede,
+   `payment_method` only for that user. A row without it (App A and App C,
    whose payer is the person) changes nothing.
 2. **Every admin cancels in the app** ("Proposal is ok"; the buyer included, all three
    reviews, §16.7 D): "Cancel subscription" opens the kit's confirm and then `POST
@@ -2511,7 +2499,7 @@ settle of them (§16.8) are folded into §16.2–§16.5 (ui-kit 0.52, refactor a
    shows the words above its own figures. The decision is about paying for a plan that
    never applies, whichever path leads there. **The kit owns the rule** (§16.7 E):
    `isPermanentGrant(overview)` = `status === "comped" && source === "manual" &&
-   comped_until == null`. The `source` check stays explicit, because KS's pre-launch beta
+   comped_until == null`. The `source` check stays explicit, because App C's pre-launch beta
    rows have `comped_until` null too; every app's operator grant writes `manual`. A beta
    row without an end shows the launch plus 12 months (§3.2), so it isn't permanent. A
    grant with an end gets no warning: the bought plan applies from its end on.
@@ -2522,7 +2510,7 @@ settle of them (§16.8) are folded into §16.2–§16.5 (ui-kit 0.52, refactor a
   viewer_is_buyer: bool | None = None)`: `buyer_only` when the row has a buyer and the
   viewer isn't them, otherwise `open`. **`BillingOverview.buyer_name: str | None`**: the
   buyer's display name, which the app looks up and passes in (`from_row(…,
-  buyer_name=…)`): kastlan's first name + last name, already visible to the company's
+  buyer_name=…)`): App B's first name + last name, already visible to the company's
   admins on the Users panel. `None` when the buyer is gone **or no longer a member** of
   the company (`provider_payer_user_id` has no foreign key; §16.7 G): the caption then
   reads "…with the admin who bought the subscription". **`BillingStanding`** (`GET
@@ -2538,7 +2526,7 @@ settle of them (§16.8) are folded into §16.2–§16.5 (ui-kit 0.52, refactor a
   every admin who may read the overview, the buyer included.
 - **`async resume_scheduled_cancel(row, client) -> None`** and **`POST /billing/resume`**
   for the same admins (§16.7 C): the port's existing `remove_scheduled_cancel` (which
-  `resume_after_withdrawal` uses), so no new provider call (kastlan F4).
+  `resume_after_withdrawal` uses), so no new provider call (App B F4).
 - **The routes are optional for a person-payer app** (§16.7 F): `require_portal_access`
   is a no-op where no buyer is stored, so calling it keeps the route the same shape;
   `/billing/cancel` and `/billing/resume` are exempt from the write lock and behind the
@@ -2571,20 +2559,20 @@ settle of them (§16.8) are folded into §16.2–§16.5 (ui-kit 0.52, refactor a
 
 ### 16.5 Per app
 
-- **kastlan**: drop its own buyer check for the portal and use `require_portal_access`
-  (`billing_service.py:291-306`, its overview check at `:301`; `billing_router.py:117-125`);
+- **App B**: drop its own buyer check for the portal and use `require_portal_access`
+  (in its billing service, with its overview check, and its billing router);
   pass `viewer_is_buyer` and `buyer_name` to `from_row`, and the same two on the status
   answer; mount `POST /billing/cancel` and `/billing/resume` behind its company-admin
-  gate, in `BILLING_WRITES` (`dependencies.py:203-210`), behind `refuse_demo` through
-  `billing_admin` (`billing_router.py:37-41`) and in `test_staff_only_routes.py`;
-  `billing.test.tsx`'s "any admin may cancel (§15.2.11)" becomes "any admin cancels in
+  gate, in `BILLING_WRITES`, behind `refuse_demo` through
+  `billing_admin` and in its staff-only routes test;
+  its billing page test's "any admin may cancel (§15.2.11)" becomes "any admin cancels in
   the app; only the buyer opens the portal". Its portal openers (§16.7 H):
-  `subscription-section.tsx:112`, `:135` and `:136`, and `billing-banners.tsx:33`.
-- **keksdose, Kurvenschmiede**: no buyer is stored, so the portal stays `open`. The
+  three in its subscription section and one in its billing banners.
+- **App A, App C**: no buyer is stored, so the portal stays `open`. The
   routes `POST /billing/cancel` and `/billing/resume` are optional for them. An app with
   its own billing router that writes them classifies them as always allowed in its
-  billing-gate test, beside `/billing/portal` (keksdose
-  `test_billing_gate.py::test_every_write_route_is_classified`); KS puts them behind
+  billing-gate test, beside `/billing/portal` (App A's
+  test that every write route is classified); App C puts them behind
   `not_in_the_demo("billing")` and in `DEMO_REFUSED`. The permanent-grant warning
   applies, since both apps' operators grant (§6).
 
@@ -2597,29 +2585,29 @@ Answered by the reviews (§16.7) and Marcel (§16.8); the answers are in §16.2�
    portal and to the operator?
 2. **Who may use the in-app cancel**: every admin who reads the overview (the draft), or
    only non-buyers, with the buyer using the portal's cancel as today?
-3. **The buyer's name** is shown to the company's other admins. kastlan: is a company
+3. **The buyer's name** is shown to the company's other admins. App B: is a company
    admin's display name already visible to the other admins (the roster)?
 4. Anything in your app that opens the portal and isn't listed in §16.5.
 
 ### 16.7 The reviews and what they change (2026-10-17)
 
-All three reviews are in audits/round-042/reviews.md (kastlan-d1 at feat/kit-0.40,
-keksdose-cb at `77e9bdfd`, kurvenschmiede-1b at `3a0f2ba`). Every proposal is folded into
+All three reviews are in audits/round-042/reviews.md (App B's session at feat/kit-0.40,
+App A's at `77e9bdfd`, App C's at `3a0f2ba`). Every proposal is folded into
 the section it amends. The letters keep their names, which §16.9 cites, and point there.
 
-- **A. The payment-failed banner names the buyer** (kastlan F1, keksdose Q4) → §16.2
+- **A. The payment-failed banner names the buyer** (App B F1, App A Q4) → §16.2
   decision 3, §16.3 (`BillingStanding`), §16.4 (`BillingBanner`, `paymentFailedAskBuyer`).
-- **B. The warning before a plan switch too** (kastlan F5, KS 3; keksdose K-4 against) →
+- **B. The warning before a plan switch too** (App B F5, App C 3; App A K-4 against) →
   §16.2 decision 5, §16.4.
-- **C. Undoing an in-app cancel** (§16.6 Q1; kastlan F4) → §16.2 decision 2, §16.3
+- **C. Undoing an in-app cancel** (§16.6 Q1; App B F4) → §16.2 decision 2, §16.3
   (`POST /billing/resume`), §16.4 ("Keep subscription").
 - **D. Who cancels in the app** (Q2): every admin who reads the overview, the buyer
   included → §16.2 decision 2.
-- **E. The kit owns the warning's rule** (KS 2, 4; kastlan F6, keksdose K-3) → §16.2
+- **E. The kit owns the warning's rule** (App C 2, 4; App B F6, App A K-3) → §16.2
   decision 5, §16.4 (`isPermanentGrant`, `permanentGrant`).
-- **F. The routes in each app** (keksdose K-1, kastlan F2, KS 1, 5) → §16.3, §16.5.
-- **G. `buyer_name`** (kastlan F3, Q3) → §16.3.
-- **H. kastlan's full list of portal openers** → §16.5.
+- **F. The routes in each app** (App A K-1, App B F2, App C 1, 5) → §16.3, §16.5.
+- **G. `buyer_name`** (App B F3, Q3) → §16.3.
+- **H. App B's full list of portal openers** → §16.5.
 
 ### 16.8 Settled (Marcel, 2026-10-17)
 
@@ -2635,7 +2623,7 @@ Folded into §16.2–§16.5 with §16.7.
   - the routes are optional for a person-payer app, and they are exempt from the write
     lock and behind the demo guard;
   - `buyer_name` is `None` once the buyer is gone or has left the company;
-  - kastlan's list of portal openers.
+  - App B's list of portal openers.
 
 ### 16.9 What shipped (ui-kit 0.42)
 
@@ -2662,7 +2650,7 @@ ui-kit 0.42 ships the following names:
 
 ## 17. Round 0.43: the provider's portal opens in a new tab
 
-**Settled 2026-10-17.** Marcel, in kastlan's session ("Forward to the ui kit since the other pages
+**Settled 2026-10-17.** Marcel, in App B's session ("Forward to the ui kit since the other pages
 shall do the same"), confirmed in the ui-kit session as "Portal only".
 
 1. **Every portal target opens in a new tab**: "Payment and invoices", "Cancel subscription"
@@ -2676,7 +2664,7 @@ shall do the same"), confirmed in the ui-kit session as "Portal only".
    - closes the tab on a refusal and rethrows, so the app shows its error;
    - falls back to the same tab when the browser refused the new one.
 
-   kastlan's `usePortal` (feat/kit-0.42, `72c3177`) is the reference.
+   App B's `usePortal` (feat/kit-0.42, `72c3177`) is the reference.
 3. **People are told**: the portal actions carry an external-link icon, and a muted note
    under `SubscriptionActions` reads "Payment and invoices open at {provider} in a new tab;
    {app} stays open here." (`portalOpensNewTab`, in seven languages, with the provider

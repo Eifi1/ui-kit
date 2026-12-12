@@ -1115,7 +1115,7 @@ export function DateHelpers() {
 }
 
 /**
- * 0.55 (keksdose's 0.51 adoption N2): the kit's one "today". A dev clock moves the day the
+ * 0.55 (App A's 0.51 adoption N2): the kit's one "today". A dev clock moves the day the
  * server takes for today; `setToday(answer.today)` moves it for every helper above and
  * for the pickers' own today, and `null` hands it back to the device. Put back when the
  * specimen leaves, so the rest of the showcase reads the real day.

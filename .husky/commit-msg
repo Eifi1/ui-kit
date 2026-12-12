@@ -1,1 +1,3 @@
 node scripts/check-commit-msg.cjs "$1"
+# No private app by name (CONTRIBUTING → Documentation): App A, App B, App C.
+node scripts/private-names.mjs --message "$1"

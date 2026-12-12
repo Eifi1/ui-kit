@@ -253,7 +253,7 @@ function DebouncedValue() {
   );
 }
 
-/** A request body built in render, the way Kurvenschmiede's control page builds one: a new
+/** A request body built in render, the way App C's control page builds one: a new
  *  object on every render, whatever its numbers. */
 function DebouncedKey() {
   const [kp, setKp] = useState(2);

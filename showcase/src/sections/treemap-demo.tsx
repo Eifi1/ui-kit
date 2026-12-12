@@ -111,7 +111,7 @@ const HAND_BUILT = SPEND_AR.map((n, i) => ({ name: n.name, size: n.value, fill: 
 
 const DROPPED = MIXED.filter((n) => !(Number.isFinite(n.value) && n.value > 0));
 
-// Shops by chain — keksdose's "purchases without a receipt" (dev #642: "Is there already
+// Shops by chain — App A's "purchases without a receipt" (dev #642: "Is there already
 // a distinction between shop and chain?"). A chain is a group, its shops its tiles. A
 // group's own `value` is not read; pass its tiles' sum, as `chain` does.
 const sumOf = (nodes: readonly TreemapNode[]) => nodes.reduce((acc, n) => acc + n.value, 0);
@@ -154,7 +154,7 @@ const SHOP_NAMES = new Map<string, string>();
     if (n.children) collect(n.children);
   }
 })(SHOPS_BY_CHAIN);
-// When each shop was last seen, in keksdose's three steps: this month, this quarter, older.
+// When each shop was last seen, in App A's three steps: this month, this quarter, older.
 const STEPS = { recent: 1, quarter: 0.78, older: 0.55 } as const;
 const SEEN: Record<string, { step: keyof typeof STEPS; note: string }> = {
   "gw-centre": { step: "recent", note: "this week" },
@@ -408,7 +408,7 @@ function LabelColorTreemaps() {
   );
 }
 
-/** keksdose's #642 map: each chain a group in its own hue, each shop shaded by how
+/** App A's #642 map: each chain a group in its own hue, each shop shaded by how
  *  recently it was seen, and the path of the last click. */
 function GroupedTreemap() {
   const [recency, setRecency] = useState(true);
@@ -462,7 +462,7 @@ function GroupedTreemap() {
   );
 }
 
-/** Public groups over private tiles — keksdose's chains over the shops its user paid — with
+/** Public groups over private tiles — App A's chains over the shops its user paid — with
  *  the host's rule switched on, as its demo mode does. */
 function RedactedGroups() {
   const [tilesOnly, setTilesOnly] = useState(true);

@@ -4,7 +4,7 @@ ui-kit 0.64 ships with **server-kit 0.32** (the admin's half needs 0.30–0.31, 
 0.32). It continues the account layer (docs/auth-harmonization.md §12.9): the admin's half of
 `@eifi1/ui-kit/accounts` — the routes of server-kit's `user_admin_router` on `client.api`, their
 hooks, and four sections an app puts into its admin area — two-factor sign-in, and what
-Staunlabor's, Kurvenschmiede's and keksdose's runs on the pre-releases found in the session, the
+Staunlabor's, App C's and App A's runs on the pre-releases found in the session, the
 pages, the settings sections and the charts. Marcel, 2026-11-14: the three apps move to it
 locally and deploy together, once all are ready.
 
@@ -26,7 +26,7 @@ are new sentences, not yet reviewed):
 - `accountFailure.codes`: server-kit 0.32's `two_factor_invalid`, `two_factor_unavailable` and
   `two_factor_not_pending`;
 - `accountSettings.twoFactor`: `replaceTitle`, `replaceHint` and `replace` (a lost
-  authenticator's way back, keksdose's words in de-CH, fr and it), `setupReauth`, `turnedOn` and
+  authenticator's way back, App A's words in de-CH, fr and it), `setupReauth`, `turnedOn` and
   `turnedOff` (the accounts section's), and the backup codes' `backupTitle`, `backupHint`,
   `backupLeft(count)`, `backupRenew`, `backupRenewHint`, `backupCopy`, `backupDownload`,
   `backupDone`;
@@ -35,7 +35,7 @@ are new sentences, not yet reviewed):
   `two_factor_not_enabled`.
 - the namespace `accountTranslations`: the review page's heading and line, its empty state, the
   source filter's two words, "Saved" and "Marked unreviewed".
-- the namespace `accountTeams`: the teams' parts (below) — Kurvenschmiede's `teams.*` words, as
+- the namespace `accountTeams`: the teams' parts (below) — App C's `teams.*` words, as
   its reviewers read them, with the kit's "administrator" — and a team's six coded refusals
   (`accountTeams.codes`); `team_not_found`'s sentence and `team_changed`'s second half are new.
 - `feedbackToast.legacyReworkAppend`: the coded `legacy_rework_append` on the feedback pages
@@ -82,7 +82,7 @@ gives `AuthDeps(two_factor=…, secret_seal=…)` (its README, "Two-factor sign-
   While it is on, "Lost your authenticator?" sets up a new one with the password (the current one
   keeps working until the new code confirms it), and switching off takes the password and a live
   code. Props: `labels`, `reauthLabels`, `renderQr`, `id` (default `two-factor`).
-- **Backup codes and the admin reset** (Marcel 2026-11-14, over keksdose's "none": a lost
+- **Backup codes and the admin reset** (Marcel 2026-11-14, over App A's "none": a lost
   phone with no passkey locked the account out for good). Switching on answers ten backup codes,
   which the section shows once (copy, download, "I have saved them"); then "N backup codes
   left." and "Make new backup codes" behind the password. The sign-in page's code step offers
@@ -98,12 +98,12 @@ gives `AuthDeps(two_factor=…, secret_seal=…)` (its README, "Two-factor sign-
   admin's `resetTwoFactor(id, confirmation)`; `useTwoFactor()` → `{ status, setup, enable,
   disable, renew }`, each change reading `/auth/me` and the status again.
 
-**keksdose**: its `two-factor-card.tsx` (the card, the replace card, the reauth dialog) is this
+**App A**: its two-factor card (the card, the replace card, the reauth dialog) is this
 section; its `qr_svg` goes, the kit draws the QR code from `otpauth_url`.
 
 ## Charts
 
-- `Treemap` takes `showValues` (keksdose live #517): each tile's value — the `valueFormatter`'s
+- `Treemap` takes `showValues` (App A live #517): each tile's value — the `valueFormatter`'s
   text, the one the tooltip prints — as a second, smaller line under its name, tagged
   `data-private`, drawn only where it fits whole (an amount is dropped rather than clipped). A
   `nodeNote` moves to a third line where the tile has the room; a group's band keeps its name.
@@ -166,12 +166,12 @@ const ROLES = { ADMIN: { label: t("roles.ADMIN"), tone: "brand" }, MEMBER: { lab
 - **`AccountAdminLogSection`** reads the log a page at a time; any person's name in it narrows
   the log to that account — by its id, or by the address an erased account's rows kept
   (server-kit 0.31's `target_email`). A role row reads "Member → Admin" through `roleLabel`; the
-  app's own actions through `describeDetail`. A group's rows (Kurvenschmiede's teams,
+  app's own actions through `describeDetail`. A group's rows (App C's teams,
   `target_group_*`) have the group as their target, a membership row the person with the group
   beside them, its role through `groupRoleLabel`; a group with no name left reads as the noun's
   "a deleted team".
 - **A reviewer row with no language reads "No longer a reviewer"** (`adminActionLog.reviewerNone`,
-  all seven catalogues; Kurvenschmiede on 0.64.0-dev.6): the grant was withdrawn, which "No
+  all seven catalogues; App C on 0.64.0-dev.6): the grant was withdrawn, which "No
   languages" misread.
 - **`AccountAdminOverviewSection`** is `AdminOverview` on `GET /admin/attention`, with its
   "Try again"; **`AccountMailTestSection`** is `MailTestCard`, to the signed-in admin's address.
@@ -185,7 +185,7 @@ granted through the roster). `client.api` has the three routes; `useTranslationR
 the verdicts the viewer may see and saves and clears them in the server's chunks, each answer
 patching the cached list.
 
-`AccountTranslationReview` is Kurvenschmiede's `TranslationsPage` as a kit part: the language
+`AccountTranslationReview` is App C's `TranslationsPage` as a kit part: the language
 tabs, `TranslationReviewPanel` with its groups, swipe and Undo, the export of corrections, and
 the empty state for a viewer the server grants nothing. The app hands it what only it knows:
 
@@ -242,11 +242,11 @@ Nothing new is stored in the browser; the file parts fetch through the session.
   beside the comment threads (`feedbackCommentsQueryKey`), not under `accounts`: an app persisting
   its cache denies the account's root and may keep a reader's own reports (`["feedback", "mine"]`)
   for offline. `AccountsProvider` drops both roots when the account changes.
-- **The account is `/auth/me`'s, else the session's** (Kurvenschmiede on 0.64.0-dev.6): after a
+- **The account is `/auth/me`'s, else the session's** (App C on 0.64.0-dev.6): after a
   failed first `/auth/me` both pages draw for the account the session holds, no longer their
   spinner for good, and `useAccountFeedbackSubmit` files the report in that account's name, no
   longer in nobody's.
-- **A refusal keeps its reason** (Kurvenschmiede on 0.64.0-dev.6): both pages take
+- **A refusal keeps its reason** (App C on 0.64.0-dev.6): both pages take
   `describeError`, asked first as on the other account sections; then the coded
   `legacy_rework_append` in the kit's words, the account words, and for an uncoded 4xx the
   server's `detail` sentence, as the apps showed it before — no longer "Could not save that
@@ -295,14 +295,14 @@ no word is shown, and the account's and the admin's other parts behave as before
 - Their query keys sit under their own root, `["teams", …]` (`accountQueryKeys.teams`,
   `teamsMine`, `teamsAdmin`), beside the feedback's; `AccountsProvider` drops it when the account
   changes. `accountTeams.title` and `adminHelp` are the words for the app's sidebar entry.
-- **The admin's log words a team's deletion** (Kurvenschmiede on 0.64.0-dev.6):
+- **The admin's log words a team's deletion** (App C on 0.64.0-dev.6):
   `AccountAdminLogSection` reads a `group_delete` row's `{members, grants, invitations}` as the
   delete dialog counted them ("2 members, 3 shares and 1 invitation", `accountTeams`' count
   words, a count of nothing left out). An app's `describeDetail` for it can go.
-- **The add row asks the language before Add** (Kurvenschmiede on 0.64.0-dev.6): the tab goes
+- **The add row asks the language before Add** (App C on 0.64.0-dev.6): the tab goes
   address → role (the admin's) → language → Add, and the row has a column per field at `sm`, so
   the language no longer wraps under the address.
-- **One team change at a time in `AccountTeamsSection`** (Kurvenschmiede on 0.64.0-dev.6): while
+- **One team change at a time in `AccountTeamsSection`** (App C on 0.64.0-dev.6): while
   a create, a rename, a delete or a member change is on its way, the others wait — rename and
   delete are greyed during a member change, the member doors during a rename or a delete.
 
@@ -329,18 +329,18 @@ no word is shown, and the account's and the admin's other parts behave as before
   lazily. `RequireSession` is a module of its own, so gating eager routes with it no longer pulls
   every form into the first load.
 - `useAccountStorageLines(prefix)` answers each key the session keeps with its privacy sentence.
-- `createAccountsClient` takes `onPassword(password, step)` (keksdose's KG-9): the password the
+- `createAccountsClient` takes `onPassword(password, step)` (App A's KG-9): the password the
   server just took at a sign-in, a sign-up, the forced change and `client.api.changePassword`,
-  for an app that keeps a digest of it (keksdose refuses an encryption passphrase that is the
+  for an app that keeps a digest of it (App A refuses an encryption passphrase that is the
   same string). Never for a refused one.
-- `createAccountsClient` takes `pageMode: "per-page"` (keksdose's KG-10): the shared-computer
+- `createAccountsClient` takes `pageMode: "per-page"` (App A's KG-10): the shared-computer
   mode belongs to the page, read once as it loads (`client.pageShared`), so the app opens its
   stores in the right place once (`createMemoryStorage()` on a shared computer's page). A
   sign-in whose box differs from the page is handed to a fresh load of the tab, and
   `client.afterSignIn(href, inApp)` makes that load (the kit's sign-in and sign-up pages call
   it; an app's own page does too). `accountStorageEntries` lists the two keys it keeps in the
   tab for it, under the session's line, when asked with `{ pageMode: "per-page" }` (so does
-  `useAccountStorageLines`). keksdose's `shared-session.ts` hand-over is this.
+  `useAccountStorageLines`). App A's shared-session hand-over is this.
 - `useFailureBeside` is public, for an app's `describeError` beside a kit part.
 - `/demo/ended` stands in the app's `frame`; an accepted invitation names what it joined
   (server-kit 0.32's `group`, or the app's field through `invitationName`).
@@ -353,9 +353,9 @@ no word is shown, and the account's and the admin's other parts behave as before
 - **Staunlabor**: the admin area on the four sections (`reviewer` on, its areas `experiments`
   and `legal`; `erase` on: its deletion mode is `operator`, so a request deactivates the account
   and the admin erases it) and the review page at `/translations`.
-- **Kurvenschmiede**: `UsersPanel`, `MailTestPanel` and `ActivityPanel` go; its teams' and plans'
+- **App C**: `UsersPanel`, `MailTestPanel` and `ActivityPanel` go; its teams' and plans'
   columns and actions stay its own (`extraColumns`, `extraActions`), and the log section shows its
   team rows (`groupNoun="team"`, `groupRoleLabel` for "Member → Manager", `describeDetail` for a
   team deletion's counts). With server-kit 0.32's teams, `TeamsPanel`, `TeamsPage`, `TeamCard`,
-  `team-toll.ts` and `announce-invited.ts` go too: `AccountTeamsSection` and `AccountTeamsPage`
+  and its team-toll and invite-announcement helpers go too: `AccountTeamsSection` and `AccountTeamsPage`
   speak its wire, and its `teams.*` and the five `error.refusal.*` team words are the kit's.

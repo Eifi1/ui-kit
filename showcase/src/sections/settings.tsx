@@ -642,7 +642,7 @@ function SwipeSettingRow() {
 }
 
 /**
- * An app's feature catalogue, keksdose's shape: two levels, opt-in areas, and features
+ * An app's feature catalogue, App A's shape: two levels, opt-in areas, and features
  * that need one, the other or both.
  */
 const FEATURES = defineFeatureCatalog({
@@ -679,7 +679,7 @@ function FeatureNav({ hasDepot }: { hasDepot: boolean }) {
 }
 
 /**
- * A hidden page's "Turn on" (keksdose's): the level and the area the depots need, chosen
+ * A hidden page's "Turn on" (App A's): the level and the area the depots need, chosen
  * with 0.72's `setChoice` — one `onChange`, one `PATCH /auth/me` with both fields, where
  * `setLevel` and then `setAreas` were two.
  */

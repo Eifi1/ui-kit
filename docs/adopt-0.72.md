@@ -1,7 +1,7 @@
 # Adopting `@eifi1/ui-kit` 0.72 (and `eifi1-server-kit` 0.37)
 
 ui-kit 0.72 is the refactor audit of 2026-12-08 (Marcel: every finding into the next release, release time
-first), plus the gaps keksdose's own audit of the same day found in 0.71's new parts. Six areas were audited
+first), plus the gaps App A's own audit of the same day found in 0.71's new parts. Six areas were audited
 on 0.71.0: DataTable, the account pages and client, the field chrome, the combobox family, the label pipeline
 and the public surface. Most of it is internal. What an app notices is listed below, by what it needs to do.
 
@@ -24,13 +24,13 @@ catalogue a kit method returns, is no longer a "Must change" here. An app that w
 
 ## Fixed (no change needed)
 
-- **InlineEntityCombobox keeps a value whose option is not listed** (keksdose, live: a booking whose category
+- **InlineEntityCombobox keeps a value whose option is not listed** (App A, live: a booking whose category
   was archived, at 12 `CategoryCombobox` sites). A desktop Tab through the field cleared it. Only typing starts
   loose text now, and a value the app changes while the field is focused shows at once.
 - **The focus survives a lock** arriving or lifting on Checkbox, Switch, ListItem, ToggleGroup, SwatchPicker,
   DangerConfirm's arm button, InlineEditField's value and FeedbackStatusTransitions' pills. It fell to `<body>`
-  (keksdose: the shopping list, the shop rows, the notification switches, the password danger cards, the
-  budget's rename and assigned cells; Kurvenschmiede: the notification switches, the segment editor). An
+  (App A: the shopping list, the shop rows, the notification switches, the password danger cards, the
+  budget's rename and assigned cells; App C: the notification switches, the segment editor). An
   uncontrolled Checkbox or Switch also keeps its tick through a lock flip.
 - **DataTable `headGroups`**: under `serverPagination` they were drawn on every page, and over the first load's
   Loading row. On a phone opened past page 1 they were dropped. A stale saved filter on a `loadMore` table
@@ -40,19 +40,19 @@ catalogue a kit method returns, is no longer a "Must change" here. An app that w
   (a sign-in as someone else in between). The verify and confirm pages re-read `/auth/me` instead of writing
   the link's address into whoever is signed in.
 - **Combobox's phone sheet**: Enter with no row hands the focus back to the field, and the search box is named
-  "Search" when there is no placeholder (keksdose's PayeeField, Kurvenschmiede 3).
-- **InlineEntityCombobox** draws its options' `icon` (keksdose's category symbols, live #290) and, on a phone,
+  "Search" when there is no placeholder (App A's PayeeField, App C 3).
+- **InlineEntityCombobox** draws its options' `icon` (App A's category symbols, live #290) and, on a phone,
   their `sublabel` (a dimmed account's reason). A click on the field you are already in reopens the list,
   for Autocomplete too.
 - A locked AmountInput swallows an IME's Enter, like NumberInput. RhfMoneyField marks the field touched again
-  after its first lock lifts (kastlan).
+  after its first lock lifts (App B).
 - EntityCombobox and MultiEntityCombobox close their list when `disabled` turns on. GroupedPicker's trigger
   shows the focus ring.
 
 ## Changed behaviour
 
-- **The two typed comboboxes follow one rule each** (Marcel, 2026-12-08; keksdose 26 InlineEntityCombobox and
-  7 Combobox sites, Kurvenschmiede 3):
+- **The two typed comboboxes follow one rule each** (Marcel, 2026-12-08; App A 26 InlineEntityCombobox and
+  7 Combobox sites, App C 3):
   - a desktop blur closes Combobox's list;
   - Combobox's phone sheet shows "No results" instead of nothing;
   - the sheet's rows are no longer tab stops;
@@ -64,7 +64,7 @@ catalogue a kit method returns, is no longer a "Must change" here. An app that w
   - The teams, the roster and the invitations show an uncoded 4xx's `detail`, the server's own sentence,
     instead of "That didn't work" (Marcel, 2026-12-08). The feedback pages now do it with an axios client too.
 - **A `commit` field's outer frame** is a real box that carries `className` while unlocked too. It was a
-  `display: contents` frame, so a parent's `space-y`/`divide-y` skipped it (Kurvenschmiede 13 sites, keksdose's
+  `display: contents` frame, so a parent's `space-y`/`divide-y` skipped it (App C 13 sites, App A's
   tax setup card). An unlabelled Select with a "?" gets one more `<div>`.
 - `missingKitLabels` names a missing key at every depth, not only `namespace.key`. An app's catalogue test may
   now name a deeper gap.
@@ -85,7 +85,7 @@ no-break space inside « ». No word changed. Move the privacy page's `updated` 
   keeps it so. `TourEngine` is now the exported interface `useTour()` returns.
 - `MultiEntityCombobox sheetTitle` (optional).
 
-### keksdose's gaps in 0.71's new parts (keksdose's audit, 2026-12-08)
+### App A's gaps in 0.71's new parts (App A's audit, 2026-12-08)
 
 - **`OnboardingChecklist storage`** (optional): the `Storage` that `dismissStorageKey` is read from on mount,
   written to by "Hide" and removed from by the reset. Pass `accountStorage()` to keep "Hide" for the account
@@ -130,32 +130,32 @@ no-break space inside « ». No word changed. Move the privacy page's `updated` 
 
 ## Per app
 
-- **keksdose:**
+- **App A:**
   - Nothing to change. The archived-category fix and the focus fixes are yours.
-  - Optional: `use-landing-session.ts` can become `useAuth((s) => landingSessionOf(s))`, and the two
+  - Optional: its landing-session hook can become `useAuth((s) => landingSessionOf(s))`, and the two
     `ReturnType<typeof useTour>` can be `TourEngine`.
-- From keksdose's own audit (Marcel's word in keksdose's session):
+- From App A's own audit (Marcel's word in App A's session):
     - `dismissStorageKey={null}` can become `dismissStorageKey={setupChecklistKey(user.id)}
       storage={accountStorage()}`;
     - HiddenFeatureNotice's `setLevel` + `setAreas` can become `setChoice`. If it does, the demo branch in
       `AppFeatureProvider` must read both fields;
-    - the work-arounds in HiddenFeatureNotice and use-features for the dropped and out-of-order choices can go;
+    - the work-arounds in HiddenFeatureNotice and its features hook for the dropped and out-of-order choices can go;
     - the rotation's `_writes` flag parser can go: pass `ring=_ring` (server-kit 0.37).
-- **Kurvenschmiede:**
+- **App C:**
   - Nothing to change.
-  - Recommended, 4 lines in `shared/api/client.ts`. Its entry chunk carries the kit's whole English
+  - Recommended, 4 lines in its API client. Its entry chunk carries the kit's whole English
     tree (+64 kB min, +21 kB gzip) since it followed adopt-0.68's `?? DEFAULT_UI_KIT_LABELS`; outside
     React, fall back to the namespace's own `DEFAULT_*`:
-    - import `DEFAULT_API_FAILURE_LABELS` instead of `DEFAULT_UI_KIT_LABELS` (:8);
-    - `kitLabels()` returns `UiKitLabels | undefined` (:152-154);
-    - `kitLabels()?.billing` and `kitLabels()?.accountFailure` (:213, :248);
-    - `kitLabels()?.apiFailure ?? DEFAULT_API_FAILURE_LABELS` (:301).
-  - Optional: `features/billing/subscription-settings.tsx:138` copied `useBillingActions`' old
+    - import `DEFAULT_API_FAILURE_LABELS` instead of `DEFAULT_UI_KIT_LABELS`;
+    - `kitLabels()` returns `UiKitLabels | undefined`;
+    - `kitLabels()?.billing` and `kitLabels()?.accountFailure`;
+    - `kitLabels()?.apiFailure ?? DEFAULT_API_FAILURE_LABELS`.
+  - Optional: its subscription settings copied `useBillingActions`' old
     per-call `onSuccess` example; the docs now use `mutateAsync`.
 - **Staunlabor:**
   - Nothing to change.
   - Optional: `<StatStrip>` for `Figures` in `overview-page.tsx`, which draws the band by hand.
-- **kastlan (paused):** nothing to change.
+- **App B (paused):** nothing to change.
 
 ## 0.72.1
 
@@ -176,9 +176,9 @@ Behaviour change an app's tests may see:
 
 Per app (adopting is Marcel's call in each app's session):
 
-- **Kurvenschmiede:** the wrapper's `unitPlacement: "label"` (`shared/ui/number-field.tsx:53`, also behind
-  `IntegerField`) and `features/gear/kinematics-dialog.tsx:174, :183` can take the suffix. Keep `"label"` only where
+- **App C:** the wrapper's `unitPlacement: "label"` (also behind
+  `IntegerField`) and the kinematics dialog's two fields can take the suffix. Keep `"label"` only where
   four or five fields stand in a row and the suffix eats the digits.
 - **Staunlabor:** the wrapper takes the suffix by default (prepared for 0.1.24). The Laplace lesson's fields, two
   per row, fit "123.45 Hz" at 360 px in Chromium and WebKit, so no field needs `"label"`.
-- **keksdose:** sets no `unitPlacement`; a suffix field with a unit is now named with it.
+- **App A:** sets no `unitPlacement`; a suffix field with a unit is now named with it.

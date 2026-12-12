@@ -449,7 +449,7 @@ export function Portal043Demo() {
         </div>
         <div>
           <p className="text-sm font-medium">Pro</p>
-          {/* The app's knowledge laid over the overview, as kastlan does: "Ends on" at once. */}
+          {/* The app's knowledge laid over the overview, as App B does: "Ends on" at once. */}
           <SubscriptionStanding overview={{ ...PAYING, cancel_at_period_end: view.cancelScheduled }} />
         </div>
         <SubscriptionActions

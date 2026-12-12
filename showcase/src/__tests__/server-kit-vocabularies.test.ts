@@ -253,7 +253,7 @@ describe("server-kit's vocabularies, as this package writes them", () => {
   });
 
   // 7b. src/admin/user-roster.tsx ↔ user_admin DEFAULT_PAGE_SIZE / MAX_PAGE_SIZE (server-kit
-  // 0.21 exports a constant's `value`; keksdose's users panel copied both, audit F-63).
+  // 0.21 exports a constant's `value`; App A's users panel copied both, audit F-63).
   it("the roster's page sizes are server-kit's", () => {
     expect(USER_ROSTER_PAGE_SIZE).toBe(member("user_admin", "DEFAULT_PAGE_SIZE").value);
     expect(USER_ROSTER_MAX_PAGE_SIZE).toBe(member("user_admin", "MAX_PAGE_SIZE").value);
@@ -581,7 +581,7 @@ describe("server-kit's vocabularies, as this package writes them", () => {
         "InvitationCreate",
         keysOf<AccountInvitationDraft>({ email: true, role: true, scope: true, note: true, locale: true }),
       );
-      // The roster's row: `levels` is an app's (keksdose's `to_rows`), `display_name` and
+      // The roster's row: `levels` is an app's (App A's `to_rows`), `display_name` and
       // `roles` the kit's roster row's; the model's appearance fields the kit does not read.
       sent(
         "user_admin",
@@ -685,11 +685,11 @@ describe("server-kit's vocabularies, as this package writes them", () => {
     // stood outside this check; they matched field for field, so a server-side rename would
     // have been found in an app's billing page instead.
     it("billing's are billing's: the status, the plans, the operator's, the provider's page and the bodies", () => {
-      // `standing` only where the router is built with a `standing` dependency (kastlan's).
+      // `standing` only where the router is built with a `standing` dependency (App B's).
       const status = keysOf<AccountBillingStatus>({ billing_enabled: true, standing: true });
       same("billing", "BillingStatusWithStanding", status);
       same("billing", "BillingStatus", status, ["standing"]);
-      // `current` only where the router marks the payer's plan (kastlan's `mark_current_plan`).
+      // `current` only where the router marks the payer's plan (App B's `mark_current_plan`).
       const plan = keysOf<AccountBillingPlan>({ code: true, prices: true, limits: true, sort: true, current: true });
       same("billing", "PayerPlanOut", plan);
       same("billing", "PlanOut", plan, ["current"]);
@@ -755,7 +755,7 @@ describe("server-kit's vocabularies, as this package writes them", () => {
     // The audit took these two for absent from the export; 0.36's has them.
     it("the notification settings are notifications', the knobs an app's mix-ins", () => {
       const fields = (...models: string[]) => models.flatMap((model) => fieldNames("notifications", model));
-      // The answer: the types, and the knobs where the app's model mixes them in (keksdose's
+      // The answer: the types, and the knobs where the app's model mixes them in (App A's
       // `QuietHoursFields`, `DigestFields`).
       expect(
         sorted(

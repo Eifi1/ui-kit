@@ -105,16 +105,16 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 ### Added
 
 * **account:** an optional last name in the name dialog, the profile card and the account wiring ([fcfb686](https://github.com/Eifi1/ui-kit/commit/fcfb68665f6c65370201f6ce0b8ba3fe3b73fdb3))
-* **auth:** RegisterForm confirmPassword={false} and lastNameRequired={false} (keksdose) ([f3a4082](https://github.com/Eifi1/ui-kit/commit/f3a40825776690bfa718268f89c36421537e08ba))
-* **features:** a slot in the feature-set card, own fields on catalogue entries (keksdose) ([af28954](https://github.com/Eifi1/ui-kit/commit/af28954424476912333a8e4cd179f89639401236))
+* **auth:** RegisterForm confirmPassword={false} and lastNameRequired={false} (App A) ([f3a4082](https://github.com/Eifi1/ui-kit/commit/f3a40825776690bfa718268f89c36421537e08ba))
+* **features:** a slot in the feature-set card, own fields on catalogue entries (App A) ([af28954](https://github.com/Eifi1/ui-kit/commit/af28954424476912333a8e4cd179f89639401236))
 * **features:** feature level and opt-in areas — catalogue, provider, gate, settings card ([7c7ad70](https://github.com/Eifi1/ui-kit/commit/7c7ad70985eacbb6ec11e6ddb2333ff9e95f65fa))
-* **features:** OnboardingChecklist, the first steps ticked by the app's data (keksdose) ([3688638](https://github.com/Eifi1/ui-kit/commit/36886382f24625a7fc1a0840d30bcaca87460feb))
-* **features:** useOptionalFeatureSettings, null without a provider (keksdose's tour launcher) ([ee6e2c9](https://github.com/Eifi1/ui-kit/commit/ee6e2c94443b166936c4b402c93693f147c8abb0))
+* **features:** OnboardingChecklist, the first steps ticked by the app's data (App A) ([3688638](https://github.com/Eifi1/ui-kit/commit/36886382f24625a7fc1a0840d30bcaca87460feb))
+* **features:** useOptionalFeatureSettings, null without a provider (App A's tour launcher) ([ee6e2c9](https://github.com/Eifi1/ui-kit/commit/ee6e2c94443b166936c4b402c93693f147c8abb0))
 
 ### Fixed
 
 * **i18n:** checklist counts formatted in English, its sample, French spacing, showcase blurbs ([7960194](https://github.com/Eifi1/ui-kit/commit/7960194ea3735c4d6ac97173246216a6399c918d))
-* **shell:** the sidebar flyout opens and moves by keyboard (Kurvenschmiede) ([a985dff](https://github.com/Eifi1/ui-kit/commit/a985dff7d290eec72444157ad9d1da1746008229))
+* **shell:** the sidebar flyout opens and moves by keyboard (App C) ([a985dff](https://github.com/Eifi1/ui-kit/commit/a985dff7d290eec72444157ad9d1da1746008229))
 
 ## [0.70.0](https://github.com/Eifi1/ui-kit/compare/v0.69.2...v0.70.0) (2026-12-05)
 
@@ -306,7 +306,7 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
   pass the words you want. An app's own `transferOwnership.customer` label no longer
 * **offline:** createQueryPersistence's persistMutations now defaults to false. An app that
   wants paused mutations kept across a reload passes persistMutations: true. No app relies on the
-  old default (kastlan and Kurvenschmiede pass false; keksdose and Staunlabor do not use it).
+  old default (App B and App C pass false; App A and Staunlabor do not use it).
 
 ### Added
 
@@ -383,18 +383,18 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 * **accounts:** AccountInvitationsSection's transport on load, the app's words and onChanged ([3cd6f7e](https://github.com/Eifi1/ui-kit/commit/3cd6f7ec7bfdcaf0cf12074e4330edb0c60609d0))
 * **accounts:** accountRoutes, the signed-out pages as route objects, and RequireSession ([673a84e](https://github.com/Eifi1/ui-kit/commit/673a84ef564afa9634c733f84be761e2787c72d9))
 * **accounts:** AccountTeamsSection and AccountTeamsPage, the teams' parts lifted ([d797915](https://github.com/Eifi1/ui-kit/commit/d79791509452c156c76a233ab8bb8f69324eab05))
-* **accounts:** AccountTwoFactorSection, keksdose's two-factor card on server-kit 0.32 ([a3ae566](https://github.com/Eifi1/ui-kit/commit/a3ae566aa043f19f8ae0f34f1a2bb37b4f8d9b7a))
+* **accounts:** AccountTwoFactorSection, App A's two-factor card on server-kit 0.32 ([a3ae566](https://github.com/Eifi1/ui-kit/commit/a3ae566aa043f19f8ae0f34f1a2bb37b4f8d9b7a))
 * **accounts:** backup codes and the admin's reset of a second factor, on server-kit 0.32 ([7c28d50](https://github.com/Eifi1/ui-kit/commit/7c28d507231da07995c1f31f9db637c2ee522dfc))
 * **accounts:** createAccountsClient, the session on the app's axios with its refresh and store ([540d039](https://github.com/Eifi1/ui-kit/commit/540d039a0db32b5fd620d800a20341c7a17e6f7b))
 * **accounts:** describeAccountFailure, every account refusal in the kit's seven languages ([c5d5f07](https://github.com/Eifi1/ui-kit/commit/c5d5f0755a3940123c148e972ab56455e5db8321))
 * **accounts:** one sign-out in §6.3's order, push then the server's session then the tokens ([c018d11](https://github.com/Eifi1/ui-kit/commit/c018d11e6261b71b5d5d4ba1f41b89c6d87a223f))
-* **accounts:** onPassword and pageMode "per-page", keksdose's KG-9 and KG-10 ([6c86817](https://github.com/Eifi1/ui-kit/commit/6c86817de1ea79b6d1859d32f42ee6463eabbd78))
+* **accounts:** onPassword and pageMode "per-page", App A's KG-9 and KG-10 ([6c86817](https://github.com/Eifi1/ui-kit/commit/6c86817de1ea79b6d1859d32f42ee6463eabbd78))
 * **accounts:** privatePaths, accountRouteElements and useAccountStorageLines ([47a5b13](https://github.com/Eifi1/ui-kit/commit/47a5b1334f2f128760ac3a921b6e87436dae40a3))
 * **accounts:** sign-in, sign-up and the passkey finish send shared_device and keep the session ([8735ed9](https://github.com/Eifi1/ui-kit/commit/8735ed9dc92682dd3e8da6d2bae06e7f7f388036))
 * **accounts:** the @eifi1/ui-kit/accounts entry, and accountStorageEntries for the privacy page ([74d5f1d](https://github.com/Eifi1/ui-kit/commit/74d5f1d5f0514f8221b025accf2aebfab6970a45))
 * **accounts:** the account's settings sections, the kit's cards wired to auth_router ([370a833](https://github.com/Eifi1/ui-kit/commit/370a8337fd1b5024e86536eeb1b3dfdd419e592b))
 * **accounts:** the accountTeams words in the seven catalogues ([42e5238](https://github.com/Eifi1/ui-kit/commit/42e52387434229a8e02c6481812e53696958a4f7))
-* **accounts:** the admin log section shows a group's rows, Kurvenschmiede's teams ([cdd4d58](https://github.com/Eifi1/ui-kit/commit/cdd4d58ffbe067261edb09034ea74142b34c7163))
+* **accounts:** the admin log section shows a group's rows, App C's teams ([cdd4d58](https://github.com/Eifi1/ui-kit/commit/cdd4d58ffbe067261edb09034ea74142b34c7163))
 * **accounts:** the admin's routes on client.api, typed once against server-kit 0.31 ([e79d046](https://github.com/Eifi1/ui-kit/commit/e79d04674536355a1d629ae293b3ae3455ebaa47))
 * **accounts:** the admin's sections, overview, test mail, log and roster on user_admin_router ([88b440d](https://github.com/Eifi1/ui-kit/commit/88b440d2ef6f1a078be829402cf03e3be860cd27))
 * **accounts:** the admin's TanStack hooks, under accountQueryKeys.admin ([f678593](https://github.com/Eifi1/ui-kit/commit/f678593efd985f5792abfa8d24c7333a673ec1c1))
@@ -424,8 +424,8 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 
 * **accounts:** an empty reviewer row reads "No longer a reviewer" ([daf17b2](https://github.com/Eifi1/ui-kit/commit/daf17b29a4b23703d1a4966a29216144f125ca4d))
 * **accounts:** an explicit resend says nothing of an earlier invitation ([a08db88](https://github.com/Eifi1/ui-kit/commit/a08db886ac1f951b2993997289053f74d5cdca5a))
-* **accounts:** Kurvenschmiede's dev.2 findings, the gate, the demo's frame, the invitation's name ([239f7b4](https://github.com/Eifi1/ui-kit/commit/239f7b462ba20d7c671e3c09a670766a63a89a05))
-* **accounts:** Kurvenschmiede's dev.4 round, the roster's dialog words and seven gaps ([cf4f22b](https://github.com/Eifi1/ui-kit/commit/cf4f22b9cf689be7209c1f46acf19dc9da859daa))
+* **accounts:** App C's dev.2 findings, the gate, the demo's frame, the invitation's name ([239f7b4](https://github.com/Eifi1/ui-kit/commit/239f7b462ba20d7c671e3c09a670766a63a89a05))
+* **accounts:** App C's dev.4 round, the roster's dialog words and seven gaps ([cf4f22b](https://github.com/Eifi1/ui-kit/commit/cf4f22b9cf689be7209c1f46acf19dc9da859daa))
 * **accounts:** the admin log words a deleted team's counts ([a9f1351](https://github.com/Eifi1/ui-kit/commit/a9f13514c884e824a91b07fdffeed8c470e276fa))
 * **accounts:** the admin section's invitation names the default role when the panel names none ([0fc8366](https://github.com/Eifi1/ui-kit/commit/0fc8366b51c5eba423f06e5868a248b56d797e5e))
 * **accounts:** the bearer goes only to the app's own API, never to another host ([f531203](https://github.com/Eifi1/ui-kit/commit/f531203a1af17ebb1d9112f4fcc919963ac21de0))
@@ -478,9 +478,9 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 * **chart-zoom:** the overview strip while zoomed ([bbddcb8](https://github.com/Eifi1/ui-kit/commit/bbddcb86429571c6a617545987848f307077bb30))
 * **feedback:** a report's page link keeps the query params the app declares safe ([706453c](https://github.com/Eifi1/ui-kit/commit/706453c0ae0445045cce957da19115fd0357153d))
 * **feedback:** deployEnvironment, which copy of the app a report comes from, read off the host ([5a3978d](https://github.com/Eifi1/ui-kit/commit/5a3978d33f586a0446545d8a235029af4638f04a))
-* **feedback:** FeedbackPageFrame, the feedback pages' padding and header as keksdose draws them ([4857647](https://github.com/Eifi1/ui-kit/commit/4857647f9626d55cb62041aa50b90dc44bef9f97))
+* **feedback:** FeedbackPageFrame, the feedback pages' padding and header as App A draws them ([4857647](https://github.com/Eifi1/ui-kit/commit/4857647f9626d55cb62041aa50b90dc44bef9f97))
 * **feedback:** FeedbackPublicPage takes the app's own thread ([54e3d88](https://github.com/Eifi1/ui-kit/commit/54e3d883184092cd1b16b2fc34c6666edca5475f))
-* **feedback:** FeedbackPublicPage, the discussion page keksdose draws, for every app ([e9a4a3b](https://github.com/Eifi1/ui-kit/commit/e9a4a3b120b72f47b436d4e59bdb8ff1a10b91b9))
+* **feedback:** FeedbackPublicPage, the discussion page App A draws, for every app ([e9a4a3b](https://github.com/Eifi1/ui-kit/commit/e9a4a3b120b72f47b436d4e59bdb8ff1a10b91b9))
 * **feedback:** useFeedbackComments, one report's comment thread through the app's client ([c910e3a](https://github.com/Eifi1/ui-kit/commit/c910e3a5bb820d18f1fad01f9582d06b1c0ee74b))
 * **legal:** the privacy page's standard lines for the page cache and the shared-computer choice ([8c3bcb4](https://github.com/Eifi1/ui-kit/commit/8c3bcb4b6d3a1fb13c28d03578110bad647cf520))
 * **offline:** useFeedbackCommentsQuery, the comment thread a persisted cache keeps ([639b37a](https://github.com/Eifi1/ui-kit/commit/639b37a33dcc34dbbaeba51be13c8fa2cca48f7f))
@@ -504,7 +504,7 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
   announced. Use createFixedPalette(useTheme, { legacyStorageKey }) for createPaletteStore,
   its applyPalette(mode) for applyPersistedPalette and FixedPalette for PaletteStore.
   PaletteMenu and its label have no replacement: no app offers a palette choice
-  (OptionSwitcherMenu switches any other value). keksdose, kastlan and Kurvenschmiede use
+  (OptionSwitcherMenu switches any other value). App A, App B and App C use
   none of them.
 * **feedback:** without allowParams the dialog's address stops at the
   pathname, where it was location.href with its query and hash. An app
@@ -607,7 +607,7 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 
 * **server-wake:** ServerWakeWatcher.start() returns a ServerWakeToken (a positive number) or
   false, where it returned a boolean. Code that annotates its result as boolean, or asserts it is
-  exactly true, changes (keksdose's server-wake-store and its tests); attachServerWake,
+  exactly true, changes (App A's server-wake store and its tests); attachServerWake,
   wrapFetch and track need nothing.
 * **package:** the npm package no longer contains `src/`. A Tailwind `@source` that still points at `@eifi1/ui-kit/src` finds nothing and fails silently (the kit's components render unstyled); replace it with the pair 0.52's must-change list gave, `@source "…/node_modules/@eifi1/ui-kit/dist";` and `@source not "…/node_modules/@eifi1/ui-kit/dist/**/*.{map,d.ts}";` (README §2, "Tailwind"). Debugging is unchanged: the source maps carry the source.
 * **tokens:** tokens.css no longer declares `--status-synced`, `--status-pending`, `--status-edited` or `--status-error`, the colours of the FieldSync family that 0.53 removed. A stylesheet or class that still reads one (`var(--status-error)`, `bg-[var(--status-synced)]`) paints nothing; `KIT_CSS_VARIABLES` from `@eifi1/ui-kit/testing` no longer lists them, so an app's undeclared-token test reports any such use. No kit part and no app reads them.
@@ -645,7 +645,7 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 ### Fixed
 
 * **a11y:** one editable-content rule for the tour, the bulk bar and the clipboard ([657f386](https://github.com/Eifi1/ui-kit/commit/657f386c0e45d6fd1d8a7472ed835426753f131f))
-* **data-table:** the lock goes when its signature moves on, again (c53c692, keksdose N2) ([15f393b](https://github.com/Eifi1/ui-kit/commit/15f393b5e83de7c9a722a55089095d016440bc77))
+* **data-table:** the lock goes when its signature moves on, again (c53c692, App A N2) ([15f393b](https://github.com/Eifi1/ui-kit/commit/15f393b5e83de7c9a722a55089095d016440bc77))
 * **data-table:** virtualize draws the rows that arrive in their own render, so the fit sees them ([2405fe3](https://github.com/Eifi1/ui-kit/commit/2405fe30a9299a5a5d0ecd1c577f9f4bce68a139))
 * **lightbox:** the paging keys leave editable content alone by the kit's one rule ([bdf8eea](https://github.com/Eifi1/ui-kit/commit/bdf8eeaf6fd32cde0d6824282593e1d300a121a7))
 
@@ -692,7 +692,7 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
   so (a) reading a key it lacks, (b) passing an interface row to a `SeriesChartRow` parameter,
   (c) casting it to an unrelated type, or (d) a handler typed structurally with
   `{ row: SeriesChartRow }` no longer type-checks. `<SeriesChart<object> …>` restores the 0.52
-  types. No direct call in keksdose, kastlan or Kurvenschmiede has these shapes.
+  types. No direct call in App A, App B or App C has these shapes.
 
 ### Added
 
@@ -920,8 +920,8 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
   ONE flask where it drew two, named "Dev tools · Role: … · Plan: …"
   instead of "Switch role · Role: …" and "Switch plan · Plan: …". Props,
   rows and "Back to" are unchanged. A test that finds a trigger by
-  "Switch role" or "Switch plan" (keksdose top-bar.test.tsx, Kurvenschmiede
-  top-bar.test.tsx:192) looks up /^Dev tools/ instead; docs/adopt-0.51.md.
+  "Switch role" or "Switch plan" (App A's top-bar test, App C's
+  top-bar test) looks up /^Dev tools/ instead; docs/adopt-0.51.md.
 
 ### Added
 
@@ -959,8 +959,8 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 ### Added
 
 * **auth:** EmailVerificationBanner passes actionPlacement through ([b346e4d](https://github.com/Eifi1/ui-kit/commit/b346e4d603eda9c44c5cca0de54819fe4911421b))
-* **currency-select:** lock like Select — disabled, disabledReason, commit (keksdose) ([f7950ce](https://github.com/Eifi1/ui-kit/commit/f7950ce45133cf2cf9c2643097255fcff5ba8f14))
-* **data-table:** a phone card with own-click cells keeps opening the row (kastlan K4) ([b92069c](https://github.com/Eifi1/ui-kit/commit/b92069c27c97c3f37396703f83b9d4809291f341))
+* **currency-select:** lock like Select — disabled, disabledReason, commit (App A) ([f7950ce](https://github.com/Eifi1/ui-kit/commit/f7950ce45133cf2cf9c2643097255fcff5ba8f14))
+* **data-table:** a phone card with own-click cells keeps opening the row (App B K4) ([b92069c](https://github.com/Eifi1/ui-kit/commit/b92069c27c97c3f37396703f83b9d4809291f341))
 * **format:** export formatWithMinus for an app's own Intl wrapper ([d1deef6](https://github.com/Eifi1/ui-kit/commit/d1deef6860458458d5734c94e128a1b1dc958d94))
 * **testing:** rowMenuAction in @eifi1/ui-kit/testing/react ([1b9fbd5](https://github.com/Eifi1/ui-kit/commit/1b9fbd58aec410454393bc3ea2ba3b5bda87fdee))
 * **tour:** awaitGate steps with useTourGateRelease's release and refuse ([96dee98](https://github.com/Eifi1/ui-kit/commit/96dee985323c36404ee3cd13d0ce570c33e3df71))
@@ -976,8 +976,8 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 ### Fixed
 
 * **amount-input:** a disabled field's currency chip is a read-out too ([310fe07](https://github.com/Eifi1/ui-kit/commit/310fe077ec8b005b74adb72a74b6762eaba3070c))
-* **fields:** AmountInput and NumberInput pass data-* to their root (keksdose) ([f05fc35](https://github.com/Eifi1/ui-kit/commit/f05fc35280c67c37b9b15968352f99bda44d704d))
-* **tour:** a field step's card shows above the sheet holding the field (keksdose B1) ([239aaac](https://github.com/Eifi1/ui-kit/commit/239aaacdea98872e635baf3905bd02794fa98bc1))
+* **fields:** AmountInput and NumberInput pass data-* to their root (App A) ([f05fc35](https://github.com/Eifi1/ui-kit/commit/f05fc35280c67c37b9b15968352f99bda44d704d))
+* **tour:** a field step's card shows above the sheet holding the field (App A B1) ([239aaac](https://github.com/Eifi1/ui-kit/commit/239aaacdea98872e635baf3905bd02794fa98bc1))
 * **tour:** a field step's ring frames the field's own lines ([aaf6ffd](https://github.com/Eifi1/ui-kit/commit/aaf6ffd72324188e582159d556cce2a5403483fb))
 * **tour:** a number pad taller than half the phone still bounds the docked card ([329f56a](https://github.com/Eifi1/ui-kit/commit/329f56ac4ad66980767c9a54957cfbffe55e2344))
 * **tour:** warn when a gate's publisher leaves under the step ([bfb68d7](https://github.com/Eifi1/ui-kit/commit/bfb68d70d35f0b39080bc9612b35235e33e1c967))
@@ -1030,7 +1030,7 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 
 * **button:** KIT-5 variants default and accent; primary and brand become aliases ([335e5e7](https://github.com/Eifi1/ui-kit/commit/335e5e72c48199cbd7a558cc25b16d6bbcf0250d))
 * **chart:** anyplot's palette — Imprint as the default, 8 hues, the same in dark ([1b123ea](https://github.com/Eifi1/ui-kit/commit/1b123ea210cfc30c337a2eab70f5495d23b85306))
-* **data-table:** KIT-7 a dev build names a noRowLink column the phone card drops (KS S1) ([043edfb](https://github.com/Eifi1/ui-kit/commit/043edfbf3083ebb8357b9df308d2a3373171348c))
+* **data-table:** KIT-7 a dev build names a noRowLink column the phone card drops (App C S1) ([043edfb](https://github.com/Eifi1/ui-kit/commit/043edfbf3083ebb8357b9df308d2a3373171348c))
 * **data-table:** KIT-7 default phone card — title, three fields, no empties, status chip ([99b8a02](https://github.com/Eifi1/ui-kit/commit/99b8a02134a387ad383a898f071024c24c9f509b))
 * **floating-panel:** KIT-11 --kit-floating-inset and hideWhenOverlay ([6c79277](https://github.com/Eifi1/ui-kit/commit/6c79277f209d05fdd3e5911dd1809e20981927e3))
 * **format:** KIT-1b: copying a negative puts "-" in the clipboard ([211bad0](https://github.com/Eifi1/ui-kit/commit/211bad03a48542e7b14f3b2e4c77ae18d2702d10))
@@ -1043,10 +1043,10 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 
 ### Fixed
 
-* **breadcrumbs:** KIT-9 a hideCurrent trail of home entries alone is not drawn (kastlan S3) ([ef3c06e](https://github.com/Eifi1/ui-kit/commit/ef3c06e98a1d8183d1af6d353a03091176a188bd))
-* **data-table:** a fit column whose return the next measure undoes stays out (keksdose B2) ([ecc6705](https://github.com/Eifi1/ui-kit/commit/ecc6705e82b009b5e42b63735adb6322d6b7b080))
+* **breadcrumbs:** KIT-9 a hideCurrent trail of home entries alone is not drawn (App B S3) ([ef3c06e](https://github.com/Eifi1/ui-kit/commit/ef3c06e98a1d8183d1af6d353a03091176a188bd))
+* **data-table:** a fit column whose return the next measure undoes stays out (App A B2) ([ecc6705](https://github.com/Eifi1/ui-kit/commit/ecc6705e82b009b5e42b63735adb6322d6b7b080))
 * **data-table:** KIT-3 DataTable without urlSync needs no Router ([f766f71](https://github.com/Eifi1/ui-kit/commit/f766f717fa327054c1ea19d25e33171c33a7bf74))
-* **data-table:** KIT-7 role: "actions" keeps a row's actions on the phone card (kastlan S1) ([3c833ab](https://github.com/Eifi1/ui-kit/commit/3c833abd193bde37d32a2a6a63589a5b74552bf6))
+* **data-table:** KIT-7 role: "actions" keeps a row's actions on the phone card (App B S1) ([3c833ab](https://github.com/Eifi1/ui-kit/commit/3c833abd193bde37d32a2a6a63589a5b74552bf6))
 * **format:** KIT-1 one minus sign, U+2212, in every formatter and component ([6c29009](https://github.com/Eifi1/ui-kit/commit/6c290095bd0389965cc3eeff3858f4393a4a6c01))
 * **invitations:** KIT-12 revoke sits in the row menu and asks nothing (level none) ([b4307c5](https://github.com/Eifi1/ui-kit/commit/b4307c59bd559caca7458f96e736fc3815af1644))
 * **showcase:** KIT-8 the colour-roles blurb names the status tones in all seven dictionaries ([91071ff](https://github.com/Eifi1/ui-kit/commit/91071ff3508498ca3184685d16113b74c883534e))
@@ -1055,7 +1055,7 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 
 ## [0.48.2](https://github.com/Eifi1/ui-kit/compare/v0.48.1...v0.48.2) (2026-10-22)
 
-keksdose dev #632 (Marcel: "The table is extremely slow. Is it virtualised…?"): a DataTable tick re-renders only
+App A dev #632 (Marcel: "The table is extremely slow. Is it virtualised…?"): a DataTable tick re-renders only
 the rows it touches (memoised rows; keep `columns`, `rowActions`, `mobileSwipeActions` and `mobileCard` stable),
 an anchored panel no longer forces a layout while closed, `<main>`'s fill-height rule no longer
 re-evaluates `:has` on every insertion, and opt-in `virtualize` renders only the rows near the view
@@ -1073,9 +1073,9 @@ changes for an app until it opts in (docs/archive/adopt/adopt-0.48.md, 0.48.2).
 
 ## [0.48.1](https://github.com/Eifi1/ui-kit/compare/v0.48.0...v0.48.1) (2026-10-22)
 
-From keksdose's 0.48 adoption (K-052-1): a `loadMore` table no longer filters, sorts or pages
-the server's rows on the client; `serverRows={false}` keeps the old behaviour. keksdose drops its
-dummy `serverPagination`; kastlan and Kurvenschmiede need nothing (docs/archive/adopt/adopt-0.48.md, 0.48.1).
+From App A's 0.48 adoption (K-052-1): a `loadMore` table no longer filters, sorts or pages
+the server's rows on the client; `serverRows={false}` keeps the old behaviour. App A drops its
+dummy `serverPagination`; App B and App C need nothing (docs/archive/adopt/adopt-0.48.md, 0.48.1).
 
 ### Fixed
 
@@ -1083,15 +1083,15 @@ dummy `serverPagination`; kastlan and Kurvenschmiede need nothing (docs/archive/
 
 ## [0.48.0](https://github.com/Eifi1/ui-kit/compare/v0.47.0...v0.48.0) (2026-10-21)
 
-Round 0.48, keksdose run 83 (Marcel's live reports #451, #410, #450, #603) and the 0.47 build
+Round 0.48, App A run 83 (Marcel's live reports #451, #410, #450, #603) and the 0.47 build
 reviews. It removes `TabsLabels.backToFirst`, deprecated in 0.47: **breaking** for a build that
 still names it, which no app does. Six changes show on a plain bump:
 
 - A list opened inside a `Popover` (a select, a combobox, a date picker) no longer closes it
-  (keksdose dev #623).
+  (App A dev #623).
 - The top-bar menu triggers name themselves in the kit's Tooltip on hover and focus (dev #610).
 - On a phone `AppShell` pads `<main>` past a floating launcher, so the last row stays reachable
-  (keksdose dev #612; only an app with a launcher: keksdose).
+  (App A dev #612; only an app with a launcher: App A).
 - The `Tabs` cues are bare chevrons beside the strip (24px, a 48px hit area), each in a
   fixed gutter kept at both ends while the strip overflows, so scrolling never moves the labels.
 - A `Disclosure` with no children (or an empty fragment) draws no body.
@@ -1111,40 +1111,40 @@ The server half ships as server-kit 0.19.0, which breaks only a test helper:
 ### Added
 
 * tables fit their width, bare tab cues, group badges, a sticky leading row ([b183b3a](https://github.com/Eifi1/ui-kit/commit/b183b3a2ad9d33e792b0cad773503c48e01667b3))
-* **shell,floating-panel:** below `md` `AppShell` pads `<main>` past the floating launchers: every `FloatingActionButton`, `FloatingPanel` and `FloatingActionGroup` publishes its room above the nav as `--app-float-clearance` while mounted (the largest wins), and `FloatingPanel` takes `hidden` to step aside while keeping its room and open state (keksdose dev #612; shows on a plain bump for an app with a launcher) ([7332f66](https://github.com/Eifi1/ui-kit/commit/7332f665e8b8244b85cf6c3f5bd045874acdcffe))
-* **tour:** the overlay's root carries `data-tour-overlay` on every step (keksdose dev #611) ([7332f66](https://github.com/Eifi1/ui-kit/commit/7332f665e8b8244b85cf6c3f5bd045874acdcffe))
-* **alert-banner:** `clampMobile` keeps the message to one line below `md` with a More / Less toggle (`common.showMore` / `common.showLess`, seven catalogues) (keksdose dev #611) ([7332f66](https://github.com/Eifi1/ui-kit/commit/7332f665e8b8244b85cf6c3f5bd045874acdcffe))
-* **shell:** `AppShellNavItem.shortLabelFrom` uses `shortLabel` on the phone bar only from that text size up (keksdose dev #613) ([7332f66](https://github.com/Eifi1/ui-kit/commit/7332f665e8b8244b85cf6c3f5bd045874acdcffe))
-* **data-table:** a column's `defaultHidden` starts it hidden while the saved view has no entry for it; the user's choice in the Columns panel wins (keksdose dev #617) ([aa28ef2](https://github.com/Eifi1/ui-kit/commit/aa28ef2787d2b95830ef59a1bf99c239aa8cf730))
-* **skeleton:** `TableSkeleton`, a table/list loading preset (rows × columns, groups, a tile row, a grid variant) with one "Loading…" status (keksdose dev #628) ([aa28ef2](https://github.com/Eifi1/ui-kit/commit/aa28ef2787d2b95830ef59a1bf99c239aa8cf730))
-* **alert-banner:** `actionPlacement="flow"` keeps a box's action on the message's line on a phone while the message keeps 10rem, else at the end of the next line (keksdose dev #623) ([aa28ef2](https://github.com/Eifi1/ui-kit/commit/aa28ef2787d2b95830ef59a1bf99c239aa8cf730))
-* **shell:** `TopBarActionMenu`'s trigger (the feedback, avatar and tours menus), `OptionSwitcherMenu` and `ThemeToggle` show their name in the kit's Tooltip on hover and focus, without describing the trigger by its own name (keksdose dev #610) ([aa28ef2](https://github.com/Eifi1/ui-kit/commit/aa28ef2787d2b95830ef59a1bf99c239aa8cf730))
+* **shell,floating-panel:** below `md` `AppShell` pads `<main>` past the floating launchers: every `FloatingActionButton`, `FloatingPanel` and `FloatingActionGroup` publishes its room above the nav as `--app-float-clearance` while mounted (the largest wins), and `FloatingPanel` takes `hidden` to step aside while keeping its room and open state (App A dev #612; shows on a plain bump for an app with a launcher) ([7332f66](https://github.com/Eifi1/ui-kit/commit/7332f665e8b8244b85cf6c3f5bd045874acdcffe))
+* **tour:** the overlay's root carries `data-tour-overlay` on every step (App A dev #611) ([7332f66](https://github.com/Eifi1/ui-kit/commit/7332f665e8b8244b85cf6c3f5bd045874acdcffe))
+* **alert-banner:** `clampMobile` keeps the message to one line below `md` with a More / Less toggle (`common.showMore` / `common.showLess`, seven catalogues) (App A dev #611) ([7332f66](https://github.com/Eifi1/ui-kit/commit/7332f665e8b8244b85cf6c3f5bd045874acdcffe))
+* **shell:** `AppShellNavItem.shortLabelFrom` uses `shortLabel` on the phone bar only from that text size up (App A dev #613) ([7332f66](https://github.com/Eifi1/ui-kit/commit/7332f665e8b8244b85cf6c3f5bd045874acdcffe))
+* **data-table:** a column's `defaultHidden` starts it hidden while the saved view has no entry for it; the user's choice in the Columns panel wins (App A dev #617) ([aa28ef2](https://github.com/Eifi1/ui-kit/commit/aa28ef2787d2b95830ef59a1bf99c239aa8cf730))
+* **skeleton:** `TableSkeleton`, a table/list loading preset (rows × columns, groups, a tile row, a grid variant) with one "Loading…" status (App A dev #628) ([aa28ef2](https://github.com/Eifi1/ui-kit/commit/aa28ef2787d2b95830ef59a1bf99c239aa8cf730))
+* **alert-banner:** `actionPlacement="flow"` keeps a box's action on the message's line on a phone while the message keeps 10rem, else at the end of the next line (App A dev #623) ([aa28ef2](https://github.com/Eifi1/ui-kit/commit/aa28ef2787d2b95830ef59a1bf99c239aa8cf730))
+* **shell:** `TopBarActionMenu`'s trigger (the feedback, avatar and tours menus), `OptionSwitcherMenu` and `ThemeToggle` show their name in the kit's Tooltip on hover and focus, without describing the trigger by its own name (App A dev #610) ([aa28ef2](https://github.com/Eifi1/ui-kit/commit/aa28ef2787d2b95830ef59a1bf99c239aa8cf730))
 * **hooks:** `useOutsideClick` returns an `onPointerDownCapture` that makes every press through that element's React tree, portals included, an inside press ([aa28ef2](https://github.com/Eifi1/ui-kit/commit/aa28ef2787d2b95830ef59a1bf99c239aa8cf730))
-* **data-table:** `groupBy` groups the desktop rows under full-width bands in one or two levels (period → day): a row header (`<th scope="rowgroup">`) opening its own `<tbody>`, spanning the visible columns, with a label and an end slot; sticky and stacked under the header (and a sticky `leadingRow`), also under `fillHeight`; `mobileGroupBy` takes the same level object (keksdose dev #605) ([27e7463](https://github.com/Eifi1/ui-kit/commit/27e7463589bd888c7021d11fda8e99ece82815a9))
-* **data-table:** `loadMore` replaces the pager (client or server) with a footer that loads the next slice as it scrolls into view, once per row count and never while `loading`, plus an app-named button for the keyboard ("Load August 2026") and an end line; `dataTable.loadMore` / `allLoaded` in seven catalogues (keksdose dev #605) ([27e7463](https://github.com/Eifi1/ui-kit/commit/27e7463589bd888c7021d11fda8e99ece82815a9))
+* **data-table:** `groupBy` groups the desktop rows under full-width bands in one or two levels (period → day): a row header (`<th scope="rowgroup">`) opening its own `<tbody>`, spanning the visible columns, with a label and an end slot; sticky and stacked under the header (and a sticky `leadingRow`), also under `fillHeight`; `mobileGroupBy` takes the same level object (App A dev #605) ([27e7463](https://github.com/Eifi1/ui-kit/commit/27e7463589bd888c7021d11fda8e99ece82815a9))
+* **data-table:** `loadMore` replaces the pager (client or server) with a footer that loads the next slice as it scrolls into view, once per row count and never while `loading`, plus an app-named button for the keyboard ("Load August 2026") and an end line; `dataTable.loadMore` / `allLoaded` in seven catalogues (App A dev #605) ([27e7463](https://github.com/Eifi1/ui-kit/commit/27e7463589bd888c7021d11fda8e99ece82815a9))
 
 ### Fixed
 
 * **data-table,tabs,disclosure:** the 0.48 build reviews ([ea85513](https://github.com/Eifi1/ui-kit/commit/ea85513b0729ddfa23dbbce08158bc6f406401be))
 * **data-table:** beside a `grow` column the other cells keep one line at Normal, the `grow` column keeps 10rem once nothing is left to leave out, and the feedback columns leave out Votes and Category last ([7332f66](https://github.com/Eifi1/ui-kit/commit/7332f665e8b8244b85cf6c3f5bd045874acdcffe))
-* **user-roster:** the state and role chip rows wrap again beside a `grow` column (held to one line they scrolled kastlan's admin roster 21px at 1280px) ([4874f65](https://github.com/Eifi1/ui-kit/commit/4874f65c2b5c501e2e59ecac59a2db7b0cb131d0))
+* **user-roster:** the state and role chip rows wrap again beside a `grow` column (held to one line they scrolled App B's admin roster 21px at 1280px) ([4874f65](https://github.com/Eifi1/ui-kit/commit/4874f65c2b5c501e2e59ecac59a2db7b0cb131d0))
 * **feedback:** the User column is at most 12rem, one line with an ellipsis and the full value in its `title` ([4874f65](https://github.com/Eifi1/ui-kit/commit/4874f65c2b5c501e2e59ecac59a2db7b0cb131d0))
 * **tabs:** the `overflowCue` gutters are 24px at every text size (1.5rem left a 360px phone's strip 154 of 226px at Extra large) ([4874f65](https://github.com/Eifi1/ui-kit/commit/4874f65c2b5c501e2e59ecac59a2db7b0cb131d0))
 * **verify-email:** `EmailVerificationBanner` takes `clampMobile`, with the resend's outcome after "Send again", outside the clamp ([4874f65](https://github.com/Eifi1/ui-kit/commit/4874f65c2b5c501e2e59ecac59a2db7b0cb131d0))
-* **popover,hover-menu,dropdown,combobox:** a press on a portalled panel opened from inside — a `CurrencySelect`'s list in a `Popover`, at any depth — no longer closes the owner as an outside press, so the choice lands (keksdose dev #623) ([aa28ef2](https://github.com/Eifi1/ui-kit/commit/aa28ef2787d2b95830ef59a1bf99c239aa8cf730))
+* **popover,hover-menu,dropdown,combobox:** a press on a portalled panel opened from inside — a `CurrencySelect`'s list in a `Popover`, at any depth — no longer closes the owner as an outside press, so the choice lands (App A dev #623) ([aa28ef2](https://github.com/Eifi1/ui-kit/commit/aa28ef2787d2b95830ef59a1bf99c239aa8cf730))
 
 ## [0.47.0](https://github.com/Eifi1/ui-kit/compare/v0.46.1...v0.47.0) (2026-10-21)
 
-Round 0.47, the three 0.46 build reviews plus keksdose live #447 (feedback §12), #410 and dev
+Round 0.47, the three 0.46 build reviews plus App A live #447 (feedback §12), #410 and dev
 #600. It removes what 0.46 deprecated for 0.47 (`TimeZoneSelect`, `timeZoneOptions`,
 `QuietHoursSetting`'s `timezone`, `NotificationSettingsPatch.timezone`, the unused zone labels,
 `feedbackDetail.openPage`): **breaking** for a build that still names one, which no app does
 (checked 2026-10-20). Otherwise:
 
 - `RowActionsHead`, `ROW_ACTIONS_CELL_CLASS` and `ROW_ACTIONS_HEAD_CLASS` give a hand-built
-  table the actions column `rowActionsColumn` gives a `DataTable` (keksdose N17).
+  table the actions column `rowActionsColumn` gives a `DataTable` (App A N17).
 - An expanded `DataTable` row is as wide as the table's visible scroller, not the whole table,
-  so an inline editor's Save stays on screen (keksdose S4). Shows on a plain bump.
+  so an inline editor's Save stays on screen (App A S4). Shows on a plain bump.
 - A file on an admin reply (opt-in: `replyAttachments`, so a plain bump shows no new field) and
   on a public comment; every entry's and comment's picture is drawn inline.
 - `Tabs`' `overflowCue` is a › while tabs lie past the end and a ‹ while tabs lie before the
@@ -1173,10 +1173,10 @@ an app with public comments adds a nullable `attachment_url` column. Per-app ste
 
 ## [0.46.1](https://github.com/Eifi1/ui-kit/compare/v0.46.0...v0.46.1) (2026-10-20)
 
-The three apps' 0.46 adoption findings (round 048: keksdose, kastlan, Kurvenschmiede). No export
+The three apps' 0.46 adoption findings (round 048: App A, App B, App C). No export
 is removed and no prop changes its type; one thing shows on a plain bump:
 
-- Every actions column has a visible "Actions" heading (Marcel, keksdose dev#598 rework):
+- Every actions column has a visible "Actions" heading (Marcel, App A dev#598 rework):
   `DataTable rowActions`, the desktop column from `mobileSwipeActions`, `rowActionsColumn`,
   `TranslationReviewPanel` and the user roster. `rowActionsHeader={false}`,
   `desktopSwipeActions={{ header: false }}`, `header: false` or `actionsHeader: false` keeps
@@ -1208,11 +1208,11 @@ release. No export is removed and no prop changes its type; five things show on 
   `useFeedbackNotificationTypes()` returns it as a third entry.
 - `NotificationSwitches` gains an optional `push`: the notification settings card draws a
   column per channel (in the app, push, e-mail); a server that sends `push: null` gets none.
-- `QuietHoursSetting` given the deprecated `timezone` (keksdose's quiet-hours card) loses its
+- `QuietHoursSetting` given the deprecated `timezone` (App A's quiet-hours card) loses its
   zone picker and "Use it": the zone is shown read-only, and the first time entered no longer
   sends a zone. Pass `zone` (`/auth/me`'s `device_timezone`) instead.
 - `FeedbackRowDetail` has no "Open page" button: the URL section's link above it is the one
-  link to the page (keksdose live #449; `feedbackDetail.openPage` deprecated, removed in 0.47).
+  link to the page (App A live #449; `feedbackDetail.openPage` deprecated, removed in 0.47).
 
 New: `@eifi1/ui-kit/sync` (a new subpath: the device copy, the sync engine and its hooks; `dexie`
 is an optional peer of `/sync` only) and `@eifi1/ui-kit/push-worker` (worker-safe push handling
@@ -1231,8 +1231,8 @@ feedback alerts, a company rename's names logged). Per-app steps: docs/archive/a
 * DateFormatSetting, push rotation, the shared pre-push check; notifications + alerts drafts ([c3e090c](https://github.com/Eifi1/ui-kit/commit/c3e090cb329dd480f57c277080b0dd238f15fbd2))
 * desktop actions from phone swipe actions, the 0.45 adoption fixes ([57775f0](https://github.com/Eifi1/ui-kit/commit/57775f09d3aaafcbf3fbc19f9793ed5d9721b724))
 * **notifications:** inbox, bell, channels, TimeZoneSetting, the push-worker subpath ([59c6748](https://github.com/Eifi1/ui-kit/commit/59c6748c579cf00ceb300046f4206a439a82d0ac))
-* **shell:** `AccountMenuTextSize`, A− / A+ for the text size beside the account menu's language (keksdose live #426) ([8366552](https://github.com/Eifi1/ui-kit/commit/83665527b7e017fd32f7475b6b8b7fccfb05c623))
-* **tour:** `TourStep.interactive` keeps the layers a spotlit control opens (number pad, menus, popovers) above the scrim, and `awaitInput` advances once a value was entered (keksdose live #436) ([8366552](https://github.com/Eifi1/ui-kit/commit/83665527b7e017fd32f7475b6b8b7fccfb05c623))
+* **shell:** `AccountMenuTextSize`, A− / A+ for the text size beside the account menu's language (App A live #426) ([8366552](https://github.com/Eifi1/ui-kit/commit/83665527b7e017fd32f7475b6b8b7fccfb05c623))
+* **tour:** `TourStep.interactive` keeps the layers a spotlit control opens (number pad, menus, popovers) above the scrim, and `awaitInput` advances once a value was entered (App A live #436) ([8366552](https://github.com/Eifi1/ui-kit/commit/83665527b7e017fd32f7475b6b8b7fccfb05c623))
 * **sync:** @eifi1/ui-kit/sync — the device copy, the sync engine and its hooks ([343a959](https://github.com/Eifi1/ui-kit/commit/343a95960d3a021a75b4228ee1542f92d82640a2))
 
 ### Fixed
@@ -1240,9 +1240,9 @@ feedback alerts, a company rename's names logged). Per-app steps: docs/archive/a
 * **showcase,notifications:** deprecations name their removal, a family demo file, 15 needs ([6843850](https://github.com/Eifi1/ui-kit/commit/6843850b706b3eb57c7bd63dd1f45f251881df57))
 * **sync,notifications:** the build review 2 fixes; the zone automatic only ([c29a158](https://github.com/Eifi1/ui-kit/commit/c29a158b5aa08481747cb0f5b70372bc35b7b59d))
 * **sync,notifications:** a stopped engine never runs a round it waited for; zone report per account ([e0c9253](https://github.com/Eifi1/ui-kit/commit/e0c92539138f3f86ce2f07bfa21dad6cfc9be864))
-* **feedback:** FeedbackRowDetail drops the "Open page" button that repeated the URL link (keksdose live #449) ([8366552](https://github.com/Eifi1/ui-kit/commit/83665527b7e017fd32f7475b6b8b7fccfb05c623))
-* **tabs:** the `overflowCue` caret shows at every width while the strip overflows, not below `md` only (keksdose live #410) ([8366552](https://github.com/Eifi1/ui-kit/commit/83665527b7e017fd32f7475b6b8b7fccfb05c623))
-* **translation-review:** an open row's top line swipes, keeping the editor's draft; no swipe while the editor's own write is out (keksdose live #416) ([8c27e76](https://github.com/Eifi1/ui-kit/commit/8c27e76f70542fc1edb36470f0bb39d56c80e89a))
+* **feedback:** FeedbackRowDetail drops the "Open page" button that repeated the URL link (App A live #449) ([8366552](https://github.com/Eifi1/ui-kit/commit/83665527b7e017fd32f7475b6b8b7fccfb05c623))
+* **tabs:** the `overflowCue` caret shows at every width while the strip overflows, not below `md` only (App A live #410) ([8366552](https://github.com/Eifi1/ui-kit/commit/83665527b7e017fd32f7475b6b8b7fccfb05c623))
+* **translation-review:** an open row's top line swipes, keeping the editor's draft; no swipe while the editor's own write is out (App A live #416) ([8c27e76](https://github.com/Eifi1/ui-kit/commit/8c27e76f70542fc1edb36470f0bb39d56c80e89a))
 * **translation-review,admin:** the row action's own name; the kit's hint only with its label ([be4c6a5](https://github.com/Eifi1/ui-kit/commit/be4c6a5b03c063153de9cee1b4229ef63ae1d4c9))
 
 ## [0.45.0](https://github.com/Eifi1/ui-kit/compare/v0.44.0...v0.45.0) (2026-10-19)
@@ -1270,12 +1270,12 @@ Per-app steps: docs/archive/adopt/adopt-0.45.md.
 The three 0.43 adoptions' notes, settled by Marcel on 2026-10-17 ("0.44 with everything") and
 reviewed against all three apps before release (docs/tours-harmonization.md §9): the tour engine
 reports a completion once (`TourProvider` `progress` + `onComplete(tour, {awarded})`, the tour
-carried by `start`), `completeTour` for tests and seeds, keksdose's reviewed tour words as the
+carried by `start`), `completeTour` for tests and seeds, App A's reviewed tour words as the
 defaults, and no silent loss of an app's stored progress. Per-app steps: docs/archive/adopt/adopt-0.44.md.
 
 ### Added
 
-* **tour:** onComplete on the provider, completeTour, keksdose's reviewed words (tours §9) ([d128774](https://github.com/Eifi1/ui-kit/commit/d128774440be1f47309aad094c5bf88e30dfda42))
+* **tour:** onComplete on the provider, completeTour, App A's reviewed words (tours §9) ([d128774](https://github.com/Eifi1/ui-kit/commit/d128774440be1f47309aad094c5bf88e30dfda42))
 
 ### Fixed
 
@@ -1283,7 +1283,7 @@ defaults, and no silent loss of an app's stored progress. Per-app steps: docs/ar
 
 ## [0.43.0](https://github.com/Eifi1/ui-kit/compare/v0.42.0...v0.43.0) (2026-10-17)
 
-Settled by Marcel on 2026-10-17 and reviewed against all three apps before release: keksdose's
+Settled by Marcel on 2026-10-17 and reviewed against all three apps before release: App A's
 tours page as the kit's catalogue (docs/tours-harmonization.md: groups, filters, the card, points
 everywhere, progress that carries over, and a reset with its reason when a tour is updated), the
 provider's portal in a new tab (billing §17; the checkout stays), and the findings from the three
@@ -1306,7 +1306,7 @@ pre-release build review, released with server-kit 0.14 so each app adopts once:
 before paying under a free grant without an end), the admin area
 (docs/admin-harmonization.md: one way in, one shell, one section order, an Overview of what
 waits on the admin) and the top bar (docs/top-bar-harmonization.md: one order, the
-language in the account menu, keksdose's tours menu and sync indicator, server-backed dev
+language in the account menu, App A's tours menu and sync indicator, server-backed dev
 switchers). Nothing is removed; the per-app steps are in docs/archive/adopt/adopt-0.42.md.
 
 ### Added
@@ -1336,7 +1336,7 @@ bump (`docs/archive/adopt/adopt-0.41.md`); server-kit stays 0.13.1.
 
 The apps' 0.40 adoption findings, released as one batch once all three had reported (server-kit
 0.13.1 beside it): `docs/archive/adopt/adopt-0.40.md` §5. Also Dependabot's npm half moves into the pre-push
-hook, as keksdose's. Nothing is removed.
+hook, as App A's. Nothing is removed.
 
 ### Fixed
 
@@ -1346,7 +1346,7 @@ hook, as keksdose's. Nothing is removed.
 
 Round 0.40: every open point — feedback §10 (a rework is the author's entry with its own status;
 the menu by role) and page layout §1 (the list page fills the window, the same in every app), both
-settled after the three apps' reviews; keksdose's phone-table and picker findings; the Paddle
+settled after the three apps' reviews; App A's phone-table and picker findings; the Paddle
 sandbox run's results (server-kit 0.13.0 ships beside it). The migration per app is
 `docs/archive/adopt/adopt-0.40.md`. Nothing is removed; Tabs `wrap` and two FeedbackMenu labels are deprecated.
 
@@ -1364,13 +1364,13 @@ sandbox run's results (server-kit 0.13.0 ships beside it). The migration per app
 
 ## [0.39.1](https://github.com/Eifi1/ui-kit/compare/v0.39.0...v0.39.1) (2026-10-15)
 
-keksdose's and kastlan's 0.39 adoption findings, released on Marcel's word (2026-10-15) before
-Kurvenschmiede's report; `docs/archive/adopt/adopt-0.39.md` §5. Nothing is removed.
+App A's and App B's 0.39 adoption findings, released on Marcel's word (2026-10-15) before
+App C's report; `docs/archive/adopt/adopt-0.39.md` §5. Nothing is removed.
 
 ### Fixed
 
 * **billing:** PlanSwitchPreview's next-charge fields are optional, as server-kit makes them ([e5cedf8](https://github.com/Eifi1/ui-kit/commit/e5cedf8070598d91b03633e57d6882f7713963f5))
-* **billing:** the pay page names Kastlan as the product does; adopt-0.39 §5 for 0.39.1 ([9762f3c](https://github.com/Eifi1/ui-kit/commit/9762f3ca074363979f1d79a0a1f70f6ccdb7db41))
+* **billing:** the pay page names App B as the product does; adopt-0.39 §5 for 0.39.1 ([9762f3c](https://github.com/Eifi1/ui-kit/commit/9762f3ca074363979f1d79a0a1f70f6ccdb7db41))
 
 ## [0.39.0](https://github.com/Eifi1/ui-kit/compare/v0.38.1...v0.39.0) (2026-10-15)
 
@@ -1403,7 +1403,7 @@ The apps' 0.38 adoption findings, released as one batch once all three had repor
 ### Fixed
 
 * **feedback:** FeedbackRecord's public fields take a server's `null` ([8e24cfa](https://github.com/Eifi1/ui-kit/commit/8e24cfa12e204e67b5f7571beddef64d51c8a9ad))
-* **feedback:** Kurvenschmiede's 0.38 findings — Hide's catch, a pager, openRow, toast words ([8ab58d0](https://github.com/Eifi1/ui-kit/commit/8ab58d0ff452c0df87916dcf759013c92ac9d626))
+* **feedback:** App C's 0.38 findings — Hide's catch, a pager, openRow, toast words ([8ab58d0](https://github.com/Eifi1/ui-kit/commit/8ab58d0ff452c0df87916dcf759013c92ac9d626))
 
 ## [0.38.0](https://github.com/Eifi1/ui-kit/compare/v0.37.0...v0.38.0) (2026-10-14)
 
@@ -1421,7 +1421,7 @@ naming `outcome`. The migration per app is `docs/archive/adopt/adopt-0.38.md`. N
 
 Round 0.37: two contract sections settled after the three apps' reviews — the translation review
 as server-kit layer 2 (server services §6; server-kit 0.10.0 ships beside it) and notifications
-§9 (Kurvenschmiede's `work_transferred`, a job's mail owed until it went) — plus what the apps'
+§9 (App C's `work_transferred`, a job's mail owed until it went) — plus what the apps'
 0.36 adoptions found. The migration per app is `docs/archive/adopt/adopt-0.37.md`. Nothing is removed.
 
 ### Fixed
@@ -1434,7 +1434,7 @@ as server-kit layer 2 (server services §6; server-kit 0.10.0 ships beside it) a
 
 ## [0.36.0](https://github.com/Eifi1/ui-kit/compare/v0.35.0...v0.36.0) (2026-10-13)
 
-Round 0.36: Kurvenschmiede's Select hints and every queued round, four contracts settled after
+Round 0.36: App C's Select hints and every queued round, four contracts settled after
 the three apps' reviews — notifications (new), server-kit layer 2 (new; server-kit 0.9.0 ships
 beside it), reset this device's settings (settings §11) and the More-contrast light well
 (colour-roles §13) — plus a field's `help` beside its `hint` (text-size §4). The migration per
@@ -1489,7 +1489,7 @@ Hand-collected, like 0.34.0's list (each was deprecated in 0.34, SwipeAction's i
 
 ### Added
 
-* @eifi1/ui-kit/currencies (pure data), setViewportWidth for tests, keksdose's wake words ([94246da](https://github.com/Eifi1/ui-kit/commit/94246dac6485bf773ec32d37884b665b9293eadd))
+* @eifi1/ui-kit/currencies (pure data), setViewportWidth for tests, App A's wake words ([94246da](https://github.com/Eifi1/ui-kit/commit/94246dac6485bf773ec32d37884b665b9293eadd))
 * @eifi1/ui-kit/eslint, the role-utilities rule for an app's own markup ([d53ad71](https://github.com/Eifi1/ui-kit/commit/d53ad71aec43c1c198a5a62a85212079071e26ee))
 * remove what 0.34 deprecated; overlays' own onKeyDown hears Escape only as the top layer ([74bb8e2](https://github.com/Eifi1/ui-kit/commit/74bb8e25a848a104f8bfca43f08119b1b1a5a933))
 * Tooltip, Modal, DialogFrame, CopyButton, StatTile and the banners take a ref ([8ff80f6](https://github.com/Eifi1/ui-kit/commit/8ff80f6eaccbee9a23986d3d52e030f36aa19990))
@@ -1501,7 +1501,7 @@ Hand-collected, like 0.34.0's list (each was deprecated in 0.34, SwipeAction's i
 
 ## [0.34.0](https://github.com/Eifi1/ui-kit/compare/v0.33.1...v0.34.0) (2026-10-13)
 
-Round 0.34 (the apps' 0.33 reports, keksdose's feedback runs 77–78, Kurvenschmiede's asks;
+Round 0.34 (the apps' 0.33 reports, App A's feedback runs 77–78, App C's asks;
 two contracts settled after the apps' reviews: session refresh, groups in the audit) and the
 whole 2026-10 refactor plan (`docs/refactor-plan-2026-10.md`, 69 findings in six waves). The
 migration per app is `docs/archive/adopt/adopt-0.34.md`; server-kit 0.8.0 ships beside it.
@@ -1732,7 +1732,7 @@ the migration is `docs/archive/adopt/adopt-0.32.md` ("Everyone, on the bump").
 
 ### Fixed
 
-* **date-picker:** the step row raises the focused, pressed or invalid part, so a tapped ‹, › or date shows its frame on all four sides (keksdose live #394)
+* **date-picker:** the step row raises the focused, pressed or invalid part, so a tapped ‹, › or date shows its frame on all four sides (App A live #394)
 * **data-table:** the phone card's focus frame is drawn inside the card ([cdbcea7](https://github.com/Eifi1/ui-kit/commit/cdbcea737b0b4eecb9ab2bf8a3ab2fbca55dc3c8))
 * **invitations:** revoke an expired invitation too, and listTitle={null} ([dd7d8ac](https://github.com/Eifi1/ui-kit/commit/dd7d8acc0a0022f232bcfe9e5c5e0854ed91b9fd))
 * **showcase:** the sample settings page has a heading of its own ([63b5305](https://github.com/Eifi1/ui-kit/commit/63b5305ad333dbbe9c6d4cd6ba09d98b24282b63))
@@ -1749,14 +1749,14 @@ the migration is `docs/archive/adopt/adopt-0.32.md` ("Everyone, on the bump").
 ### Fixed
 
 * **anchored-panel:** a dropdown with too little room below opens above when there is room there ([248adcd](https://github.com/Eifi1/ui-kit/commit/248adcd1eef342a47a2e0b5194ececde296d98a1))
-* **i18n:** the sign-in round's hu and es wording, from Kurvenschmiede's review ([a187d08](https://github.com/Eifi1/ui-kit/commit/a187d08eafef5998afe329387122df681475e617))
+* **i18n:** the sign-in round's hu and es wording, from App C's review ([a187d08](https://github.com/Eifi1/ui-kit/commit/a187d08eafef5998afe329387122df681475e617))
 
 ## [0.29.0](https://github.com/Eifi1/ui-kit/compare/v0.28.1...v0.29.0) (2026-10-06)
 
 ### Added
 
 * **auth:** export the 0.29 parts and wire their nine label namespaces ([c4f4d71](https://github.com/Eifi1/ui-kit/commit/c4f4d718b06741c1eeba60f0727f773e32872395))
-* **auth:** SignInForm, RegisterForm, CompleteNameDialog — callbacks only, keksdose's words ([7c8278d](https://github.com/Eifi1/ui-kit/commit/7c8278d1634b47c9533e57389c0ca846fcab630b))
+* **auth:** SignInForm, RegisterForm, CompleteNameDialog — callbacks only, App A's words ([7c8278d](https://github.com/Eifi1/ui-kit/commit/7c8278d1634b47c9533e57389c0ca846fcab630b))
 * **auth:** the signed-out pages, names in each language's order, the company switcher ([cac971d](https://github.com/Eifi1/ui-kit/commit/cac971d1411c197497d1f56812578aba3c5aab8f))
 * **i18n:** the sign-in and sign-up namespaces in all seven languages ([d684e5d](https://github.com/Eifi1/ui-kit/commit/d684e5d4911175bcfb9234293dbc6adefe2d17b8))
 
@@ -1793,19 +1793,19 @@ the migration is `docs/archive/adopt/adopt-0.32.md` ("Everyone, on the bump").
 
 * export the feedback harmonization's parts; showcase demos on the feedback pages ([0306f90](https://github.com/Eifi1/ui-kit/commit/0306f9096c7df3a1a7d8ea1f4a2603cf13814388))
 * **feedback:** createCrashReporter — filed only when stored, buffered until a sign-in ([1ebaf19](https://github.com/Eifi1/ui-kit/commit/1ebaf19c0a56500d1fe04ca03ba9f1dee267e7f5))
-* **feedback:** FeedbackMenu gives an admin only "View feedback", as keksdose does ([7e1aa70](https://github.com/Eifi1/ui-kit/commit/7e1aa70f901b17963691b212760fc9183eca1571))
+* **feedback:** FeedbackMenu gives an admin only "View feedback", as App A does ([7e1aa70](https://github.com/Eifi1/ui-kit/commit/7e1aa70f901b17963691b212760fc9183eca1571))
 * **feedback:** FeedbackMenu, useFeedbackSubmit, FeedbackContextBox, captureAppScreenshot ([d2a2b61](https://github.com/Eifi1/ui-kit/commit/d2a2b61fbc9c08743f739aab3e2188cbd25f6039))
 * **feedback:** FeedbackRowDetail and FeedbackReworkSection — one detail for three apps ([bb74222](https://github.com/Eifi1/ui-kit/commit/bb742229cd54dd8aaac0e151523e69fe0f47d57b))
-* **feedback:** the dialog's submit hint is keksdose's "Ctrl+Enter to send" — "⌘ Enter" on Apple ([07de676](https://github.com/Eifi1/ui-kit/commit/07de676c31c922564e78dfcea7dfa3773d867ce5))
-* **feedback:** the empty table says keksdose's "None" on both pages, with no hint ([7dcdff8](https://github.com/Eifi1/ui-kit/commit/7dcdff8ecd4741265786bc1a9e5bfe3ac7d4fd76))
+* **feedback:** the dialog's submit hint is App A's "Ctrl+Enter to send" — "⌘ Enter" on Apple ([07de676](https://github.com/Eifi1/ui-kit/commit/07de676c31c922564e78dfcea7dfa3773d867ce5))
+* **feedback:** the empty table says App A's "None" on both pages, with no hint ([7dcdff8](https://github.com/Eifi1/ui-kit/commit/7dcdff8ecd4741265786bc1a9e5bfe3ac7d4fd76))
 * **feedback:** the feedback table — columns, phone cards, the awaiting filter, empty states ([bf8081a](https://github.com/Eifi1/ui-kit/commit/bf8081aafecd0a23e36f3076952ebc1ca236bbe7))
-* **feedback:** the row detail's body section is headed "Description", as keksdose's ([1987be7](https://github.com/Eifi1/ui-kit/commit/1987be7309f1136224bfd508e10dfa6480be9a63))
+* **feedback:** the row detail's body section is headed "Description", as App A's ([1987be7](https://github.com/Eifi1/ui-kit/commit/1987be7309f1136224bfd508e10dfa6480be9a63))
 * **feedback:** the shared feedback record, labels, rework helpers, Undo and swipes ([876ccf9](https://github.com/Eifi1/ui-kit/commit/876ccf9209c40d9a90a39d3f89a7b26181e62c83))
 * **i18n:** the feedback harmonization's words in every language ([3ac5aaf](https://github.com/Eifi1/ui-kit/commit/3ac5aafc14832f2dad1bfda01987578412ad0b10))
 
 ### Fixed
 
-* **feedback:** clamp the crash payload's environment to 20, keksdose's CrashReportCreate cap ([3d66ea9](https://github.com/Eifi1/ui-kit/commit/3d66ea9e147f7a5307891e5dd7c40af319d0bbc2))
+* **feedback:** clamp the crash payload's environment to 20, App A's CrashReportCreate cap ([3d66ea9](https://github.com/Eifi1/ui-kit/commit/3d66ea9e147f7a5307891e5dd7c40af319d0bbc2))
 * **feedback:** feedbackPage.environment prints a non-string instead of throwing ([6db0376](https://github.com/Eifi1/ui-kit/commit/6db03767276c11a0d85237791b39102514a9e159))
 * **feedback:** the context box's "User:" takes the language's colon from common.fieldValue ([5a436e2](https://github.com/Eifi1/ui-kit/commit/5a436e27b314ac2498107387143a390e48767639))
 
@@ -1861,7 +1861,7 @@ the migration is `docs/archive/adopt/adopt-0.32.md` ("Everyone, on the bump").
 ### Added
 
 * /rhf exports RhfInlineEntityCombobox; showcase pages for the 0.24 demos ([1d2c3ec](https://github.com/Eifi1/ui-kit/commit/1d2c3ec7255e8d37cf7afbecaa73511358c9c00a))
-* **column-mapper:** bodyProps / rowProps; no "(required)" when every role is; edge fade ([05f1d31](https://github.com/Eifi1/ui-kit/commit/05f1d31439440dcf7d2b8a709a75a3775d3a899f)), keksdose #336
+* **column-mapper:** bodyProps / rowProps; no "(required)" when every role is; edge fade ([05f1d31](https://github.com/Eifi1/ui-kit/commit/05f1d31439440dcf7d2b8a709a75a3775d3a899f)), App A #336
 * **danger-confirm:** confirmVariant, a caller's guard, fields inside the tile ([34b583f](https://github.com/Eifi1/ui-kit/commit/34b583f12de398822d56474dff4eb234736b2ba5))
 * **feedback:** the composer hands its root to the attachment slot; button look ([d3bce1e](https://github.com/Eifi1/ui-kit/commit/d3bce1ed2f2fa91e10a647cca6eacace30dc3f51))
 * **rhf:** RhfInlineEntityCombobox; ref on the Combobox family; AmountInput class order ([ce8d2f9](https://github.com/Eifi1/ui-kit/commit/ce8d2f9491a7f995a3db0926636292ecd7768dee))
@@ -1885,7 +1885,7 @@ the migration is `docs/archive/adopt/adopt-0.32.md` ("Everyone, on the bump").
 * **fields:** RhfCountrySelect, RhfMonthPicker; CountrySelect ref and clearable ([490bd22](https://github.com/Eifi1/ui-kit/commit/490bd22ea00e01d9c617bd572f1464355fc91391))
 * **forms:** FormActions cancelVariant and size; DangerConfirm names the open guard ([c37c30b](https://github.com/Eifi1/ui-kit/commit/c37c30b718e43f5eebe4fb9a1280ca181d43e1cc))
 * **i18n:** columnMapper, the held-confirm reasons and the upload refusal in every language ([403d746](https://github.com/Eifi1/ui-kit/commit/403d746be3722a3c4ac8e4a249ce84770e8bb2b8))
-* **shell:** TopBarActionMenu heading rows group a long menu by topic (keksdose) ([2266910](https://github.com/Eifi1/ui-kit/commit/22669104164265fc32d5f3a5f0a5ba665f30885f))
+* **shell:** TopBarActionMenu heading rows group a long menu by topic (App A) ([2266910](https://github.com/Eifi1/ui-kit/commit/22669104164265fc32d5f3a5f0a5ba665f30885f))
 * **table-text:** ColumnMapper — paste or drop a table, give each column a role ([b94eeab](https://github.com/Eifi1/ui-kit/commit/b94eeab638184c1f5dddd337e531eb331e1e7515))
 
 ### Fixed
@@ -1904,7 +1904,7 @@ the migration is `docs/archive/adopt/adopt-0.32.md` ("Everyone, on the bump").
 
 * DataTable mobileSort, FormActions submitShortcut, attachment refs, ChatComposer, rowProps ([46ba97f](https://github.com/Eifi1/ui-kit/commit/46ba97fd80896388b3328cfa8d9e8a71e8a8df90))
 * export the 0.22 parts; showcase demos, search index; 0.22 notes ([01b59ed](https://github.com/Eifi1/ui-kit/commit/01b59ed3a75e6d0619528086122992f817de76ab))
-* **feedback:** FeedbackComposer size="sm" for a narrow panel (keksdose) ([ea6436c](https://github.com/Eifi1/ui-kit/commit/ea6436c8bf7ec78cb68b1ed163bf97a70102f92e))
+* **feedback:** FeedbackComposer size="sm" for a narrow panel (App A) ([ea6436c](https://github.com/Eifi1/ui-kit/commit/ea6436c8bf7ec78cb68b1ed163bf97a70102f92e))
 * fields — hint and showCount, a kept placeholder, commit on self-saving controls, CheckboxGroup ([4d578f9](https://github.com/Eifi1/ui-kit/commit/4d578f9cbca0150dd8c14658a69c51afbd9662bf))
 * **i18n:** the 0.22 labels in every catalogue ([40a9a9e](https://github.com/Eifi1/ui-kit/commit/40a9a9ed58aee3fb42065af5fd41b0b3c03b5005))
 * InlineEditField, TypedConfirmField, DangerConfirm acknowledge and consequences, file locks ([c023bb0](https://github.com/Eifi1/ui-kit/commit/c023bb02d0cbf3901c720cef2963d3e3d60b882e))
@@ -1915,45 +1915,45 @@ the migration is `docs/archive/adopt/adopt-0.32.md` ("Everyone, on the bump").
 
 ### Fixed
 
-* **fields:** a hint coming and going no longer rebuilds the field (keksdose) ([92e0f29](https://github.com/Eifi1/ui-kit/commit/92e0f298e1f36e8ffd1e1de5e3d9d6203dc00028))
-* **tour:** a step without a target never keeps the previous step's spotlight (keksdose) ([2ea9606](https://github.com/Eifi1/ui-kit/commit/2ea9606da374e931cca37af33e3721bdf80af042))
+* **fields:** a hint coming and going no longer rebuilds the field (App A) ([92e0f29](https://github.com/Eifi1/ui-kit/commit/92e0f298e1f36e8ffd1e1de5e3d9d6203dc00028))
+* **tour:** a step without a target never keeps the previous step's spotlight (App A) ([2ea9606](https://github.com/Eifi1/ui-kit/commit/2ea9606da374e931cca37af33e3721bdf80af042))
 
 ## [0.21.0](https://github.com/Eifi1/ui-kit/compare/v0.20.1...v0.21.0) (2026-10-02)
 
 ### Added
 
-* **topbar:** TopBarActionMenu href — the trigger is also a link (keksdose dev #585) ([9b60254](https://github.com/Eifi1/ui-kit/commit/9b6025492316096194242dfd4ef31f7d7f9baf82))
+* **topbar:** TopBarActionMenu href — the trigger is also a link (App A dev #585) ([9b60254](https://github.com/Eifi1/ui-kit/commit/9b6025492316096194242dfd4ef31f7d7f9baf82))
 
 ## [0.20.1](https://github.com/Eifi1/ui-kit/compare/v0.20.0...v0.20.1) (2026-10-02)
 
 ### Fixed
 
-* **i18n:** withAllPlurals returns the catalogue unchanged for a locale Intl cannot read (kastlan) ([b38cd99](https://github.com/Eifi1/ui-kit/commit/b38cd99b83a236db85dc9a2370a81f7159291710))
+* **i18n:** withAllPlurals returns the catalogue unchanged for a locale Intl cannot read (App B) ([b38cd99](https://github.com/Eifi1/ui-kit/commit/b38cd99b83a236db85dc9a2370a81f7159291710))
 
 ## [0.20.0](https://github.com/Eifi1/ui-kit/compare/v0.19.0...v0.20.0) (2026-10-02)
 
 ### Added
 
-* **i18n:** useUiKitLabels, peekUiKitLabels, withAllPlurals (kastlan) ([0f2087e](https://github.com/Eifi1/ui-kit/commit/0f2087e06e4cec4a2cb28f68c0ed6150a908cc1d))
+* **i18n:** useUiKitLabels, peekUiKitLabels, withAllPlurals (App B) ([0f2087e](https://github.com/Eifi1/ui-kit/commit/0f2087e06e4cec4a2cb28f68c0ed6150a908cc1d))
 
 ### Fixed
 
-* **i18n:** formatLocaleOf keeps a tag of a language the kit does not ship (keksdose) ([d0182b0](https://github.com/Eifi1/ui-kit/commit/d0182b0160386875eb091889facca1de71f2ec4a))
+* **i18n:** formatLocaleOf keeps a tag of a language the kit does not ship (App A) ([d0182b0](https://github.com/Eifi1/ui-kit/commit/d0182b0160386875eb091889facca1de71f2ec4a))
 
 ## [0.19.0](https://github.com/Eifi1/ui-kit/compare/v0.18.0...v0.19.0) (2026-10-02)
 
 ### Added
 
-* **i18n:** kitLabelStrings — the kit's words as rows for an app's translation review (keksdose) ([24fb9d6](https://github.com/Eifi1/ui-kit/commit/24fb9d645fa23c459cace17e02457896486c39c7))
+* **i18n:** kitLabelStrings — the kit's words as rows for an app's translation review (App A) ([24fb9d6](https://github.com/Eifi1/ui-kit/commit/24fb9d645fa23c459cace17e02457896486c39c7))
 * **i18n:** language registry — resolveLanguage, loadUiKitLabels, formatLocaleOf ([a8caaae](https://github.com/Eifi1/ui-kit/commit/a8caaae2d6ca745147947227e278fabb85da0ce1))
 * LegalLayout, LegalSection, LegalLinks — the legal pages' shell for every app (H10) ([2e40e9e](https://github.com/Eifi1/ui-kit/commit/2e40e9ef8e79dbe4a508221a7b3b63f22ce10c89))
-* translation review parts — one contract for kastlan's and keksdose's review pages ([1554dec](https://github.com/Eifi1/ui-kit/commit/1554decaaf7da152ca54593d74d124f8c97a3870))
+* translation review parts — one contract for App B's and App A's review pages ([1554dec](https://github.com/Eifi1/ui-kit/commit/1554decaaf7da152ca54593d74d124f8c97a3870))
 
 ### Fixed
 
-* **i18n:** Spanish and Italian address the reader formally — usted, Lei (Kurvenschmiede) ([9de7d1a](https://github.com/Eifi1/ui-kit/commit/9de7d1aa945061493bc73ec4b891e4092649e299))
-* **server-wake:** a download never arms the watchdog; the filter gets the request (kastlan) ([22f1945](https://github.com/Eifi1/ui-kit/commit/22f1945b2dcb93f76476ac19f37e12a1f21d5ddc))
-* **server-wake:** the notice rises above a FloatingActionButton under it (kastlan) ([b289c77](https://github.com/Eifi1/ui-kit/commit/b289c770a6a708710f3bd7c4126e14de3eeb0e49))
+* **i18n:** Spanish and Italian address the reader formally — usted, Lei (App C) ([9de7d1a](https://github.com/Eifi1/ui-kit/commit/9de7d1aa945061493bc73ec4b891e4092649e299))
+* **server-wake:** a download never arms the watchdog; the filter gets the request (App B) ([22f1945](https://github.com/Eifi1/ui-kit/commit/22f1945b2dcb93f76476ac19f37e12a1f21d5ddc))
+* **server-wake:** the notice rises above a FloatingActionButton under it (App B) ([b289c77](https://github.com/Eifi1/ui-kit/commit/b289c770a6a708710f3bd7c4126e14de3eeb0e49))
 * **translation-review:** the selected locale tab's count stays readable on the brand fill ([79554c2](https://github.com/Eifi1/ui-kit/commit/79554c2a9ac716e87a3a7339cf8c21a391583a07))
 
 ## [0.18.0](https://github.com/Eifi1/ui-kit/compare/v0.17.0...v0.18.0) (2026-10-02)
@@ -1967,34 +1967,34 @@ the migration is `docs/archive/adopt/adopt-0.32.md` ("Everyone, on the bump").
 
 ### Added
 
-* Chip snapEdges for fractional-DPR hairlines; Toaster dismissOnMiddleClick (keksdose R1, R2) ([3ff5225](https://github.com/Eifi1/ui-kit/commit/3ff52258cf4e8d4b96a02d616ec46203891c47b0))
-* createServerWake and ServerWakeNotice — keksdose's cold-start notice for every app ([9ed3ee1](https://github.com/Eifi1/ui-kit/commit/9ed3ee1e0dae999342eec0be9f7161db3033989b))
+* Chip snapEdges for fractional-DPR hairlines; Toaster dismissOnMiddleClick (App A R1, R2) ([3ff5225](https://github.com/Eifi1/ui-kit/commit/3ff52258cf4e8d4b96a02d616ec46203891c47b0))
+* createServerWake and ServerWakeNotice — App A's cold-start notice for every app ([9ed3ee1](https://github.com/Eifi1/ui-kit/commit/9ed3ee1e0dae999342eec0be9f7161db3033989b))
 * export the 0.18 components; showcase demos, search index, README inventory ([d63efed](https://github.com/Eifi1/ui-kit/commit/d63efedcd626335f2c85873f0af61fa583fb3e83))
 * **i18n:** one German, de-CH — the de, de-informal and de-CH-informal catalogues are removed ([52e3301](https://github.com/Eifi1/ui-kit/commit/52e3301a0556f7618e4f2807023cec8f8b54f99a))
 * **i18n:** the 0.18 labels through UiKitProvider, translated in every locale ([d466023](https://github.com/Eifi1/ui-kit/commit/d466023aa78899f00182942c5c77c721670b03c3))
 * PasskeysSetting mode and beforeAdd; RoleChip, AccountStateChip, DateMark, dateColumn ([fb91e99](https://github.com/Eifi1/ui-kit/commit/fb91e999cd3f15e514a9ad3c052ca07fc33d6190))
-* **progress-bar:** legendTone — the legend figures in a text tone (keksdose) ([217858e](https://github.com/Eifi1/ui-kit/commit/217858e79e3ad4edcb5f34e91f6e72079bf03f23))
-* ShareCard, ShareDialog, SharePanel — sharing, presentational (Kurvenschmiede 1) ([10d6e10](https://github.com/Eifi1/ui-kit/commit/10d6e106dc990de5e348315ea75ebbd32bb8a4b6))
-* typed confirmation in useConfirm (requireTyped); ReauthDialog (Kurvenschmiede 3, 4) ([1761dc0](https://github.com/Eifi1/ui-kit/commit/1761dc0a96b3a769685addf6a7073240fdc323b0))
+* **progress-bar:** legendTone — the legend figures in a text tone (App A) ([217858e](https://github.com/Eifi1/ui-kit/commit/217858e79e3ad4edcb5f34e91f6e72079bf03f23))
+* ShareCard, ShareDialog, SharePanel — sharing, presentational (App C 1) ([10d6e10](https://github.com/Eifi1/ui-kit/commit/10d6e106dc990de5e348315ea75ebbd32bb8a4b6))
+* typed confirmation in useConfirm (requireTyped); ReauthDialog (App C 3, 4) ([1761dc0](https://github.com/Eifi1/ui-kit/commit/1761dc0a96b3a769685addf6a7073240fdc323b0))
 * WriteLockProvider and commit on Button, IconButton, FormActions; CardTitle compact leading ([f828815](https://github.com/Eifi1/ui-kit/commit/f828815822d45b0bea4d5810595da4bc881ecdb3))
 
 ### Fixed
 
 * **fields:** the control survives its error message coming and going — focus, caret, value ([3c7ff78](https://github.com/Eifi1/ui-kit/commit/3c7ff78f88d13f17071005f58259cfd342ea580d))
-* **i18n:** missingKitLabels names the missing reference; the doc example passes it (keksdose) ([6fc97c7](https://github.com/Eifi1/ui-kit/commit/6fc97c77820ea0d98953b9928bba6d7b8a14cba8))
-* **overlay-history:** an owner's URL rewrite that closes the overlay is not unwound (keksdose #584) ([c66c7c8](https://github.com/Eifi1/ui-kit/commit/c66c7c813860ffd133179940c682121403a17a82))
+* **i18n:** missingKitLabels names the missing reference; the doc example passes it (App A) ([6fc97c7](https://github.com/Eifi1/ui-kit/commit/6fc97c77820ea0d98953b9928bba6d7b8a14cba8))
+* **overlay-history:** an owner's URL rewrite that closes the overlay is not unwound (App A #584) ([c66c7c8](https://github.com/Eifi1/ui-kit/commit/c66c7c813860ffd133179940c682121403a17a82))
 * **toggle-group:** a disabled group keeps the chosen segment's fill under the pointer ([abe857d](https://github.com/Eifi1/ui-kit/commit/abe857d1507028b778b04a42f4f6c9e4b1a90900))
 
 ## [0.17.0](https://github.com/Eifi1/ui-kit/compare/v0.16.1...v0.17.0) (2026-10-01)
 
 ### Added
 
-* **card:** density="compact" and toneFill (keksdose Q3) ([d4bef60](https://github.com/Eifi1/ui-kit/commit/d4bef6070f927e048c29504863b06944c3cadbfb))
-* **data-table:** a totals row — column footer, footerLabel; a summary card on phones (kastlan 54) ([10a9e96](https://github.com/Eifi1/ui-kit/commit/10a9e96206094564695001360d18d79ad1cf3c1b))
+* **card:** density="compact" and toneFill (App A Q3) ([d4bef60](https://github.com/Eifi1/ui-kit/commit/d4bef6070f927e048c29504863b06944c3cadbfb))
+* **data-table:** a totals row — column footer, footerLabel; a summary card on phones (App B 54) ([10a9e96](https://github.com/Eifi1/ui-kit/commit/10a9e96206094564695001360d18d79ad1cf3c1b))
 * Delta ratio, ProgressBar sensitive, FormActions per-breakpoint placement and bleed (Q4–Q8) ([1fbe113](https://github.com/Eifi1/ui-kit/commit/1fbe11325d5d6ef390919a20a91a903c5fc859fb))
-* **global-search:** one source fills several typed groups from one request (kastlan 56) ([d31589d](https://github.com/Eifi1/ui-kit/commit/d31589de4192674157571aa83fd1533f2cbff8b7))
-* **i18n:** @eifi1/ui-kit/i18n/en — uiKitLabelsEn(numberLocale), grouped counts (kastlan 58) ([94a5701](https://github.com/Eifi1/ui-kit/commit/94a57013b549587142d5388528464ee2e3d318de))
-* **line-items:** summary status, money tones, link action, inline remove (kastlan 55, Q1, Q2) ([ec5b766](https://github.com/Eifi1/ui-kit/commit/ec5b766de5c204f5f5ce486d84102f3012b5203f))
+* **global-search:** one source fills several typed groups from one request (App B 56) ([d31589d](https://github.com/Eifi1/ui-kit/commit/d31589de4192674157571aa83fd1533f2cbff8b7))
+* **i18n:** @eifi1/ui-kit/i18n/en — uiKitLabelsEn(numberLocale), grouped counts (App B 58) ([94a5701](https://github.com/Eifi1/ui-kit/commit/94a57013b549587142d5388528464ee2e3d318de))
+* **line-items:** summary status, money tones, link action, inline remove (App B 55, Q1, Q2) ([ec5b766](https://github.com/Eifi1/ui-kit/commit/ec5b766de5c204f5f5ce486d84102f3012b5203f))
 
 ## [0.16.1](https://github.com/Eifi1/ui-kit/compare/v0.16.0...v0.16.1) (2026-10-01)
 
@@ -2079,7 +2079,7 @@ the migration is `docs/archive/adopt/adopt-0.32.md` ("Everyone, on the bump").
 
 ### Added
 
-* IntegerField, MoneyField and AmountInput onCommit (kastlan 51, 52) ([054e159](https://github.com/Eifi1/ui-kit/commit/054e1590fcec5674105806768d5bd9da00a0205b))
+* IntegerField, MoneyField and AmountInput onCommit (App B 51, 52) ([054e159](https://github.com/Eifi1/ui-kit/commit/054e1590fcec5674105806768d5bd9da00a0205b))
 
 ### Fixed
 
@@ -2098,8 +2098,8 @@ the migration is `docs/archive/adopt/adopt-0.32.md` ("Everyone, on the bump").
 
 * **error-boundary:** placement — which boundary caught it, in the report and fingerprint ([36f5065](https://github.com/Eifi1/ui-kit/commit/36f5065a890152c5ecd7ca220a87e9fb9e22d0e0))
 * **feedback:** event rows, day separators, clock times; sendOn, attachmentSlot, canSend ([eb93608](https://github.com/Eifi1/ui-kit/commit/eb936087f9c999cf371728b3d3beb4a034c278ba))
-* **page-header:** truncateTitle, secondaryActions row, actionsAlign (keksdose G6, G8) ([2395783](https://github.com/Eifi1/ui-kit/commit/2395783fe8a1f5d50ff4a65dcc328a724dd2fd00))
-* **tooltip:** clamp the in-place bubble to the viewport when it opens (keksdose G7) ([7ab6eb1](https://github.com/Eifi1/ui-kit/commit/7ab6eb130e15959c500009b28b29586546594bff))
+* **page-header:** truncateTitle, secondaryActions row, actionsAlign (App A G6, G8) ([2395783](https://github.com/Eifi1/ui-kit/commit/2395783fe8a1f5d50ff4a65dcc328a724dd2fd00))
+* **tooltip:** clamp the in-place bubble to the viewport when it opens (App A G7) ([7ab6eb1](https://github.com/Eifi1/ui-kit/commit/7ab6eb130e15959c500009b28b29586546594bff))
 
 ## [0.13.1](https://github.com/Eifi1/ui-kit/compare/v0.13.0...v0.13.1) (2026-09-27)
 
@@ -2107,7 +2107,7 @@ the migration is `docs/archive/adopt/adopt-0.32.md` ("Everyone, on the bump").
 
 * **amount-input:** read grouping marks by locale — 1.234,56 is 1234.56, not 1.23 ([8e18f1c](https://github.com/Eifi1/ui-kit/commit/8e18f1c2634e16fde22cf770deb7146b86157b23))
 * **error-boundary:** quote a thrown plain object as JSON when it has no message ([38239f4](https://github.com/Eifi1/ui-kit/commit/38239f40e135d66e8edc2c9ed3f329139db9f19c))
-* **format:** ±Infinity prints the missing placeholder, not ∞ (lenkbank) ([9a08ceb](https://github.com/Eifi1/ui-kit/commit/9a08ceb791b2b83ec451f99cc97e67cee44cbb69))
+* **format:** ±Infinity prints the missing placeholder, not ∞ (App C) ([9a08ceb](https://github.com/Eifi1/ui-kit/commit/9a08ceb791b2b83ec451f99cc97e67cee44cbb69))
 * **section-label:** no literal class names in a comment — Tailwind scanned them ([95afc55](https://github.com/Eifi1/ui-kit/commit/95afc559e752367510fbc2a02c8384f273b22093))
 
 ## [0.13.0](https://github.com/Eifi1/ui-kit/compare/v0.12.0...v0.13.0) (2026-09-27)
@@ -2120,7 +2120,7 @@ the migration is `docs/archive/adopt/adopt-0.32.md` ("Everyone, on the bump").
 * **layout:** PageHeader compact + mobileLayout, SectionLabel band, ListItem titleLines ([8faef61](https://github.com/Eifi1/ui-kit/commit/8faef615e17de7af870c3448ed56aa6486f8846a))
 * **links:** replace, reloadDocument, IconButton href, TextLink tones, toneColor pair ([813534b](https://github.com/Eifi1/ui-kit/commit/813534b365dfb7e3a3916c5a999167f52a109ed5))
 * **shell,feedback:** header.extra(close), FeedbackComposer insertText and placeholder ([c3f4a6f](https://github.com/Eifi1/ui-kit/commit/c3f4a6ffaa3c2bd045c27f019e84be2d51fc7c38))
-* **tooltip:** lazy — in place, but absent until hover or focus (keksdose F6) ([eee4705](https://github.com/Eifi1/ui-kit/commit/eee4705b06b06a79c7ff60bd2df774a41f471c70))
+* **tooltip:** lazy — in place, but absent until hover or focus (App A F6) ([eee4705](https://github.com/Eifi1/ui-kit/commit/eee4705b06b06a79c7ff60bd2df774a41f471c70))
 
 ### Fixed
 
@@ -2139,7 +2139,7 @@ the migration is `docs/archive/adopt/adopt-0.32.md` ("Everyone, on the bump").
 ### Added
 
 * 0.12 — links, forms, tables, formatters, charts, media, auth shell, settings ([f1e9954](https://github.com/Eifi1/ui-kit/commit/f1e99546c56cf84798c935a62b14be69a45011e7))
-* kastlan 32–39 — SearchField clear by default, Field label visibility, more ([b9bf925](https://github.com/Eifi1/ui-kit/commit/b9bf9250ce0ee127c12e7c5a7de1646e62c9ceb6))
+* App B 32–39 — SearchField clear by default, Field label visibility, more ([b9bf925](https://github.com/Eifi1/ui-kit/commit/b9bf9250ce0ee127c12e7c5a7de1646e62c9ceb6))
 * **provider:** linkComponent — the app's router link, set once for every kit link ([45987b7](https://github.com/Eifi1/ui-kit/commit/45987b78dd2c89c1d180f53425cae0073c98ac9e))
 
 ### Fixed
@@ -2153,7 +2153,7 @@ the migration is `docs/archive/adopt/adopt-0.32.md` ("Everyone, on the bump").
 ### Added
 
 * 0.11 — floating chrome, account menu, calendars, Field, rhf wizard steps ([6b46828](https://github.com/Eifi1/ui-kit/commit/6b46828becf92c51317540283f14e40fc68c03f2))
-* keksdose's 0.10 feedback — bulk bar panel/open/responsive and more ([014cb83](https://github.com/Eifi1/ui-kit/commit/014cb83e4e2fc01bdbdf56b63b7711684a9627a6))
+* App A's 0.10 feedback — bulk bar panel/open/responsive and more ([014cb83](https://github.com/Eifi1/ui-kit/commit/014cb83e4e2fc01bdbdf56b63b7711684a9627a6))
 * **list:** ListItem targetProps (e.g. drag-and-drop on the row) and bordered ([24be17d](https://github.com/Eifi1/ui-kit/commit/24be17d8274d71ddc8c16564d95c59fe9d696c00))
 * **status-dot:** Chip's categorical hues, so a dot matches its Chip ([b64ffdc](https://github.com/Eifi1/ui-kit/commit/b64ffdccad2aebfed3514fdf6a716d21d5c7b3d1))
 
@@ -2245,7 +2245,7 @@ the migration is `docs/archive/adopt/adopt-0.32.md` ("Everyone, on the bump").
 
 ### Fixed
 
-* **0.7.0:** RTL across the kit, overlay/field/shell bug fixes, kastlan asks ([11bcf91](https://github.com/Eifi1/ui-kit/commit/11bcf9178be981c782716c76317143958ccbd960))
+* **0.7.0:** RTL across the kit, overlay/field/shell bug fixes, App B asks ([11bcf91](https://github.com/Eifi1/ui-kit/commit/11bcf9178be981c782716c76317143958ccbd960))
 * **chart:** swatches match paint, missing values show, nice ticks, RTL ([0080acd](https://github.com/Eifi1/ui-kit/commit/0080acdf234f8fa105532b2b79b714c8ec85516d))
 * **chip:** no aria-pressed unless `selected` is passed; action-button guidance ([22cf73a](https://github.com/Eifi1/ui-kit/commit/22cf73aa1b81370e7cee132fae4651a56a1aaee4))
 * **data-table:** loading state, range select, urlSync under any router, RTL ([8093d76](https://github.com/Eifi1/ui-kit/commit/8093d76d6e1e65c0cc8aba3f8914f4feb889a973))
@@ -2268,15 +2268,15 @@ the migration is `docs/archive/adopt/adopt-0.32.md` ("Everyone, on the bump").
   with `type === ""` — were refused by `accept="image/*"` on Browse and camera picks.
   A missing type is now inferred from the extension where unambiguous (HEIC/HEIF,
   JPEG, PNG, WebP, AVIF, PDF, CSV, text), and a type that cannot be known is not
-  refused on MIME grounds. Extension-only accept lists still judge by name (keksdose).
+  refused on MIME grounds. Extension-only accept lists still judge by name (App A).
 - **`Autocomplete`: an Escape that closes the open list reached the caller's
   `onKeyDown`.** A caller whose Escape closes its panel closed the whole panel when the
   user meant to dismiss the suggestions. That Escape is now consumed; with the list
-  closed, Escape reaches the caller as documented (keksdose).
+  closed, Escape reaches the caller as documented (App A).
 
 ## [0.6.0] — 2026-09-24
 
-The inputs keksdose, kastlan and lenkbank still hand-rolled after adopting 0.5 — proposed
+The inputs App A, App B and App C still hand-rolled after adopting 0.5 — proposed
 by each app from its own code, merged into one API each. Per-repository adoption:
 `docs/archive/adopt/adopt-0.6.md`.
 
@@ -2348,8 +2348,8 @@ Fixes found by the three apps while adopting 0.5.0 — two accessibility regress
 
 - **`Spinner` announced twice, and ran into button names.** 0.5.0 made it a status
   region with a hidden "Loading…" in every use. Beside visible text that read "Loading…
-  Loading…" (lenkbank); inside a button it became part of the button's name,
-  "Loadingconfirm" (keksdose). `label={null}` now makes it decorative — no role, no
+  Loading…" (App C); inside a button it became part of the button's name,
+  "Loadingconfirm" (App A). `label={null}` now makes it decorative — no role, no
   text, hidden — and the hidden text carries a separator for the case it is forgotten.
 - **`CurrencySelect` had no accessible name** unless the caller passed `aria-label`: the
   floating label is a span, and a combobox takes no name from its content. It is now
@@ -2399,9 +2399,9 @@ both.
 - **Data display:** `StatTile` / `StatTileGrid`, `Sparkline` (SVG, no recharts).
 - **Navigation:** `PageContents` ("On this page", as a sticky rail or a disclosure),
   `PageContentsLayout` (`position="start" | "end"`) and `useScrollSpy`.
-- **Charts (`@eifi1/ui-kit/chart` and the barrel):** `Treemap` (keksdose's tile chart),
+- **Charts (`@eifi1/ui-kit/chart` and the barrel):** `Treemap` (App A's tile chart),
   `SeriesChart` / `StaticSeriesChart` with drag-to-zoom (`withChartZoom`, `SharedXZoom`,
-  pure zoom maths), `ToggleLegend`, and the facing-pair axis geometry (lenkbank).
+  pure zoom maths), `ToggleLegend`, and the facing-pair axis geometry (App C).
 - **`AppShell subNav="inline"`:** a group's pages as an animated disclosure under the
   entry instead of a hover flyout. A group entry is now highlighted while ANY of its
   pages is current (it lost the highlight on every page but the one it linked to).
@@ -2437,7 +2437,7 @@ both.
 ### Changed — review before upgrading
 
 - `peerDependencies.recharts` is now `>=3.8` (the zoom uses `useXAxisInverseScale`).
-- `Treemap` takes `value` where keksdose's `CategoryTreemap` took `total`; `currency` is
+- `Treemap` takes `value` where App A's `CategoryTreemap` took `total`; `currency` is
   gone in favour of `valueFormatter`.
 - `NumberPadSheet`'s default accessible name is "Calculator" (was "Number pad").
 - File sizes use decimal units via `Intl` ("2 kB", was "2 KB").
@@ -2466,7 +2466,7 @@ both.
   `ERR_MODULE_NOT_FOUND`, and as a failing `vite build`, because Rollup resolves the module
   graph before it shakes it. The declaration was simply false.
 
-  *Migration:* nothing, if you already depend on both — kastlan, lenkbank and keksdose all
+  *Migration:* nothing, if you already depend on both — App B, App C and App A all
   do, which is why none of them ever hit this. A new consumer runs:
 
   ```bash
@@ -2553,7 +2553,7 @@ controls is the one that also supports those attributes.
 + screen.getByRole("combobox", { name: /CHF/ })
 ```
 
-Known affected in this estate: `keksdose/frontend/src/shared/components/__tests__/currency-select.test.tsx`
+Known affected in this estate: App A's currency-select test
 and the date-field tests beside it. Days *inside* the calendar panel are still buttons.
 
 One consequence worth knowing, because it bit us: `role="combobox"` excludes element
@@ -2699,9 +2699,9 @@ document's scroll height entirely.
 - **`.vscode/tasks.json`**, matching the vocabulary of the consuming repos so the same two
   keystrokes do the same two things in every checkout: **Ctrl+Shift+B** starts the showcase,
   **Run Test Task** runs what CI runs. Install is lockfile-guarded (`npm ci` only when
-  `package-lock.json` actually moved), copied from lenkbank.
+  `package-lock.json` actually moved), copied from App C.
 - **Showcase ports harmonised** with the sibling apps: **4170** dev, **4171** preview,
-  clear of keksdose (4173), lenkbank (4175) and kastlan (5173). `strictPort` is on, so a
+  clear of App A (4173), App C (4175) and App B (5173). `strictPort` is on, so a
   collision fails loudly instead of printing a URL that is not the documented one.
   `SHOWCASE_PORT` overrides it for a throwaway instance.
 - **ESLint** — the package had none, and seven inert `eslint-disable` fossils in `src`.
@@ -2728,7 +2728,7 @@ document's scroll height entirely.
   file in another repository; it now shows `applyPersistedTheme` → `applyPersistedPalette`.
 - **`tokens.css`** shipped to npm with the old `@hb/ui` package name and the old `@source`
   path in its header.
-- **ADOPTING.md** sent a new consumer to `../keksdose/packages/ui/README.md`, deleted by the
+- **ADOPTING.md** sent a new consumer to a README in App A's repo, deleted by the
   npm migration.
 - **`tsconfig.json`** still declared `@hb/ui` path aliases.
 - **Showcase:** `FilterPopover`'s `autoFocus` is unconditional, so rendering it inline pulls
@@ -2737,10 +2737,10 @@ document's scroll height entirely.
 
 ### Known — consuming apps need a one-line fix
 
-`kastlan/frontend/src/app.css:12` and `keksdose/frontend/src/app.css:10` still read
+App B's and App A's stylesheets still read
 `@source "../../packages/ui/src"`, the submodule path, dead since the npm migration. Both
-apps are shipping today with the kit's utilities missing — measured against lenkbank (which
-is correct), kastlan's production CSS is short **403 rules** and keksdose's **260**,
+apps are shipping today with the kit's utilities missing — measured against App C (which
+is correct), App B's production CSS is short **403 rules** and App A's **260**,
 including `.sr-only`, `.pointer-events-auto` and every `z-[60|61|70]`.
 
 ```diff

@@ -8,12 +8,12 @@ import type { DataTableColumn, DataTableGroupBy } from "../data-table";
 import { planBodies } from "../data-table-virtual";
 
 /**
- * 0.48.2 (keksdose dev #632, Marcel: "The table is extremely slow. Is it virtualised…?"):
+ * 0.48.2 (App A dev #632, Marcel: "The table is extremely slow. Is it virtualised…?"):
  * `virtualize` renders only the rows near the scroller's visible part, with spacer rows
  * for the rest. jsdom lays nothing out, so the geometry is a model: the scroller shows
  * 400px, the header is 40px, and every row counts as `estimateRowHeight` (40) — a row
  * measured at 0 is "not laid out" and keeps the estimate. Headless Chromium checked the
- * pixels (docs/archive/adopt/adopt-0.48.md, "ui-kit 0.48.2").
+ * pixels (https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/adopt/adopt-0.48.md, "ui-kit 0.48.2").
  */
 
 interface Row {
@@ -114,7 +114,7 @@ function scrollTo(y: number) {
   });
 }
 
-describe("DataTable virtualize (0.48.2, keksdose dev #632)", () => {
+describe("DataTable virtualize (0.48.2, App A dev #632)", () => {
   it("renders only about a viewport of rows out of 1000, and the spacers stand in for the rest", () => {
     render(<Harness />);
     const shown = renderedIndices();

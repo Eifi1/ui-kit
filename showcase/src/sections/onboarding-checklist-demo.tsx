@@ -8,7 +8,7 @@ const PAGE_MEMORY = createMemoryStorage();
 const DISMISS_KEY = "showcase.onboarding";
 
 /**
- * "Getting started": keksdose's setup checklist as the kit's card. The switches stand in for
+ * "Getting started": App A's setup checklist as the kit's card. The switches stand in for
  * the app's data — an account exists, a transaction exists, money is assigned — which is
  * what ticks a step; the card has no box to tick by hand.
  */

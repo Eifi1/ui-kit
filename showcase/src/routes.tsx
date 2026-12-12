@@ -413,7 +413,7 @@ const BillingSwitchDemo = lazySection(() => import("./sections/billing"), "Billi
 const OfflineDemo = lazySection(() => import("./sections/offline-demo"), "OfflineDemo");
 // 0.46: local-first phase 3, @eifi1/ui-kit/sync (docs/local-first-harmonization.md §2.3).
 const SyncDemo = lazySection(() => import("./sections/sync-demo"), "SyncDemo");
-// 0.55: the changelog parser and the release card on it (kastlan reuse audit, proposal 1).
+// 0.55: the changelog parser and the release card on it (App B reuse audit, proposal 1).
 const ReleaseNotesPage = lazySection(() => import("./sections/release-notes"), "ReleaseNotesPage");
 const PlanChange033Demo = lazySection(() => import("./sections/admin-033-demo"), "PlanChange033Demo");
 const GroupActions034Demo = lazySection(() => import("./sections/admin-034-demo"), "GroupActions034Demo");

@@ -13,34 +13,34 @@ import {
 } from "../changelog";
 
 /**
- * One changelog parser for the apps' release notes (0.55, kastlan reuse audit 2026-11-02,
- * proposal 1). Pinned on REAL lines: kastlan's, keksdose's and Kurvenschmiede's
+ * One changelog parser for the apps' release notes (0.55, App B reuse audit 2026-11-02,
+ * proposal 1). Pinned on REAL lines: App B's, App A's and App C's
  * CHANGELOG.md, commit-and-tag-version's own (the default template's patch heading), and
  * the kit's whole file, read as it is.
  */
 
 const lines = (...rows: string[]) => rows.join("\n");
 
-/** kastlan's CHANGELOG.md, 0.13.9 — the release heading its parser read as a URL. */
-const KASTLAN_HEADING = "## [0.13.9](https://github.com/Eifi1/kastlan/compare/v0.13.8...v0.13.9) (2026-10-20)";
-const KASTLAN_0_13_9 = lines(
-  KASTLAN_HEADING,
+/** App B's CHANGELOG.md, 0.13.9 — the release heading its parser read as a URL. */
+const APP_B_HEADING = "## [0.13.9](https://github.com/example/app-b/compare/v0.13.8...v0.13.9) (2026-10-20)";
+const APP_B_0_13_9 = lines(
+  APP_B_HEADING,
   "",
   "",
   "### Added",
   "",
-  "* **admin:** a company rename logs both names again ([8f698eb](https://github.com/Eifi1/kastlan/commit/8f698ebdeb9d2b47d2834732cefe42dc7245d01f))",
-  "* **tours:** 38 new tours, from getting started to administration ([4c5ff05](https://github.com/Eifi1/kastlan/commit/4c5ff058fa7cc72cbc66bc47c8595b31518ce24d)), closes [#12](https://github.com/Eifi1/kastlan/issues/12)",
+  "* **admin:** a company rename logs both names again ([8f698eb](https://github.com/example/app-b/commit/8f698ebdeb9d2b47d2834732cefe42dc7245d01f))",
+  "* **tours:** 38 new tours, from getting started to administration ([4c5ff05](https://github.com/example/app-b/commit/4c5ff058fa7cc72cbc66bc47c8595b31518ce24d)), closes [#12](https://github.com/example/app-b/issues/12)",
 );
 
-/** keksdose's CHANGELOG.md, the line live #211 quoted. */
-const KEKSDOSE_QUOTED =
+/** App A's CHANGELOG.md, the line live #211 quoted. */
+const APP_A_QUOTED =
   "**accounts:** a Depot is worth its positions, and buying one moves the money " +
-  "([3c1eb85](https://github.com/Eifi1/keksdose/commit/3c1eb853e4efab71fa5268820f0ba89926ae0ef6)), " +
+  "([3c1eb85](https://github.com/example/app-a/commit/3c1eb853e4efab71fa5268820f0ba89926ae0ef6)), " +
   "closes [dev#435](https://github.com/Eifi1/dev/issues/435) " +
-  "[#455](https://github.com/Eifi1/keksdose/issues/455) " +
-  "[#457](https://github.com/Eifi1/keksdose/issues/457) " +
-  "[#458](https://github.com/Eifi1/keksdose/issues/458)";
+  "[#455](https://github.com/example/app-a/issues/455) " +
+  "[#457](https://github.com/example/app-a/issues/457) " +
+  "[#458](https://github.com/example/app-a/issues/458)";
 
 /** The release a list of releases is looked up in, by version. */
 const release = (releases: ChangelogRelease[], version: string) => {
@@ -50,12 +50,12 @@ const release = (releases: ChangelogRelease[], version: string) => {
 };
 
 describe("parseChangelog: the release headings", () => {
-  it("reads the date after kastlan's compare link, not the link", () => {
-    // What kastlan's parser did before 153248c: the link's "(" opened the date.
+  it("reads the date after App B's compare link, not the link", () => {
+    // What App B's parser did before 153248c: the link's "(" opened the date.
     const before = /^##\s+\[?(?<version>\d+\.\d+\.\d+[^\s\]]*)\]?(?:\s*[-(]\s*(?<date>[^)\s]+))?/;
-    expect(before.exec(KASTLAN_HEADING)?.groups?.date).toMatch(/^https:\/\/github\.com/);
+    expect(before.exec(APP_B_HEADING)?.groups?.date).toMatch(/^https:\/\/github\.com/);
 
-    const [only] = parseChangelog(KASTLAN_0_13_9);
+    const [only] = parseChangelog(APP_B_0_13_9);
     expect(only).toMatchObject({ version: "0.13.9", date: "2026-10-20", body: null });
     expect(only.sections).toEqual([
       {
@@ -78,11 +78,11 @@ describe("parseChangelog: the release headings", () => {
         "### Bug Fixes",
         "",
         "* No longer warn inappropriately when a custom updater is provided as an object ([5eb8886](https://github.com/absolute-version/commit-and-tag-version/commit/5eb8886a56c6b14c13544192edb3d0e18f91184a))",
-        // kastlan's first generated release: nothing to compare with, so no link.
+        // App B's first generated release: nothing to compare with, so no link.
         "## 0.2.1 (2026-04-16)",
         "### Added",
-        "* add changelog page, semantic versioning, password reveal, 2FA seed ([d33a445](https://github.com/Eifi1/property-management/commit/d33a445d9e5ea6556c4926a4d35f953d9a1b1309))",
-        // kastlan's and the kit's hand-written releases.
+        "* add changelog page, semantic versioning, password reveal, 2FA seed ([d33a445](https://github.com/example/app-d/commit/d33a445d9e5ea6556c4926a4d35f953d9a1b1309))",
+        // App B's and the kit's hand-written releases.
         "## [0.2.0] - 2026-04-10",
         "## [0.6.1] — 2026-09-24",
         "## [0.4.1] and earlier",
@@ -116,8 +116,8 @@ describe("parseChangelog: the release headings", () => {
         "## [Unreleased]",
         "### Added",
         "* not released yet",
-        // Kurvenschmiede's 0.2.1: a release the generator wrote with nothing in it.
-        "## [0.2.1](https://github.com/Eifi1/kurvenschmiede/compare/v0.2.0...v0.2.1) (2026-10-01)",
+        // App C's 0.2.1: a release the generator wrote with nothing in it.
+        "## [0.2.1](https://github.com/example/app-c/compare/v0.2.0...v0.2.1) (2026-10-01)",
         "",
       ),
     );
@@ -125,7 +125,7 @@ describe("parseChangelog: the release headings", () => {
   });
 
   it("keeps the prose before the first section as the body", () => {
-    // kastlan's test: a release of free text only.
+    // App B's test: a release of free text only.
     const [freeText] = parseChangelog(lines("## 0.2.1 (2026-04-16)", "", "Free text only."));
     expect(freeText.body).toBe("Free text only.");
     expect(freeText.sections).toEqual([]);
@@ -133,19 +133,19 @@ describe("parseChangelog: the release headings", () => {
 });
 
 describe("parseChangelog: the items", () => {
-  it("joins a breaking change's note that runs on, indented (Kurvenschmiede) or not (kastlan)", () => {
-    const [kurvenschmiede, kastlan] = parseChangelog(
+  it("joins a breaking change's note that runs on, indented (App C) or not (App B)", () => {
+    const [appC, appB] = parseChangelog(
       lines(
-        "## [0.2.0](https://github.com/Eifi1/kurvenschmiede/compare/v0.1.2...v0.2.0) (2026-10-01)",
+        "## [0.2.0](https://github.com/example/app-c/compare/v0.1.2...v0.2.0) (2026-10-01)",
         "",
         "### ⚠ BREAKING CHANGES",
         "",
-        "* a production deployment needs KURVENSCHMIEDE_DATA_KEYS",
+        "* a production deployment needs APP_C_DATA_KEYS",
         "  for the app and for the migration; JSONB/VARCHAR/TEXT content columns are",
         "  now BYTEA.",
         "* an instance with no allowlist no longer accepts signups",
         "  after its first account.",
-        "## [0.12.0](https://github.com/Eifi1/kastlan/compare/v0.11.0...v0.12.0) (2026-10-08)",
+        "## [0.12.0](https://github.com/example/app-b/compare/v0.11.0...v0.12.0) (2026-10-08)",
         "",
         "",
         "### ⚠ BREAKING CHANGES",
@@ -159,21 +159,21 @@ describe("parseChangelog: the items", () => {
         "Claude-Session: https://claude.ai/code/session_01K4QRn2Z9Y6XmWshbrEcrJd",
       ),
     );
-    expect(kurvenschmiede.sections).toEqual([
+    expect(appC.sections).toEqual([
       {
         title: "⚠ BREAKING CHANGES",
         key: "breaking",
         items: [
           {
             scope: null,
-            text: "a production deployment needs KURVENSCHMIEDE_DATA_KEYS for the app and for the migration; JSONB/VARCHAR/TEXT content columns are now BYTEA.",
+            text: "a production deployment needs APP_C_DATA_KEYS for the app and for the migration; JSONB/VARCHAR/TEXT content columns are now BYTEA.",
           },
           { scope: null, text: "an instance with no allowlist no longer accepts signups after its first account." },
         ],
       },
     ]);
     // The commit's trailers, after a blank line, are no item.
-    expect(kastlan.sections[0].items).toEqual([
+    expect(appB.sections[0].items).toEqual([
       { scope: "sync", text: "/sync writes only what a named scope allows, under the services' rules" },
       {
         scope: "user-admin",
@@ -230,22 +230,22 @@ describe("parseChangelog: the items", () => {
         "### Known — the categorical chart ramp trades contrast for separability",
         "Prose, and no bullet.",
         "### Fixed",
-        "* [#455](https://github.com/Eifi1/keksdose/issues/455)",
+        "* [#455](https://github.com/example/app-a/issues/455)",
       ),
     );
     expect(only.sections).toEqual([]);
   });
 
   it("reads CRLF line ends", () => {
-    const [only] = parseChangelog(KASTLAN_0_13_9.replace(/\n/g, "\r\n"));
+    const [only] = parseChangelog(APP_B_0_13_9.replace(/\n/g, "\r\n"));
     expect(only.date).toBe("2026-10-20");
     expect(only.sections[0].items[1].text).toBe("38 new tours, from getting started to administration");
   });
 });
 
 describe("parseChangelogItem", () => {
-  it("leaves nothing of the machinery on the line keksdose's live #211 quoted", () => {
-    expect(parseChangelogItem(KEKSDOSE_QUOTED)).toEqual({
+  it("leaves nothing of the machinery on the line App A's live #211 quoted", () => {
+    expect(parseChangelogItem(APP_A_QUOTED)).toEqual({
       scope: "accounts",
       text: "a Depot is worth its positions, and buying one moves the money",
     });
@@ -253,18 +253,18 @@ describe("parseChangelogItem", () => {
 
   it.each([
     [
-      "keksdose 0.4.39, the new generator's `references`",
-      "**admin:** every scheduled job's failure is readable without a mouse ([c7111c7](https://github.com/Eifi1/keksdose/commit/c7111c78b8c211bc0dcace710405cea4fd360406)), references [#228](https://github.com/Eifi1/keksdose/issues/228)",
+      "App A 0.4.39, the new generator's `references`",
+      "**admin:** every scheduled job's failure is readable without a mouse ([c7111c7](https://github.com/example/app-a/commit/c7111c78b8c211bc0dcace710405cea4fd360406)), references [#228](https://github.com/example/app-a/issues/228)",
       { scope: "admin", text: "every scheduled job's failure is readable without a mouse" },
     ],
     [
-      "Kurvenschmiede, `references`",
-      "**charts:** every facing pair stands in one frame; a loaded one stacks below lg on two left axes ([3616f68](https://github.com/Eifi1/kurvenschmiede/commit/3616f68f951583c93a2a85089126cab83ac358ae)), references [#90](https://github.com/Eifi1/kurvenschmiede/issues/90)",
+      "App C, `references`",
+      "**charts:** every facing pair stands in one frame; a loaded one stacks below lg on two left axes ([3616f68](https://github.com/example/app-c/commit/3616f68f951583c93a2a85089126cab83ac358ae)), references [#90](https://github.com/example/app-c/issues/90)",
       { scope: "charts", text: "every facing pair stands in one frame; a loaded one stacks below lg on two left axes" },
     ],
     [
-      "kastlan, `closes`",
-      "**finance:** the handover page's signatures and previous defects as cards of their own ([07852f0](https://github.com/Eifi1/kastlan/commit/07852f0699593ff4c993ede7ae31f95cc680c6e0)), closes [#22](https://github.com/Eifi1/kastlan/issues/22)",
+      "App B, `closes`",
+      "**finance:** the handover page's signatures and previous defects as cards of their own ([07852f0](https://github.com/example/app-b/commit/07852f0699593ff4c993ede7ae31f95cc680c6e0)), closes [#22](https://github.com/example/app-b/issues/22)",
       { scope: "finance", text: "the handover page's signatures and previous defects as cards of their own" },
     ],
     [
@@ -276,10 +276,10 @@ describe("parseChangelogItem", () => {
     expect(parseChangelogItem(line)).toEqual(expected);
   });
 
-  it("drops both clauses conventional-changelog 8 writes on one line (keksdose 0.4.72)", () => {
+  it("drops both clauses conventional-changelog 8 writes on one line (App A 0.4.72)", () => {
     expect(
       parseChangelogItem(
-        "**invoices:** the receipt's account and payee fields line up at the top when a hint shows ([039ffda](https://github.com/Eifi1/keksdose/commit/039ffda127f80b8b4550f58383c4be933f007d13)), closes [#639](https://github.com/Eifi1/keksdose/issues/639), references [#405](https://github.com/Eifi1/keksdose/issues/405) [#477](https://github.com/Eifi1/keksdose/issues/477)",
+        "**invoices:** the receipt's account and payee fields line up at the top when a hint shows ([039ffda](https://github.com/example/app-a/commit/039ffda127f80b8b4550f58383c4be933f007d13)), closes [#639](https://github.com/example/app-a/issues/639), references [#405](https://github.com/example/app-a/issues/405) [#477](https://github.com/example/app-a/issues/477)",
       ),
     ).toEqual({
       scope: "invoices",
@@ -288,7 +288,7 @@ describe("parseChangelogItem", () => {
   });
 
   it("keeps an action's letters that are no clause: no comma, or inside a word", () => {
-    const ref = "[#5](https://github.com/Eifi1/keksdose/issues/5)";
+    const ref = "[#5](https://github.com/example/app-a/issues/5)";
     expect(parseChangelogItem(`a quick fix ${ref}`).text).toBe("a quick fix");
     expect(parseChangelogItem(`what the logs disclose ${ref}`).text).toBe("what the logs disclose");
     // A reference inside the sentence stays, as its label, before a clause that goes.
@@ -298,14 +298,14 @@ describe("parseChangelogItem", () => {
   it("drops every reference action conventional-changelog writes", () => {
     for (const action of ["close", "closes", "closed", "fix", "fixes", "fixed", "resolve", "resolves", "resolved"]) {
       expect(
-        parseChangelogItem(`**x:** a subject, ${action} [#7](https://github.com/Eifi1/keksdose/issues/7)`),
+        parseChangelogItem(`**x:** a subject, ${action} [#7](https://github.com/example/app-a/issues/7)`),
         action,
       ).toEqual({ scope: "x", text: "a subject" });
     }
     // A run of references with no word in front, and the kit's own issue prefix.
     expect(
       parseChangelogItem(
-        "**budget:** goal cadence [#181](https://github.com/Eifi1/keksdose/issues/181) [Eifi1/ui-kit#12](https://github.com/Eifi1/ui-kit/issues/12)",
+        "**budget:** goal cadence [#181](https://github.com/example/app-a/issues/181) [Eifi1/ui-kit#12](https://github.com/Eifi1/ui-kit/issues/12)",
       ).text,
     ).toBe("goal cadence");
   });
@@ -344,14 +344,14 @@ describe("parseChangelogItem", () => {
 
 describe("changelogSectionKey", () => {
   it.each([
-    // The kit's .versionrc.cjs (and kastlan's, Kurvenschmiede's) and the default preset.
+    // The kit's .versionrc.cjs (and App B's, App C's) and the default preset.
     ["Added", "added"],
     ["Features", "added"],
     ["Fixed", "fixed"],
     ["Bug Fixes", "fixed"],
     ["Changed", "changed"],
     ["Performance Improvements", "changed"],
-    // keksdose's perf section, and the reverts the kit and Kurvenschmiede name apart.
+    // App A's perf section, and the reverts the kit and App C name apart.
     ["Performance", "changed"],
     ["Reverts", "reverted"],
     ["Reverted", "reverted"],
@@ -390,10 +390,10 @@ describe("groupByScope", () => {
   });
 
   it("takes parsed items, drops an exact repeat, and keeps a near one", () => {
-    const [kastlan] = parseChangelog(KASTLAN_0_13_9);
+    const [appB] = parseChangelog(APP_B_0_13_9);
     expect(
       groupByScope([
-        ...kastlan.sections[0].items,
+        ...appB.sections[0].items,
         { scope: "admin", text: "A company rename logs both names again" },
         { scope: "admin", text: "a company rename logs both names again, and its logo" },
       ]),
@@ -407,7 +407,7 @@ describe("groupByScope", () => {
   });
 
   it("leaves out an item that reads as nothing", () => {
-    expect(groupByScope(["[#455](https://github.com/Eifi1/keksdose/issues/455)"])).toEqual([]);
+    expect(groupByScope(["[#455](https://github.com/example/app-a/issues/455)"])).toEqual([]);
   });
 });
 
@@ -471,12 +471,12 @@ describe("the kit's CHANGELOG.md", () => {
     });
     const hand = release(releases, "0.6.0");
     expect(hand.date).toBe("2026-09-24");
-    expect(hand.body).toMatch(/^The inputs keksdose, kastlan and lenkbank still hand-rolled after adopting 0\.5/);
+    expect(hand.body).toMatch(/^The inputs App A, App B and App C still hand-rolled after adopting 0\.5/);
     expect(hand.sections.map((s) => s.key)).toEqual(["added", "fixed", "changed"]);
   });
 });
 
-describe("compareVersions (keksdose's what's-new, feedback #171)", () => {
+describe("compareVersions (App A's what's-new, feedback #171)", () => {
   it("orders by numeric segment, not lexically", () => {
     // A string compare would ship this: "0.4.9" > "0.4.10", so a device on 0.4.9 would
     // never be told about anything again.
@@ -499,7 +499,7 @@ describe("compareVersions (keksdose's what's-new, feedback #171)", () => {
   });
 });
 
-describe("releasesSince (keksdose's what's-new, feedback #171)", () => {
+describe("releasesSince (App A's what's-new, feedback #171)", () => {
   const all = ["0.5.0", "0.4.27", "0.4.26", "0.4.25"].map((version) => ({ version }));
 
   it("returns every release the device skipped, not just the newest", () => {

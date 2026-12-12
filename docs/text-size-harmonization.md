@@ -3,11 +3,10 @@
 Led from ui-kit at Marcel's request, in parallel with the billing round
 (`docs/billing-harmonization.md`).
 
-Marcel tried keksdose with his father-in-law, who reads poorly and needs larger letters:
-"Not only zoom but the whole appearance should be tailored for larger letters." keksdose
+Marcel tried App A with his father-in-law, who reads poorly and needs larger letters:
+"Not only zoom but the whole appearance should be tailored for larger letters." App A
 proposed the shape (2026-10-07). This plan is built from that proposal and from a
 read-only audit of the kit and the three apps (2026-10-07; kept outside the repo).
-**kk** = keksdose, **ka** = kastlan, **KS** = Kurvenschmiede.
 
 It extends the settings round (`docs/settings-harmonization.md`): the two new settings
 live in the core `appearance` group, and the text size follows the account the way the
@@ -18,7 +17,7 @@ language does (§6.2 there).
 The body says what the build does as of ui-kit 0.34.0 and server-kit 0.8.0; the reviews
 and adoptions that amended a section are folded into it, and the table names them. The
 snapshot of where each one stood, the per-repo to-dos, the round's risks and the review
-log are in [archive/text-size-history.md](archive/text-size-history.md).
+log are in [archive/text-size-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/text-size-history.md).
 
 | § | Section | Shipped in | Amended by |
 |---|---|---|---|
@@ -38,7 +37,7 @@ log are in [archive/text-size-history.md](archive/text-size-history.md).
 
 ## 1. Where each one stands
 
-Moved to [archive/text-size-history.md](archive/text-size-history.md): where the kit and
+Moved to [archive/text-size-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/text-size-history.md): where the kit and
 the three apps stood on 2026-10-07, with §10.13's corrections.
 
 What already works: Tailwind's spacing and type scale are in rem, so about 90 % of the
@@ -58,7 +57,7 @@ container queries.
 4. **A separate "More contrast" switch** beside the text size. It is also on
    automatically when the device asks for more contrast (`prefers-contrast: more`), and
    it works with any text size.
-5. **keksdose allows pinch zoom again.** Blocking it fails WCAG 1.4.4. Its keyboard
+5. **App A allows pinch zoom again.** Blocking it fails WCAG 1.4.4. Its keyboard
    handling learns to live with a zoomed viewport (§3.4).
 
 Settled by the kit, and kept by the reviews:
@@ -114,7 +113,7 @@ Settled by the kit, and kept by the reviews:
   `useWindowedRows(count, rowHeight, scrollRef)` (`src/hooks/use-windowed-rows.ts`)
   measures the rendered rows and takes `rowHeight × scale` as the estimate for the rest;
   a text size switch drops the measured heights. An app's own windowed grid
-  (Kurvenschmiede's MeasuredGrid) follows the same rule (§10.9).
+  (App C's MeasuredGrid) follows the same rule (§10.9).
 
 ### 3.3 Breakpoints that follow the text (§2.3)
 
@@ -126,7 +125,7 @@ A media query's rem resolves against the browser's default, not `<html>`, so Tai
   three media queries scoped by an attribute selector inside `:where()`, so a variant
   keeps its specificity and its place in Tailwind's order; not the body as a container,
   which would break fixed overlays and a container querying itself. `sm` … `2xl`, the
-  named `3xl` (150 rem, keksdose's `min-[2400px]`) and the `max-*` set all scale, and
+  named `3xl` (150 rem, App A's `min-[2400px]`) and the `max-*` set all scale, and
   `md:` keeps its name in every app. An arbitrary `min-[…]` / `max-[…]` media variant
   doesn't scale and is linted (§3.2).
 - **JS:** `useBreakpoint("md")` and `usePhoneLayout()` (`src/hooks/use-breakpoint.ts`)
@@ -135,7 +134,7 @@ A media query's rem resolves against the browser's default, not `<html>`, so Tai
   answers always agree: AppShell's `md:hidden` and its `isMdUp`, DataTable's `isMdUp`.
 - **`usePhoneLayout()` is the single answer** to "is this the phone layout": the kit's
   sheets and cards (the DataTable full-screen dialog among them) and an app's own phone
-  checks (keksdose's sticky editor footer) use the same one, so a tablet at 150 % gets
+  checks (App A's sticky editor footer) use the same one, so a tablet at 150 % gets
   every phone treatment or none. Pointer and display-mode queries stay `useMediaQuery`.
 - **The effective widths at 150 %:** a 390 px phone is 260 px wide, a 768 px tablet 512,
   a 1280 px laptop 853. Layouts must hold at 240 px (a 360 px phone at 150 %).
@@ -192,7 +191,7 @@ These follow from §2.3. They are kit behaviour; an app gets them by using the k
   entry). A fifth of a 360 px phone at 150 % holds what 48 px holds at Normal. An entry's
   `mobilePriority` chooses which entries keep a cell.
   - The bar takes the app's array order: the app puts its most used first, or orders by
-    role (kastlan: manager vs accountant). One hidden entry is no saving, so the bar then
+    role (App B: manager vs accountant). One hidden entry is no saving, so the bar then
     shows them all.
   - The More sheet keeps each group's sub-pages.
   - Labels wrap to two lines instead of truncating.
@@ -259,7 +258,7 @@ setting is on "System".
 - **"System" follows the device live:** it re-applies on a
   `matchMedia("(prefers-contrast: more)")` change (`createContrastStore`'s
   `useApplyContrast`).
-- **Apps follow only through tokens.** Hard-coded `text-slate-*` classes and kastlan's
+- **Apps follow only through tokens.** Hard-coded `text-slate-*` classes and App B's
   `--muted-foreground` alias don't follow, and move to the tokens.
 
 ## 6. The settings and their backend
@@ -289,7 +288,7 @@ setting is on "System".
 
 ## 7. Per repo (summary; the reviews refine it)
 
-Moved to [archive/text-size-history.md](archive/text-size-history.md): the 0.32 round's
+Moved to [archive/text-size-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/text-size-history.md): the 0.32 round's
 per-repo to-dos, all adopted. What every app does stays here: the stores and the pre-paint
 call in `main.tsx` (§3.1), the two settings in the appearance group (§6), `useBreakpoint`
 / `usePhoneLayout` for its JS queries (§3.3), and a look at its main screens at 360 px /
@@ -338,7 +337,7 @@ server-kit 0.6.0: the two account fields and their vocabularies (§6).
 
 ## 9. Risks
 
-Moved to [archive/text-size-history.md](archive/text-size-history.md): the 0.32 round's
+Moved to [archive/text-size-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/text-size-history.md): the 0.32 round's
 risks, with §10.15's additions; each is answered by a section above (§3.2–§3.4, §5).
 
 ## 10. Settled after the reviews (2026-10-07)
@@ -346,7 +345,7 @@ risks, with §10.15's additions; each is answered by a section above (§3.2–§
 The reviews' items keep their numbers, which the code cites. An item that amended a
 section above is folded into it and points there; an item that is a rule of its own
 stands here (16, 17 and 23). The reviews' wording is in
-[archive/text-size-history.md](archive/text-size-history.md).
+[archive/text-size-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/text-size-history.md).
 
 1. **iOS zoom-on-focus: fields at least 16 px on touch** → §3.4.
 2. **A zoomed page keeps the keyboard inset at 0** → §3.4.
@@ -431,7 +430,7 @@ stands here (16, 17 and 23). The reviews' wording is in
     - **The apps:** an app folds its hand-rolled row icons into one `<RowActions>` at
       every size. The tour guard of an app that checks its anchors learns `dataTour:`,
       and a test that looked for the anchor round the "⋯" asks its
-      `closest('[data-slot="row-actions"]')` instead. keksdose's sites are in the
+      `closest('[data-slot="row-actions"]')` instead. App A's sites are in the
       archive.
 17. **Nothing truncates at Large, measured** (ui-kit 0.33; the release gate since 0.34).
     §4 says text wraps at Large; the size sweep (`scripts/screenshot-sizes.mjs`) holds
@@ -546,9 +545,9 @@ stands here (16, 17 and 23). The reviews' wording is in
       archive.
 
 18. **Where `dataTour` lands** → §10.16.
-19. **"No code change for the apps" was wrong for keksdose** → archive.
-20. **Kurvenschmiede has 6 RowActions sites, not 8** → archive.
-21. **Kurvenschmiede's three own "truncate at Normal, wrap at Large" copies** → archive.
+19. **"No code change for the apps" was wrong for App A** → archive.
+20. **App C has 6 RowActions sites, not 8** → archive.
+21. **App C's three own "truncate at Normal, wrap at Large" copies** → archive.
 22. **The sweep's second check, tall pinned boxes** → §10.17.
 
 23. **Help may sit behind a "?"; a fact stays visible** (ui-kit 0.34). §4's "No fact only

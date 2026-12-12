@@ -14,7 +14,7 @@ import { Example, Note, OutTable, code } from "../lib/section";
 
 /**
  * 0.67 (kit round A, A17): a read with nothing to draw — offline, failed with a Try again,
- * loading — never the empty state. keksdose's QueryState and CardPending, kastlan's query gate.
+ * loading — never the empty state. App A's QueryState and CardPending, App B's query gate.
  */
 
 type Read = "pending" | "paused" | "error" | "ready";

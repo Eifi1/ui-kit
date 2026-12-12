@@ -52,8 +52,8 @@ of the account words are new sentences, not yet reviewed):
 ## The session (`createAccountsClient`, `accountStorageEntries`)
 
 Built against server-kit 0.29's `auth_router` (its README, "Account layer"). Staunlabor is the
-first app on it; Kurvenschmiede moves in one round with server-kit 0.30 (Marcel, 2026-11-13),
-keksdose and kastlan when they move to `auth_router`.
+first app on it; App C moves in one round with server-kit 0.30 (Marcel, 2026-11-13),
+App A and App B when they move to `auth_router`.
 
 **What it is.** One client per app, at module scope beside its axios instance:
 
@@ -93,7 +93,7 @@ export const accounts = createAccountsClient<User>({
   "session" }]`; draw the line from `useLegalLabels().sections.privacy.browser.standardEntries`.
 
 **`publicPaths` are React Router's patterns**, as `useLastVisitedPage`'s `exclude`: a string is
-that path and everything under it, a RegExp is tested on the decoded path. Kurvenschmiede's list is
+that path and everything under it, a RegExp is tested on the decoded path. App C's list is
 exact paths (`/steering` is public, `/steering/curves` is not): it writes `/^\/steering$/` for
 those.
 
@@ -142,10 +142,10 @@ sections it wants in its own settings page.
 
 - **Staunlabor:** nothing to move. List `accountStorageEntries("staunlabor.")` in
   `shared/lib/storage-keys.ts` and its line on the privacy page.
-- **Kurvenschmiede**, with its move to `auth_router` (together with server-kit 0.30): the client replaces `client.ts`'s refresh,
-  bearer and `watchSessionElsewhere`, `auth-store.ts`, `session-place.ts` and `protected-route`'s
+- **App C**, with its move to `auth_router` (together with server-kit 0.30): the client replaces its API client's refresh,
+  bearer and `watchSessionElsewhere`, its auth store, its session-place module and its protected route's
   token read. One sign-out at the move; announce it: `auth_router` checks the session's `sid`
-  row on every request, and Kurvenschmiede's tokens carry no `sid`. Its reset of the
+  row on every request, and App C's tokens carry no `sid`. Its reset of the
   shared-computer flag in `clear()` goes (`signOut()` above). `nameDeferred` stays the app's.
 
 ## External links that count for the site they name (`referrer`)
@@ -169,16 +169,16 @@ Use it for a link the app vouches for: a credit, a recommendation. Not for a URL
 The kit's own user-written links (feedback attachments, the lightbox's "open") keep
 `noreferrer`.
 
-**Why.** Kurvenschmiede and Staunlabor wanted their imprint's anyplot.ai links to count for
+**Why.** App C and Staunlabor wanted their imprint's anyplot.ai links to count for
 anyplot.ai, so they left `external` for `target="_blank" rel="noopener"` by hand. That lost the
 mark and the screen reader's "opens in a new tab".
 
-**What apps do.** Every app's `credits.tsx` draws its links as `<TextLink target="_blank"
+**What apps do.** Every app's credits component draws its links as `<TextLink target="_blank"
 rel="noopener">`:
 
-- keksdose `frontend/src/features/legal/credits.tsx:17`;
-- kastlan `frontend/src/features/legal/credits.tsx:16`;
-- Kurvenschmiede `frontend/src/features/legal/credits.tsx:17`;
+- App A, in its legal feature;
+- App B, in its legal feature;
+- App C, in its legal feature;
 - Staunlabor `frontend/src/features/site/credits.tsx:17`.
 
 The simplest step is the next section: the kit's `credits` section replaces the whole file. An
@@ -206,7 +206,7 @@ links. The kit now writes that section.
   are `external` TextLinks with `referrer`. Each language places the links where its grammar
   wants them (Hungarian and Chinese name the site first).
 - The wording is Staunlabor's reviewed `legal.impressum.credits`, in all seven languages, with
-  "and drawings" dropped: not every app draws. keksdose's own text says "the data series in
+  "and drawings" dropped: not every app draws. App A's own text says "the data series in
   the charts", so its sentence changes slightly.
 - **Optional.** An app that does not colour its charts from the kit's palette leaves the section
   out. `LEGAL_SKELETON.impressum` ends with `{ key: "credits", owner: "kit", optional: true }`,
@@ -216,21 +216,21 @@ links. The kit now writes that section.
 
 **What apps do** (each optional, and each moves its /impressum `updated` date when it ships):
 
-- **keksdose:** in `frontend/src/features/legal/impressum-page.tsx:16` replace
+- **App A:** in its imprint page replace
   `<LegalSection key="credits" …><CreditsText /></LegalSection>` with
-  `<LegalKitSection section="credits" />`. Then delete `features/legal/credits.tsx` and the
+  `<LegalKitSection section="credits" />`. Then delete its credits component and the
   `legal.impressum.credits` keys in the four catalogues. The id stays `credits`.
-- **kastlan:** the same in `frontend/src/features/legal/impressum-page.tsx:25`, then
-  `features/legal/credits.tsx` and the `impressum.credits` keys of the `legal` namespace go. The
+- **App B:** the same in its imprint page, then
+  its credits component and the `impressum.credits` keys of the `legal` namespace go. The
   test "credits the chart palette with two links that count for anyplot.ai"
-  (`legal-pages.test.tsx`) reads `#credits`, still there; its link names gain "(opens in a new
+  (its legal pages' test) reads `#credits`, still there; its link names gain "(opens in a new
   tab)".
-- **Kurvenschmiede:** the same in `frontend/src/features/legal/legal-pages.tsx:112`; then
-  `features/legal/credits.tsx` and `legal.impressum.credits` in its seven catalogues go.
+- **App C:** the same in its legal pages; then
+  its credits component and `legal.impressum.credits` in its seven catalogues go.
 - **Staunlabor:** the same in `frontend/src/features/site/legal-pages.tsx:39`; then
   `features/site/credits.tsx` and `legal.impressum.credits` go.
 - **The skeleton tests** (`LEGAL_SKELETON[page].sections.map((s) => s.key).filter((k) => k !==
-  "*")`, in keksdose, kastlan and Kurvenschmiede) still pass: every app has a `credits`
+  "*")`, in App A, App B and App C) still pass: every app has a `credits`
   section, its own or the kit's, last. An app that drops credits altogether filters
   `!s.optional` too.
 
@@ -265,7 +265,7 @@ The peers stay optional peers, all four. Each is now needed only for what it ser
 - `@tanstack/query-async-storage-persister`: the persisted cache;
 - `idb-keyval`: the persisted cache's default store.
 
-**What apps do.** Nothing. keksdose, kastlan and Kurvenschmiede persist their cache and keep all
+**What apps do.** Nothing. App A, App B and App C persist their cache and keep all
 four installed. In a production build, the persister and `idb-keyval` become chunks of their own,
 fetched when the cache is first restored at start. An app that precaches its build's chunks in
 its service worker (all three) has them offline too. Staunlabor does not use `/offline`.
@@ -292,8 +292,8 @@ out, nothing changes. Nothing else the panel holds is stored: the open editor an
 groups live as long as the panel.
 
 **What apps do.** Nothing. An app that set `<UiKitProvider tableStorage>` for its shared-computer
-session (0.62) already reaches the panel: keksdose
-`frontend/src/features/translations/translations-page.tsx:271`. `storage` is for a panel that
+session (0.62) already reaches the panel: App A's
+translations page. `storage` is for a panel that
 should keep its view somewhere other than the app's other tables.
 
 **Tests:** `src/components/__tests__/translation-review.groups.test.tsx` "storage (0.63)": the
@@ -302,9 +302,9 @@ table keeps its own there under the app's prefix. Neither writes to `localStorag
 
 ## The transfer dialog's "customer" texts are deprecated
 
-**What changed.** `TransferOwnershipDialog` still has the reason "a customer" from Kurvenschmiede's
+**What changed.** `TransferOwnershipDialog` still has the reason "a customer" from App C's
 CUSTOMER role. That was an account that owned nothing and so could not receive work.
-Kurvenschmiede dropped the role on 2026-11-12 (its migration 0060: every customer became a
+App C dropped the role on 2026-11-12 (its migration 0060: every customer became a
 member), and no app has customers any more. Both texts are deprecated for one minor and work as
 before until 0.66 removes them (0.63 reaches npm inside 0.65.0, so the deprecation is
 published there and kept for one minor).
@@ -319,8 +319,8 @@ published there and kept for one minor).
 The kit's seven catalogues keep `transferOwnership.customer` until then.
 
 **What apps do.** Nothing. No app passes `unavailable: "customer"` or writes
-`transferOwnership.customer` (searched in keksdose's, kastlan's and Kurvenschmiede's
-frontends). Kurvenschmiede's `frontend/src/features/admin/users-panel.tsx:562` marks
+`transferOwnership.customer` (searched in App A's, App B's and App C's
+frontends). App C's admin users panel marks
 deactivated accounts only.
 
 **Tests:** `src/__tests__/deprecations.test.ts`:
@@ -337,8 +337,8 @@ The account layer's backend half: `auth_router(AuthDeps)`, `invitations_admin_ro
 Nothing in it breaks an app that stays on its own routes. For an app that moves onto it:
 
 - **Run `generate:api` after every server-kit bump.** The kit's route docstrings become your
-  OpenAPI schema's descriptions, so a server-kit release can change the generated types (keksdose's
+  OpenAPI schema's descriptions, so a server-kit release can change the generated types (App A's
   `check:openapi` found it).
 - **A mail-kind check** that scans the app's `send_email(kind=...)` call sites no longer sees the
   account mails: the kit sends them. Add `set(eifi1_server_kit.auth.mails.ACCOUNT_MAIL_KINDS.values())`
-  to the kinds it knows (keksdose's metrics guard).
+  to the kinds it knows (App A's metrics guard).

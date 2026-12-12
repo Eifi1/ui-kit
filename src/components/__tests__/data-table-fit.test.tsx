@@ -16,12 +16,12 @@ import {
 } from "../../test/viewport";
 
 /**
- * 0.48 (keksdose live #451, "Compute the width selectively"): a `grow` column takes the
+ * 0.48 (App A live #451, "Compute the width selectively"): a `grow` column takes the
  * rest of the row and ellipsises; `fitPriority` columns are left out while the TABLE's
  * scroller is too narrow, lowest first, and come back in reverse; the Columns panel counts
  * what is drawn and marks those "hidden for width". jsdom lays nothing out, so the widths
  * below are a model of the auto layout (a `grow` column takes what the others leave);
- * headless Chromium checked the pixels (docs/archive/adopt/adopt-0.48.md).
+ * headless Chromium checked the pixels (https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/adopt/adopt-0.48.md).
  */
 
 interface Row {
@@ -32,7 +32,7 @@ const ROWS: Row[] = [{ id: 1, title: "A very long subject ".repeat(20) }];
 
 // Natural widths of the non-grow columns, px.
 const WIDTH: Record<string, number> = { id: 60, title: 300, url: 200, email: 180, status: 220, resolved: 120 };
-// What a column costs the table beyond its header's own width once drawn (keksdose B2:
+// What a column costs the table beyond its header's own width once drawn (App A B2:
 // under `virtualize`'s locked widths a 40px header cost the table ≈ 45). None by default.
 const EXTRA: Record<string, number> = {};
 let avail = 2000;
@@ -73,7 +73,7 @@ function layout(table: HTMLElement) {
   // `w-full`: the table is at least the scroller's width; `min-content` (the fit's own
   // probe of what a table without a `grow` column needs) is its content's width.
   if (!growTh) return { table: table.style.width === "min-content" ? others : Math.max(avail, others), grow: 0 };
-  // `min-w-[10rem]` on the grow header: the column's floor (Kurvenschmiede S1); a
+  // `min-w-[10rem]` on the grow header: the column's floor (App C S1); a
   // column's own `growMin` (0.51.4) as an inline min-width over it.
   const floor = growTh.style.minWidth
     ? parseFloat(growTh.style.minWidth) * 16
@@ -130,7 +130,7 @@ function setWidth(scroller: HTMLElement, width: number) {
   act(() => ro.resize(scroller, { width, height: 400 }));
 }
 
-describe("DataTable fit (0.48, keksdose live #451)", () => {
+describe("DataTable fit (0.48, App A live #451)", () => {
   it("a `grow` column's header and cells take the rest and ellipsise; others are untouched", () => {
     const { table } = renderTable();
     const th = [...table.querySelectorAll<HTMLElement>("thead th")].find((h) => key(h) === "title")!;
@@ -140,7 +140,7 @@ describe("DataTable fit (0.48, keksdose live #451)", () => {
     expect(table.querySelector('tbody td[data-col="id"]')).not.toHaveClass("w-full");
   });
 
-  it("with a `grow` column the OTHER cells keep one line at Normal (kastlan S2)", () => {
+  it("with a `grow` column the OTHER cells keep one line at Normal (App B S2)", () => {
     // A `w-full max-w-0` column squeezes the others to their min-content width, so any
     // text with a space ("CHF 2'568.38", "Peter Mueller") broke in two even at 1920px.
     const { table } = renderTable(FIT.map((c) => (c.key === "status" ? { ...c, footer: () => "total" } : c)));
@@ -162,7 +162,7 @@ describe("DataTable fit (0.48, keksdose live #451)", () => {
     expect(email).not.toHaveClass(GROW_PEER_CELL_CLASS);
   });
 
-  it("keeps the `grow` column at 10rem once nothing is left to leave out: it scrolls instead (Kurvenschmiede S1)", () => {
+  it("keeps the `grow` column at 10rem once nothing is left to leave out: it scrolls instead (App C S1)", () => {
     const { table, scroller } = renderTable();
     const th = [...table.querySelectorAll<HTMLElement>("thead th")].find((h) => key(h) === "title")!;
     expect(th).toHaveClass("min-w-[10rem]");
@@ -222,7 +222,7 @@ describe("DataTable fit (0.48, keksdose live #451)", () => {
     expect(heads(table)).toEqual(["id", "title", "url", "email", "status", "resolved"]);
   });
 
-  it("brings a column back as soon as it fits again, when the CONTENT narrowed (keksdose S3)", () => {
+  it("brings a column back as soon as it fits again, when the CONTENT narrowed (App A S3)", () => {
     // 900: URL left out when the table needed 940. Then a filter drops the long status
     // (220 → 80): the rest needs 600, URL's 200 fits in 900 — it must not wait for the
     // scroller to reach the 940 it needed back then.
@@ -239,7 +239,7 @@ describe("DataTable fit (0.48, keksdose live #451)", () => {
     }
   });
 
-  describe("a table that widens after it was measured (0.51.2, keksdose's register)", () => {
+  describe("a table that widens after it was measured (0.51.2, App A's register)", () => {
     // Under `virtualize` the rows actually drawn are the window's, set a frame after the
     // render that measured, and the column-width lock lands later still; neither changes
     // the rows the fit watches, and the scroller keeps its size. A load measured before its
@@ -265,7 +265,7 @@ describe("DataTable fit (0.48, keksdose live #451)", () => {
     });
   });
 
-  describe("a column that costs more drawn than its header measured (keksdose B2, 0.48.3)", () => {
+  describe("a column that costs more drawn than its header measured (App A B2, 0.48.3)", () => {
     // Drawn, Resolved costs its header (120) + 5, as a 40px header cost ≈ 45 under
     // `virtualize`'s locked widths. At 562, with URL and Email out, the table needs 440
     // without it: 440 + 120 ≤ 562 brings it back, drawn it needs 565 and goes again, with
@@ -322,7 +322,7 @@ describe("DataTable fit (0.48, keksdose live #451)", () => {
       expect(heads(table)).toEqual(["id", "title", "status"]);
     });
 
-    it("comes back when the CONTENT leaves it more room than at the flip (keksdose S3)", () => {
+    it("comes back when the CONTENT leaves it more room than at the flip (App A S3)", () => {
       EXTRA.resolved = 5;
       const { table, scroller } = renderCounted();
       setWidth(scroller, 562);
@@ -568,7 +568,7 @@ describe("the kit's feedback columns adopt it (0.48)", () => {
       categoryLabels: new Proxy({}, { get: () => "x" }) as never,
     });
     expect(cols.find((c) => c.key === "title")?.grow).toBe(true);
-    // 0.51.4 (Kurvenschmiede): then User, Date and #, the number last.
+    // 0.51.4 (App C): then User, Date and #, the number last.
     expect(fitHideOrder(cols).map((c) => c.key)).toEqual([
       "url",
       "email",
@@ -580,7 +580,7 @@ describe("the kit's feedback columns adopt it (0.48)", () => {
     ]);
   });
 
-  it("then Votes and Category, before Subject would drop below 10rem (Kurvenschmiede S1)", () => {
+  it("then Votes and Category, before Subject would drop below 10rem (App C S1)", () => {
     const cols = feedbackColumns({
       canEdit: true,
       onStatus: () => {},

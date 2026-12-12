@@ -4,17 +4,17 @@
 
 **104 confirmed findings.** 12 fixed in this pass (§4); the rest are triaged below with a
 staged plan in §8. This is the first audit of the package as a *published module* — the
-2026-08-24 plan audited it as source, while it was still a submodule at
-`keksdose/packages/ui`.
+2026-08-24 plan audited it as source, while it was still a submodule in
+App A's repo.
 
 Three things are broken for consumers **today**:
 
-1. **Two of the three consuming apps render the kit unstyled.** kastlan and keksdose both
+1. **Two of the three consuming apps render the kit unstyled.** App B and App A both
    still carry `@source "../../packages/ui/src"` — the submodule path, dead since the npm
    migration. Tailwind emits no warning for an `@source` that matches nothing, so the apps
    build, run and are fully interactive with several hundred utility rules missing.
-   Measured against lenkbank (the one app with a correct path): **kastlan's production CSS
-   is short 403 rules, keksdose's 260**, including `.sr-only`, `.pointer-events-auto`,
+   Measured against App C (the one app with a correct path): **App B's production CSS
+   is short 403 rules, App A's 260**, including `.sr-only`, `.pointer-events-auto`,
    `.inset-0` and every `z-[60|61|70]`. Fixed in this repo's docs (§4); **the one-line fix
    in each app is still outstanding** (§5).
 2. **The package cannot be installed as documented.** `recharts` and `react-router` are
@@ -22,7 +22,7 @@ Three things are broken for consumers **today**:
    re-exports. `import { Button }` fails to resolve without them — reproduced as
    `ERR_MODULE_NOT_FOUND`, and confirmed to fail a real `vite build`, because Rollup
    resolves the module graph before it shakes it. The three current consumers all happen
-   to depend on both, which is why nobody has hit it. `property-management` — named in
+   to depend on both, which is why nobody has hit it. App D — named in
    ADOPTING.md, and neither a chart nor a router consumer — is the one that will.
 3. **There was no LICENSE file**, despite `"license": "MIT"` and vendored MIT code from
    shadcn/ui whose attribution the build strips. Fixed (§4).
@@ -34,7 +34,7 @@ checkouts, each confined to one dimension. Every finding was then handed to a se
 adversarial verifier instructed to **refute** it — open the file, look for the wrapper,
 test, config or deliberate trade-off the auditor missed, and default to *refuted* when
 uncertain. **142 findings went in, 38 were refuted, 104 survived.** Three further surveys
-inventoried every chart in keksdose, lenkbank and kastlan for §7.
+inventoried every chart in App A, App C and App B for §7.
 
 Refuted findings are not in this document. Several were refuted on good grounds worth
 knowing: the `bundle: false` + `sideEffects` tree-shaking claim **is** real (a measured
@@ -48,7 +48,7 @@ package touches a browser global at module scope.
 | | |
 |---|---|
 | Source | 113 files, ~20,000 lines, 180 runtime exports |
-| Consumers | kastlan, lenkbank, keksdose (all on `^0.4.1`); property-management prospective |
+| Consumers | App B, App C, App A (all on `^0.4.1`); App D prospective |
 | Confirmed findings | 104 — 6 critical, 24 high, 50 medium, 24 low |
 | Hardcoded colour utilities | **917** (866 palette-scale + 51 `white`/`black`) vs **85** `var(--token)` — an 11:1 ratio |
 | `--text-secondary` / `--text-muted` usages in components | **0**, against 114 `text-slate-500` and 122 `text-slate-400` |
@@ -64,7 +64,7 @@ package touches a browser global at module scope.
 |---|---|
 | `LICENSE` | MIT text + a third-party notice for the vendored shadcn/ui chart kit. Added to `files`. |
 | `README.md` §2 | `@source` corrected to `dist`, with the failure mode spelled out and a ten-second grep to verify it |
-| `ADOPTING.md` | `@source` corrected; the two references to `../keksdose/packages/ui/README.md` (deleted by the migration) replaced with paths a new consumer can actually reach |
+| `ADOPTING.md` | `@source` corrected; the two references to App A's submodule README (deleted by the migration) replaced with paths a new consumer can actually reach |
 | `MIGRATING.md` | **new step 2b** — repointing `@source`. The step-2 `sed` rewrites `@hb/ui` specifiers, but the `@source` line holds a *path* and contains no such string, so it survives the migration untouched. This is the exact mechanism that broke both migrated apps. |
 | `README.md` "What's exported" | Removed five wizard exports deleted in `864594c` (`useRhfWizardStep`, `WizardField`, `WizardSelectField`, …) and the `react-hook-form` peer that is in no peer list — shipped wrong in 0.4.0 and 0.4.1, and it is the npm landing page |
 | `README.md` no-flash bootstrap | Documented the real API (`applyPersistedTheme` → `applyPersistedPalette`) instead of pointing at a file in another repository |
@@ -80,12 +80,12 @@ package touches a browser global at module scope.
 Not fixable from this repository. One line each:
 
 ```diff
-  # kastlan/frontend/src/app.css:12  and  keksdose/frontend/src/app.css:10
+  # App B's main stylesheet  and  App A's main stylesheet
 - @source "../../packages/ui/src";
 + @source "../../node_modules/@eifi1/ui-kit/dist";
 ```
 
-`lenkbank/frontend/src/app.css:15` is already correct. Verify each with
+App C's main stylesheet is already correct. Verify each with
 `npm run build && grep -c 'pointer-events-auto' dist/assets/*.css`.
 
 ## 6. The showcase
@@ -121,10 +121,10 @@ mount every section, by a real production build, and by asserting the emitted CS
 
 ## 7. Should the kit own charts?
 
-> **Superseded for kastlan (2026-10-01, kastlan 57).** The inventory below is as of
-> 2026-09-22. kastlan's charts no longer import recharts directly: revenue-chart,
-> charts-tab and dashboard-page use `SeriesChart`, `PieChart` and `ToggleLegend` from
-> `@eifi1/ui-kit/chart`. Kurvenschmiede (then lenkbank) moved its chart kit into
+> **Superseded for App B (2026-10-01, App B 57).** The inventory below is as of
+> 2026-09-22. App B's charts no longer import recharts directly: its revenue chart,
+> charts tab and dashboard page use `SeriesChart`, `PieChart` and `ToggleLegend` from
+> `@eifi1/ui-kit/chart`. App C (then under its former name) moved its chart kit into
 > `@eifi1/ui-kit/chart` in 0.5. The audit is kept as written, as a dated record.
 
 **It already does, barely** — `src/components/chart.tsx` is 227 lines: the shadcn/ui shell
@@ -135,25 +135,25 @@ What the survey of all three apps found:
 
 | | |
 |---|---|
-| keksdose | 14 chart components + 2 helper modules (`money-axis.ts`, `price-domain.ts`) |
-| lenkbank | a parallel chart kit at `shared/charts/` — `series-chart.tsx` alone is 30 KB, plus `with-zoom.tsx`, `zoom-fit.ts`, `toggle-legend` and 4 test files |
-| kastlan | bar/area/pie/stacked-bar hand-assembled inline in two files, bypassing the kit's shell entirely |
+| App A | 14 chart components + 2 helper modules (a money axis and a price domain) |
+| App C | a parallel chart kit — its series chart alone is 30 KB, plus a zoom wrapper, a zoom-fit helper, a toggle legend and 4 test files |
+| App B | bar/area/pie/stacked-bar hand-assembled inline in two files, bypassing the kit's shell entirely |
 | all three | depend on `recharts ^3.8.1` directly |
 
 Three independent answers exist to the same five problems: axis domain padding, empty/
 loading/error states, chart height, tooltip nulls, and legend interaction. **Four separate
-`paddedDomain` implementations with three different pad constants.** kastlan spells the
+`paddedDomain` implementations with three different pad constants.** App B spells the
 empty state five ways and the loading state three. `paletteFor()` — the kit's own
-theme-aware colour helper — has **zero call sites in kastlan and zero in lenkbank**; both
+theme-aware colour helper — has **zero call sites in App B and zero in App C**; both
 rebuilt the palette threading by hand.
 
 ### Verdict: yes, but hoist the layer *under* the charts, never the charts
 
 The three surveys converged on this independently, and two of them found the argument
-written down *in the consumers' own code*. lenkbank's `series-chart.tsx:341-346` says it
+written down *in the consumers' own code*. App C's series chart says it
 must not move up because "the shape it encodes is domain-shaped"; it is right. The apps
-also genuinely disagree about axes on principle — keksdose's rule is unit-on-every-tick in
-a 96px box sized for `CHF 31,500.00`; lenkbank's is bare ticks with the unit said once in a
+also genuinely disagree about axes on principle — App A's rule is unit-on-every-tick in
+a 96px box sized for `CHF 31,500.00`; App C's is bare ticks with the unit said once in a
 rotated title. A shared `<BarChart>` would fit none of them and would silently change
 somebody's charts on every release.
 
@@ -163,28 +163,28 @@ somebody's charts on every release.
 |---|---|
 | `ChartFrame` | height + loading + empty + error + accessible name in one wrapper. The most duplicated thing in the estate and the one place a consumer silently gets nothing: `ChartContainer` renders `ResponsiveContainer height="100%"` inside a div with no height, so a forgotten height class paints 0px. |
 | `paddedDomain` / `niceDomain` | Pure arithmetic, no React, no domain. Four implementations today. |
-| Axis + value formatting | keksdose's `money-axis.ts`, generalised. It records that 70px clipped `CHF 31,500.00` to `HF …`; kastlan independently picked 56px. |
+| Axis + value formatting | App A's money axis module, generalised. It records that 70px clipped `CHF 31,500.00` to `HF …`; App B independently picked 56px. |
 | Chart a11y | An accessible name, recharts 3's `accessibilityLayer`, and a table fallback. Across ~20 charts in three apps there is **not one** `role="img"`, chart-level `aria-label`, or `accessibilityLayer` prop. No app team will do this alone; a design system is exactly where it gets done once. |
-| A test harness at `@eifi1/ui-kit/testing` | jsdom has no `ResizeObserver`, so every consumer rediscovers this. Seven keksdose files hand-roll the same recharts mock, and two apps' stubs disagree in a way that matters. This is why kastlan has zero chart tests. |
-| `ToggleLegend` | The kit ships a highlight-and-dim legend whose `onItemClick` has **zero call sites in all three apps**, and lacks the on/off legend two of them needed. lenkbank wrote five legends. |
+| A test harness at `@eifi1/ui-kit/testing` | jsdom has no `ResizeObserver`, so every consumer rediscovers this. Seven App A files hand-roll the same recharts mock, and two apps' stubs disagree in a way that matters. This is why App B has zero chart tests. |
+| `ToggleLegend` | The kit ships a highlight-and-dim legend whose `onItemClick` has **zero call sites in all three apps**, and lacks the on/off legend two of them needed. App C wrote five legends. |
 
 **Fix in what the kit already ships** (these are defects, not features):
 
 - `ChartTooltipContent` coerces a missing value to `0` (`chart.tsx:158`), so any sparse
-  series prints a fabricated zero. keksdose found this and wrapped around it.
+  series prints a fabricated zero. App A found this and wrapped around it.
 - `ChartStyle` interpolates consumer-supplied config **keys** into a
-  `dangerouslySetInnerHTML` stylesheet with no escaping — and kastlan feeds those keys from
+  `dangerouslySetInnerHTML` stylesheet with no escaping — and App B feeds those keys from
   the database.
 - `textOn` flips on Rec.601 luma > 0.6 and picks the worse ink on about a third of the
-  categorical palette. keksdose measured this, forked it locally for the treemap, and left
+  categorical palette. App A measured this, forked it locally for the treemap, and left
   the other two call sites in the same app on the defective version.
 - `chart.tsx` hardcodes 11 slate utilities and two `#64748b` literals — in the one module
   whose entire job is theming. A consumer who disagrees has only `!important`, which is
-  what lenkbank did, with a comment warning it is fragile across upgrades.
+  what App C did, with a comment warning it is fragile across upgrades.
 - `HEATMAP_HEX` has drifted from `DEFAULT_PRESET`: five of six light stops differ, and the
   light `neutral` is slate-100, a cool grey on a warm cream page.
 
-**Do not hoist:** `with-zoom.tsx` (excellent, and lenkbank's alone — it binds three
+**Do not hoist:** the zoom wrapper (excellent, and App C's alone — it binds three
 recharts-3-only hooks, which would turn the kit's loose `>=3` peer range into a promise it
 cannot keep), the two heatmaps (layout tied to one app's breakpoints and shell), the
 facing-pair layout, or any finished chart.
@@ -272,7 +272,7 @@ bugs.
 
 | sev | eff | finding | where |
 |---|---|---|---|
-| **crit** | S | src/ is not published but every doc tells consumers to Tailwind-@source it — kastlan ships unstyled | `package.json:22` |
+| **crit** | S | src/ is not published but every doc tells consumers to Tailwind-@source it — App B ships unstyled | `package.json:22` |
 | high | XS | ADOPTING.md sends the 4th consumer to a directory deleted by the migration | `ADOPTING.md:5` |
 | high | M | recharts and react-router are marked optional peers but the barrel cannot load without them | `package.json:41` |
 | med | S | CI never exercises the exports map, the subpath, or the publish artifact | `.github/workflows/ci.yml:54` |
@@ -287,7 +287,7 @@ bugs.
 
 | sev | eff | finding | where |
 |---|---|---|---|
-| **crit** | S | Kastlan ships today with 403 kit utility rules missing, incl. .sr-only and .pointer-events-auto | `/home/marcel/kastlan/frontend/src/app.css:12` |
+| **crit** | S | App B ships today with 403 kit utility rules missing, incl. .sr-only and .pointer-events-auto | App B's main stylesheet |
 | **crit** | XS | Documented @source path points at src/, which is not published | `README.md:63` |
 | med | S | ADOPTING.md's brief cannot be followed: it points at paths that no longer exist and names the wrong API | `ADOPTING.md:3` |
 | med | XS | README's quickstart imports tokens.css from JS, which silently disables the .dark class contract | `README.md:15` |
@@ -295,7 +295,7 @@ bugs.
 | med | L | 771 hard-coded slate/white classes ignore the palette, and two of them fail WCAG AA on the kit's own default | `src/components/date-picker.tsx:90` |
 | med | XS | Bottom nav has no safe-area padding, and viewport-fit=cover is an undocumented requirement | `src/shell/app-shell.tsx:249` |
 | med | M | tokens.css :root/.dark are live, are documented as inert, and have drifted from DEFAULT_PRESET | `tokens.css:12` |
-| med | XS | The dark variant is redefinable by consumers and Kastlan has silently overridden it | `tokens.css:25` |
+| med | XS | The dark variant is redefinable by consumers and App B has silently overridden it | `tokens.css:25` |
 | low | XS | Tailwind is not a peer dependency although tokens.css is Tailwind-v4-only | `package.json:34` |
 
 ### Accessibility
@@ -413,7 +413,7 @@ bugs.
 | high | S | No single documented way to pass a locale; the README never mentions the word | `README.md:150` |
 | high | S | 27 English currency names and a double-duty placeholder in CurrencySelect / AmountInput | `src/components/currency-select.tsx:17` |
 | high | XS | Password reveal toggle's aria-label is hardcoded English with no prop | `src/components/ui.tsx:461` |
-| med | S | Partial<DataTableLabels> silently backfills English — lenkbank leaks 19 strings today | `src/components/data-table-labels.ts:75` |
+| med | S | Partial<DataTableLabels> silently backfills English — App C leaks 19 strings today | `src/components/data-table-labels.ts:75` |
 | med | XS | Pagination range summary and column-count label are template literals, not labels | `src/components/data-table-pagination.tsx:51` |
 | low | XS | Hardcoded alt="QR" in the two-factor setup card | `src/components/account-settings.tsx:191` |
 
@@ -421,7 +421,7 @@ bugs.
 
 | sev | eff | finding | where |
 |---|---|---|---|
-| high | XS | The documented Tailwind @source path does not exist in the published package, and kastlan is already broken by it | `README.md:63` |
+| high | XS | The documented Tailwind @source path does not exist in the published package, and App B is already broken by it | `README.md:63` |
 | med | S | CI's tree-shaking assertion cannot detect the regression it exists to prevent | `.github/workflows/ci.yml:44` |
 | med | S | lucide-react is a hard dep pinned to 0.511.x while the current release line is 1.47 | `package.json:55` |
 | med | M | flag-icons: 5.6 MB hard dependency that no module imports and that renders nothing | `package.json:54` |

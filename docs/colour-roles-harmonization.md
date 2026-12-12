@@ -3,7 +3,7 @@
 Decided by Marcel on 2026-10-09 (§2) and reviewed by all three apps the same day. Led
 from ui-kit for the 0.33 round.
 
-It answers keksdose's 0.32 adoption findings k22–k27 and Kurvenschmiede's undeclared
+It answers App A's 0.32 adoption findings k22–k27 and App C's undeclared
 token (§8):
 - **k22:** the money fills have no foreground;
 - **k23:** in dark, every status and money fill is unusable under white;
@@ -15,8 +15,7 @@ token (§8):
 
 Built from a read-only audit of the kit (0.32.2) and the three apps, all on ui-kit 0.32.2
 and Tailwind 4.3.3 (kept outside the repo). Every ratio was measured with the kit's own
-colour code against the shipped presets. **kk** = keksdose, **ka** = kastlan,
-**KS** = Kurvenschmiede.
+colour code against the shipped presets.
 
 ## Status
 
@@ -26,7 +25,7 @@ table names them. The four field-sync tokens (`--status-synced/-pending/-edited/
 were removed in ui-kit 0.55.0, unread since FieldSync went in 0.53; where the body names
 them, it marks them removed and keeps the measurement. The 0.32.2 snapshot and
 measurements, the per-app to-dos, the risks, the review log and the method are in
-[archive/colour-roles-history.md](archive/colour-roles-history.md).
+[archive/colour-roles-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/colour-roles-history.md).
 
 | § | Section | Shipped in | Amended by |
 |---|---|---|---|
@@ -47,7 +46,7 @@ measurements, the per-app to-dos, the risks, the review log and the method are i
 
 ## 1. Where each one stands
 
-Moved to [archive/colour-roles-history.md](archive/colour-roles-history.md): the kit and
+Moved to [archive/colour-roles-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/colour-roles-history.md): the kit and
 the three apps on ui-kit 0.32.2 and Tailwind 4.3.3 (their colour classes, palette
 survivors, swipes, wells, fill foregrounds and undeclared variables) before this round.
 
@@ -59,7 +58,7 @@ All as recommended.
    dark is unchanged** (§5.3). Surface-2 is documented as the "inset/well surface"
    (`tokens.css`) and failed that only in light: 1.02–1.05:1 against the card, where
    dark has 1.11–1.13. This fixes every site at once: the kit's zebra rows, Card `inset`,
-   DataTable header bands and group rows, and KS's invisible selected rows, which sit on
+   DataTable header bands and group rows, and App C's invisible selected rows, which sit on
    the table's card (DataTable is framed by default; §5.3): 1.02 → 1.09. Nothing
    re-solves, because the page is already the surface every text role and money colour
    is audited against. A new `--bg-inset` role was not chosen: it changes nothing until
@@ -68,7 +67,7 @@ All as recommended.
 2. **k23: no separate solid family.** Every fill gets its own `-contrast` foreground
    (§5.1), and fills keep the kit's dark-mode rule: a pastel fill under a dark label. A
    non-flipping `-solid` family would give dark mode two loud looks and collide with
-   Chip `variant="solid"`. **keksdose's NOT_ACCEPTED red and UNCLEARED amber stay
+   Chip `variant="solid"`. **App A's NOT_ACCEPTED red and UNCLEARED amber stay
    documented app exceptions** (§5.4).
 3. **The light status colours that failed are fixed** (§5.5):
    - darker light `--warning`, `--success`, `--hue-orange` and `--hue-teal` (as text
@@ -84,14 +83,14 @@ All as recommended.
    (§7): `text-muted`, `bg-surface`, `border-subtle` for `--border`, …; each name exists
    only for its own property. Not shadcn-style `--color-*` names (every name on every
    property, so `bg-muted` and `text-surface` would exist, and they would fight
-   kastlan's own `--color-muted`/`--color-primary`), and not a prefix (`text-kit-muted`).
+   App B's own `--color-muted`/`--color-primary`), and not a prefix (`text-kit-muted`).
 5. **The kit's own ~1,757 `[var(--…)]` classes stay.** A ratchet counts `[var(--role)]`
    wherever a utility exists and only lets the number fall; new or touched code uses the
    utilities (§7.4). A mechanical rewrite would change 262 class assertions in the kit's
-   tests, and kk has 22 test files that name `[var(--…)]` class strings, some of them
+   tests, and App A has 22 test files that name `[var(--…)]` class strings, some of them
    on kit-rendered markup. *Superseded in 0.34 (round 0.34 Q1):* the kit's markup
    moved to the utilities in one codemod (3,290 classes, the same rules), the ratchet's
-   budget is 0, and `docs/archive/adopt/adopt-0.34.md` lists the app tests that name kit classes.
+   budget is 0, and [docs/archive/adopt/adopt-0.34.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/adopt/adopt-0.34.md) lists the app tests that name kit classes.
 6. **SwipeAction: a soft wash when idle, the solid fill and its `-contrast` when armed**
    (§6). Idle is the tone's wash under the tone's text (≥ 4.52:1; brand was the exception
    at 4.43–4.49 in three derived dark presets until `--brand-muted` moved to 62 %, §5.8).
@@ -100,8 +99,8 @@ All as recommended.
    and the haptic tick stay as they are.
 7. **The kit ships a guard against undeclared custom properties** (§8): every
    `var(--name)` an app's source uses without a fallback must be declared, in the kit's
-   `tokens.css` or in the app's own CSS. KS's control diagram painted `var(--surface)`,
-   a token that has never existed, and drew black boxes on a public page. KS caught it
+   `tokens.css` or in the app's own CSS. App C's control diagram painted `var(--surface)`,
+   a token that has never existed, and drew black boxes on a public page. App C caught it
    with a local vitest guard; the kit generalises it for all three apps.
 
 Settled by the kit, and kept by the reviews:
@@ -155,12 +154,12 @@ Settled by the kit, and kept by the reviews:
   surfaces, border, the three text roles, brand trio, money quartet, chart ramp, heat
   stops.
   - **`applyTokenSet`** writes them inline on `<html>`. In an app with a palette layer
-    (keksdose, kastlan), the inline values beat the `:root`/`.dark` mirror of those 46
+    (App A, App B), the inline values beat the `:root`/`.dark` mirror of those 46
     values.
-  - **In an app without one, the mirror is what paints.** Kurvenschmiede calls no
+  - **In an app without one, the mirror is what paints.** App C calls no
     `applyTokenSet` and no `useApplyPalette`: its palette layer was removed. Its More
     contrast steps from `contrastStep(DEFAULT_PRESET.light)` (`reapplyContrastTokens` in
-    `src/theme/contrast.ts`). So a change to the default appearance reaches KS only
+    `src/theme/contrast.ts`). So a change to the default appearance reaches App C only
     through the mirror. The mirror equality test
     (`src/theme/__tests__/tokens-css-mirror.test.ts`) is load-bearing: `tokens.css`
     follows `DEFAULT_PRESET`, never the reverse.
@@ -277,7 +276,7 @@ archive).
 
 ## 4. Measured
 
-Moved to [archive/colour-roles-history.md](archive/colour-roles-history.md): the 0.32.2
+Moved to [archive/colour-roles-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/colour-roles-history.md): the 0.32.2
 measurements this round was built on (five distinct presets × light/dark × standard/More
 contrast). The rules they led to are §5 and §6;
 `auditPalette` and `src/theme/__tests__/tokens-css-audit.test.ts` hold them in every
@@ -423,13 +422,13 @@ gives `surface2` the page's lightness (`src/theme/palette-derive.ts`). Dark is u
   the kit's rule since 0.26: a pastel fill under its 950 ink, 8–12:1.
   - k23's "`--danger` in dark is unusable under white text" is answered by "don't put
     white on it: `text-danger-contrast`".
-  - keksdose's NOT_ACCEPTED pill (red-800 / dark red-700 + white, 8.31 / 6.47) is a hue
+  - App A's NOT_ACCEPTED pill (red-800 / dark red-700 + white, 8.31 / 6.47) is a hue
     choice: a red that is not the destructive rose, because the
     delete curtain on the same row is rose. It stays an app exception with its
     `eslint-disable`.
   - UNCLEARED (amber-600/500 + slate-900, 5.60 / 8.31) stays an exception too.
     `bg-warning text-warning-contrast` would pass (light 6.03, dark 10.39), but light
-    `--warning` `#a34800` is darker than the amber-700 that keksdose rejected as
+    `--warning` `#a34800` is darker than the amber-700 that App A rejected as
     "brick" (live #302). Its swipe curtain keeps the pill's own fill through
     `SwipeAction.paint` (§6).
 - **Not built:** a non-flipping family (`--danger-solid` #be123c / `-hover` #9f1239,
@@ -595,7 +594,7 @@ Colour table and adopt-0.49 said it.
   follows a theme toggle and a palette switch.
 - **When the edge is drawn: `edges="auto"`, one rule for tiles and series.** Per-hue edges
   at Standard contrast looked uneven from mark to mark: five of the eight hues outlined in
-  light, two in dark, a light outline beside neighbours with none (keksdose dev #642). So
+  light, two in dark, a light outline beside neighbours with none (App A dev #642). So
   the edge follows the contrast setting, live:
   - **Standard contrast:** no per-hue edge. Treemap draws every tile with the same 2px
     gutter in `--bg-page`; a SeriesChart bar or area keeps its own fill and stroke.
@@ -606,7 +605,7 @@ Colour table and adopt-0.49 said it.
   Treemap since ui-kit 0.51.6, with `edges="uniform"` or `"contrast"` to pin one rule;
   SeriesChart's bars and areas since ui-kit 0.52 (Marcel, 2026-10-31, on the refactor
   audit's DSP-18: the same rule, rather than recording that it is for tiles only).
-- **Treemap groups** (ui-kit 0.52, `TreemapNode.children`; keksdose dev #642). A group is
+- **Treemap groups** (ui-kit 0.52, `TreemapNode.children`; App A dev #642). A group is
   a frame round its tiles: the well, `--bg-surface-2`, under `--text-primary` for its name
   band (≥ 8.17:1 at Standard and ≥ 7.44:1 under More contrast, measured across the
   presets). The well is only 1.09–1.24:1 from the card, so under More contrast every frame
@@ -751,7 +750,7 @@ light weight and follows More contrast, which a palette literal never did.
 
 | where | what | effect |
 |---|---|---|
-| An app's shadcn `@theme inline` (kastlan's) | `--color-primary` (= brand), `--color-secondary`, `--color-muted` (= surface-2), `--color-border`, … | **The role namespace wins for its property:** `text-primary` is ink, not brand, and `text-secondary`/`text-muted` are text roles, not the surface-2 colour. `bg-muted`, `border-border`, `text-muted-foreground`, `bg-primary`, `ring-primary` and `text-primary-foreground` are untouched. |
+| An app's shadcn `@theme inline` (App B's) | `--color-primary` (= brand), `--color-secondary`, `--color-muted` (= surface-2), `--color-border`, … | **The role namespace wins for its property:** `text-primary` is ink, not brand, and `text-secondary`/`text-muted` are text roles, not the surface-2 colour. `bg-muted`, `border-border`, `text-muted-foreground`, `bg-primary`, `ring-primary` and `text-primary-foreground` are untouched. |
 | Tailwind's own palette | `neutral` is a palette name | `text-neutral` / `bg-neutral` (no shade) coexist with `text-neutral-500`. The kit's palette ratchet requires a shade for the `neutral` family (`NEUTRAL` in `scripts/check-token-discipline.mjs`), so `bg-neutral` and `text-neutral-contrast` are not counted as palette colours. |
 | Static classes | `.text-brand` etc. | Moved, not duplicated: both declarations would be emitted if both existed. |
 | tailwind-merge | — | no config needed (§3.4) |
@@ -774,7 +773,7 @@ light weight and follows More contrast, which a palette literal never did.
 
 ### 8.1 What happened
 
-KS's control page drew a block diagram whose five boxes were
+App C's control page drew a block diagram whose five boxes were
 `fill-[var(--surface)] stroke-[var(--text-primary)]`. `--surface` has never existed; the
 kit's token is `--bg-surface`.
 
@@ -783,11 +782,11 @@ kit's token is `--bg-surface`.
   their parent's value: black, from the root. In light the labels sat at about 2:1 on
   it, on a public page.
 - Nothing else notices: the class compiles, the build passes, the type checker has no
-  opinion. KS caught it with a local vitest guard that required every `var(--name)`
-  without a fallback to be declared in the kit's `tokens.css` or its own `app.css`.
+  opinion. App C caught it with a local vitest guard that required every `var(--name)`
+  without a fallback to be declared in the kit's `tokens.css` or its own stylesheet.
 - That rule, run unchanged over the other repos, is not enough: it does not know
   comments (a `var(--app-nav-h)` explained in prose), variables the source writes itself
-  (keksdose's `--tone-from`/`--tone-to`, set as style keys and read in its CSS), or
+  (App A's `--tone-from`/`--tone-to`, set as style keys and read in its CSS), or
   Tailwind's own theme variables (`var(--color-rose-500)`). The kit's rules (§8.2) know
   all three. The per-repo counts are in the archive.
 
@@ -825,7 +824,7 @@ must name something declared. Declared means any of:
    its refusal.
 5. **A chart series' colour:** a `--color-<key>` that is not a Tailwind theme name
    counts as declared in a file that has a `<key>: {` entry. The kit's ChartContainer
-   (`chart.tsx`) writes one per key of its `config`. This is keksdose's rule, taken over.
+   (`chart.tsx`) writes one per key of its `config`. This is App A's rule, taken over.
 6. **A list the app passes** for a library's runtime variables, as names or patterns:
    Radix's `--radix-collapsible-content-height`, for example.
 
@@ -844,7 +843,7 @@ What the guard does not judge: whether a declared token is the right one for the
 property (`--border` as a fill passes, §5.2), and palette discipline unless the app asks
 for it (`refusePalette`). A palette variable passes by default, because it resolves.
 
-Not taken from keksdose's own guard: counting the names the kit's dist JS writes. They
+Not taken from App A's own guard: counting the names the kit's dist JS writes. They
 only widen what passes (component internals such as `--icon-button-tone` and `--fp-*`),
 which rule 1 keeps out on purpose.
 
@@ -909,7 +908,7 @@ All in `src/testing/css-variables.ts`.
 One test file, for example `src/app/css-variables.test.ts`. The app collects the texts
 the way its setup allows:
 
-- **`import.meta.glob`**, which needs only `vite/client` types (kastlan's app tsconfig
+- **`import.meta.glob`**, which needs only `vite/client` types (App B's app tsconfig
   has no others):
 
   ```ts
@@ -929,16 +928,16 @@ the way its setup allows:
   with the app's stylesheets opted out of Vitest's stub:
   `test.css.include: [/src\/app\.css/]`.
 - **`node:fs`**, in a test project that has node types (a DOM-free project, as
-  Kurvenschmiede's). The helper is the same.
+  App C's). The helper is the same.
 
 An app passes `runtime` only for a library's variables; its own writes are found in its
 source.
 
 ## 9. Per repo
 
-Moved to [archive/colour-roles-history.md](archive/colour-roles-history.md): each app's
+Moved to [archive/colour-roles-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/colour-roles-history.md): each app's
 0.33 to-dos — the class rewrite, the swipe plans, the money fills, the loud warning
-frames, the hovers and the guard's wiring. `docs/archive/adopt/adopt-0.33.md` carried them as
+frames, the hovers and the guard's wiring. [docs/archive/adopt/adopt-0.33.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/adopt/adopt-0.33.md) carried them as
 checklists.
 
 ## 10. What the kit adds (ui-kit 0.33)
@@ -986,7 +985,7 @@ All shipped in ui-kit 0.33.0; the kit's own markup moved to the utilities in 0.3
 
 ## 11. Risks
 
-Moved to [archive/colour-roles-history.md](archive/colour-roles-history.md): the 0.33
+Moved to [archive/colour-roles-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/colour-roles-history.md): the 0.33
 round's risks. The ones that are rules are in the body: an app picks the hover for its
 own rest colour (§5.7), an app's tests pin its `paint` (§6), and the guard reads names,
 not meaning (§8.2).
@@ -996,7 +995,7 @@ not meaning (§8.2).
 The reviews' items keep their numbers, which the code cites. An item that amended a
 section above is folded into it and points there; an item that is a rule of its own
 stands here (none does: all twelve are folded). The reviews' wording is in
-[archive/colour-roles-history.md](archive/colour-roles-history.md).
+[archive/colour-roles-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/colour-roles-history.md).
 
 1. **k26 stands: light `--bg-surface-2` = page, plus B′** → §5.3, §5.7.
 2. **The hover of a row that rests on surface-2** → §5.7.
@@ -1004,7 +1003,7 @@ stands here (none does: all twelve are folded). The reviews' wording is in
 4. **The utility set, completed** → §7.2.
 5. **The guard** → §8.2, §8.3.
 6. **Swipes: `paint` for a documented exception** → §6.
-7. **The adopt-0.33 migration for tests** → archive (`docs/archive/adopt/adopt-0.33.md` carried it).
+7. **The adopt-0.33 migration for tests** → archive ([docs/archive/adopt/adopt-0.33.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/adopt/adopt-0.33.md) carried it).
 8. **Comments and optional work** → archive.
 9. **`--border` is not a fill under text** → §5.2.
 10. **Two hover points: B′'s translucent ink, `--bg-hover` at 5.5 %** → §5.7, §5.5.
@@ -1026,7 +1025,7 @@ says where each went.
 - More contrast steps four tokens, in JS (`CONTRAST_STEPPED_VARS` and `contrastStep`,
   `src/theme/contrast-tokens.ts:27`, `:141`). `applyTokenSet` writes the surfaces inline
   (`src/theme/palette-presets.ts:485-509`), so no `[data-contrast=more]` rule can move
-  `--bg-surface-2` in keksdose or kastlan. KS, with no palette layer, gets the same step
+  `--bg-surface-2` in App A or App B. App C, with no palette layer, gets the same step
   from `reapplyContrastTokens` (`src/theme/contrast.ts:81-93`), which removes the four
   and writes each by its own `setProperty` line (`:90-93`) for `DEFAULT_PRESET` in the
   current light or dark, and never calls `applyTokenSet`.
@@ -1094,7 +1093,7 @@ Settled by Marcel:
      (`solveLightness`); a colour that clears already stays. In the shipped presets they
      move 0.9–2.3 points of OKLCH lightness (Default: expense `#905902` → `#895400`, net
      `#7a4fa3` → `#774ca0`, neutral `#6b6453` → `#665f4f`; income holds at 4.95). Money
-     as a fill steps with them (keksdose's CLEARED and FUTURE pills, §13.6); its white
+     as a fill steps with them (App A's CLEARED and FUTURE pills, §13.6); its white
      label only gains.
    - **Seven literals**, in a `tokens.css` block `:root[data-contrast="more"]:not(.dark)`,
      each at its light value's OKLCH hue and chroma, solved over the presets' stepped wells
@@ -1116,8 +1115,8 @@ Settled by Marcel:
      and follows. `--danger-hover` stays, 1.21 from the new `--danger` (1.28 today).
    - **`--bg-active` at 16 %** (12 % today), in the same block: 1.12–1.15 from the stepped
      well, with `--text-primary` ≥ 6.66, the stepped secondary ≥ 6.16 and the stepped
-     muted ≥ 5.63 on it. Not optional: keksdose's assistant puts `bg-active` bubbles on
-     the well (`admin/assistant-panel.tsx:171`, `:222`), 1.04 from a 10 % well at 12 %.
+     muted ≥ 5.63 on it. Not optional: App A's assistant puts `bg-active` bubbles on
+     the well, 1.04 from a 10 % well at 12 %.
    - **`--border`** re-solves against the stepped well, since `steppedBorder` measures the
      worst surface: only Default moves (`#8b8170` → `#847a69`: 3.02 on the well, 3.61 on
      the card).
@@ -1137,7 +1136,7 @@ Settled by Marcel:
    well, stay where they are.
 7. **Not chosen: building nothing**, with §5.6's line closed on the 5.5 % ceiling. No
    review refused decision 3.
-8. **A link button's brand is text under More contrast** (round decision 20; KS Q2).
+8. **A link button's brand is text under More contrast** (round decision 20; App C Q2).
    Button `variant="link"` is `text-brand`, and `--brand` is solved as a mark (3:1): on
    the stepped well it reads 3.68–10.07, Moss's 3.68 under text's 4.5. Under More
    contrast it reads `--brand-muted`, the kit's brand as text (§5.8): 5.26–10.68 on the
@@ -1145,14 +1144,14 @@ Settled by Marcel:
    `contrast:` variant does not split light from dark and the derived dark brands sit at
    3.0 as text too. TextLink's `brand` tone is the same text in the same colour and takes
    the same step. A muted or danger tone keeps its own colour.
-9. **A well on a well gains nothing** (KS 4.3). A read-only field (surface-2) inside a
+9. **A well on a well gains nothing** (App C 4.3). A read-only field (surface-2) inside a
    Card `inset` (surface-2) is flush with it at both levels, as today: the step is
    measured from the card, and both sides move together.
-10. **The no-palette path stays unflipped, and in dark writes nothing new** (KS 4.1, 4.2).
+10. **The no-palette path stays unflipped, and in dark writes nothing new** (App C 4.1, 4.2).
     `reapplyContrastTokens` writes the stepped well and money by their own `setProperty`
     lines, only for a light set; in dark it removes them, so the stylesheet's dark well
     and money paint. It never calls `applyTokenSet`: that would remember a token set on
-    `<html>`, and KS would take the palette branch, where a theme switch no longer
+    `<html>`, and App C would take the palette branch, where a theme switch no longer
     re-writes the stepped tokens (§13.4).
 
 ### 13.4 The change
@@ -1277,56 +1276,53 @@ standard contrast does not change.
   read-only fields, the numpad and calculator digit keys, mini-calendar cells, feedback
   bubbles and badges, the settings icon tile, ToggleGroup's dimmed segments, and Button
   `primary`'s fill. A well inside a well stays flush with it (decision 9).
-- **The apps' own wells follow**: in non-test source, keksdose uses the well 31 times in
-  23 files, kastlan 7 times in 5 (its `app.css:33-54` holds four unused alias
-  definitions), KS 7 times in 5.
+- **The apps' own wells follow**: in non-test source, App A uses the well 31 times in
+  23 files, App B 7 times in 5 (its stylesheet holds four unused alias
+  definitions), App C 7 times in 5.
 - **Money, status, teal and orange text** turn a shade deeper on every surface, and so
-  do **money fills**: keksdose's CLEARED pill (`bg-money-pos text-money-income-contrast`,
-  `features/transactions/cleared-status-toggle.tsx:193`, and its `income` curtain, `:196`)
+  do **money fills**: App A's CLEARED pill (`bg-money-pos text-money-income-contrast`,
+  in its cleared-status toggle, and its `income` curtain)
   in a preset whose income moves, and its FUTURE pill (`bg-money-neutral
-  text-money-neutral-contrast`, `:536`; Default's neutral `#6b6453` → `#665f4f`). White
+  text-money-neutral-contrast`; Default's neutral `#6b6453` → `#665f4f`). White
   on both only gains. The kit's `text-money-*-muted` (the money at 0.72 opacity, below
   4.5 on purpose) deepens with its base.
 - **Charts:** bars painted from `var(--money-*)` step with their money-coloured labels
-  (keksdose's `CHART_COLORS` bars; kastlan's `charts-tab.tsx:105-106`). Bars from a fixed
-  or JS hex do not (kastlan's `revenue-chart.tsx:133`, keksdose's heatmap stops). The one
-  real pairing, keksdose's phone variance list (a figure in `amountToneClass`,
-  `variance-heatmap.tsx:278`, over bars in `hx.under` / `hx.over`, `:295`, `:300`),
-  differs by up to 2.3 lightness points under More contrast: accepted (keksdose).
+  (App A's `CHART_COLORS` bars; App B's charts tab). Bars from a fixed
+  or JS hex do not (App B's revenue chart, App A's heatmap stops). The one
+  real pairing, App A's phone variance list (a figure in `amountToneClass`,
+  over bars in `hx.under` / `hx.over`),
+  differs by up to 2.3 lightness points under More contrast: accepted (App A).
 - **Link buttons and brand links** read `--brand-muted` under More contrast (decision 8).
 
 ### 13.7 Per app
 
-Nothing to code for the step: keksdose and kastlan get it through `applyTokenSet`, KS
+Nothing to code for the step: App A and App B get it through `applyTokenSet`, App C
 through `reapplyContrastTokens`. A text colour of an app's own on the well that the kit
-does not step is the app's to measure; none of the three has one (keksdose: no Tailwind
-palette text class in non-test source; its `app.css:23-28` literals are curtain fills).
+does not step is the app's to measure; none of the three has one (App A: no Tailwind
+palette text class in non-test source; its stylesheet's literals are curtain fills).
 No app test pins a stepped value.
-- **keksdose:**
+- **App A:**
   - money and status on the well, all solved to ≥ 4.5 by the step: the budget's group
-    rows (kit `group` variant, `budget-table.tsx:439-443`, available at `:513`), the
-    phone's sticky group header (`budget-mobile-list.tsx:100`, the well at 95 %, a little
-    lighter, so its sum at `:161` clears with room), the RTA explainer
-    (`budget-summary-card.tsx:456`, `:472`), the price-shop picker's zebra with
-    `text-info` (`price-shop-picker.tsx:553`, `:580`), and DataTable's selected and
+    rows (kit `group` variant), the
+    phone's sticky group header (the well at 95 %, a little
+    lighter, so its sum clears with room), the RTA explainer
+    (its budget summary card), the price-shop picker's zebra with
+    `text-info`, and DataTable's selected and
     expanded rows. Without the money and status step they would read 4.07–4.15;
-  - its assistant's `bg-active` bubbles on the well (`admin/assistant-panel.tsx:171`,
-    `:222`) need the 16 % step (§13.3);
-  - **an app fix this round:** `budget-table.tsx:443` is a well row that hovers to
+  - its assistant's `bg-active` bubbles on the well need the 16 % step (§13.3);
+  - **an app fix this round:** the budget table's well row hovers to
     `hover:bg-hover`, which on a 10 % well lightens it. It hovers to the card,
-    `hover:bg-surface`, as its own `accounts-page.tsx:728`, `transactions-page.tsx:869`
-    and `support-panel.tsx:391` do (§5.7);
+    `hover:bg-surface`, as its own accounts page, transactions page
+    and support panel do (§5.7);
   - NOT_ACCEPTED and UNCLEARED are Tailwind palette fills under their own labels
-    (`cleared-status-toggle.tsx:165`, `:173`; §5.4) and do not change; CLEARED and FUTURE
+    (§5.4) and do not change; CLEARED and FUTURE
     are money fills and do (§13.6);
   - three appearance tests assert attributes or store state only:
-    `frontend/src/app/__tests__/pre-paint-appearance.test.ts:39-60`,
-    `shared/state/__tests__/account-appearance.test.tsx:24-50`,
-    `features/auth/__tests__/appearance-card.test.tsx:46-88`. The only hex asserts are on
+    its pre-paint appearance, account appearance and appearance card tests. The only hex asserts are on
     categorical chart fills, which do not step.
-- **kastlan:** no well text of its own in an unstepped colour, no site on `--bg-active`,
-  no colour-pinning test. Its `charts-tab.tsx` bars step with their legend (§13.6).
-- **Kurvenschmiede:** its selected rows (gear `SELECTED_ROW`) stand out more; no text of
+- **App B:** no well text of its own in an unstepped colour, no site on `--bg-active`,
+  no colour-pinning test. Its charts tab's bars step with their legend (§13.6).
+- **App C:** its selected rows (gear `SELECTED_ROW`) stand out more; no text of
   its own on the well in an unstepped colour; no site on `--bg-active`. It gets the step
   through the no-palette path (decision 10).
 
@@ -1343,35 +1339,35 @@ No app test pins a stepped value.
 
 **server-kit:** nothing.
 
-**The apps** (their 0.36 adoption): keksdose's `budget-table.tsx:443` hover (§13.7);
+**The apps** (their 0.36 adoption): App A's budget table row hover (§13.7);
 otherwise a look at their well sites under More contrast in light.
 
 ### 13.9 Settled after the reviews (2026-10-13)
 
-The three reviews (kk at `c90d068e`, ka at `f2b9574`, KS) and the round's decisions 12, 13
+The three reviews (App A at `c90d068e`, App B at `f2b9574`, App C) and the round's decisions 12, 13
 and 20 are folded into §13.1–§13.8; the reviews are kept outside the repo. Where each
 went:
-- **Money, status and hue text step too, reversing decision 15** (round decision 12; kk
-  Q1, KS Q1 agree) → §13.3, decision 3; §2.
-- **10 %, not 9 %** (round decision 13; kk, KS) → §13.3, decision 2.
-- **A link button's brand is text under More contrast** (round decision 20; KS Q2) →
+- **Money, status and hue text step too, reversing decision 15** (round decision 12; App A
+  Q1, App C Q1 agree) → §13.3, decision 3; §2.
+- **10 %, not 9 %** (round decision 13; App A, App C) → §13.3, decision 2.
+- **A link button's brand is text under More contrast** (round decision 20; App C Q2) →
   §13.3, decision 8; §13.4 item 5; §13.5.
 - **The no-palette path stays unflipped; in dark it writes nothing new; explicit
-  `setProperty` lines** (KS 4.1, 4.2) → §13.3, decision 10; §13.4 item 3; §13.5.
-- **A well on a well gains nothing** (KS 4.3) → §13.3, decision 9.
-- **`--bg-active` at 16 % is load-bearing for keksdose** (kk Q3) → §13.3; §13.7.
-- **keksdose's well row hovering to `--bg-hover`** (kk Q3) → an app fix, §13.7.
-- **Money fills step too** (kk) → §13.3; §13.6.
+  `setProperty` lines** (App C 4.1, 4.2) → §13.3, decision 10; §13.4 item 3; §13.5.
+- **A well on a well gains nothing** (App C 4.3) → §13.3, decision 9.
+- **`--bg-active` at 16 % is load-bearing for App A** (App A Q3) → §13.3; §13.7.
+- **App A's well row hovering to `--bg-hover`** (App A Q3) → an app fix, §13.7.
+- **Money fills step too** (App A) → §13.3; §13.6.
 - **Charts: bars from `var()` step with their labels; the phone variance list accepted**
-  (kk Q4, ka) → §13.6.
-- **Counts and paths**: kastlan's wells 7 in 5; keksdose's three appearance tests (ka,
-  kk) → §13.6, §13.7.
+  (App A Q4, App B) → §13.6.
+- **Counts and paths**: App B's wells 7 in 5; App A's three appearance tests (App B,
+  App A) → §13.6, §13.7.
 - **Money on the page reads ≥ 4.95, not ≥ 5.08** (measured again for this section) →
   §13.3.
 
 ## A. Method
 
-Moved to [archive/colour-roles-history.md](archive/colour-roles-history.md): how the
+Moved to [archive/colour-roles-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/colour-roles-history.md): how the
 0.32.2 audit and the reviews measured — the kit's own colour code over the five distinct
 presets, Tailwind 4.3.3's compiler for the namespaces, and the class counts. The audits
 that hold the numbers are `auditPalette` and

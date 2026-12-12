@@ -1,14 +1,14 @@
 # DUP — duplication and logic that should be shared (refactor audit 2026-10, auditor 2 of 6)
 
 Summary: 11 findings. By severity: sev 3: 3, sev 2: 7, sev 1: 1. Three PROVEN by a scratch test that runs the kit's own source (`scratchpad/dupt/dup.test.tsx`, nothing in the repo touched).
-Top 3: **DUP-1**: Escape in an open picker list inside a Modal or FullBleedDialog closes the whole dialog. "Who owns Escape" is decided five ways, and the pickers listen on the document, which the dialog's own handler never lets the key reach (PROVEN for Combobox, EntityCombobox, MultiSelect). **DUP-2**: the "FieldHint becomes the caption on touch/Large" rule is restated by hand in 7 fields, and 7 places miss it: CountrySelect, CurrencySelect, OneTimeCodeInput, Slider, SwatchPicker, IconPicker and every Rhf twin (PROVEN for Slider and CountrySelect; live in Kurvenschmiede's controller panel, 6 sites). **DUP-6**: DataTable's phone filter sheet is the last hand-rolled modal: `aria-modal`, but no focus move, no Escape and no name (all three apps). Close behind them, **DUP-3**: the lock-reason frame exists in three copies, so every field that 0.34's C2 gives `commit` shows its reason only as a tap-bubble on a phone, never as §4's line (PROVEN for Input, Select and AmountInput).
+Top 3: **DUP-1**: Escape in an open picker list inside a Modal or FullBleedDialog closes the whole dialog. "Who owns Escape" is decided five ways, and the pickers listen on the document, which the dialog's own handler never lets the key reach (PROVEN for Combobox, EntityCombobox, MultiSelect). **DUP-2**: the "FieldHint becomes the caption on touch/Large" rule is restated by hand in 7 fields, and 7 places miss it: CountrySelect, CurrencySelect, OneTimeCodeInput, Slider, SwatchPicker, IconPicker and every Rhf twin (PROVEN for Slider and CountrySelect; live in App C's controller panel, 6 sites). **DUP-6**: DataTable's phone filter sheet is the last hand-rolled modal: `aria-modal`, but no focus move, no Escape and no name (all three apps). Close behind them, **DUP-3**: the lock-reason frame exists in three copies, so every field that 0.34's C2 gives `commit` shows its reason only as a tap-bubble on a phone, never as §4's line (PROVEN for Input, Select and AmountInput).
 Not re-reported: C1–C15, T1, Q1–Q6 and adopt-notes "Open" lines. Earlier audits: 2026-09-22's "only Modal manages focus" still holds for DataTable's phone filter sheet (DUP-6). Its "useDropdown has no Escape" was fixed with a document listener that can't work under a dialog (DUP-1). 2026-08-24's U-14 lesson (one rule spelt two ways) applies again in DUP-9.
 Target: /home/marcel/ui-kit-034 (feat/0.34.0, d6212d6). Paths below are relative to it unless an app is named.
 
 ---
 
 ### DUP-1 · sev 3 · bug · M · PROVEN · touches: `src/hooks/use-dismiss.ts`, `src/components/modal.tsx`, `src/components/full-bleed-dialog.tsx`, `src/components/picker-sheet.tsx`, `src/components/popover.tsx`, `src/components/dropdown.tsx`, `src/components/combobox-core.tsx`, `src/components/combobox.tsx`, `src/components/grouped-picker.tsx`, `src/search/command-palette.tsx`
-- What: "Who owns Escape" is decided in five different ways. The anchored pickers listen on the document (`useEscapeKey`), but a dialog's panel `onKeyDown` sits earlier on the same path and stops the event. So pressing Escape in an open list inside a Modal or FullBleedDialog closes the dialog and throws away its edit. This is keksdose live #309 again (that was Back; here it is the key). The two dialogs also disagree about when a child has "claimed" Escape.
+- What: "Who owns Escape" is decided in five different ways. The anchored pickers listen on the document (`useEscapeKey`), but a dialog's panel `onKeyDown` sits earlier on the same path and stops the event. So pressing Escape in an open list inside a Modal or FullBleedDialog closes the dialog and throws away its edit. This is App A live #309 again (that was Back; here it is the key). The two dialogs also disagree about when a child has "claimed" Escape.
 - Evidence:
   - The rules:
     - Modal: any descendant's `preventDefault` claims the key, then the Modal stops it (`modal.tsx:354-361`).
@@ -28,8 +28,8 @@ Target: /home/marcel/ui-kit-034 (feat/0.34.0, d6212d6). Paths below are relative
     - FullBleedDialog + EntityCombobox → `onClose` called.
     - ChipInput with a draft: Escape keeps a Modal open but closes a FullBleedDialog (the draft rule differs).
   - Apps:
-    - keksdose `features/reports/product-merge-modal.tsx:354` (DialogFrame) with two EntityComboboxes at `:537,:550`.
-    - kastlan `features/finance/pages/invoice-list-page.tsx:204-212` and `features/communication/pages/communication-page.tsx:420,529,656`.
+    - App A's product merge modal (DialogFrame) with two EntityComboboxes.
+    - App B's invoice list page, and its communication page in 3 places.
     - The phone row editor is a FullBleedDialog (`data-table.tsx:2242`).
 - Fix: one Escape stack in `hooks/use-dismiss.ts`, the same last-in-first-out idea `use-overlay-history.ts` already uses for Back.
   - `useDismissLayer(open, onEscape)` pushes a layer. One capture-phase document listener hands Escape to the topmost layer only.
@@ -52,12 +52,12 @@ Target: /home/marcel/ui-kit-034 (feat/0.34.0, d6212d6). Paths below are relative
     - every Rhf twin: `RhfField` puts any `hint` in `FormDescription` (`rhf/fields.tsx:251`), so a FieldHint is a lone "?" under the field.
   - The sweep test says "Each kit field that takes a `hint`" but lists 5 (`help-popover-034.test.tsx:130-154`).
   - PROVEN: on a coarse pointer, Input drops the "?" (the control); Slider and CountrySelect still render `button[name=<fact>]`.
-  - Live: Kurvenschmiede `shared/ui/slider-field.tsx:59` wraps every hint in `<FieldHint>` for the kit Slider, used 6× in `features/control/controller-panel.tsx:34-92` (Kp/Ki/Kd hints are facts).
+  - Live: App C's slider field wraps every hint in `<FieldHint>` for the kit Slider, used 6× in its controller panel (Kp/Ki/Kd hints are facts).
 - Fix: every field resolves `hint` through `useFieldHint` (text fields) or `useFieldMessages` (pickers and groups). Slider, CountrySelect, CurrencySelect, OneTimeCodeInput and LabelStrip's callers move. `RhfField` calls `useInlineHint` before `FormDescription`. Turn the 034 test into a real sweep over every component whose props declare `hint`. Not breaking.
 - Order: independent. DUP-11 removes two of the copies.
 
 ### DUP-3 · sev 2 · consistency · S · PROVEN · touches: `src/components/field-parts.tsx`, `src/components/ui.tsx`, `src/components/chip.tsx`, `src/components/number-input.tsx`, `src/components/amount-input.tsx`, `src/components/combobox.tsx`, `src/components/entity-combobox.tsx`, `src/components/multi-entity-combobox.tsx`, `src/components/autocomplete.tsx`, `src/components/list.tsx`, `src/components/country-select.tsx`
-- What: The kit draws "a locked control and its reason" in three copies of one component. Only the two that ask `useDisabledReasonLine` follow §4 ("`disabledReason` shows as a line under the control, not only as a tooltip", text-size §4 line 139). Every field locked through `commit` uses the third copy without its `line` flag, so on a touch screen or at Large the reason sits only in a tooltip. A tap does open it (Tooltip treats an `aria-disabled` control as one that activates nothing, `tooltip.tsx:463-468`), but nothing is in the layout, unlike the same lock on the form's Save button. 0.34's C2 is rolling `commit` out on fields now (keksdose 25 sites, kastlan 21 files, adopt-notes).
+- What: The kit draws "a locked control and its reason" in three copies of one component. Only the two that ask `useDisabledReasonLine` follow §4 ("`disabledReason` shows as a line under the control, not only as a tooltip", text-size §4 line 139). Every field locked through `commit` uses the third copy without its `line` flag, so on a touch screen or at Large the reason sits only in a tooltip. A tap does open it (Tooltip treats an `aria-disabled` control as one that activates nothing, `tooltip.tsx:463-468`), but nothing is in the layout, unlike the same lock on the form's Save button. 0.34's C2 is rolling `commit` out on fields now (App A 25 sites, App B 21 files, adopt-notes).
 - Evidence:
   - The copies:
     - `ReasonFrame` `ui.tsx:603-641` (asks `useDisabledReasonLine`)
@@ -90,7 +90,7 @@ Target: /home/marcel/ui-kit-034 (feat/0.34.0, d6212d6). Paths below are relative
     - No `options` subset, no check mark, no listbox id.
     - No #308 panel width (`currency-select.tsx:300`).
   - Autocomplete hand-rolls its rows (`autocomplete.tsx:531-560`, plain `truncate` at `:548,:554`), although `combobox-core.tsx:466-478` exports `SUGGESTION_LIST_CLASS`/`suggestionRowClass` as "one look for Combobox, InlineEntityCombobox and Autocomplete" (T1 put `truncate-until-large` there).
-  - Usage: keksdose CurrencySelect ×6, MultiSelect ×2, GroupedPicker ×2 (`shared/components/category-select.tsx:109`); Kurvenschmiede MultiSelect ×3; kastlan and keksdose Autocomplete ×3.
+  - Usage: App A CurrencySelect ×6, MultiSelect ×2, GroupedPicker ×2 (its category select); App C MultiSelect ×3; App B and App A Autocomplete ×3.
 - Fix:
   - Extract `CurrencyOptionList` (filter + rows) from currency-select.tsx; AmountInput's chip renders it.
   - Autocomplete rows use `suggestionRowClass`.
@@ -104,7 +104,7 @@ Target: /home/marcel/ui-kit-034 (feat/0.34.0, d6212d6). Paths below are relative
   - Accents off: `normalizeSearchText` (exported; NFD, marks off, lower, ß→ss) `search-index.ts:112-120`; CountrySelect `fold` `country-select.tsx:167-170`; IconPicker `fold` (and locale) `icon-picker.tsx:98-100`.
   - Locale case only, accents kept: GroupedPicker `grouped-picker.tsx:60-74`; currency filter ×2 `currency-select.tsx:197-204`, `amount-input.tsx:529-537`; DataTable text filter `data-table-filters.ts:57-61`.
   - Plain `toLowerCase`: combobox-core `:273-276` (EntityCombobox, MultiEntityCombobox), Combobox `:396-398` and `:1040-1046` (starts-with ranked first; core doesn't rank), MultiSelect `:117-123`, share-card `:366-369`, translation-review `lib/translation-review.ts:415-425`.
-  - Users: keksdose (Swiss-German payees and categories), kastlan (EntityCombobox ×18).
+  - Users: App A (Swiss-German payees and categories), App B (EntityCombobox ×18).
 - Fix: `lib/text-match.ts` with `foldForSearch(text, locale)` (the `normalizeSearchText` rule plus `toLocaleLowerCase(locale)`) and `rankMatch(label, query)` (code/exact → starts → contains, CountrySelect's `rank`). Every site above moves. Not breaking: the folding only widens matches.
 - Order: with DUP-4.
 
@@ -119,13 +119,13 @@ Target: /home/marcel/ui-kit-034 (feat/0.34.0, d6212d6). Paths below are relative
 - Order: independent. Picks up DUP-1 for free once done.
 
 ### DUP-7 · sev 2 · bug · S · CONFIRMED · touches: `src/hooks/use-anchored-panel.ts`, `src/components/popover.tsx`, `src/components/dropdown.tsx`, `src/components/hover-menu.tsx`, `src/components/combobox-core.tsx`, `src/components/tooltip.tsx`, `src/shell/app-shell.tsx`
-- What: The vertical half of anchored placement is shared (`useAnchoredPanel`); the horizontal half is written five times against three different viewport widths. Tooltip learned in keksdose live #381 that `window.innerWidth` is the wrong width on a phone (the layout viewport grows with any overflow) and moved to `clientWidth`. The other copies still clamp against `innerWidth`.
+- What: The vertical half of anchored placement is shared (`useAnchoredPanel`); the horizontal half is written five times against three different viewport widths. Tooltip learned in App A live #381 that `window.innerWidth` is the wrong width on a phone (the layout viewport grows with any overflow) and moved to `clientWidth`. The other copies still clamp against `innerWidth`.
 - Evidence:
   - Tooltip `viewportSize` uses `clientWidth || innerWidth` `tooltip.tsx:808-823` (with the reason at `:284-300`).
   - Popover `popover.tsx:137-149`, Dropdown `dropdown.tsx:327-336` ("Clamped exactly as Popover clamps"), HoverMenu measure-and-shift `hover-menu.tsx:247-267` (innerWidth − 8).
   - combobox-core `:883-888` (`clientWidth`, RTL only, with no clamp at all in LTR).
   - AppShell flyout `app-shell.tsx:1160-1168` (`innerWidth` for an RTL `right`, so it is off by the scrollbar on a desktop).
-  - The flyout (`SidebarFlyout` `:1153-1290`) also re-implements HoverMenu's hover timers (140 ms vs `hover-menu.tsx` 120 ms), Escape, portal and `role="menu"`, without HoverMenu's arrow keys or viewport clamp. Low reach: only kastlan has sub-items, and it has overview pages.
+  - The flyout (`SidebarFlyout` `:1153-1290`) also re-implements HoverMenu's hover timers (140 ms vs `hover-menu.tsx` 120 ms), Escape, portal and `role="menu"`, without HoverMenu's arrow keys or viewport clamp. Low reach: only App B has sub-items, and it has overview pages.
 - Fix: `anchoredInline(rect, panelWidth, { dir, align, edge })` beside `anchoredPanelPlacement` in `use-anchored-panel.ts`, reading `viewportSize()` moved there from Tooltip. Popover, DropdownPanel, ComboboxPanel, HoverMenu and the flyout call it. Optionally build SidebarFlyout on HoverMenu. Internal.
 - Order: independent.
 
@@ -149,15 +149,15 @@ Target: /home/marcel/ui-kit-034 (feat/0.34.0, d6212d6). Paths below are relative
   - `fields.tsx:415-416` ("the 0.33.1 notes said the Rhf twins pass it on, and this list did not pick it").
   - RhfSelect `Pick<SelectProps, "size" | "autoFocus" | "aria-label">` `:1485` (Select has `commit`/`disabledReason`, `ui.tsx:2606-2616`).
   - RhfCheckbox `Pick<CheckboxProps, "inputClassName" | "autoFocus" | "aria-label">` `:1560` (Checkbox locks, `checkbox.tsx:175`).
-  - RhfMoneyField's hand list `:555-599` has no `calculator` (keksdose K6), `labels`, `currencyNames` or `variant`.
+  - RhfMoneyField's hand list `:555-599` has no `calculator` (App A K6), `labels`, `currencyNames` or `variant`.
   - `MoneyControl` `:611-683` keeps its own draft with `parseAmount` (regex `^-?\d*[.,]?\d*$`, `:603-609`). MoneyField uses `parseSettled` + snap-back to the stored amount on "-" (`money-field.tsx:22-28,67-96`); the twin leaves "-" on screen while the form keeps the old number.
   - `toNumber` uses a single `.replace(",", ".")` (`:392`), the U-14 pattern.
-  - Usage: kastlan RhfMoneyField ×18; RhfSelect/RhfCheckbox ×43 across the apps.
+  - Usage: App B RhfMoneyField ×18; RhfSelect/RhfCheckbox ×43 across the apps.
 - Fix:
   - Build every twin's props as `Omit<FieldProps, BoundKeys>`.
   - Share `useMoneyDraft(value, valueAs)` between MoneyField and MoneyControl.
   - Add a type test: for each twin, `commit`/`disabledReason` are assignable whenever the field has them.
-  - Additive; kastlan can then lock its money rows the way C2 describes.
+  - Additive; App B can then lock its money rows the way C2 describes.
 - Order: after C2 lands (same props).
 
 ### DUP-10 · sev 2 · structure · M · CONFIRMED · touches: `src/components/number-input.tsx`, `src/components/amount-input.tsx`, `src/lib/decimal-marks.ts`
@@ -165,7 +165,7 @@ Target: /home/marcel/ui-kit-034 (feat/0.34.0, d6212d6). Paths below are relative
 - Evidence:
   - Side by side: `number-input.tsx:326-400` vs `amount-input.tsx:357-480` (lock, hint, `describedBy`, `invalid`, `showCalc`/`showNumpad`/`focused`, mark, draft, display); the caption/error tails `number-input.tsx:574-592` vs `amount-input.tsx:742-753`.
   - Drift:
-    - NumberInput measures its end controls (keksdose live #367, `:352-375`); AmountInput keeps a `pe-*` ladder (`:398-402`).
+    - NumberInput measures its end controls (App A live #367, `:352-375`); AmountInput keeps a `pe-*` ladder (`:398-402`).
     - NumberInput takes a `locale` prop (`:383`); AmountInput reads only the provider (`:434`).
     - The 0.32 FieldHint-caption fix reached NumberInput and missed AmountInput until 0.34 (text-size §10.23 note).
 - Fix: `useNumericField(props, { settle, display })` in `components/numeric-field.ts` returning lock, hint, error, `describedBy`, draft, display and calculator/numpad state. Both components keep their own settle (money minor-unit vs plain) and trailing controls. Give AmountInput `locale`. Internal.

@@ -6,11 +6,11 @@ import type { DataTableColumn } from "../data-table";
 import { stubResizeObserver, type ResizeObserverStub } from "../../test/viewport";
 
 /**
- * 0.48 (keksdose dev #603: "it should rather be sticky, so the user can show hide them
+ * 0.48 (App A dev #603: "it should rather be sticky, so the user can show hide them
  * everywhere on click"): `leadingRowSticky` pins the `leadingRow` under the sticky header
  * while the rows scroll — `top` is the header's measured height, followed as it resizes
  * (a header that wraps at Large text). jsdom lays nothing out, so this pins the wiring;
- * headless Chromium checked the pixels (docs/archive/adopt/adopt-0.48.md).
+ * headless Chromium checked the pixels (https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/adopt/adopt-0.48.md).
  */
 
 interface Row {
@@ -66,7 +66,7 @@ function renderTable(sticky?: boolean) {
   return screen.getByRole("button", { name: "Show upcoming" }).closest("td") as HTMLTableCellElement;
 }
 
-describe("DataTable leadingRowSticky (0.48, keksdose dev #603)", () => {
+describe("DataTable leadingRowSticky (0.48, App A dev #603)", () => {
   it("pins the leading row under the header, top = the header's height", () => {
     const cell = renderTable(true);
     expect(cell).toHaveClass("sticky", "bg-surface");

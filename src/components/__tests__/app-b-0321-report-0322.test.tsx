@@ -5,7 +5,7 @@ import { Button } from "../button";
 import { PageHeader } from "../page-header";
 
 /**
- * kastlan's 0.32.1 report (0.32.2): a page header's two buttons at 360 px / Extra large.
+ * App B's 0.32.1 report (0.32.2): a page header's two buttons at 360 px / Extra large.
  * jsdom lays nothing out, so these pin the classes that do it.
  */
 describe("Button keeps its icon whole when the label wraps", () => {

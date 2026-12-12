@@ -47,10 +47,6 @@ The links are absolute because only this README is in the npm tarball — `files
 `dist`, `tokens.css` and `LICENSE`, so a reader who arrived from npmjs.com has none of the
 others on disk and a relative link would be a 404.
 
-Kurvenschmiede was called **lenkbank** until 2026-10-01 (repository `Eifi1/kurvenschmiede`,
-formerly `Eifi1/lenkbank`). The changelog, older adoption notes and code comments that cite
-its feedback ("lenkbank L2", "Lenkbank feedback #93") keep the name they were written with.
-
 ## Install
 
 ```bash
@@ -1609,7 +1605,7 @@ named too.
 
 **Reviewing the kit's words in an app.** A missing key is a machine's question; whether
 a sentence reads right is a person's. `kitLabelStrings(labels)` turns a label tree into
-`key → text` rows for an app's translation review (keksdose's /translations): string
+`key → text` rows for an app's translation review (its /translations page): string
 labels under their dot path, function labels called with fixed samples — text arguments
 as `{{name}}` placeholders, counts as 1 and 3 — under a key that names the sample
 (`combobox.resultCount(3)`, `shareCard.removeConfirm(name)`). The keys never depend on

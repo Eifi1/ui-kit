@@ -1,6 +1,6 @@
 # Adopting `@eifi1/ui-kit` 0.65
 
-ui-kit 0.65 lifts the sort a hand-built table had to copy: keksdose's budget page (dev #679,
+ui-kit 0.65 lifts the sort a hand-built table had to copy: App A's budget page (dev #679,
 Marcel 2026-11-15) sorts every category by Available on a static `Table`, and copied
 DataTable's sortable header and its phone "Sort by" row to do it.
 
@@ -26,12 +26,12 @@ DataTable's sortable header and its phone "Sort by" row to do it.
 
 ## What an app does
 
-**keksdose:** the budget page's copies go — the phone's `MobileSort` copy becomes
+**App A:** the budget page's copies go — the phone's `MobileSort` copy becomes
 `<SortStrip options={…} value={key} dir={dir} onPick={…} onFlip={…} />` (its own
 `useKitLabels("dataTable", …)` call goes with it), and the desktop heading's copied button
 becomes `<TableHeaderCell numeric sort={{ dir: key === "available" ? dir : null, onToggle }}>`.
 
-**Kurvenschmiede, Staunlabor:** nothing.
+**App C, Staunlabor:** nothing.
 
 ## 0.65.1 — the dependency audit
 

@@ -1,7 +1,7 @@
 # Settings — harmonisation plan
 
 Led from ui-kit at Marcel's request: "The whole settings layout shall be the next one to
-harmonize. With the sidebar inside like keksdose has … also with differences in desktop
+harmonize. With the sidebar inside like App A has … also with differences in desktop
 and mobile appearance. Also ui and server, not only appearance but also similar backend
 functionality." It came with the landing and demo round
 (`docs/landing-demo-harmonization.md`).
@@ -12,7 +12,7 @@ sessions, deletion, export); this one gives every app **one settings page to put
 on**, and one admin page built the same way.
 
 It is built from a read-only audit of the three apps (2026-10-07; kept outside the repo).
-**kk** = keksdose, **ka** = kastlan, **KS** = Kurvenschmiede. keksdose is the reference
+App A is the reference
 for the desktop layout and the catalogue; the phone pattern and the URL are new for all
 three (Marcel's decisions, §2).
 
@@ -21,13 +21,13 @@ three (Marcel's decisions, §2).
 The body says what the build does as of ui-kit 0.34.0 and server-kit 0.8.0; the reviews
 and later rounds that amended a section are folded into it, and the table names them. The
 snapshot of the three apps, the per-repo to-dos and the review list as written are in
-[archive/settings-history.md](archive/settings-history.md).
+[archive/settings-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/settings-history.md).
 
 | § | Section | Shipped in | Amended by |
 |---|---|---|---|
 | 1 | Where each one stands | — (archived) | |
 | 2 | Decisions | — | the text-size round (decision 4: the text size and the contrast follow the account too) |
-| 3 | The page | ui-kit 0.31 | §10.1–§10.4; round 0.34 (the window title, KS U7; `PHONE_QUERY` removed) |
+| 3 | The page | ui-kit 0.31 | §10.1–§10.4; round 0.34 (the window title, App C U7; `PHONE_QUERY` removed) |
 | 4 | The catalogue | ui-kit 0.31; `useSettingsLabels` 0.31.1 | §10.5; the text-size round (§4.2's appearance group); ui-kit 0.59 (no palette entry) |
 | 5 | The admin page, same shell | ui-kit 0.31 | §10.6 |
 | 6 | The backend | server-kit 0.5; ui-kit 0.31 (`useAccountLanguage`); §6.4 waits for the notifications round | §10.7–§10.10 |
@@ -40,18 +40,18 @@ snapshot of the three apps, the per-repo to-dos and the review list as written a
 
 ## 1. Where each one stands
 
-Moved to [archive/settings-history.md](archive/settings-history.md): the three apps'
+Moved to [archive/settings-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/settings-history.md): the three apps'
 settings pages on 2026-10-07, before the round.
 
 ## 2. Decisions (Marcel, 2026-10-07)
 
-1. **Desktop: the inner sidebar, as keksdose has it.** One group at a time, the group
+1. **Desktop: the inner sidebar, as App A has it.** One group at a time, the group
    list on the left of the content, inside the app's own shell.
 2. **Phone: a drill-down list.** `/settings` is a list of the groups (icon, name, one
    help line, chevron). Tapping one opens that group's page with a back control. This
-   replaces keksdose's chip strip.
+   replaces App A's chip strip.
 3. **Path segments, not the hash:** `/settings/<group>`, with real history entries.
-   kastlan's `/profile` and KS's `/account` redirect.
+   App B's `/profile` and App C's `/account` redirect.
 4. **Only the language follows the account** — and, since the text-size round, the text
    size and the contrast (text-size §6). A new device adopts the account's value unless
    it has a choice of its own. Everything else (theme, palette, date format, density,
@@ -80,7 +80,7 @@ Settled by the kit, and kept by the reviews (§10):
 |---|---|---|
 | `/settings` | replaced by `/settings/<default group>` | the group list (§3.3) |
 | `/settings/<group>` | sidebar + that group | the group's page with a back control |
-| `/settings/<group>/<sub>` | as above; a card owns `<sub>` (kk's swipe surface) | as above |
+| `/settings/<group>/<sub>` | as above; a card owns `<sub>` (App A's swipe surface) | as above |
 | `?focus=<anchor>` | on any of the above: scroll to the card and ring it once (§3.5) | same |
 
 - **An unknown group** is replaced by the default group (desktop) or the list (phone),
@@ -89,47 +89,47 @@ Settled by the kit, and kept by the reviews (§10):
 - **`/settings?focus=<anchor>` with no group** goes to the anchor's group, where it can
   ring (`resolveSettingsLocation` in `src/settings/use-settings-route.ts`).
 - **Aliases:** `aliases: {overview: "metrics"}` maps a retired group id to its successor
-  (keksdose's admin), with a replace.
+  (App A's admin), with a replace.
 - **The sub-segment belongs to a card.** The card selects it with `selectSub(sub)` (a
   replace) from the layout's context, and never builds the path itself.
 - **History:**
   - On a phone, opening a group **pushes**, so the OS back gesture returns to the list.
-  - On a desktop, switching groups in the sidebar **replaces**. This is keksdose's rule:
+  - On a desktop, switching groups in the sidebar **replaces**. This is App A's rule:
     back leaves settings instead of walking back through every group looked at.
   - **The back control** goes to the list: `navigate(-1)` when the list is the previous
     entry (the kit marks it in `location.state`), otherwise a replace to `/settings`.
     A deep link from a mail or a push therefore never sends "back" out of the app.
 - **Redirects, kept for good** (they cost nothing; mails, push payloads, tours and
   bookmarks hold the old links):
-  - kk `/settings?<query>#<group>[/<sub>]` → `/settings/<group>[/<sub>]?<query>`, with
+  - App A `/settings?<query>#<group>[/<sub>]` → `/settings/<group>[/<sub>]?<query>`, with
     **the whole query carried** (a tour's `?tour=…&tourStep=…` as well as `focus`).
   - **The conversion runs on every navigation, not once on mount**: whenever the
     pathname is the base path and a hash is present, keyed on `location.key`. The router
-    keeps the layout mounted across links followed inside the app (keksdose's inbox
+    keeps the layout mounted across links followed inside the app (App A's inbox
     renders admin-typed URLs; a push click routes an open window without a reload).
   - The app's sign-in redirect must keep the hash in `?next=`, so an old link opened
     while signed out still lands.
-  - ka `/profile` → `/settings/account`.
-  - KS `/account` → `/settings/account`.
+  - App B `/profile` → `/settings/account`.
+  - App C `/account` → `/settings/account`.
 - **Breadcrumb and title:** `document.title` is "<group> · Settings · <app>", and
   "<page> · <app>" on the phone's group list. `SettingsLayout` writes it from `appName`
   (left out, the title ends at the page) and puts back the title it found on unmount.
   `documentTitle={false}` leaves the title to the app; a function writes another order
-  from the same parts (`SettingsDocumentTitleParts`). kastlan's breadcrumb shows
+  from the same parts (`SettingsDocumentTitleParts`). App B's breadcrumb shows
   Settings › <group>.
 
 ### 3.2 Desktop
 
-Lifted from keksdose (`settings-page.tsx`), with one addition:
+Lifted from App A's settings page, with one addition:
 
 - The page: `max-w-6xl` by default, the kit `PageHeader` "Settings" (h1), then the
-  search field (§3.4) above the grid. A `width` prop widens it: keksdose's admin stays
+  search field (§3.4) above the grid. A `width` prop widens it: App A's admin stays
   `max-w-7xl`, because its user table scrolled sideways at 6xl (dev#488).
 - The grid: `md:grid-cols-[14rem_minmax(0,1fr)] md:gap-6`.
 - **The sidebar** is the kit's vertical `Tabs`: an icon per group, the active row filled,
   arrow keys, `aria-orientation="vertical"`. Each row is a link to `/settings/<group>`.
   - **The addition: it is sticky** (`md:sticky md:top-6 md:self-start`), so a long
-    group (keksdose's notifications) keeps the list in view.
+    group (App A's notifications) keeps the list in view.
 - **The content column:** the group heading (`h2`, `text-lg font-semibold`) and its help
   line, then the group's cards in **one column**, never a masonry or a two-column grid.
 
@@ -143,7 +143,7 @@ preview of both side by side (§7.1).
 - The `PageHeader` "Settings", the search field, then one `List` of the visible groups:
   icon, name, the help line (one line, truncated at Normal; it wraps at Large, text-size
   §4), a chevron. Each row is a link.
-- An app may add a row **below** the groups that leaves settings, such as kastlan's
+- An app may add a row **below** the groups that leaves settings, such as App B's
   "Administration" for an admin (§5). It is styled as a link row, never as a group.
 
 **The group page (`/settings/<group>`):**
@@ -161,14 +161,14 @@ The bottom bar keeps no settings entry; settings stay in the account menu (§3.6
 - **Matching** uses the kit's search index (`createSearchIndex`): accents folded, ranked,
   over the entry's title, its group's name and its keywords, every hit listed.
 - **While searching (desktop):** the sidebar dims groups without hits and shows a count
-  badge on the others (keksdose). The content column shows the hits as a `List`: the
+  badge on the others (App A). The content column shows the hits as a `List`: the
   card's title, its group's name as trailing text. A hit is a link to
   `/settings/<group>?focus=<anchor>`.
 - **While searching (phone):** the group list is replaced by the same hit list.
 - **No hits:** "No settings match “…”." with a clear button.
 - **When it shows:** by default once the catalogue has **more than 8 visible entries**
-  (`SETTINGS_SEARCH_THRESHOLD`; KS has about twelve, keksdose 26). An explicit
-  `search={false}` or `search` wins over the count: keksdose's admin keeps no search
+  (`SETTINGS_SEARCH_THRESHOLD`; App C has about twelve, App A 26). An explicit
+  `search={false}` or `search` wins over the count: App A's admin keeps no search
   field. ⌘K always gets the entries.
 - **⌘K:** `settingsSearchEntries(groups, entries, { basePath })` builds the
   `GlobalSearch` entries: each visible setting with the
@@ -179,20 +179,20 @@ The bottom bar keeps no settings entry; settings stay in the account menu (§3.6
 ### 3.5 Focus
 
 `?focus=<anchor>` scrolls the card into view once its group has rendered and draws the
-focus ring round it for 1.8 s (`useSettingsFocus`, `SETTINGS_FOCUS_MS`; keksdose's
+focus ring round it for 1.8 s (`useSettingsFocus`, `SETTINGS_FOCUS_MS`; App A's
 `HIGHLIGHT`). A card that mounts later (lazy, or behind its data) is waited for a few
 seconds. Then **only `focus`** is removed, with a replace, so a reload doesn't ring it
 again. Every other parameter stays, and so do the hash and `location.state`: a tour's
 `tour` / `tourStep` and the admin roster's filters (dropping URL parts broke the tours
-once, keksdose dev#495). Focus moves to the card's heading for a screen reader. A search
+once, App A dev#495). Focus moves to the card's heading for a screen reader. A search
 hit, ⌘K, a tour and a mail link all use it.
 
 ### 3.6 Where settings are reached
 
 - **The account menu** in the top bar: "Settings" → `/settings`.
-- An entry may deep-link a group: keksdose's notification count goes to
+- An entry may deep-link a group: App A's notification count goes to
   `/settings/notifications`.
-- ⌘K (keksdose; any app with `GlobalSearch`).
+- ⌘K (App A; any app with `GlobalSearch`).
 - **Not** the main navigation and not the bottom bar.
 
 ### 3.7 Cards inside a group
@@ -205,10 +205,10 @@ hit, ⌘K, a tour and a mail link all use it.
   card outside settings keeps its plain title. App cards use `SettingsSection` (§7.1),
   which gives them the same title, anchor and focus ring.
 - **A card alone in a group named after it** keeps its title for screen readers only
-  (`titleVisible={false}`), so the page doesn't print the same heading twice (keksdose's
+  (`titleVisible={false}`), so the page doesn't print the same heading twice (App A's
   admin, dev#490, #493, #494).
 - `TwoFactorSetting` has a title ("Two-factor authentication") with an On/Off chip.
-- Destructive cards (`DeleteAccountSetting`, keksdose's "erase all data") go last in
+- Destructive cards (`DeleteAccountSetting`, App A's "erase all data") go last in
   the "data" group, in the `danger` tone.
 - `DeviceResetSetting` ("Reset this device", 0.36, §11.4) goes last in the "appearance"
   group, in the default tone, with its catalogue entry (`DEVICE_RESET_ANCHOR`) last there
@@ -216,7 +216,7 @@ hit, ⌘K, a tour and a mail link all use it.
 
 ## 4. The catalogue
 
-### 4.1 The shape (lifted from keksdose's `settings-index.ts`)
+### 4.1 The shape (lifted from App A's settings index)
 
 ```ts
 interface SettingsGroup<G extends string = string> {
@@ -240,38 +240,38 @@ interface SettingsEntry<G extends string = string> {
 - **Every card has an entry, and one entry per setting**, not per card: a search for
   "quiet hours" finds the notifications card's field. Several entries may share an
   anchor.
-- **A card without an entry throws in development** (keksdose's `section()` guard):
+- **A card without an entry throws in development** (App A's `section()` guard):
   `SettingsSection` looks its anchor up.
 - **The first visible group is the default**, unless the app says otherwise
-  (`defaultGroup`). keksdose keeps "appearance".
-- A group with no visible entries is hidden. KS's notifications group is therefore
+  (`defaultGroup`). App A keeps "appearance".
+- A group with no visible entries is hidden. App C's notifications group is therefore
   hidden until it has a card.
 - **A demo session** (`docs/landing-demo-harmonization.md`) marks every card that is
   refused for a demo `visible: false`: passkeys, 2FA, API tokens, sessions, email and
   password change, push, E2EE, export, deletion. A group left with no visible entry is
   hidden by the rule above, so a demo sees no page of cards that each answer 403.
 - An app may keep its catalogue in another form and map it to this shape at render time
-  (keksdose keeps key-based data, because its help assistant's corpus builder parses
-  `settings-index.ts`).
+  (App A keeps key-based data, because its help assistant's corpus builder parses
+  its settings index).
 
 ### 4.2 The groups
 
 | Group | Holds |
 |---|---|
 | `appearance` | language, theme, text size and contrast (text-size §6), date format, density; last, the device reset (§11) |
-| `account` | profile, email change, the app's memberships (kastlan's companies, KS's pending shares) |
+| `account` | profile, email change, the app's memberships (App B's companies, App C's pending shares) |
 | `security` | password, 2FA, passkeys, sessions, API tokens |
-| *app groups* | the app's own (keksdose: privacy, assistant, interaction) |
+| *app groups* | the app's own (App A: privacy, assistant, interaction) |
 | `notifications` | the app's notification cards (§6.4); hidden while it has none |
 | `data` | export, imports and exports of the app's data, then the destructive cards |
 
 - **Apps add groups between security and notifications**, in their own order. Each
   app's plan of 2026-10-07 per group is in the archive.
-- **Not in settings:** anything about the company (§5), keksdose's reporting currency
+- **Not in settings:** anything about the company (§5), App A's reporting currency
   (set in Reports) and display currency (per budget).
 - **No palette entry** (ui-kit 0.59): none of the three apps offers a chart palette
   (Marcel, 2026-11-10). Each paints one preset, `createFixedPalette`, with no setting and
-  nothing stored; keksdose's select, the last one, went in its 7e64b326.
+  nothing stored; App A's select, the last one, went in its 7e64b326.
 - Language stays in the top bar or account menu as well. That is the quick switch; the
   card is the place to find it.
 
@@ -302,23 +302,23 @@ window titles.
 - **The `AdminActionLog` has a section of its own, `activity`**, in every app that
   shows it.
 - **A section for a feature that is off is hidden**, `visible: false`, so its path acts
-  as unknown (kastlan's `/admin/billing` with `visible: billing_enabled`).
+  as unknown (App B's `/admin/billing` with `visible: billing_enabled`).
 - **Link-only entries are not catalogue entries.** A page that is a task rather than a
-  setting (kastlan's import wizard) stays a page: a `phoneFooter` link row on a phone,
+  setting (App B's import wizard) stays a page: a `phoneFooter` link row on a phone,
   and its own entry in the app's admin nav group on a desktop.
-- **The sections per app** (keksdose's metrics … system with `aliases`, `width="7xl"` and
-  `search={false}`; kastlan's users, company, billing, activity; KS's users, teams,
+- **The sections per app** (App A's metrics … system with `aliases`, `width="7xl"` and
+  `search={false}`; App B's users, company, billing, activity; App C's users, teams,
   invitations, activity) are the apps' own; the plan of 2026-10-07 is in the archive.
-- In kastlan the admin page is **company-scoped**: it shows the active company and
+- In App B the admin page is **company-scoped**: it shows the active company and
   follows the `CompanySwitcher`.
 
 ## 6. The backend
 
 ### 6.1 One PATCH rule
 
-Every settings write body (`PATCH /auth/me`, kastlan's company settings, keksdose's
+Every settings write body (`PATCH /auth/me`, App B's company settings, App A's
 `PUT /push/settings` and `/push/preferences`, any later one) follows one rule. It is
-about the body, not the verb: keksdose's push writes are PUT.
+about the body, not the verb: App A's push writes are PUT.
 
 1. **An omitted field keeps its value.**
 2. **An explicit `null` clears a nullable field** (back to "not set" or the default).
@@ -333,7 +333,7 @@ a pydantic model's `model_fields_set` under rules 1–3 and answers the fields i
   a null on one of them is a `PatchNullError` (422, code `not_nullable`, every refused
   field named), raised before anything is written;
 - `defaults` maps a field whose "not set" is a value: its null writes the default
-  (keksdose's push preferences: `null` resets a type to its default);
+  (App A's push preferences: `null` resets a type to its default);
 - a model without `extra="forbid"` (rule 4) is a `TypeError` on the first call.
 
 server-kit's `ProfileUpdate` follows the rule.
@@ -371,7 +371,7 @@ server-kit's `ProfileUpdate` follows the rule.
 
 ### 6.3 Everything else stays on the device
 
-- Theme, date format, density, keksdose's gestures and blur mode are
+- Theme, date format, density, App A's gestures and blur mode are
   **device-local and never on the server**: not sent, not in `/auth/me`, not in the
   export (0.30). Their storage keys stay as each app has them. The palette is no longer a
   setting at all (§4.2; ui-kit 0.59).
@@ -384,11 +384,11 @@ server-kit's `ProfileUpdate` follows the rule.
 ### 6.4 Notifications (the notifications round)
 
 The notification shapes (types with defaults, quiet hours, the IANA timezone, digest
-cadence, push devices) come with **the notifications round**, from keksdose's
-`schemas/push.py`; the kit ships no notification parts yet. Until then each app's
+cadence, push devices) come with **the notifications round**, from App A's
+push schemas; the kit ships no notification parts yet. Until then each app's
 notifications group is its own, under the PATCH rule (§6.1), and **a switch an app
-stores is respected by what it names**: kastlan's browser poller follows
-`browser_notifications` (§10.10). A switch nothing reads yet (kastlan's
+stores is respected by what it names**: App B's browser poller follows
+`browser_notifications` (§10.10). A switch nothing reads yet (App B's
 `email_notifications`) waits for the notifications round to say what it gates.
 
 ### 6.5 Endpoints, the same names everywhere
@@ -401,11 +401,11 @@ own; server-kit ships no router for them.
 | Profile, language | `PATCH /auth/me` |
 | Password | `POST /auth/me/password` |
 | Email change | `POST /auth/me/email`, `POST /auth/me/email/confirm` |
-| Sessions | `POST /auth/logout` (all); `GET /auth/sessions`, `DELETE /auth/sessions/{id}` (ka) |
+| Sessions | `POST /auth/logout` (all); `GET /auth/sessions`, `DELETE /auth/sessions/{id}` (App B) |
 | 2FA, passkeys | each app's own routes (not harmonised) |
 | Export | `GET /auth/me/export` |
 | Deletion | `POST /auth/me/deletion` |
-| Company settings (ka) | `GET/PATCH /company/settings` |
+| Company settings (App B) | `GET/PATCH /company/settings` |
 
 ## 7. What the kits add, what stays app-side
 
@@ -456,7 +456,7 @@ own; server-kit ships no router for them.
   group page, search, focus, and the admin variant.
 
 **Not in the kit:** notification parts (the notifications round), a `DateFormatSetting`
-(keksdose's stays app-side until a second app needs one).
+(App A's stays app-side until a second app needs one).
 
 ### 7.2 server-kit 0.5
 
@@ -470,27 +470,27 @@ own; server-kit ships no router for them.
 ### 7.3 App-side
 
 - The catalogue: groups, entries, keywords, icons and the app's words.
-- Every app card (keksdose's privacy, assistant, gestures, price pool, FX, demo data,
-  wipe, API tokens, notifications; kastlan's companies, backup codes, company
-  settings; KS's pending shares).
+- Every app card (App A's privacy, assistant, gestures, price pool, FX, demo data,
+  wipe, API tokens, notifications; App B's companies, backup codes, company
+  settings; App C's pending shares).
 - The redirects of §3.1 and the admin check of §5.
 - The backend endpoints, under the rule of §6.1.
 
 ## 8. Per repo
 
-Moved to [archive/settings-history.md](archive/settings-history.md): the round's per-repo
-to-dos for keksdose, kastlan and Kurvenschmiede, all adopted.
+Moved to [archive/settings-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/settings-history.md): the round's per-repo
+to-dos for App A, App B and App C, all adopted.
 
 ## 9. Order
 
-Moved to [archive/settings-history.md](archive/settings-history.md): the order the apps
+Moved to [archive/settings-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/settings-history.md): the order the apps
 adopted in (after their 0.30 adoptions).
 
 ## 10. Settled after the reviews (2026-10-07)
 
 The reviews' items keep their numbers, which the code cites. Each one amended a section
 above, is folded into it and points there. The reviews' wording is in
-[archive/settings-history.md](archive/settings-history.md).
+[archive/settings-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/settings-history.md).
 
 1. **The legacy hash is converted on every navigation** → §3.1.
 2. **`aliases`, `selectSub` through the layout's context, `focus` removed alone** → §3.1,
@@ -507,7 +507,7 @@ above, is folded into it and points there. The reviews' wording is in
 ## 11. Reset this device's settings (round 0.36; settled 2026-10-13)
 
 **Settled 2026-10-13, built for ui-kit 0.36.0.** §6.3 keeps the theme, the palette, the
-date format and keksdose's gestures on the device, and nothing puts them back. Someone who
+date format and App A's gestures on the device, and nothing puts them back. Someone who
 hid a table's column, picked a palette or a text size on a shared device undoes each by
 hand, or clears the site's data, which also signs them out and drops the offline copy with
 its unsent changes. This adds one action on the settings page that puts this device's
@@ -517,15 +517,15 @@ in; §11.7 says where each went.
 
 ### 11.1 Where each one stands
 
-Read at kk `79b2949c` (checked again at `c90d068e`), ka `f2b9574`, KS `c687637` and the kit
+Read at App A `79b2949c` (checked again at `c90d068e`), App B `f2b9574`, App C `c687637` and the kit
 at 0.35.0. No kit part resets the device, and no app has a reset on its settings page.
-keksdose has a partial one, for a change of person: `forgetPreviousAccount`
-(`frontend/src/shared/state/auth-store.ts:47-60`) runs at logout and when a different user
+App A has a partial one, for a change of person: `forgetPreviousAccount`
+(in its auth store) runs at logout and when a different user
 signs in, and clears the last page, the saved page filters with the reports view
-(`clearPersistedPageParams`, `shared/hooks/use-persisted-search-params.ts:21-32`), a
+(`clearPersistedPageParams`), a
 receipt's last answers and the offline copy. The nearest to an appearance reset is one
-card's own: keksdose's gestures ("Reset to defaults", "Restore the shipped defaults",
-`features/auth/swipe-settings-card.tsx:137-148`). DataTable has no reset of its view.
+card's own: App A's gestures ("Reset to defaults", "Restore the shipped defaults",
+in its swipe settings card). DataTable has no reset of its view.
 
 **The kit** stores, each under a key the app passes unless a default is named:
 
@@ -544,82 +544,67 @@ card's own: keksdose's gestures ("Reset to defaults", "Restore the shipped defau
 The language picked on a device is under the app's own key: `useAccountLanguage` takes
 `device` and `setDevice` (`src/settings/use-account-language.ts:83-85`).
 
-**The apps** (paths under each app's `frontend/src/`):
-- **keksdose:**
-  - appearance: `keksdose-theme`, `keksdose-text-size`, `keksdose-contrast`
-    (`shared/state/theme-store.ts:8`, `text-size-store.ts:10`, `contrast-store.ts:9`), the
-    kit's factories. `keksdose-palette` goes from its next release: the palette select
+**The apps** (`<app>` stands for the app's own key prefix):
+- **App A:**
+  - appearance: `<app>-theme`, `<app>-text-size`, `<app>-contrast`, the
+    kit's factories. `<app>-palette` goes from its next release: the palette select
     went in 7e64b326 and the boot removes the key (`createFixedPalette`'s
     `legacyStorageKey` from 0.59; until then its own `removeStored`); the
-    language, `keksdose-lang`, in a store (`shared/i18n/account-language.tsx:35`,
-    `:58-68`), which i18next never writes (`shared/i18n/index.ts:116`, `caches: []`); the
-    date format (`shared/state/date-format-store.ts:74`); the feature set, simple or
-    enhanced (`appearance-store.ts:28`); gestures, the map and "my defaults" in one key,
-    `keksdose-swipe-prefs` (`swipe-prefs-store.ts:105-123`, `:190`);
-  - views: tables under `keksdose-table:` (`shared/i18n/kit-labels.tsx:115`); the sidebar
-    on the kit's default key (`app/layout.tsx:117` passes no `collapseStorageKey`); saved
-    page filters `keksdose.pageParams.*` and `keksdose.reportsView`
-    (`shared/hooks/use-persisted-search-params.ts:4`, `:11`); folded budget groups,
-    `budget.collapsedGroups`, read at mount (`features/budget/use-budget-prefs.ts:3`); the
+    language, `<app>-lang`, in a store, which i18next never writes (`caches: []`); the
+    date format; the feature set, simple or
+    enhanced; gestures, the map and "my defaults" in one key,
+    `<app>-swipe-prefs`;
+  - views: tables under `<app>-table:`; the sidebar
+    on the kit's default key (its layout passes no `collapseStorageKey`); saved
+    page filters `<app>.pageParams.*` and `<app>.reportsView`; folded budget groups,
+    `budget.collapsedGroups`, read at mount; the
     display currency per budget, `budget.displayCurrency.<id>`, a plain accessor
-    (`shared/state/display-currency-store.ts:23-31`; the legacy global
-    `budget.displayCurrency`, `:27`, is not under the prefix, and
+    (the legacy global
+    `budget.displayCurrency` is not under the prefix, and
     `clearLegacyDisplayCurrency` already removes it);
   - presentation mode (blurred figures), the last version shown and the what's-new switch,
-    in one blob, `keksdose-ui-prefs` (`shared/state/ui-prefs-store.ts:25-70`);
+    in one blob, `<app>-ui-prefs`;
   - usage: recent categories, tours done, a receipt's last answers per budget, the last
-    page (`recent-categories-store.ts:47`, `tour-progress-store.ts:34`,
-    `features/invoices/receipt-confirm-prefs.ts:82`, `shared/hooks/use-last-visited-page.ts:20`);
-  - dismissed notices (`features/billing/billing-banner.tsx:16`,
-    `app/beta-perf-banner.tsx:6`); the home position, `keksdose-home-position`
-    (`shared/state/home-position-store.ts:92`);
-  - sign-in: `keksdose-auth`, `auth_token`, `refresh_token`, `mirror_user_id`,
-    `plausible_ignore` (`shared/state/auth-store.ts:17`, `:27`, `:146`);
-  - waiting to be sent, in localStorage: crash reports, `keksdose.pendingCrashReports`
-    (`shared/lib/crash-report.ts:87`), and a checkout, `keksdose-billing-checkout`
-    (`features/billing/checkout-return.ts:40`);
-  - IndexedDB, exactly three stores: the offline copy with its outbox, `keksdose-mirror`
-    (`shared/offline/db.ts:106`); unlocked keys, `keksdose-keys`
-    (`shared/crypto/key-store.ts:43`); the query cache, `keksdose-query-cache`
-    (`shared/state/query-client.ts:67`). None holds view state;
-  - developer overrides: `api_log` (`shared/api/client.ts:32`), `pending_key_file_persist`
-    (`shared/crypto/pending-key-file.ts:68`) and, in development only, sessionStorage
-    `keksdose.pending-key-file` (`:64`, `:119`).
-- **kastlan:**
-  - appearance: `kastlan-theme`, `-text-size`, `-contrast`
-    (`shared/theme/storage-keys.ts:7-13`). `kastlan-palette` goes with its 0.59 adoption: no
-    switcher ships, but a device that used the old one, or ran a device reset (the
+    page;
+  - dismissed notices (the billing banner, the beta performance banner); the home position,
+    `<app>-home-position`;
+  - sign-in: `<app>-auth`, `auth_token`, `refresh_token`, `mirror_user_id`,
+    `plausible_ignore`;
+  - waiting to be sent, in localStorage: crash reports, `<app>.pendingCrashReports`,
+    and a checkout, `<app>-billing-checkout`;
+  - IndexedDB, exactly three stores: the offline copy with its outbox, `<app>-mirror`;
+    unlocked keys, `<app>-keys`; the query cache, `<app>-query-cache`. None holds view state;
+  - developer overrides: `api_log`, `pending_key_file_persist` and, in development only,
+    sessionStorage `<app>.pending-key-file`.
+- **App B:**
+  - appearance: `<app>-theme`, `-text-size`, `-contrast`. `<app>-palette` goes with its 0.59
+    adoption: no switcher ships, but a device that used the old one, or ran a device reset (the
     removed store's reset wrote the Default), still holds it, so `createFixedPalette`
-    removes it (`legacyStorageKey`); the language, `kastlan-lang`, read when needed
-    (`shared/i18n/language-storage.ts:11`, `:20-31`; the old `i18nextLng` moves over once,
-    `:14`);
+    removes it (`legacyStorageKey`); the language, `<app>-lang`, read when needed
+    (the old `i18nextLng` moves over once);
   - **the account's values, cached for the first paint and the start language**:
-    `kastlan-account-lang` (`language-storage.ts:17`) and `kastlan-account-appearance`
-    (`shared/theme/account-appearance.ts:10`), read at `main.tsx:25-26` and
-    `shared/i18n/config.ts:19`;
-  - views: tables on the kit's default prefix (`app/providers.tsx:55-59` passes none), the
-    sidebar `kastlan.sidebarCollapsed` (`app/app-layout.tsx:117`);
-  - usage: tours done (`features/tours/use-tours.tsx:19`), the last page
-    (`features/landing/access.ts:19`);
-  - sign-in `kastlan_rt`, a demo's `kastlan.demoSession` (`shared/api/client.ts:37`, `:41`);
-    crash reports, `kastlan.pendingCrashReports` (`shared/feedback/crash-reporter.ts:21`);
-    a checkout under the kit's `eifi1-billing-checkout`
-    (`features/billing/components/subscription-section.tsx:20`); the demo banner's
+    `<app>-account-lang` and `<app>-account-appearance`, read at the entry point and
+    by the i18n config;
+  - views: tables on the kit's default prefix (its providers pass none), the
+    sidebar `<app>.sidebarCollapsed`;
+  - usage: tours done, the last page;
+  - sign-in `<app>_rt`, a demo's `<app>.demoSession`;
+    crash reports, `<app>.pendingCrashReports`;
+    a checkout under the kit's `eifi1-billing-checkout`; the demo banner's
     `kit.demoBanner.collapsed` (sessionStorage);
-  - IndexedDB: the photo outbox, `kastlan-offline` (`shared/offline/db.ts:31`), and one
-    handover copy per person and company, `kastlan-handover-<userId>-<companyId>`
-    (`features/handover/offline/db.ts:79`). The old `kastlan-query-cache` is removed at
-    every boot (`app/providers.tsx:32`).
-- **Kurvenschmiede** keeps one list, `STORAGE`, with the privacy line of each key in
-  `ENTRY_OF` (`shared/lib/storage-keys.ts:36-96`), and a test fails on a key outside it:
-  - appearance: `steering-theme`, `kurvenschmiede-text-size`, `-contrast`.
-    `steering-palette` goes with its 0.59 adoption: the pin in `main.tsx`
+  - IndexedDB: the photo outbox, `<app>-offline`, and one
+    handover copy per person and company, `<app>-handover-<userId>-<companyId>`.
+    The old `<app>-query-cache` is removed at every boot.
+- **App C** keeps one list, `STORAGE`, with the privacy line of each key in
+  `ENTRY_OF`, and a test fails on a key outside it:
+  - appearance: `steering-theme`, `<app>-text-size`, `-contrast`.
+    `steering-palette` goes with its 0.59 adoption: the pin in its entry point
     (`usePalette.setState`) writes it on every boot, so `createFixedPalette` removes it
     (`legacyStorageKey`) and the pin goes; `KIND_OF` stops counting it as appearance; the
-    language, `kurvenschmiede-lang`, read when needed (`shared/i18n/index.ts:134-146`);
-  - views: tables `steering-table:`, the sidebar `kurvenschmiede.sidebarCollapsed`, the
-    curve plot's channels `steering-curve-channels` (`storage-keys.ts:53-58`), a persisted
-    zustand store (`shared/state/curve-channels-store.ts`);
+    language, `<app>-lang`, read when needed;
+  - views: tables `steering-table:`, the sidebar `<app>.sidebarCollapsed`, the
+    curve plot's channels `steering-curve-channels`, a persisted
+    zustand store;
   - the last page, crash reports, a checkout, the tokens, the session store and the demo
     banner's `kit.demoBanner.collapsed`.
 
@@ -633,59 +618,58 @@ reviews' corrections:
 1. **It clears how this device shows the app**, in two kinds:
    - **appearance**: the theme, the palette (none is kept since 0.59, §4.2), this
      device's own language, text size and contrast, and the app's own appearance
-     choices (keksdose's date format, feature set and gestures);
-   - **views**: table views, the sidebar, folded groups, saved page filters, KS's curve
-     channels, keksdose's display currency per budget.
+     choices (App A's date format, feature set and gestures);
+   - **views**: table views, the sidebar, folded groups, saved page filters, App C's curve
+     channels, App A's display currency per budget.
 
    Each goes back to what a new device gets: the theme "System" (§2.8), the Default
    palette, and for the language, the text size and the contrast **the account's
    value**, because the device's own choice is what goes (§6.2; text-size §6). Without an
-   account value: the browser's language, else the app's own default (kastlan de-CH);
+   account value: the browser's language, else the app's own default (App B de-CH);
    Normal; "system".
 2. **It never clears** the sign-in and the session; the account's values cached for the
-   first paint and the start language (kastlan's two `kastlan-account-*` keys); anything
+   first paint and the start language (App B's two `<app>-account-*` keys); anything
    waiting to be sent or kept for offline use (crash reports, a checkout, the offline copy
-   and its outbox, kastlan's handover copies, the query cache, unlocked keys); usage
+   and its outbox, App B's handover copies, the query cache, unlocked keys); usage
    (recent categories, tours done, the last page, a receipt's last answers); dismissed
-   notices; developer overrides (keksdose's `api_log`, `pending_key_file_persist`,
-   `keksdose.pending-key-file`); and the demo banner (`sessionStorage`, gone with the
+   notices; developer overrides (App A's `api_log`, `pending_key_file_persist`,
+   `<app>.pending-key-file`); and the demo banner (`sessionStorage`, gone with the
    tab). None of them is a setting: some are the account's, some would lose work, and the
    rest are answers someone gave once.
 3. **The account is never written.** No PATCH: the account keeps its language, text size
    and contrast, and this device follows them again. A demo session and a lapsed plan
    reset the same way: nothing is written, so no write lock applies.
 4. **The kit learns the keys from a registry** its own parts join and an app adds to
-   (§11.4). The precedent is Kurvenschmiede's `STORAGE`: it is the one app that keeps such
-   a list. keksdose's `forgetPreviousAccount` is a reset for a change of person, not of
+   (§11.4). The precedent is App C's `STORAGE`: it is the one app that keeps such
+   a list. App A's `forgetPreviousAccount` is a reset for a change of person, not of
    look, and stays as it is; where the two clear the same keys, the registry calls
-   keksdose's own function (§11.5), so no sweep is written twice.
+   App A's own function (§11.5), so no sweep is written twice.
 5. **Table views go too** (round decision 10). DataTable has no reset of its own, and a
    hidden column or a forgotten filter is the commonest "where did my rows go" a reset
    answers. A per-table "Reset view" is a separate item, not this round.
-6. **keksdose's presentation mode and what's new stay, and `keksdose-ui-prefs` stays
+6. **App A's presentation mode and what's new stay, and `<app>-ui-prefs` stays
    whole** (round decision 11). Presentation mode is a mask, not a look: a reset that
    unblurs figures during a shared screen is what #286 prevents, and it has its own
    switch. The last version shown back at `null` counts as a first run, which shows
-   nothing (`ui-prefs-store.ts:37-38`), and the what's-new switch back on would bring back
+   nothing, and the what's-new switch back on would bring back
    a notice someone turned off from inside it. Splitting the blob would need a
    `partialize` or a new key, for nothing.
-7. **keksdose's home position stays** (round decision 11). It is data that is costly to
-   get back, not a look: only standing at home and pressing "use where I am now" sets it
-   (`home-position-store.ts:26-30`). On a shared device it is guarded by its owner check
-   and its own clear button (`features/reports/price-shop-picker.tsx:449-456`).
+7. **App A's home position stays** (round decision 11). It is data that is costly to
+   get back, not a look: only standing at home and pressing "use where I am now" sets it.
+   On a shared device it is guarded by its owner check
+   and its own clear button.
 8. **Where: the last card of the appearance group.** Most of what it clears is set there.
    Not "data": that group holds the account's data and the destructive cards (§3.7), and
    this is neither.
 9. **A confirm, not an undo.** The kit's `useConfirm` (each app mounts a
-   `ConfirmProvider`: kk `shared/i18n/kit-labels.tsx`, ka `app/providers.tsx`, KS
-   `main.tsx`), in the neutral tone, then a toast. An undo would need every registered
+   `ConfirmProvider`), in the neutral tone, then a toast. An undo would need every registered
    store to restore itself live, and a table reads its view only when it mounts. For a
    rare action that is cheap to repeat, a confirm that says what goes is enough.
 10. **Live, no reload.** Everything held in memory is put back through its entry's
     `reset`, at once: the theme flips, the palette re-applies, the text size and the
     contrast re-resolve, the sidebar unfolds, the language switches. Removing the key of
     a live store is not enough: a persisted zustand store keeps its value in memory and
-    writes it back on its next change (KS 3.1), so **every persisted store's entry carries
+    writes it back on its next change (App C 3.1), so **every persisted store's entry carries
     a `reset`**. Only what is read where it is next used (a table at its next mount, a
     plain accessor) is removed without one. Other open tabs keep what they hold until
     they reload, as with every device setting today.
@@ -721,13 +705,13 @@ instance (`bundle: false`), one module-level list.
 
 ```ts
 /** What a reset of this device's settings clears (§11.2 decision 1). An app's own list
- *  may add a third kind of its own for what never goes (KS's "never"). */
+ *  may add a third kind of its own for what never goes (App C's "never"). */
 export type DeviceSettingKind = "appearance" | "view";
 
 export interface DeviceSetting {
   /** The storage key; with `prefix`, every key that starts with it. */
   key: string;
-  /** `true`: `key` is a prefix (a table's views, keksdose's display currency per budget). */
+  /** `true`: `key` is a prefix (a table's views, App A's display currency per budget). */
   prefix?: boolean;
   /** Default `"local"`. */
   storage?: "local" | "session";
@@ -745,7 +729,7 @@ export interface DeviceSetting {
 /** Joins the registry; answers the leave function. A store joins once, at creation, and
  *  never leaves; a component joins while mounted. */
 export function registerDeviceSetting(entry: DeviceSetting): () => void;
-/** Every entry, in join order: for an app's own test (KS's list) or its privacy page. */
+/** Every entry, in join order: for an app's own test (App C's list) or its privacy page. */
 export function deviceSettings(): readonly DeviceSetting[];
 /** Resets every entry; answers the keys it reset or removed, prefixes expanded. */
 export function resetDeviceSettings(): string[];
@@ -774,8 +758,8 @@ export function resetDeviceSettings(): string[];
   where an app mounts it, re-paints. Its `legacyStorageKey` is removed when it is created
   and again by the boot's `applyPalette` (never on a mode change), so the app's old
   palette key leaves the device instead of the registry. Like the store
-  before it, it never paints on its own (KS 3.3): an imperative write would remember a
-  token set on `<html>`, and an app without a palette layer (KS) would then take the
+  before it, it never paints on its own (App C 3.3): an imperative write would remember a
+  token set on `<html>`, and an app without a palette layer (App C) would then take the
   contrast store's palette branch, where a theme switch no longer re-writes the stepped
   tokens.
 - `createTextSizeStore(key)`, `createContrastStore(key)`, at creation: appearance;
@@ -818,7 +802,7 @@ export const DEVICE_RESET_ANCHOR = "settings-device-reset";
 export interface DeviceResetSettingProps
   extends Omit<SettingsSectionProps, "anchor" | "title" | "description" | "children"> {
   /** The app's sentence after the kit's description: what of its own goes back, and
-   *  what stays (keksdose: the date format, the feature set and the gestures go;
+   *  what stays (App A: the date format, the feature set and the gestures go;
    *  presentation mode and the home position stay). */
   description?: ReactNode;
   labels?: LabelOverride<DeviceResetLabels>;
@@ -837,7 +821,7 @@ export function DeviceResetSetting(props: DeviceResetSettingProps): JSX.Element;
 - Confirmed: `resetDeviceSettings()`, then `onReset?.(keys)`, then `toast.success(done)`.
   The card stays where it is; no reload.
 - The app adds the catalogue entry, `{ id, group: "appearance", anchor: DEVICE_RESET_ANCHOR,
-  title, keywords }` with the id in its own catalogue's style (`device_reset`, kastlan's
+  title, keywords }` with the id in its own catalogue's style (`device_reset`, App B's
   `deviceReset`), last in its appearance group; `SettingsSection` throws in development
   without it.
 
@@ -847,60 +831,60 @@ Each app registers at module scope, beside the store or accessor it names, so th
 exist before the card can be pressed. Module scope runs only once the module is imported:
 a store that only a lazy page imports registers only after that page has loaded, and a
 reset before then would leave its key. So the settings page imports such a module for its
-side effect (Kurvenschmiede's `steering-curve-channels`), or the app registers every key
-from one module the card imports (keksdose's `shared/state/device-settings.ts`); both
+side effect (App C's `steering-curve-channels`), or the app registers every key
+from one module the card imports (App A's device-settings module); both
 found adopting 0.36. A reset goes through the store's own setter, never
 `setState(getInitialState())` where the setter does more than set: that skips the setter's
-side effect (keksdose's `setPrivacyMode` → `applyDemoModeClass`, `ui-prefs-store.ts:59`,
+side effect (App A's `setPrivacyMode` → `applyDemoModeClass`,
 would have left the blur on while the store said off).
 
-- **keksdose:**
-  - registers, as appearance: `keksdose-lang` (reset: the device-language store's
-    setter with `null`, `account-language.tsx:58-68`, so `AccountLanguageProvider` adopts
-    the account's language, else the browser's); `keksdose-date-format` (reset:
-    `setPref` with the store's default); `keksdose-appearance` (reset: `setMode` with the
-    store's default); `keksdose-swipe-prefs` (reset: `resetToShipped()`,
-    `swipe-prefs-store.ts:187`, which clears the map and "my defaults" together);
-  - registers, as views: `keksdose.pageParams.` (a prefix; reset:
-    `clearPersistedPageParams`, which also clears `keksdose.reportsView`: the sweep
+- **App A:**
+  - registers, as appearance: `<app>-lang` (reset: the device-language store's
+    setter with `null`, so `AccountLanguageProvider` adopts
+    the account's language, else the browser's); `<app>-date-format` (reset:
+    `setPref` with the store's default); `<app>-appearance` (reset: `setMode` with the
+    store's default); `<app>-swipe-prefs` (reset: `resetToShipped()`,
+    which clears the map and "my defaults" together);
+  - registers, as views: `<app>.pageParams.` (a prefix; reset:
+    `clearPersistedPageParams`, which also clears `<app>.reportsView`: the sweep
     `forgetPreviousAccount` already uses, not written twice); `budget.collapsedGroups`
     (no reset: read at mount); `budget.displayCurrency.` (a prefix, no reset: a plain
     accessor read at mount);
-  - the kit covers the theme, text-size and contrast stores, `keksdose-table:` and the
+  - the kit covers the theme, text-size and contrast stores, `<app>-table:` and the
     sidebar's default key;
-  - leaves `keksdose-ui-prefs` whole, `keksdose-home-position`, usage, notices, the
+  - leaves `<app>-ui-prefs` whole, `<app>-home-position`, usage, notices, the
     sign-in, crash reports, the checkout, the three IndexedDB stores and the developer
     overrides alone (decisions 2, 6, 7);
   - the card last in appearance, its catalogue entry, and a `description` in its four
     languages that names the date format, the feature set and the gestures, and says
     presentation mode and the home position stay.
-- **kastlan:**
-  - registers `kastlan-lang`, appearance, with a new `resetDeviceLanguage()` in
-    `shared/i18n/switch-language.ts`: remove `kastlan-lang` (and a leftover
+- **App B:**
+  - registers `<app>-lang`, appearance, with a new `resetDeviceLanguage()` in
+    its language switcher: remove `<app>-lang` (and a leftover
     `i18nextLng`), then `show(resolveLanguage([accountLanguage(), ...navigator.languages],
-    OFFERED_LANGUAGES))`, the order of `shared/i18n/config.ts:18-21` without the device:
+    OFFERED_LANGUAGES))`, the order of its i18n config without the device:
     the account's language, else the browser's, else de-CH, live, no reload. Not
-    `applyAccountLanguage`: with no locale it returns at `:54` and leaves the old
+    `applyAccountLanguage`: with no locale it returns early and leaves the old
     language on screen, and `rememberAccountLanguage(null)` would clear the account's
     cached language;
   - the kit covers the rest: the theme, text-size and contrast stores, `hbui-table:`,
-    `kastlan.sidebarCollapsed`;
-  - the two `kastlan-account-*` keys, crash reports, the checkout, the photo outbox, the
+    `<app>.sidebarCollapsed`;
+  - the two `<app>-account-*` keys, crash reports, the checkout, the photo outbox, the
     handover copies and the demo banner's key stay (decision 2);
   - the card and its entry.
-- **Kurvenschmiede:**
-  - registers `kurvenschmiede-lang`, appearance; reset: remove the key, then
-    `changeLanguage(i18n, readerLanguage(user?.locale))` (`shared/i18n/index.ts:303`,
-    `:183`), live, no reload. Not `followAccountLanguage` (`:325`): it changes nothing when the
+- **App C:**
+  - registers `<app>-lang`, appearance; reset: remove the key, then
+    `changeLanguage(i18n, readerLanguage(user?.locale))`,
+    live, no reload. Not `followAccountLanguage`: it changes nothing when the
     account has no language;
   - registers `steering-curve-channels`, view; reset:
     `useCurveChannels.setState({ flipped: [] })`. A persisted zustand store, so removing
-    the key alone would be written back (KS 3.1);
+    the key alone would be written back (App C 3.1);
   - the kit covers the rest. Its palette is `createFixedPalette` from 0.59 (the chart
     hooks only, never painted), which joins nothing, so `KIND_OF.palette` is no longer
     appearance;
-  - `storage-keys.ts` gains `KIND_OF: Record<keyof typeof STORAGE, "appearance" | "view" |
-    "never">` beside `ENTRY_OF`. `storage-keys.test.ts` renders the app's providers and
+  - its storage-key list gains `KIND_OF: Record<keyof typeof STORAGE, "appearance" | "view" |
+    "never">` beside `ENTRY_OF`. Its test renders the app's providers and
     shell (so the kit's parts join; the provider's a microtask later, §11.4), then holds
     `deviceSettings()` to exactly the keys
     `KIND_OF` marks appearance or view, kinds equal; its `SITES` (the calls that hand a key
@@ -938,10 +922,10 @@ would have left the blur on while the store said off).
      fixed palette re-paints for the mode it goes back to, `data-text-size` and
      `data-contrast` re-resolve to the account's value passed in, the sidebar unfolds)
      and each persisted blob then holds the default the pre-paint call reads;
-   - **without a palette layer** (`useApplyPalette` never mounted, as in KS): creating the
+   - **without a palette layer** (`useApplyPalette` never mounted, as in App C): creating the
      palette, reading its chart hooks and the reset write nothing inline,
      `rememberedTokenSet(document.documentElement)` stays undefined, and a theme switch
-     afterwards still re-writes the stepped tokens (KS 3.3);
+     afterwards still re-writes the stepped tokens (App C 3.3);
    - `UiKitProvider`: its own prefix, an inherited one, the default `hbui-table:`; left on
      unmount; two nested providers with one prefix keep one entry until the outer goes.
      `AppShell`: joins with its key, an embedded shell without a key joins nothing;
@@ -959,32 +943,32 @@ would have left the blur on while the store said off).
 
 ### 11.7 Settled after the reviews (2026-10-13)
 
-The three reviews (kk at `c90d068e`, ka at `f2b9574`, KS) and the round's decisions 10 and
+The three reviews (App A at `c90d068e`, App B at `f2b9574`, App C) and the round's decisions 10 and
 11 are folded into §11.1–§11.6; the reviews are kept outside the repo. Where each went:
 - **Table views go** (round decision 10) → §11.2, decision 5.
-- **keksdose's presentation mode, what's new (the blob whole) and home position stay**
-  (round decision 11; kk's reasons, and why `setState(getInitialState())` is wrong) →
+- **App A's presentation mode, what's new (the blob whole) and home position stay**
+  (round decision 11; App A's reasons, and why `setState(getInitialState())` is wrong) →
   §11.2, decisions 6 and 7; §11.5.
-- **keksdose already has a partial reset, `forgetPreviousAccount`** (kk) → §11.1;
+- **App A already has a partial reset, `forgetPreviousAccount`** (App A) → §11.1;
   decision 4; the pageParams entry's `reset` is its `clearPersistedPageParams` → §11.5.
-- **keksdose's keys**: crash reports and the checkout in localStorage, IndexedDB's three
+- **App A's keys**: crash reports and the checkout in localStorage, IndexedDB's three
   stores, the developer overrides named, the gestures one key, the legacy display
-  currency, `keksdose-lang` never written by i18next, the `frontend/src/` paths (kk) →
+  currency, `<app>-lang` never written by i18next, the source paths (App A) →
   §11.1, decision 2.
-- **kastlan's keys**: the handover copies and the photo outbox told apart, crash
+- **App B's keys**: the handover copies and the photo outbox told apart, crash
   reports, the kit's checkout key, the demo banner, the query cache removed at boot; the
-  account caches stay (ka) → §11.1, decision 2.
-- **kastlan's language: account, then browser, then de-CH, without a reload** (ka Q5) →
+  account caches stay (App B) → §11.1, decision 2.
+- **App B's language: account, then browser, then de-CH, without a reload** (App B Q5) →
   §11.5.
-- **KS's key list holds**; the demo banner's key added (KS) → §11.1.
-- **Every persisted zustand store's entry carries a `reset`** (KS 3.1) → §11.2,
+- **App C's key list holds**; the demo banner's key added (App C) → §11.1.
+- **Every persisted zustand store's entry carries a `reset`** (App C 3.1) → §11.2,
   decision 10; §11.4; `steering-curve-channels` → §11.5.
-- **KS's language: `changeLanguage(readerLanguage(…))`, not `followAccountLanguage`**
-  (KS 3.2) → §11.5.
-- **The palette's reset is state only; tested without a palette layer** (KS 3.3) →
+- **App C's language: `changeLanguage(readerLanguage(…))`, not `followAccountLanguage`**
+  (App C 3.2) → §11.5.
+- **The palette's reset is state only; tested without a palette layer** (App C 3.3) →
   §11.4, §11.6.
 - **`KIND_OF` beside `ENTRY_OF`, the test by render, `SITES` gains
-  `registerDeviceSetting`** (KS 3.4) → §11.5.
+  `registerDeviceSetting`** (App C 3.4) → §11.5.
 - **Where, a confirm, live** (decisions 8–10, as recommended) → §11.2.
 
 ## 12. The role chip is the way into the role's tool (round 0.42)
@@ -994,38 +978,38 @@ in is "a bit too hidden", and the admin view as a whole is to be harmonized. Kep
 that round's contract replaces it.
 
 **DRAFT, 2026-10-17, for the three app reviews** (audits/round-042/reviews.md). Marcel,
-in the keksdose session, relayed by keksdose-cb: "The admin section as in keksdose
+in App A's session, relayed by another App A session: "The admin section as in App A
 clicking on the admin chip shall be used in the other apps as well. Forward to the ui kit
-to harmonize. Kastlan has an additional sidebar entry, which is not intentional by now."
-keksdose is the source. This amends §5's "Who sees it": the way in is the role chip, not a
+to harmonize. App B has an additional sidebar entry, which is not intentional by now."
+App A is the source. This amends §5's "Who sees it": the way in is the role chip, not a
 menu row and not a sidebar entry.
 
 ### 12.1 Where each one stands (2026-10-17)
 
-- **keksdose** (canon): the account menu's header (`TopBarActionMenu` `header.extra`,
-  `frontend/src/app/account-menu.tsx:385-408`) carries the role chip
+- **App A** (canon): the account menu's header (`TopBarActionMenu` `header.extra`)
+  carries the role chip
   (`<Chip href="/admin" onClick={close} variant="solid" size="sm" shape="square" caps
   icon={ShieldCheck}>`, "Admin"). A reviewer's chip links to `/translations` (icon
   `Languages`), and a member's chip is plain, not a link. The menu closes on the way. No
-  sidebar entry. The page is §5's `SettingsLayout` (`features/admin/admin-page.tsx`).
-- **kastlan**: a sidebar item `administration` → `/admin` for `ADMIN`
-  (`app/nav.ts:149`), which Marcel says is not intended. Separately, a superuser-only
-  `ShieldCheck` icon button → `/platform/companies` in the top bar
-  (`top-bar.tsx:134-142`), kastlan's platform console.
-- **Kurvenschmiede**: to be filled in by its review.
+  sidebar entry. The page is §5's `SettingsLayout`.
+- **App B**: a sidebar item `administration` → `/admin` for `ADMIN`,
+  which Marcel says is not intended. Separately, a superuser-only
+  `ShieldCheck` icon button → `/platform/companies` in the top bar,
+  App B's platform console.
+- **App C**: to be filled in by its review.
 
 ### 12.2 Decisions (DRAFT)
 
 1. **The role chip in the account menu's header is the way into that role's tool**, in
-   every app: an admin's chip → `/admin`, and any other role with a tool (keksdose's
+   every app: an admin's chip → `/admin`, and any other role with a tool (App A's
    reviewer → `/translations`) → that tool. A role without a tool gets a plain chip, not
    a link. The menu closes on the way.
-2. **No sidebar, bottom-bar or menu-row entry for the admin page.** kastlan drops
-   `administration` from `app/nav.ts`. A link-only admin task (§5's import wizard) keeps
+2. **No sidebar, bottom-bar or menu-row entry for the admin page.** App B drops
+   `administration` from its nav. A link-only admin task (§5's import wizard) keeps
    its own entry in the app's admin nav group on a desktop, unchanged.
 3. **The route's guard is unchanged**: the app's admin check, and the app's 403 page for
    anyone else (§5).
-4. **The look is keksdose's**: `solid`, `sm`, `square`, `caps`, the role's icon. The tone
+4. **The look is App A's**: `solid`, `sm`, `square`, `caps`, the role's icon. The tone
    is the role's own from the app's `RoleVocabulary`.
 
 ### 12.3 ui-kit 0.42
@@ -1042,21 +1026,21 @@ menu row and not a sidebar entry.
 
 ### 12.4 Per app
 
-- **keksdose**: optional swap of its hand-built chip for `AccountRoleChip`, which gives
+- **App A**: optional swap of its hand-built chip for `AccountRoleChip`, which gives
   the same look and behaviour.
-- **kastlan**: drop `nav.ts:149`'s `administration` item and add the chip to the account
+- **App B**: drop its nav's `administration` item and add the chip to the account
   menu header for the company role.
-- **Kurvenschmiede**: add the chip, and drop any admin nav entry it has.
+- **App C**: add the chip, and drop any admin nav entry it has.
 
 ### 12.5 Questions for the reviews
 
-1. **kastlan's platform console** (`/platform/companies`, superuser): should it move
+1. **App B's platform console** (`/platform/companies`, superuser): should it move
    into the chip as well (a superuser's chip → the console)? Or should it stay a top-bar
    button, since a superuser is also a company admin and one chip can only link one
    place?
-2. **kastlan's role is per company**: should the chip show the role in the active
+2. **App B's role is per company**: should the chip show the role in the active
    company and follow the `CompanySwitcher`?
-3. **Kurvenschmiede's customer role**: is it a plain chip, or does it have a tool of its own?
+3. **App C's customer role**: is it a plain chip, or does it have a tool of its own?
    (Moot since its migration 0060, 2026-11-12: the role is gone.)
-4. Is a chip as the only way in discoverable enough on a phone? keksdose: does live use
+4. Is a chip as the only way in discoverable enough on a phone? App A: does live use
    show anyone missing it?

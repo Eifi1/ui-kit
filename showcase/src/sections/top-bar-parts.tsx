@@ -444,7 +444,7 @@ function SyncStates() {
 /** The pretend app's round trip, so the busy state shows. */
 const roundTrip = () => new Promise<void>((resolve) => setTimeout(resolve, 700));
 
-/** The app's own sentence, as keksdose's `sync.held_in` names the budget. */
+/** The app's own sentence, as App A's `sync.held_in` names the budget. */
 const gardenSentence = (count: number) =>
   count === 1
     ? "1 change was made in “Allotment”, which is no longer the active garden. Switch back to send it, or discard it."
