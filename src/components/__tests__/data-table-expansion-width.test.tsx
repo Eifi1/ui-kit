@@ -6,7 +6,7 @@ import type { DataTableColumn } from "../data-table";
 import { stubResizeObserver, type ResizeObserverStub } from "../../test/viewport";
 
 /**
- * 0.47 (keksdose S4): an expanded row is as wide as the TABLE, so on a table wider than
+ * 0.47 (App A S4): an expanded row is as wide as the TABLE, so on a table wider than
  * its scroller an inline editor's Save/Cancel sat off-screen (kk 1440x900: table 1389px,
  * scroller 1073px, buttons at x 1577-1633). The expansion's content is pinned to the
  * scroller's visible width — `sticky start-0` (logical: the right edge in RTL) and a
@@ -48,7 +48,7 @@ function renderTable() {
   return { editor, scroller };
 }
 
-describe("DataTable's expansion row — pinned to the visible scroller (0.47, keksdose S4)", () => {
+describe("DataTable's expansion row — pinned to the visible scroller (0.47, App A S4)", () => {
   it("sticks to the scroller's start edge, inside a cell that still never sizes the columns", () => {
     const { editor } = renderTable();
     const pinned = editor.parentElement as HTMLElement;

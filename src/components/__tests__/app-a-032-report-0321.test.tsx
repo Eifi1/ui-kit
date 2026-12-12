@@ -13,7 +13,7 @@ import { usePhoneLayout } from "../../hooks/use-breakpoint";
 import { viewportMatchMedia } from "../../test/viewport";
 
 /**
- * 0.32.1: four items from keksdose's 0.32 adoption report (their numbering).
+ * 0.32.1: four items from App A's 0.32 adoption report (their numbering).
  *
  *  8. DataTable and TranslationReviewPanel decide "phone" with `usePhoneLayout()`
  *     itself (§10.4: the single answer), and `max-*` is range syntax, so it is the

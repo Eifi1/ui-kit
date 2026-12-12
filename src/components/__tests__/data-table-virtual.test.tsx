@@ -8,7 +8,7 @@ import type { DataTableColumn, DataTableGroupBy } from "../data-table";
 import { planBodies } from "../data-table-virtual";
 
 /**
- * 0.48.2 (keksdose dev #632, Marcel: "The table is extremely slow. Is it virtualised…?"):
+ * 0.48.2 (App A dev #632, Marcel: "The table is extremely slow. Is it virtualised…?"):
  * `virtualize` renders only the rows near the scroller's visible part, with spacer rows
  * for the rest. jsdom lays nothing out, so the geometry is a model: the scroller shows
  * 400px, the header is 40px, and every row counts as `estimateRowHeight` (40) — a row
@@ -114,7 +114,7 @@ function scrollTo(y: number) {
   });
 }
 
-describe("DataTable virtualize (0.48.2, keksdose dev #632)", () => {
+describe("DataTable virtualize (0.48.2, App A dev #632)", () => {
   it("renders only about a viewport of rows out of 1000, and the spacers stand in for the rest", () => {
     render(<Harness />);
     const shown = renderedIndices();

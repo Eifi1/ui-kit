@@ -7,7 +7,7 @@ import { stubPhone, stubResizeObserver, type ResizeObserverStub } from "../../te
 import { axeViolations } from "../../test/axe";
 
 /**
- * 0.48 (keksdose dev #605, docs/transactions-by-period.md §6 there): the desktop table
+ * 0.48 (App A dev #605): the desktop table
  * grouped in up to two levels (period → day) — full-width band rows with a label and an
  * end slot, sticky under the header and stacked — and a "load more" footer in place of
  * the pager, observed (auto-load) and a button for the keyboard. jsdom lays nothing out,
@@ -72,7 +72,7 @@ afterEach(() => {
 const bands = (container: HTMLElement) =>
   Array.from(container.querySelectorAll<HTMLTableCellElement>("th[data-group-band]"));
 
-describe("DataTable groupBy (0.48, keksdose dev #605)", () => {
+describe("DataTable groupBy (0.48, App A dev #605)", () => {
   it("draws a full-width row-header band per group, two levels, with the end slot", () => {
     const { container } = render(
       <MemoryRouter>
@@ -277,7 +277,7 @@ function LoadMoreTable({ rows, loadMore }: { rows: Tx[]; loadMore: DataTableLoad
   );
 }
 
-describe("DataTable loadMore (0.48, keksdose dev #605)", () => {
+describe("DataTable loadMore (0.48, App A dev #605)", () => {
   it("replaces the pager with a footer whose button names what it loads", () => {
     stubIntersectionObserver();
     const onLoadMore = vi.fn();
@@ -354,7 +354,7 @@ describe("DataTable loadMore (0.48, keksdose dev #605)", () => {
     expect(screen.getByText("No older transactions")).toBeInTheDocument();
   });
 
-  it("replaces a server pager too (keksdose's date sort keeps serverPagination for its filters)", () => {
+  it("replaces a server pager too (App A's date sort keeps serverPagination for its filters)", () => {
     stubIntersectionObserver();
     const { container } = render(
       <MemoryRouter>

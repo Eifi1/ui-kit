@@ -6,7 +6,7 @@ import { Chip } from "../chip";
 import { FormActions } from "../form-actions";
 import { currencyMinorDigits, roundToCurrency } from "../../lib/format";
 
-/** keksdose's 406px round, M2–M5 (0.15.4). */
+/** App A's 406px round, M2–M5 (0.15.4). */
 describe("FormActions sticky sits on the phone nav (M2)", () => {
   it("offsets by --app-nav-h", () => {
     render(<FormActions placement="sticky" />);
