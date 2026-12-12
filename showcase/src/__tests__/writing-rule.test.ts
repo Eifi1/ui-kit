@@ -2,6 +2,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import ts from "typescript";
+import { findPrivateNames } from "../../../scripts/private-names.mjs";
 
 /**
  * The showcase's writing rule (CONTRIBUTING.md, "The showcase"): a specimen and its notes
@@ -30,7 +31,8 @@ const VERSION_NOTE = [
  *  `appVersion="0.27.0"`), not a note. */
 const SAMPLE_VERSION = /^v?\d+\.\d+\.\d+(?:-[\w.]+)?$/;
 
-const APP = /\b(?:keksdose|kastlan|kurvenschmiede|staunlabor)\b/i;
+/** An app by name: a private one (scripts/private-names.mjs holds their names as hashes), or Staunlabor. */
+const namesApp = (text: string) => /\bstaunlabor\b/i.test(text) || findPrivateNames(text).length > 0;
 
 /** What the rule does not cover, each with its reason. */
 const EXEMPT: readonly { file: string; text?: RegExp; why: string }[] = [
@@ -89,7 +91,7 @@ describe("the showcase's writing rule (refactor audit 2026-11-22, DOC-7)", () =>
   });
 
   it("names no app outside the Overview", () => {
-    const named = all.filter((h) => APP.test(h.text));
+    const named = all.filter((h) => namesApp(h.text));
     expect(named, show(named)).toEqual([]);
   });
 

@@ -99,6 +99,7 @@ export const META_TESTS = [
   ...RELEASE_TESTS,
   "src/__tests__/contracts.test.ts",
   "src/__tests__/gate-lists.test.ts",
+  "src/__tests__/private-names.test.ts",
   "showcase/src/__tests__/component-index.test.ts",
   ...I18N_TESTS,
 ];

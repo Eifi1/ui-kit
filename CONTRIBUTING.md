@@ -1,7 +1,7 @@
 # Contributing to `@eifi1/ui-kit`
 
-Four applications build against this package (keksdose, kastlan, Kurvenschmiede and,
-since 0.63, Staunlabor), so a change here is a change in four products at once. That is the whole reason for the rules below: none of them is taste, and
+Four applications build against this package (three private ones, App A, App B and App C,
+and since 0.63 Staunlabor), so a change here is a change in four products at once. That is the whole reason for the rules below: none of them is taste, and
 each one exists because something already went wrong without it.
 
 Nothing here is a code-review preference you can argue with in a PR — every rule has a
@@ -265,7 +265,7 @@ what an existing prop means.
 adopt doc lists the callers that must change (refactor audit 2026-10-30, API-1). A function
 with fewer parameters still fits the type, so a launcher an app *writes* keeps compiling;
 code that *calls* one, or forwards it, does not. 0.50.1, a patch whose note said "nothing
-has to change", gave `TourLauncher` a required fourth parameter, and keksdose's forwarder
+has to change", gave `TourLauncher` a required fourth parameter, and App A's forwarder
 stopped compiling. The types this covers include `TourLauncher`, `TourStart`, a step's
 `beforeStep` / `when`, and `FeedbackStatusMutateAsync`: every callback type the kit exports.
 
@@ -399,7 +399,7 @@ Both keep a cache in `node_modules/.cache/prettier/`, keyed on each file's conte
 only what changed (refactor audit 2026-10-30, TST-9). CI starts without one.
 
 `.prettierrc.json` sets `printWidth` 120 and leaves the rest at Prettier's defaults, the
-same file as in keksdose, kastlan and Kurvenschmiede (Marcel, 2026-10-29). Markdown is
+same file as in the apps (Marcel, 2026-10-29). Markdown is
 left alone (`.prettierignore`): the docs are prose wrapped by hand, and the README's
 inventories and the changelog are generated. The one-time reformat is in
 `.git-blame-ignore-revs`; `git config blame.ignoreRevsFile .git-blame-ignore-revs` makes
@@ -455,9 +455,9 @@ loudly instead of printing a URL that is not the one documented here;
 |---|---|
 | **4170** | **this showcase** (`dev:showcase`) |
 | **4171** | this showcase, built (`preview:showcase`) |
-| 4173 | keksdose frontend (backend 8000) |
-| 4175 | Kurvenschmiede frontend (backend 8001) |
-| 5173 | kastlan frontend (Vite's default) |
+| 4173 | App A's frontend (backend 8000) |
+| 4175 | App C's frontend (backend 8001) |
+| 5173 | App B's frontend (Vite's default) |
 
 ```
 showcase/
@@ -624,7 +624,7 @@ an app until it asks for it. The contract until 1.0:
 
 ### Commits are the changelog
 
-Versioning follows kastlan and keksdose: **Conventional Commits** plus
+Versioning follows the apps': **Conventional Commits** plus
 `commit-and-tag-version` (config in `.versionrc.cjs`). The husky `commit-msg` hook and the
 CI job reject a message that is not `<type>(<scope>)?!?: <subject>` with a type from
 `.versionrc.cjs`. `feat` → **Added**, `fix` → **Fixed**, `perf`/`refactor` → **Changed**;
@@ -692,15 +692,26 @@ way to ship 0.4.0 under the `v0.4.1` tag and never notice.
 | `ADOPTING.md` | An app adopting the kit for the first time; written to be handed to that repo's agent. |
 | `CHANGELOG.md` | Every release and the semver contract. |
 | `CONTRIBUTING.md` | This file. |
-| `docs/` | Indexed by `docs/README.md`. The contracts (`*-harmonization.md`) are living documents, kept in step with the build (below); the current adoption notes (`adopt-0.x.md`) are per release; audits and refactor plans are dated and kept as written. Finished history — the adoption notes every app has adopted, the contracts' review logs, the old `@hb/ui` migration — is in `docs/archive/`. |
+| `docs/` | Indexed by `docs/README.md`. The contracts (`*-harmonization.md`) are living documents, kept in step with the build (below); the current adoption notes (`adopt-0.x.md`) are per release; audits and refactor plans are dated and kept as written. Finished history — the adoption notes every app has adopted, the contracts' review logs, the old `@hb/ui` migration — is deleted and kept by the git history; the archive as it last stood is [docs/archive at 525612e4](https://github.com/Eifi1/ui-kit/tree/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive). |
+
+**Private apps stay unnamed** (Marcel, 2026-12-12). This repository and its npm package are
+public; App A, App B and App C are not. A document, a comment, a test, a commit message or a
+changelog line calls such an app by its letter and never points into its files: no path, no
+line number. What one app must change in its own files goes to that app's session, not into an
+adoption note. Staunlabor is public and keeps its name. `scripts/private-names.mjs` holds the
+names as hashes; the `commit-msg` hook refuses a message with one, the `pre-commit` hook names a
+staged file that still has one, and `src/__tests__/private-names.test.ts` (in `check:meta`)
+holds the tree: the docs, the root's Markdown and the showcase hold none, and no other file may
+gain one over `scripts/private-names-baseline.json`. A comment loses its mentions when a change
+touches it; `npm run private-names:baseline` then lowers the baseline.
 
 Two things to keep straight when you touch the README: the **export inventory and the
 styling inventory are generated** (edit `scripts/gen-export-inventory.mjs` or
 `scripts/gen-styling-inventory.mjs`, never the block between the markers); and the
 dependency/peer table is load-bearing for installation — a wrong entry there is the defect
 class that broke two of three consumers silently. When a release's adoption notes are
-adopted by every active consumer (a paused app's lockfile counts as it stands), move them to
-`docs/archive/adopt/` and update `docs/README.md`.
+adopted by every active consumer (a paused app's lockfile counts as it stands), delete them
+and their row in `docs/README.md`: the git history keeps them.
 Each adoption note's head repeats the bump's standing line: restart the Vite dev server after
 the install (its `.vite/deps` pre-bundle keeps serving the old kit; ADOPTING.md → Every later bump).
 A release that changes kit-owned wording a legal page prints (a `legal.*` text, a kit
@@ -712,7 +723,7 @@ each app moves those pages' `updated` date to the day it ships the bump
 `docs/*-harmonization.md`, so a round's last commit folds its `docs/adopt-0.x.md` list
 "Where the build differs from the contracts", and whatever the round settled after the
 reviews, into the sections they amend, and updates each contract's status table. History
-(snapshots, per-app to-dos, review logs) goes to `docs/archive/<topic>-history.md`. Never
+(snapshots, per-app to-dos, review logs) is deleted, not archived: the git history keeps it. Never
 renumber a §: the code cites them. A review section the round folded stays as an index,
 each item pointing to its §; no sentence lets it "win over" the body instead.
 `src/__tests__/contracts.test.ts` holds both halves: every contract has a Status table, and

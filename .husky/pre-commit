@@ -15,3 +15,7 @@ if git diff --cached --name-only | grep -qE '^src/i18n/|-labels\.ts$|^showcase/s
   echo "pre-commit: labels staged; npm run check:i18n (HUSKY=0 skips it)."
   npm run -s check:i18n
 fi
+
+# A staged file that still names a private app: a reminder to call it App A/B/C while the
+# file is open anyway (CONTRIBUTING → Documentation). Warns only; the test holds the tree.
+if [ -f scripts/private-names.mjs ]; then node scripts/private-names.mjs --staged || true; fi
