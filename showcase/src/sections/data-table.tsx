@@ -1124,7 +1124,7 @@ const BIG_PERIOD: DataTableGroupBy<LedgerRow> = {
 };
 type LedgerSize = "months" | "1000" | "3000";
 
-/** 0.66 (`headGroups`, keksdose live #536): the demo's "today", three days after the newest
+/** 0.66 (`headGroups`, App A live #536): the demo's "today", three days after the newest
  *  booked day, and the paths from it back to that day — the newest one, which has rows,
  *  anchors the empty ones. */
 function headPaths(newest: string | undefined, twoLevels: boolean): string[][] {
@@ -1140,7 +1140,7 @@ function headPaths(newest: string | undefined, twoLevels: boolean): string[][] {
 
 function PeriodGroupsTable() {
   const [months, setMonths] = useState(1);
-  // 0.48.2: the long ledger and `virtualize`, for keksdose dev #632's register.
+  // 0.48.2: the long ledger and `virtualize`, for App A dev #632's register.
   const [size, setSize] = useState<LedgerSize>("months");
   const [virtual, setVirtual] = useState(false);
   const [picked, setPicked] = useState<Set<number>>(() => new Set());

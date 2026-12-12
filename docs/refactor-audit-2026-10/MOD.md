@@ -1,7 +1,7 @@
 # MOD: module structure, file size and bundle (ui-kit-034, feat/0.34.0 @ d6212d6)
 
 **Summary.** 10 findings: no sev 4 or 3, seven sev 2 and three sev 1.
-**Top 3:** MOD-1: every app's entry chunk carries the feedback dialog stack (~11 KB gzip, PROVEN), plus the command palette in kk/ka (~5.5 KB). MOD-2: `ui.tsx` should be split along a DAG that already exists. MOD-3: `DataTable` is one function of about 1,740 lines.
+**Top 3:** MOD-1: every app's entry chunk carries the feedback dialog stack (~11 KB gzip, PROVEN), plus the command palette in App A and App B (~5.5 KB). MOD-2: `ui.tsx` should be split along a DAG that already exists. MOD-3: `DataTable` is one function of about 1,740 lines.
 **Clean:** there are 0 runtime import cycles across 402 modules. Every module is reachable from an entry, and the only new dead code is `floating-stack`'s two exports, already "Open" in adopt-notes. `sideEffects` and `bundle:false` work: `formatMoney` costs 752 B and `seriesKey` 147 B under Rollup.
 **Measured how:** I ran Rollup 4.63 (the apps run Vite 7, which uses Rollup) over `ui-kit-034/dist` (built 17:35), with bare imports external and `moduleSideEffects:false` standing in for the `sideEffects` field, then minified with esbuild. I also searched the three apps' fresh `dist` builds (0.33.1, 2026-10-12) for strings unique to each kit module. Scripts are in `scratchpad/MOD/probe/` and `MOD/chunkmap.mjs`.
 **Not re-reported:** C9 (done), Q1, T1 and floating-stack (Open). Earlier audits: the 09-22 "tree-shaking assertion can't detect the regression" item is still open (MOD-6). The 09-22 stage-1 subpath plan was replaced by required peers (CHANGELOG.md:893), but the docs still describe the old plan (MOD-7). `data-table.tsx` was 1,449/1,614 lines then and is 3,052 now (MOD-3).
@@ -11,15 +11,15 @@
 - Evidence:
   - Rollup measurement, the kit's share of a top-bar entry: shell set + `useFeedbackSubmit` is 131,620 B min / 43,110 B gzip. Without it, 99,131 / 32,129. That is Δ 32.5 KB min / **11.0 KB gzip**, mostly feedback-attachment.js (25.8 KB rendered), file-button and modal.
   - `GlobalSearch` adds Δ 14.6 KB min / 5.5 KB gzip (command palette). It imports `CommandPalette` and `useCommandKey` statically (global-search.tsx:9), and the palette returns null while closed (command-palette.tsx:408).
-  - All three entry chunks contain feedback-attachment.js (6/8 sampled unique strings), feedback-dialog.js (2/2), feedback-capture.js, feedback-context.js and feedback-inbox.js (6/8): kk `index-LBRVYs8L.js` (331 KB gzip), ka `index-6rVkUQuk.js` (335 KB), KS `index-Bqupo0hh.js` (176 KB). command-palette.js is 8/8 in kk and ka.
-  - App wiring: kk top-bar.tsx:5/132 plus use-feedback-submit.ts:26; ka top-bar.tsx:65/126; KS top-bar.tsx:55 plus use-feedback-submit.ts:24.
-  - So the feedback stack is about 3% of kk/ka first load and about 6% of KS's.
+  - All three entry chunks contain feedback-attachment.js (6/8 sampled unique strings), feedback-dialog.js (2/2), feedback-capture.js, feedback-context.js and feedback-inbox.js (6/8): App A `index-LBRVYs8L.js` (331 KB gzip), App B `index-6rVkUQuk.js` (335 KB), App C `index-Bqupo0hh.js` (176 KB). command-palette.js is 8/8 in App A and App B.
+  - App wiring: App A's top bar plus its feedback-submit hook; App B's top bar; App C's top bar plus its feedback-submit hook.
+  - So the feedback stack is about 3% of App A's and App B's first load and about 6% of App C's.
 - Fix:
   - (a) Move `DEFAULT_MAX_ATTACHMENTS` into feedback-record.ts, with feedback-attachment re-exporting it.
   - (b) Move the vocabulary out of feedback-inbox.tsx into a pure `feedback/feedback-vocabulary.ts`: `FeedbackStatus`, `FeedbackCategory`, `*_META`, `*_ORDER`, the transition helpers (lines 66–290). feedback-inbox re-exports them.
   - (c) In useFeedbackSubmit, render `isOpen ? <Suspense fallback={null}><LazySubmitDialog …/></Suspense> : null`. `LazySubmitDialog` is a new `feedback-submit-dialog.tsx` that composes `FeedbackDialog` and `FeedbackContextBox`, loaded by a literal relative `import()`. This package already ships that pattern: the i18n loaders, languages.ts:231.
   - (d) Optionally do the same for `CommandPalette` inside `GlobalSearch`, after moving `useCommandKey` out of command-palette.tsx. Check first that no palette state must survive while it is closed (the hooks above command-palette.tsx:408). Treat this part as PLAUSIBLE.
-  - Blast radius: no public API change. Kit tests in feedback-submit.test.tsx (289 lines) and keksdose's feedback-submit-wiring.test.tsx / feedback-environment-badge.test.tsx move from `getBy` to `findBy` after opening. Write an adoption line.
+  - Blast radius: no public API change. Kit tests in feedback-submit.test.tsx (289 lines) and App A's feedback-submit wiring and environment-badge tests move from `getBy` to `findBy` after opening. Write an adoption line.
 - Order: independent. Re-measure with the MOD-6 probe.
 
 ### MOD-2 · sev 2 · structure · L · CONFIRMED · touches: `src/components/ui.tsx`, `src/components/field-parts.tsx`, `src/components/chip.tsx` (+ new modules)
@@ -41,7 +41,7 @@
     | Tabs | 3695–4295 | 13.2 KB |
 
   - Cross-section use is a DAG except one knot: Button uses `ICON_BUTTON_PRESSED` and IconButton uses Button's look maps, `ReasonFrame`, `hasContent` and `RenderedButtonLink`. Spinner, Card and EmptyState are leaves. Input, Select and Textarea depend only on field base. Tabs depends only on IconButton plus lib/strip-fade.
-  - Tabs code (the `TABLIST_CLASSES` string) is in all three entry chunks and nowhere else, yet no app shell uses Tabs (kk app/layout.tsx:4, app/top-bar.tsx:5). It rides in on Button. Measured, Tabs adds +5.7 KB min / +1.7 KB gzip to a shell entry.
+  - Tabs code (the `TABLIST_CLASSES` string) is in all three entry chunks and nowhere else, yet no app shell uses Tabs (App A's layout and top bar). It rides in on Button. Measured, Tabs adds +5.7 KB min / +1.7 KB gzip to a shell entry.
   - Duplicates the split would absorb: `ChipReasonFrame` (chip.tsx:1045) is a subset of `ReasonFrame` (ui.tsx:604). `hasContent` exists ten times (ui.tsx:379, field-parts.tsx:464 exported, chip.tsx:1078 `hasReason`, danger-confirm.tsx:76, line-items.tsx:220, inline-edit-field.tsx:144, rhf/fields.tsx:168, …).
 - Fix:
   - New modules: `spinner.tsx`, `card.tsx`, `empty-state.tsx`, `button-look.ts` (BUTTON_*/ICON_BUTTON_PRESSED/HOVER_INK/buttonClasses/TOUCH_TARGET_LARGE, which breaks the knot), `button.tsx`, `icon-button.tsx`, `field-base.tsx` (FIELD_* constants, FieldChevron, FloatingField, Label, FieldGroup, useFieldError, CharacterCount, password-reveal labels), `input.tsx`, `select.tsx`, `textarea.tsx`, `tabs.tsx`.
@@ -82,7 +82,7 @@
   - Both together: **Spinner 4,298 B / 1,664 B gzip (−85 %)**, Card 4,759 / 1,633, EmptyState 4,243 / 1,448.
   - Sites: forwardRef at ui.tsx:2291, 2595, 3028; chip.tsx:741; checkbox.tsx:151; … (25 in all). displayName at ui.tsx:1301, 2523, 2806, 3110; … (23).
   - React ≥ 19 is the peer floor (package.json peerDependencies). No app uses `ElementRef`/`ComponentRef<typeof X>` (grep of all three apps: 0).
-  - For the three apps today the win is close to 0 bytes, because they use these components anyway. It matters per chunk and for small consumers: the landing build, property-management, a pay or landing site.
+  - For the three apps today the win is close to 0 bytes, because they use these components anyway. It matters per chunk and for small consumers: the landing build, App D, a pay or landing site.
   - Side note: esbuild also keeps `const ZoomablePlot = withChartZoom(SeriesPlot)` (series-chart.tsx:2012), so `{ seriesKey }` costs 141 KB gzip with recharts there. Rollup drops it (147 B), so no current app is hit.
 - Fix:
   - Convert the 25 components to React 19 ref-as-prop (`function Input({ ref, ...props }: InputProps & { ref?: Ref<HTMLInputElement> })`) and delete the displayName lines. The functions are already named.
@@ -100,7 +100,7 @@
     - index.ts:389–395 = wizard.ts. index.ts:398 = tour.ts. index.ts:401–403 = search.ts. index.ts:181–190 and 216 ≈ chart.ts.
   - Drift: `DataTableCellProps` and `DataTableHeadProps` are exported from the barrel (index.ts:319–320) but not from `/data-table` (data-table.ts:15–25). public-surface.test.ts's "strict subset" check compares runtime keys only, so type drift is invisible.
   - Misfiled sections: auth, account and admin sit under the "i18n" header (index.ts:405, 526–672), and the 0.22/0.23 input rounds sit at the bottom (875–921).
-  - App use of the alias entries: `/data-table`, `/feedback`, `/search` and `/tour` have **0 imports** in all three apps. `/shell` has 2 (kk), `/wizard` 2 (kk), `/chart` 13 (kk) and 3 (ka). Everything else comes from the barrel (kk 401, ka 372, KS 178 import lines).
+  - App use of the alias entries: `/data-table`, `/feedback`, `/search` and `/tour` have **0 imports** in all three apps. `/shell` has 2 (App A), `/wizard` 2 (App A), `/chart` 13 (App A) and 3 (App B). Everything else comes from the barrel (App A 401, App B 372, App C 178 import lines).
 - Fix:
   - In index.ts replace each duplicated block with `export * from "./chart"`, `"./data-table"`, `"./feedback"`, `"./shell"`, `"./wizard"`, `"./tour"`, `"./search"`. The same binding from the same origin is not an ESM ambiguity.
   - Regroup the rest by folder: lib, hooks, theme, i18n, components, auth, account, admin, billing, settings, landing, demo.
@@ -116,7 +116,7 @@
   - :31 fails only at `files <= 50`, while dist now has one module per each of the 402 sources. A partial bundling regression would pass.
   - packaging-contract.test.ts:197 asserts the barrel *does* reach recharts. No rule says only the /chart modules may import it, so `import … from "recharts"` added to tooltip.tsx (closure of every component through ui.tsx) would pass CI. Today it is clean: only chart, chart-zoom, pie-chart, series-chart and treemap import recharts, and only facing-pair (also on /chart) reaches them.
   - No cycle guard, although there are 0 runtime cycles today.
-  - `/dates` (kastlan 8 import lines, keksdose 2) is in neither public-surface.test.ts `ENTRIES` (:115–263) nor a purity check, unlike `/table-text` and `/testing`.
+  - `/dates` (App B 8 import lines, App A 2) is in neither public-surface.test.ts `ENTRIES` (:115–263) nor a purity check, unlike `/table-text` and `/testing`.
 - Fix:
   - (a) A packaging-contract rule mirroring the rhf one: recharts is imported only by modules exported from src/chart.ts.
   - (b) check-module-graph: floor = the number of non-test `src` modules; plus a runtime-cycle check over dist.
@@ -132,7 +132,7 @@
   - src/chart.ts:8: "the only entry point in the package that requires `recharts`". Same error.
   - src/index.ts:384–388 says `use-rhf-wizard-step` was removed "for a hook neither consumer called". It is back, under /rhf (src/rhf.ts:10, src/rhf/use-rhf-wizard-step.ts).
   - README.md:64: lucide "Icons, in 33 modules". It is 94.
-  - public-surface.test.ts:59: "the zoom maths is exported because Kurvenschmiede's … own tests use it". KS has no use left (see MOD-10).
+  - public-surface.test.ts:59: "the zoom maths is exported because App C's … own tests use it". App C has no use left (see MOD-10).
 - Fix: correct the five sentences. Docs only.
 - Order: any time. Fold into the 0.34 docs pass.
 
@@ -152,11 +152,11 @@
 ### MOD-9 · sev 1 · structure · M · CONFIRMED · touches: `src/components/series-chart.tsx`, `src/components/date-picker.tsx`, `src/components/combobox.tsx`, `src/components/chip.tsx`, `src/rhf/fields.tsx`
 - What: the other files over about 1,200 lines (code lines in brackets). Each has one clear seam. None pays like MOD-2 or MOD-3.
 - Evidence:
-  - series-chart.tsx, 2,046 (1,293): `SeriesPlot` is one function (1264–2012). The pure axis/series helpers (677–1050: `paddedDomain`, `padBand`, `mergeSeries`, `seriesKey`, `xModel`, …) are what KS imports in non-chart files (curve-chart-model.ts:1).
+  - series-chart.tsx, 2,046 (1,293): `SeriesPlot` is one function (1264–2012). The pure axis/series helpers (677–1050: `paddedDomain`, `padBand`, `mergeSeries`, `seriesKey`, `xModel`, …) are what App C imports in non-chart files (its curve chart model).
   - date-picker.tsx, 1,719 (1,233): the shared `DateField`/`DateFieldTrigger` (227–582) and `JumpCalendar` (707–1003), then `DatePicker` (1004–1253) and `DateRangePicker` (1254–1719).
   - combobox.tsx, 1,508 (960): `Combobox` (294–785) and `InlineEntityCombobox` (786–1508).
   - chip.tsx, 1,431 (970): module-level edge-snap engine with mutable state (328–500), `Chip` (741), `ChipInput` (1092–1431).
-  - rhf/fields.tsx, 2,161: 20 flat adapters behind the optional /rhf entry, used only by kastlan. **Leave it.**
+  - rhf/fields.tsx, 2,161: 20 flat adapters behind the optional /rhf entry, used only by App B. **Leave it.**
   - app-shell.tsx (1,271), feedback-attachment.tsx (1,250) and tooltip.tsx (1,166) are cohesive. Leave them.
   - The i18n locale files (~1,600 lines each) are data.
 - Fix:

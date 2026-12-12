@@ -2,7 +2,7 @@
 
 **Summary.** 13 findings: sev 3 × 3, sev 2 × 9, sev 1 × 1. No live app defect (no sev 4); the costs land on the shared 16 GB machine and on every release.
 **Top 3:** TST-1 `npm run check` defaults to the parallel mode, the one mode that failed today (30 min, OOM kill, 25 timeouts), while the three serial runs passed in 6–10 min · TST-2 the pre-push hook re-runs the whole 6-minute check on a **tag** push (v0.33.1: 355 s) · TST-3 the declaration build is rollup-plugin-dts over ~400 entries at 5.2 GB. That is the process the OOM killer took, and `npm run dev` cannot run it at all.
-Next in value: TST-4 the coverage "ratchet" sits ~20 pp under the real figure, and coverage doubles test CPU (measured) · TST-5 the release gate runs on keksdose's playwright-core with a Chromium revision that client does not support.
+Next in value: TST-4 the coverage "ratchet" sits ~20 pp under the real figure, and coverage doubles test CPU (measured) · TST-5 the release gate runs on App A's playwright-core with a Chromium revision that client does not support.
 Measured here (one file at a time, after `wait-mem.sh 3000`, cache redirected to the scratchpad, nothing written to the repo): register-form 13.0 s → 26.6 s with coverage; with `user.paste` instead of `user.type` 8.2 s against 12.2/14.9 s; showcase shard 1 alone 16 s at 1.45 GB RSS; translation-review-0251 alone 14 s (TST-13).
 
 Sources used throughout: today's check logs in the session scratchpad
@@ -25,7 +25,7 @@ and the GitHub API (runs, jobs, timing, Dependabot). All file:line refs are in `
 - Fix:
   - Make serial the default. Run parallel only with `CHECK_PARALLEL=1`, or automatically when `/proc/meminfo` MemAvailable is ≥ 12 GB. CI is unaffected, since it runs the groups as separate jobs (`ci.yml:79-100`).
   - In serial mode stop at the first failing group, in the order static → build → test (17 s, ~90 s, ~4 min).
-  - Optionally cap the test group's `maxWorkers` (keksdose's own check runs `vitest run --maxWorkers=3`; the kit uses the default 7 on 8 cores). The table in `vitest.config.ts:63-67` shows 6 workers cost 169 s against 160 s with 7, at 4.7 GB against 5.1 GB.
+  - Optionally cap the test group's `maxWorkers` (App A's own check runs `vitest run --maxWorkers=3`; the kit uses the default 7 on 8 cores). The table in `vitest.config.ts:63-67` shows 6 workers cost 169 s against 160 s with 7, at 4.7 GB against 5.1 GB.
   - Document the switch in CONTRIBUTING "The gates".
   - Blast radius: none. No API, no app.
 - Saves: the failure mode (30 min, then a re-run). With fail-fast, ~5.5 min on every static failure.
@@ -77,11 +77,11 @@ and the GitHub API (runs, jobs, timing, Dependabot). All file:line refs are in `
 - Order: none.
 
 ### TST-5 · sev 2 · risk · S · PROVEN · touches: `package.json`, `scripts/screenshot-sizes.mjs`, `CONTRIBUTING.md`
-- What: the release gate `check:sweep`, which the round has already decided on, depends on keksdose's `node_modules`. It drives a Chromium revision the client it borrows does not pin. Its own fixture test runs nowhere.
+- What: the release gate `check:sweep`, which the round has already decided on, depends on App A's `node_modules`. It drives a Chromium revision the client it borrows does not pin. Its own fixture test runs nowhere.
 - Evidence:
-  - `screenshot-sizes.mjs:140-150` tries `$PLAYWRIGHT_CORE`, then `./node_modules/playwright-core` (absent: not in `package.json` or the lockfile), then `../keksdose/node_modules/playwright-core`.
-  - That client is 1.63.0, whose `browsers.json` pins chromium-headless-shell **1243**. `~/.cache/ms-playwright` holds only `chromium_headless_shell-1234` (installed 2026-08-19). kastlan's 1.63.0 also expects 1243.
-  - `findChromium` (`:152-166`) takes the lexicographically newest directory and forces it through `executablePath` (`:395`). So the gate runs a 1.63 client against a 1234 browser: it works today, but it is unsupported. Any keksdose bump or cleanup changes or breaks the kit's release. A clean clone has no instruction to install either; CONTRIBUTING never mentions playwright.
+  - `screenshot-sizes.mjs:140-150` tries `$PLAYWRIGHT_CORE`, then `./node_modules/playwright-core` (absent: not in `package.json` or the lockfile), then App A's `node_modules/playwright-core` (its sibling checkout).
+  - That client is 1.63.0, whose `browsers.json` pins chromium-headless-shell **1243**. `~/.cache/ms-playwright` holds only `chromium_headless_shell-1234` (installed 2026-08-19). App B's 1.63.0 also expects 1243.
+  - `findChromium` (`:152-166`) takes the lexicographically newest directory and forces it through `executablePath` (`:395`). So the gate runs a 1.63 client against a 1234 browser: it works today, but it is unsupported. Any App A bump or cleanup changes or breaks the kit's release. A clean clone has no instruction to install either; CONTRIBUTING never mentions playwright.
   - `scripts/screenshot-sizes-fixture.test.mjs` (the measures' own test) is wired into no script.
 - Fix:
   - Add `playwright-core` as a pinned devDependency (`~1.63.0`). It has no postinstall and downloads no browser; Dependabot's `npm-minor-patch` group then tracks it.
@@ -144,17 +144,17 @@ and the GitHub API (runs, jobs, timing, Dependabot). All file:line refs are in `
   - (a) Mechanical: `toHaveClass("text-warning")` where an exact token is meant.
   - (b) Where a tone or variant picks colours, emit `data-tone` / `data-variant`, pin the tone → class map once per component in a table test, and have every other test assert the attribute.
   - (c) Keep class assertions where the class *is* the subject: token discipline, truncate/text-size utilities (jsdom has no layout), the sweep markers.
-  - Blast radius: tests, plus additive data attributes. Round 0.34 Q1 notes that kk's tests assert kit markup, so the attribute would give the apps a stable hook too.
+  - Blast radius: tests, plus additive data attributes. Round 0.34 Q1 notes that App A's tests assert kit markup, so the attribute would give the apps a stable hook too.
 - Order: after the 0.34 role-utility work lands; do (a) first.
 
 ### TST-10 · sev 2 · structure · S · CONFIRMED · touches: `src/**/__tests__/*`, `src/test/`, `src/testing/index.ts`
 - What: one component's tests are spread over version- and report-named files, and each file carries its own copy of the same fixtures and environment stubs. The app-facing test harness the module audit asked for shipped without them.
 - Evidence:
-  - 82 of 473 test files carry a version suffix (`-023` …, `-0331`, `-034`). There are also report-named files mixing 2–12 components each: `keksdose-032-report-0321`, `kastlan-0321-report-0322`, `keksdose-m-0154`, `text-size-{behaviours,follow-ups,mechanism,sweep}-03x`, `px-cleanup-032`, `controls-0-12`, `surfaces-016`.
+  - 82 of 473 test files carry a version suffix (`-023` …, `-0331`, `-034`). There are also report-named files mixing 2–12 components each: `…-032-report-0321` and `…-m-0154` (named after App A), `…-0321-report-0322` (after App B), `text-size-{behaviours,follow-ups,mechanism,sweep}-03x`, `px-cleanup-032`, `controls-0-12`, `surfaces-016`.
   - TranslationReviewPanel's tests are split over `translation-review`, `-025`, `-0251`, `-swipe-binding` and 3 more. Each defines its own `render` wrapper and catalogue fixture.
   - `stubPhone()` is defined 8 times. `matchMedia` is stubbed by hand in 25 files.
   - The axios-shaped `refusal()` fixture exists in 7 files with 5 different signatures (`register-form`, `sign-in-form`, `delete-account-setting`, `email-change-setting`, `admin-action-confirm`, `password-setting-errors-034`, `demo-start`).
-  - The apps rebuild the same stubs: keksdose stubs `matchMedia` in 41 test files, KS in 4. keksdose wrote the correct helper, `frontend/src/test/viewport.ts:13-38` `stubViewportWidth`, which stays right at Large text where `md` is 960 px.
+  - The apps rebuild the same stubs: App A stubs `matchMedia` in 41 test files, App C in 4. App A wrote the correct helper, `stubViewportWidth` in its test utilities, which stays right at Large text where `md` is 960 px.
   - `src/testing/index.ts` exports only the CSS-variable guard. module-audit-2026-09-22.md:168 ("a test harness at `@eifi1/ui-kit/testing` … jsdom has no ResizeObserver") is still open.
 - Fix:
   - Name files `<component>.<concern>.test.tsx`; the version stays in the describe or docblock, where it already is. Rename when a file is next touched, or in one `git mv` commit.
@@ -184,9 +184,9 @@ and the GitHub API (runs, jobs, timing, Dependabot). All file:line refs are in `
   - lcov 0.33.1: `theme-store.ts` lines 24/42, functions 13/20, branches 6/25 (the file is unchanged on feat/0.34.0).
   - Uncovered: `preferenceFromState` (`:42-46`), all of `applyPersistedTheme` (`:66-77`), migrate/onRehydrate (`:93-105`) and the system-follow listener (`:135-137`).
   - The only tests touching the module are incidental (`toast.test`, `contrast-032.test`).
-  - Used by all three apps: keksdose `frontend/src/main.tsx:42` and `shared/state/theme-store.ts:8`; kastlan `frontend/src/shared/theme/theme-store.ts:8`; KS `frontend/src/main.tsx:38` and `shared/state/theme-store.ts:1`.
+  - Used by all three apps: App A in its entry module and its theme store; App B in its theme store; App C in its entry module and its theme store.
   - A regression shows as a theme flash or a wrong theme on load in every app, or as users' stored `mode` from pre-v2 blobs silently dropped.
-  - Also `data-table-filter-popover.tsx`: functions 6/20, lines `115-118, 127, 134, 150, 184, 209, 218, 240-261` uncovered (0.34 changed only class strings there, line for line). That is the filter UI behind `filter:` columns, which kastlan uses in ~30 files.
+  - Also `data-table-filter-popover.tsx`: functions 6/20, lines `115-118, 127, 134, 150, 184, 209, 218, 240-261` uncovered (0.34 changed only class strings there, line for line). That is the filter UI behind `filter:` columns, which App B uses in ~30 files.
 - Fix:
   - A pure `theme-store.test.ts`, about 15 tests in milliseconds. Cases: v1 `{mode}`, v2 `{preference}`, malformed JSON and a throwing localStorage → the class on `<html>` and the return value; the store's `migrate`; the system listener with a matchMedia stub (TST-10).
   - One interaction test per filter type in the popover.
@@ -213,7 +213,7 @@ and the GitHub API (runs, jobs, timing, Dependabot). All file:line refs are in `
 - CI correctness:
   - `reuse` works: main runs take 21–25 s when the PR tree matches, e.g. 38257467158.
   - release.yml stages exactly the CI tarball and refuses red CI.
-  - Pages deploys the reused showcase. Its `vars.REVIEW_API_BASE` is present even in Dependabot PR builds: the showcase artifact of run 37792402378 carries `keksdose.app/api/v1`.
+  - Pages deploys the reused showcase. Its `vars.REVIEW_API_BASE` is present even in Dependabot PR builds: the showcase artifact of run 37792402378 carries App A's API base URL.
   - CI costs $0 (public repo) and takes ~4.3 min per PR. `check:test` is the critical path at 3 m 48 s; `npm ci` is 7–11 s per job.
 - Dependabot: grouped monthly, majors ignored, security updates enabled (`automated-security-fixes: enabled`). Both alerts so far (source-map-js high, esbuild low; dev scope) were fixed the day they opened.
 - Scripts: every file in `scripts/` is referenced. The other generators are guarded by tests (`token-vars-declared.test.ts` for gen-kit-css-variables; the page shards for gen-showcase-search-index); gen-export-inventory is not (TST-7).

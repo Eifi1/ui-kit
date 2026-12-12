@@ -11,18 +11,18 @@
 
 ---
 
-### DOC-1 · sev 3 · structure · M · CONFIRMED · touches: `docs/*-harmonization.md`, `docs/archive/adopt/adopt-0.33.md`, `docs/archive/adopt/adopt-0.34.md`, `CONTRIBUTING.md`
+### DOC-1 · sev 3 · structure · M · CONFIRMED · touches: `docs/*-harmonization.md`, [docs/archive/adopt/adopt-0.33.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/adopt/adopt-0.33.md), [docs/archive/adopt/adopt-0.34.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/adopt/adopt-0.34.md), `CONTRIBUTING.md`
 - **What:** a contract is amended in three places and never in its own body.
   - Three contracts say an appended review log "wins over the sections above": billing:3-4/:393, colour-roles:5/:1148, text-size:3-4/:255.
   - Each adopt doc has a "Where the build differs from the contracts — the build wins" list, and nobody folds it back.
   - So the normative text apps and agents implement from is stale wherever a later round touched it. The cost recurs every round: 491 code comments in src/showcase cite these contracts by § (text-size 133, billing 91, auth 48, user-admin 43 …).
 - **Evidence:**
-  - Every deviation in docs/archive/adopt/adopt-0.33.md:1067-1094 is missing from its contract, for example `SubscriptionActions onPortal` (src/billing/subscription-actions.tsx:29) and `usePlanColumn` (src/admin/plan-change.tsx:252).
+  - Every deviation in [docs/archive/adopt/adopt-0.33.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/adopt/adopt-0.33.md):1067-1094 is missing from its contract, for example `SubscriptionActions onPortal` (src/billing/subscription-actions.tsx:29) and `usePlanColumn` (src/admin/plan-change.tsx:252).
     - Billing never mentions `onPortal`, `usePlanColumn` or `billing_notices_owed` (0 hits); its §14.5 sketch at :1379-1383 shows only `atProvider`.
     - `declaredCustomProperties` (src/testing/css-variables.ts:91) has 0 hits in colour-roles.
-  - docs/archive/adopt/adopt-0.34.md:270-271 records the deviation `AdminOtherTarget.id`, but user-admin:673 still has no `id` (src: admin-action-log.tsx:140-147).
+  - [docs/archive/adopt/adopt-0.34.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/adopt/adopt-0.34.md):270-271 records the deviation `AdminOtherTarget.id`, but user-admin:673 still has no `id` (src: admin-action-log.tsx:140-147).
   - text-size §5 at :164 says "the derived tokens are redefined per attribute in tokens.css". The build steps them in JS (contrast-tokens.ts:5-9; tokens.css:44-47, :75-77 hold only `--focus-ring-width`). Only §10.5 (:282-288) corrects it.
-  - Per-app steps are written twice: billing §14.14 (:1804-2066, 263 lines) against adopt-0.33 §3, and auth §11.5 (:849-947) against docs/archive/adopt/adopt-0.34.md:125-140. The guard snippet appears verbatim in colour-roles:899-914 and docs/archive/adopt/adopt-0.33.md:410-425.
+  - Per-app steps are written twice: billing §14.14 (:1804-2066, 263 lines) against adopt-0.33 §3, and auth §11.5 (:849-947) against [docs/archive/adopt/adopt-0.34.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/adopt/adopt-0.34.md):125-140. The guard snippet appears verbatim in colour-roles:899-914 and [docs/archive/adopt/adopt-0.33.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/adopt/adopt-0.33.md):410-425.
   - Of the 9,061 contract lines, about 40% is not normative: 1,102 lines per-app to-do, 1,687 review logs, 803 snapshots and method. That rises to text-size 70% and colour-roles 59%.
   - Of the 27 `file:line` refs that also name a symbol, 20 no longer point at it (±5 lines). text-size:473 cites `file-button.tsx:631` in a 620-line file.
   - CONTRIBUTING.md:388 still describes `docs/` as "Audits and refactor plans — dated, and kept as written rather than edited later".
@@ -37,11 +37,11 @@
 - **Order:** do DOC-2's line fixes first if the pass is not scheduled this round.
 
 ### DOC-2 · sev 2 · docs · S · CONFIRMED · touches: `docs/user-admin-harmonization.md`, `docs/feedback-harmonization.md`, `docs/settings-harmonization.md`, `docs/legal-harmonization.md`, `docs/i18n-harmonization.md`
-- **What:** sections the apps implement from contradict the code today. These are the concrete instances of DOC-1. User-admin ranks first because kastlan and Kurvenschmiede are writing audit and group rows from it in 0.34.
+- **What:** sections the apps implement from contradict the code today. These are the concrete instances of DOC-1. User-admin ranks first because App B and App C are writing audit and group rows from it in 0.34.
 - **Evidence:**
   - **User-admin.** The `action` vocabulary at :181 ends at `erase`, while `AdminActionKind` (src/admin/admin-action-log.tsx:48-75) adds `plan`, `group_create/rename/delete` and `membership_add/role`. The column table at :177-186 lacks `target_group_id/_name`, which §11 defines at :593/:623. The `acknowledge` row at :159-161 lacks `plan` and `group_delete`. The header (:5-6) says only §11 is corrected in place.
   - **Feedback.** :79 says "the 7 of §2.1" and :553 says `feedbackStatus` (7), but the code has 8 with READY (src/feedback/feedback-inbox.tsx:66-74). :195-200 says author edits only in OPEN/IN_PROGRESS and that a rework sets OPEN, while §8.2 (:776-780) and src/feedback/feedback-record.ts:165-169 say OPEN/READY/IN_PROGRESS and READY. §5 at :578 still names `useFeedbackDialog`/`FeedbackSubmitDialog`; the shipped name is `useFeedbackSubmit` (feedback-submit.tsx:127).
-  - **Settings.** The doc gives `settingsSearchEntries(catalogue, t)` at :170 and `(groups, entries)` at :431. The real signature takes a required third argument, `{ basePath }` (src/settings/settings-catalogue.ts:113-117), which kastlan passes (app-global-search.tsx:35-36). The §3.3 heading at :139 names `PHONE_QUERY`, which 0.34 removed. The §7.1 props at :413-414 lack `layout`, `appName` and `documentTitle` (settings-layout.tsx:75/80/92).
+  - **Settings.** The doc gives `settingsSearchEntries(catalogue, t)` at :170 and `(groups, entries)` at :431. The real signature takes a required third argument, `{ basePath }` (src/settings/settings-catalogue.ts:113-117), which App B passes (in its global search). The §3.3 heading at :139 names `PHONE_QUERY`, which 0.34 removed. The §7.1 props at :413-414 lack `layout`, `appName` and `documentTitle` (settings-layout.tsx:75/80/92).
   - **Legal.** Decision 7 at :73-77 plans billing on "Stripe as a processor … a commercial disclaimer (a kit variant, built then)". Billing §8/§9 (:293-332) chose Paddle as Merchant of Record, and `variant="commercial"` shipped (src/components/legal.tsx:137-143, legal-labels.ts:45-46). §4.2/§4.3 at :207/:249 list only the non-commercial text.
   - **i18n.** The contract is a 2026-10-02 snapshot. H1 and H10 are listed open at :156-160 but have shipped. H2 at :83 names `@eifi1/ui-kit/i18n/languages`, which does not resolve, because `./i18n/*` maps to locales only. The registry is in the barrel (src/index.ts:415).
 - **Fix:** about 15 line edits across the five files. Docs only.
@@ -51,16 +51,16 @@
 - **What:** the consumer and contributor docs, and prose the showcase renders, say things the code contradicts. The README is the npm landing page and the copy in every app's `node_modules`.
 - **Evidence (consumer):**
   - **The peer table is wrong in the place CONTRIBUTING.md:392-394 calls "load-bearing".** README:63 gives recharts `>=3`, but package.json has `>=3.8`. The optional peer `modern-screenshot` (used for feedback capture, src/feedback/feedback-capture.ts:264-266) is in neither the README nor ADOPTING. README:64 says lucide is used "in 33 modules"; it is 94.
-  - **ADOPTING.md:21 calls `react-router` "only for DataTable URL-sync / AppShell".** It is a required peer, imported unconditionally (README:62). ADOPTING.md:38-41 says "two of the three existing consumers" still point `@source` at `packages/ui`, but all three are correct (keksdose app.css:12, kastlan :12, KS :15). Step 5 teaches per-prop labels (`allLabel={t("all")}`) instead of `UiKitProvider` + `loadUiKitLabels`.
+  - **ADOPTING.md:21 calls `react-router` "only for DataTable URL-sync / AppShell".** It is a required peer, imported unconditionally (README:62). ADOPTING.md:38-41 says "two of the three existing consumers" still point `@source` at `packages/ui`, but all three are correct (App A's, App B's and App C's app.css). Step 5 teaches per-prop labels (`allLabel={t("all")}`) instead of `UiKitProvider` + `loadUiKitLabels`.
   - **"The kit resolves no strings. It carries no translation catalogue" (README:831).** Sixty lines later the README documents its 7 shipped catalogues (README:891ff). The same claim is in CONTRIBUTING.md:98-100 ("there is not going to be one"), src/i18n/kit-labels.tsx:104, showcase/src/i18n/types.ts:4-5 and field-sync.tsx:69,180,266. The rendered page feedback-inbox.tsx:37-39 says "ships no strings, not even English ones, because both apps translate".
   - **README:962-970, "Right-to-left is partial … roughly 130 physical-direction utilities".** RTL shipped across the kit in 0.7.0 (CHANGELOG:678). src now has 286 logical utilities, 40 `rtl:` and 39 physical class tokens left, several of them deliberate.
   - **README:290-347 describes the showcase as "rendered on one page" with a "SECTIONS registry", and says "`npm test` mounts the whole page".** In fact routes.tsx:427/:1650 hold GROUPS/PAGES (71 pages, 173 section files), and the tests are 4 page shards.
-  - **MIGRATING.md:28-35 still lists keksdose and lenkbank as unmigrated.** All three apps pin `^0.33.1`.
+  - **MIGRATING.md:28-35 still lists App A and App C as unmigrated.** All three apps pin `^0.33.1`.
 - **Evidence (contributor and showcase):**
   - CONTRIBUTING.md:36-42 omits 10 src areas (account, admin, auth, billing, demo, i18n, landing, rhf, settings, testing) and lists 7 of the 12 subpaths.
   - CONTRIBUTING.md:77 says "three consumers pin `^0.5.0`".
   - CONTRIBUTING.md:245-260 repeats "one page", "every section in one tree" and "~60 components … 113 source files"; the kit now has 311 component exports.
-  - Rendered prose says "keksdose, lenkbank and kastlan" (overview.tsx:91).
+  - Rendered prose says "App A, App C and App B" (overview.tsx:91), App C under its former name.
   - The billing blurb "Paddle's and Lemon Squeezy's webhooks" appears 15 times: routes.tsx:1566 and 2 per dictionary. It turns false at this round's server-kit 0.8 sync, which removes Lemon Squeezy.
 - **Fix:**
   - Rewrite the i18n intro as "the kit renders only labels; it ships catalogues; the app decides the language". Replace the RTL section with the current state. Correct the peer rows and the showcase paragraphs. Bring ADOPTING up to provider + catalogues + text-size (see DOC-4). Move MIGRATING.md to `docs/archive/`.
@@ -80,7 +80,7 @@
     - The role utilities, generated from tokens.css's `@theme inline` block (the same marker-block pattern as the export inventory), so a new role appears without hand edits.
     - The `large:`, `xlarge:` and `contrast:` variants, the text-size-aware breakpoints and `truncate-until-large(-words)`.
     - The pre-paint script.
-  - ADOPTING gains steps for the text-size and contrast stores, `UiKitProvider` + `loadUiKitLabels`, and the `undeclaredCssVariables` guard (docs/archive/adopt/adopt-0.33.md:410-425 has the snippet).
+  - ADOPTING gains steps for the text-size and contrast stores, `UiKitProvider` + `loadUiKitLabels`, and the `undeclaredCssVariables` guard ([docs/archive/adopt/adopt-0.33.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/adopt/adopt-0.33.md):410-425 has the snippet).
   - Docs plus one generator; no API change. This helps the next consumer and the apps' agents, which read `node_modules/@eifi1/ui-kit/README.md`.
 - **Order:** after DOC-7 if new utilities are added; the generator's `--check` goes into DOC-5's guard.
 
@@ -99,7 +99,7 @@
 - **Evidence:**
   - Raw in every translated catalogue: `measuredGrid.points` (e.g. fr.ts:244 `${count} points`; de "12345 Punkte"), `measuredGrid.problems`, `filePicker.rejectedPick`, `passwordStrength.ruleLength` and `tooLong` (fr.ts:245/499/612/620; same keys in es, it, hu, zh and german.ts:250-621).
   - Raw in English: `signIn.recoveryCodeHint`, `verifyEmail.resendIn`, `deleteAccount.afterDays`/`handOver`, `settings.matchCount`, `demo.rateLimited`/`hoursLeft`/`minutesLeft`, `billing.trialEnding`/`grantEnding`/`waitingChanges`. The cause is that en.ts restates namespaces only up to `columnMapper` (en.ts:27-163), so every namespace added since 0.29 prints the defaults' raw number, despite the claim at en.ts:14-17.
-  - Kurvenschmiede renders MeasuredGrid in 5 files under a kit catalogue: "1234 Punkte" where German formats "1’234".
+  - App C renders MeasuredGrid in 5 files under a kit catalogue: "1234 Punkte" where German formats "1’234".
 - **Fix:**
   - `n(...)` in the 30 translated lines, plus the 11 restatements in en.ts.
   - Add a test to locales.test.ts: for every catalogue, any function label whose output for 12345 contains a formatted number in any other catalogue must not print "12345" raw (the script that found this is ~30 lines). This keeps the 7 catalogues in step without a hand-kept list.
@@ -118,7 +118,7 @@
   4. **Money: 25 sites, none with a variant.** These are chip:105-191, signed-amount:38-40, stat-tile:65-67, sparkline:59-61, line-items:201-202, progress-bar:52-53, status-dot:27-28 and numpad-sheet:222/228.
      - The kit cannot use the static `.text-money-pos` here: it is unlayered (tokens.css:783-797), so it is not an exact equivalent, and it takes no variants.
      - Decision 13 / colour-roles §12.4 (:1300-1304) deferred money theme names "this round", and nothing has scheduled them since.
-     - Fix: `--text-color-money-income/-expense/-net/-neutral` and `--background-color-money-*`, with the statics kept as aliases. That also gives keksdose (39 `[var(--…)]` in its app) a variant-capable name.
+     - Fix: `--text-color-money-income/-expense/-net/-neutral` and `--background-color-money-*`, with the statics kept as aliases. That also gives App A (39 `[var(--…)]` in its app) a variant-capable name.
   - **Stay `[var()]`:** `--status-*` (20, all in field-sync.tsx), `--chart-N` (11, as lookup tables in progress-bar, sparkline and topbar-controls) and the deliberate cross-property one-offs (`bg-[var(--border)]` dividers, `ring-[var(--text-primary)]`). A utility there would undo the property-scoping §7.1 chose.
   - **Same pass:** tokens.css:661-664 still says "The kit's own ~1,750 `[var(--…)]` classes stay where they are … lets the number only fall". That is false since d6212d6 (ROLE_BUDGET 0), and the file ships to npm.
 - **Fix blast radius:** the API is additive (new utility names). Emitted classes change in the kit's markup, and apps' tests that assert `ring-[length:…]` or `ring-offset-[var(--bg-surface)]` on kit markup would need the new names: list them in the adopt doc, as Q1 did. `check-token-discipline` reads `@theme inline`, so once the utilities exist the role ratchet counts the money sites. It needs a `ring-offset` entry in NAMESPACE (check-token-discipline.mjs:147-155) to count the offsets.
@@ -209,7 +209,7 @@
 
 ## Earlier audits: deferred items in this area, still open
 - **The module audit's "chart.tsx … two `#64748b` literals" (§7) is still present** at src/components/chart.tsx:370 and :507, as an untokenized fallback colour. One line each: `var(--text-muted)`. Sev 1.
-- **The module audit's "dark variant redefinable; kastlan has silently overridden it" (§9 theming, tokens.css:25) is still open.** kastlan/frontend/src/app.css:14 has `@custom-variant dark (&:is(.dark *))` over the kit's `(&:where(.dark, .dark *))` (tokens.css:34). The kit uses `dark:` in only 6 places, so the impact is small. A line in adopt-0.35 for kastlan would suffice.
+- **The module audit's "dark variant redefinable; App B has silently overridden it" (§9 theming, tokens.css:25) is still open.** App B's app.css has `@custom-variant dark (&:is(.dark *))` over the kit's `(&:where(.dark, .dark *))` (tokens.css:34). The kit uses `dark:` in only 6 places, so the impact is small. A line in adopt-0.35 for App B would suffice.
 - **The module audit's axe-core item is DOC-10.** Its §10 RTL item was done in 0.7.0, but the README still cites the old numbers (DOC-3).
 - The `contrast:` and `xlarge:` variants (tokens.css:175-176) have 0 uses in src, the showcase or the three apps. They are frozen names, so keep them, but the showcase's text-size page could demonstrate them.
 

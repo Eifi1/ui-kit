@@ -1,9 +1,9 @@
 # BUG — latent defects and risks (refactor audit 2026-10, auditor 4 of 6)
 
 Summary: 14 findings: sev 4 ×1, sev 3 ×3, sev 2 ×8, sev 1 ×2. 10 PROVEN (run against the real modules), 3 CONFIRMED, 1 PLAUSIBLE.
-Top 1: BUG-1. Pressing Escape on an open picker list inside a Modal, DialogFrame or FullBleedDialog closes the whole dialog and throws away the form draft. Live in kastlan's lease dialog.
+Top 1: BUG-1. Pressing Escape on an open picker list inside a Modal, DialogFrame or FullBleedDialog closes the whole dialog and throws away the form draft. Live in App B's lease dialog.
 Top 2: BUG-2. The DataTable date filter compares the UTC date of a timestamp, while the cells and the date picker use the local day. All three apps' feedback inboxes filter rows created between 00:00 and 02:00 under the wrong day.
-Top 3: BUG-3. `useAuthedSrc` hands a revoked object URL back as "ready". Reopening the same photo in Lightbox shows the error state until a refetch lands, which hits kastlan's handover photos used offline.
+Top 3: BUG-3. `useAuthedSrc` hands a revoked object URL back as "ready". Reopening the same photo in Lightbox shows the error state until a refetch lands, which hits App B's handover photos used offline.
 Scope: hooks, lib, the overlays, DataTable, the combobox family, the 0.34 code and 0.33's palette/billing/pay code. Three slices were read by forks, and each of their findings was re-checked here before filing. No repo was changed.
 
 ---
@@ -19,11 +19,11 @@ Scope: hooks, lib, the overlays, DataTable, the combobox family, the 0.34 code a
     - grouped-picker.tsx:54;
     - combobox.tsx:587 and :1267 handle Escape without stopping it.
   - Dialog handlers: modal.tsx:354-360 (`if (e.key === "Escape") { e.stopPropagation(); requestClose() }`) and full-bleed-dialog.tsx:165-180.
-  - Run by the combobox fork (scratch vitest, `scratchpad/combo-proof/src/escape-in-modal.test.tsx`; my re-run was cancelled while it waited behind keksdose's running check), Modal with an `onClose` spy and the list open, then Escape:
+  - Run by the combobox fork (scratch vitest, `scratchpad/combo-proof/src/escape-in-modal.test.tsx`; my re-run was cancelled while it waited behind App A's running check), Modal with an `onClose` spy and the list open, then Escape:
     - EntityCombobox, Combobox and MultiSelect: `onClose` called once, and the listbox still mounted.
     - Autocomplete: dialog untouched.
-  - Live: kastlan lease-detail-page.tsx:103 (DialogFrame) → lease-form.tsx:79 → shared/components/form/entity-fields.tsx:146 (EntityCombobox). `<EntityCombobox>` is rendered in 15 kastlan files (16 with MultiEntityCombobox).
-  - The same path covers keksdose's AmountInput currency chip inside its transaction dialogs, and KS's EntityCombobox ×2, Combobox and MultiSelect ×3.
+  - Live: App B's lease detail page (DialogFrame) → its lease form → its shared entity fields (EntityCombobox). `<EntityCombobox>` is rendered in 15 App B files (16 with MultiEntityCombobox).
+  - The same path covers App A's AmountInput currency chip inside its transaction dialogs, and App C's EntityCombobox ×2, Combobox and MultiSelect ×3.
 - **Fix:** when Escape arrives while the list is open, call `preventDefault()` and `stopPropagation()` and run `closeToTrigger`, as Autocomplete does (autocomplete.tsx:395-399). Put it in:
   - ComboboxPanel's key handler;
   - DropdownSearchHeader's `onKeyDown`, which covers everything on `useDropdownSearch`;
@@ -40,7 +40,7 @@ Scope: hooks, lib, the overlays, DataTable, the combobox family, the 0.34 code a
   - data-table-filters.ts:67-75.
   - The kit's own feedback columns put this filter on `created_at` and `resolved_at` (feedback-table.tsx:451, :552). The cell renders the local day (`useFeedbackRenderDate`, feedback-table.tsx:225-238, through `toLocalIso`).
   - `dateColumn` makes it worse: it turns a Date or epoch value into `toISOString()` (account-chips.tsx:383-387).
-  - Used by all three apps: keksdose feedback-page.tsx:145 and admin/users-panel.tsx:829 (created / last login); kastlan feedback-page.tsx:97; KS feedback-page.tsx:112. The fixtures carry `Z` timestamps.
+  - Used by all three apps: App A's feedback page and admin users panel (created / last login); App B's feedback page; App C's feedback page. The fixtures carry `Z` timestamps.
   - Ran the real `rowMatches` with TZ=Europe/Berlin and the filter 2026-10-12..2026-10-12:
     - `2026-10-11T22:30:00Z` → the cell shows 2026-10-12, but the row does not match;
     - `2026-10-12T22:30:00Z` → the cell shows 2026-10-13, but the row matches.
@@ -56,7 +56,7 @@ Scope: hooks, lib, the overlays, DataTable, the combobox family, the 0.34 code a
 - **Evidence:**
   - use-authed-src.ts:56-94: the cleanup revokes at :79; :91-94 returns `state.src` whenever `state.key === key`.
   - Ran the real hook (jsdom, React 19) through open → close → reopen of `/photos/7`. The reopen's first render was `status=ready src=blob:…/1 (REVOKED)`, then `blob:…/2`.
-  - Reach: ImageGrid opens its own Lightbox with the grid's fetcher (image-grid.tsx:184-191). That covers kastlan unit-rooms-tab.tsx:70, unit-document-gallery.tsx:71 and room-inspector.tsx:254/:303. The room inspector uses the offline handover photo fetcher, where a refetch may fail outright. It also covers keksdose invoice-review.tsx:520.
+  - Reach: ImageGrid opens its own Lightbox with the grid's fetcher (image-grid.tsx:184-191). That covers App B's unit rooms tab, unit document gallery and room inspector (2 sites). The room inspector uses the offline handover photo fetcher, where a refetch may fail outright. It also covers App A's invoice review.
 - **Fix:** forget the URL when it is revoked. Either reset the state in the cleanup, or keep a `liveKey` ref that the effect sets and the cleanup clears, and return "loading" unless `state.key === liveKey`. A per-mount cache that keeps the blob while the hook lives would also save the refetch. No API change.
 - **Order:** none.
 
@@ -97,7 +97,7 @@ Scope: hooks, lib, the overlays, DataTable, the combobox family, the 0.34 code a
   - "1.5" → `1.5`;
   - "0,500" → `0.500`.
 
-  Reach: keksdose's provider locale is German, with 30 amount and number field sites. KS and kastlan run de-CH, which uses a "." decimal, so they are unaffected.
+  Reach: App A's provider locale is German, with 30 amount and number field sites. App C and App B run de-CH, which uses a "." decimal, so they are unaffected.
 - **Fix:** `/^[1-9]\d{0,2}(\.\d{3})+$/`, plus a test row for "0.500". Not breaking.
 - **Order:** none.
 
@@ -107,7 +107,7 @@ Scope: hooks, lib, the overlays, DataTable, the combobox family, the 0.34 code a
   - **(b) The phone filter sheet (`MobileFilters`) is a modal with no name and no trap.** It puts `role="dialog" aria-modal="true"` on the backdrop. The "Filters" title is not linked, focus is neither moved nor trapped, and Escape does nothing. This is the one dialog left over from the 2026-09-22 a11y finding "Only Modal manages focus", which was otherwise fixed.
   - **(c) Every column's filter button and panel is named just "Filter".** "Filtered" is shown by colour alone, and the button has no `aria-expanded`.
 - **Evidence:**
-  - (a) data-table.tsx:2756-2800: the rail button gets `tabIndex -1` only while the drawer is open, the drawer has no `inert` or `hidden`, and the X is at :2792-2798. Column settings are on by default (`columnSettings ?? !minimal`, :1163). The apps have 14 (kk), 32 (ka) and 7 (KS) DataTable sites, and only 2 are `minimal`.
+  - (a) data-table.tsx:2756-2800: the rail button gets `tabIndex -1` only while the drawer is open, the drawer has no `inert` or `hidden`, and the X is at :2792-2798. Column settings are on by default (`columnSettings ?? !minimal`, :1163). The apps have 14 (App A), 32 (App B) and 7 (App C) DataTable sites, and only 2 are `minimal`.
   - (b) data-table.tsx:2911-2975: scroll lock and history are present, but there is no `useFocusTrap`, no Escape handler and no `aria-labelledby`.
   - (c) data-table.tsx:2409, :2415 and :2418-2419; data-table-labels.ts:101.
 - **Fix:**
@@ -129,7 +129,7 @@ Scope: hooks, lib, the overlays, DataTable, the combobox family, the 0.34 code a
     - moss: 2 + 2 (moneyIncome on bgHover 4.470);
     - plum: 3 + 2;
     - contrast: 2 + 2.
-  - keksdose lists every preset in its picker (features/auth/appearance-card.tsx:168).
+  - App A lists every preset in its picker (its appearance card).
   - Side defect, sev 1: a grey brand tints every surface pink, because `rgbToOklch` gives hue 0 for chroma 0 (color.ts:94) and `surfaceSet` applies full chroma (palette-derive.ts:186-191). `#808080` → page `#eddde1`. No app derives from a grey brand.
 - **Fix:**
   - Measure the hex-rounded colour in `solveLightness`, or step once more after rounding.
@@ -144,8 +144,8 @@ Scope: hooks, lib, the overlays, DataTable, the combobox family, the 0.34 code a
 - **What:** in the combobox family, the Enter that confirms an IME composition (Chinese, Japanese) picks an option or submits. No Enter branch in the family checks `isComposing`. The kit guards this elsewhere: feedback-thread.tsx:814-820 (with its Safari note), inline-edit-field.tsx:396 and form-actions.tsx:438.
 - **Evidence:**
   - Enter branches: combobox-core.tsx:635, multi-select.tsx:147, chip.tsx:1267, and combobox.tsx's Enter branches.
-  - A run with a composing Enter (fork, `ime.test.tsx`, simulated in jsdom rather than typed through a real IME): EntityCombobox chose option 1, and Combobox called `onSubmit`. In keksdose that `onSubmit` creates a category (budget-cells.tsx).
-  - KS offers zh (shared/i18n/languages.ts:35).
+  - A run with a composing Enter (fork, `ime.test.tsx`, simulated in jsdom rather than typed through a real IME): EntityCombobox chose option 1, and Combobox called `onSubmit`. In App A that `onSubmit` creates a category (its budget cells).
+  - App C offers zh (its languages module).
 - **Fix:** one `isImeEnter(e)` helper (`nativeEvent.isComposing || keyCode === 229`) and an early return in each Enter branch. No API change.
 - **Order:** with BUG-1.
 
@@ -153,7 +153,7 @@ Scope: hooks, lib, the overlays, DataTable, the combobox family, the 0.34 code a
 - **What:** the DataTable number filter is a native `type="number"` input, the only numeric entry in the kit that bypasses decimal-marks.
   - Where the browser refuses a comma, "12,50" reads as empty: the filter silently stays off while the box shows the text.
   - Separately, a URL value such as `f.amount=abc..` decodes to NaN bounds. Every comparison with NaN is false, so the filter matches everything while showing as active.
-- **Evidence:** data-table-filter-popover.tsx:236-253; data-table-filters.ts:81-82 (`Number(state.min)` with no finite check). keksdose uses it on amounts (use-transaction-columns.tsx:402, accounts-page.tsx:902, :926), German users. The comma behaviour was not tried on a device.
+- **Evidence:** data-table-filter-popover.tsx:236-253; data-table-filters.ts:81-82 (`Number(state.min)` with no finite check). App A uses it on amounts (its transaction columns, and twice on its accounts page), German users. The comma behaviour was not tried on a device.
 - **Fix:** a text input read through `readTyped`, as NumberInput does, and `Number.isFinite` guards in `rowMatches` and the decoder. Not breaking.
 - **Order:** after BUG-6, which touches the same reader.
 
@@ -170,7 +170,7 @@ Scope: hooks, lib, the overlays, DataTable, the combobox family, the 0.34 code a
 
   Ran `settleAmount` (lines 288-302, compiled as-is): "0.0000001" → "" and "1000000000000000000000" → "".
 
-  Reach: public export, called by keksdose at transaction-editor.tsx:224, :245 and fx-estimate-row.tsx:97. The products there are float, so a tiny product (leg 0.01 × partner 0.01 / base 1000) shows "NaN" in the partner field.
+  Reach: public export, called by App A twice in its transaction editor and once in its FX estimate row. The products there are float, so a tiny product (leg 0.01 × partner 0.01 / base 1000) shows "NaN" in the partner field.
 - **Fix:** one `roundHalfAway(n, digits)` in lib that both helpers call:
   - keep the string trick only while `String(Math.abs(n))` has no "e" — that is what makes 1.005 → 1.01 work;
   - in exponent form, return 0 below 1 (anything under 1e-6 is under half of any minor unit up to 6 digits), and n itself at or above 1e21;
@@ -183,7 +183,7 @@ Scope: hooks, lib, the overlays, DataTable, the combobox family, the 0.34 code a
 - **What:** two pickers whose roles lie to a screen reader.
   - **CurrencySelect.** Its trigger announces a combobox with a listbox popup (currency-select.tsx:241-243). The list at :302 has no listbox role, its rows are plain buttons rather than options, the chosen currency is not marked selected (colour only), and it has no arrow keys.
   - **GroupedPicker.** Its trigger says `aria-haspopup="dialog"` (grouped-picker.tsx:86), but the panel is not a dialog. The selection is shown by colour only, and the search box has no name beyond its placeholder.
-- **Evidence:** keksdose uses CurrencySelect in 5 files and GroupedPicker in 2 (incl. shared/components/category-select). The 2026-09-22 audit filed the same defect on MultiSelect, which is now fixed (multi-select.tsx:311). These two were not in it.
+- **Evidence:** App A uses CurrencySelect in 5 files and GroupedPicker in 2 (incl. its category select). The 2026-09-22 audit filed the same defect on MultiSelect, which is now fixed (multi-select.tsx:311). These two were not in it.
 - **Fix:**
   - CurrencySelect: move it onto ComboboxPanel as CountrySelect did, or add listbox/option/selected markup and arrow keys.
   - GroupedPicker: a named dialog panel, and `aria-current` on the selected item.
@@ -193,7 +193,7 @@ Scope: hooks, lib, the overlays, DataTable, the combobox family, the 0.34 code a
 
 ### BUG-13 · sev 1 · risk · XS · CONFIRMED · touches: `package.json`
 - **What:** five modules import `useEffectEvent` from "react", which is stable only from React 19.2: sign-in-form.tsx:1, checkout-processing.ts:1, command-palette.tsx:1, column-mapper.tsx:1 and demo-countdown.ts:1. The peer ranges say `"react": ">=19"` and `"react-dom": ">=19"` (package.json:109-110).
-- **Evidence:** on React 19.0 or 19.1, either the build refuses the import or the sign-in page throws "useEffectEvent is not a function". Not live: kk ^19.2.4, ka ^19.2.7, KS ^19.3.0. Next in line is property-management, the adopter named in ADOPTING.md.
+- **Evidence:** on React 19.0 or 19.1, either the build refuses the import or the sign-in page throws "useEffectEvent is not a function". Not live: App A ^19.2.4, App B ^19.2.7, App C ^19.3.0. Next in line is App D, the adopter named in ADOPTING.md.
 - **Fix:** peers `>=19.2`. Non-breaking for the three apps.
 - **Order:** none.
 

@@ -411,7 +411,7 @@ function StableLegend() {
 
 /* ── 0.55: the chart and its legend as one ──────────────────────────────── */
 
-/** The months with a running sum of `net` from zero: keksdose's cumulative cash flow. */
+/** The months with a running sum of `net` from zero: App A's cumulative cash flow. */
 const RUNNING = MONTHS.map((m, i) => ({
   ...m,
   running: MONTHS.slice(0, i + 1).reduce((sum, row) => sum + row.net, 0),

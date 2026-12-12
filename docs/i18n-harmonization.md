@@ -9,7 +9,7 @@ German = de-CH, every language formal). The code cites the rules by their H-numb
 The body says what the build does as of ui-kit 0.34.0 and server-kit 0.8.0: each rule
 says what the kits ship for it and what an app does. The 2026-10-02 snapshot, the
 proposals as written (each app's state and to-dos inside them) and the per-repo to-dos
-are in [archive/i18n-history.md](archive/i18n-history.md).
+are in [archive/i18n-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/i18n-history.md).
 
 | § | Section | Shipped in | Amended by |
 |---|---|---|---|
@@ -30,7 +30,7 @@ are in [archive/i18n-history.md](archive/i18n-history.md).
 
 ## 1. Where each one stands
 
-Moved to [archive/i18n-history.md](archive/i18n-history.md): the three apps' and the
+Moved to [archive/i18n-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/i18n-history.md): the three apps' and the
 kit's language handling on 2026-10-02.
 
 ## 2. Proposals
@@ -43,7 +43,7 @@ and one grant shape in every app that reviews its wording, and the review page a
 parts, so no app writes the page itself. An app without a review page adopts the same
 contract when it wants one.
 
-The contract is keksdose's, which kastlan's matches field for field:
+The contract is App A's, which App B's matches field for field:
 `translation_reviews` unique on (`locale`, `key`) with `text`, `reference_text`,
 `verdict` (`APPROVED` | `NEEDS_CHANGE`), `note`, `suggestion`, `reviewer_id` (SET NULL),
 `reviewed_at`; `GET /translations/reviews` → `{ locales, reviews[] }` (each review with
@@ -51,20 +51,20 @@ The contract is keksdose's, which kastlan's matches field for field:
 /translations/reviews/clear` with `{ items: [{ locale, key }] }` → `{ cleared }`; the
 `REVIEWER` role scoped by `users.translation_review_locales`, admins review every
 locale. The id type may differ per app (it never leaves the server). Keys: the app's own
-as they are (`ns:key` in kastlan, dotted in keksdose), the kit's under `kit.`
-(`kit.combobox.resultCount(3)`), kastlan's server texts under `doc_text.<module>:` via
+as they are (`ns:key` in App B, dotted in App A), the kit's under `kit.`
+(`kit.combobox.resultCount(3)`), App B's server texts under `doc_text.<module>:` via
 its extra `GET /translations/documents` — an optional extension of the contract.
 
-The reviewer role has an **area scope** (keksdose, at Marcel's request):
+The reviewer role has an **area scope** (App A, at Marcel's request):
 `users.translation_review_areas` (JSON, NULL = every area; `legal` is the one area so
 far). A key is inside an area when it equals it or starts with `area.` (`area:` for
-kastlan's `ns:key`); the kit's own words of the area (`kit.<area>.…`) are inside it too.
+App B's `ns:key`); the kit's own words of the area (`kit.<area>.…`) are inside it too.
 Both kits apply all four arms: ui-kit's `keyInArea`, and server-kit's `in_areas` and
 `area_like_patterns` since 0.10 (server-services §6.2.4).
 `GET` also returns `areas` and lists only verdicts inside them; `PUT` and `clear` refuse
 a key outside with 403. The assignment endpoint takes `{ locales, areas }` and answers
 `{ user_id, role, locales, areas }`; its path is app-specific
-(`/admin/users/{id}/reviewer` in keksdose, `/platform/users/{id}/reviewer` in kastlan).
+(`/admin/users/{id}/reviewer` in App A, `/platform/users/{id}/reviewer` in App B).
 For a lawyer who reviews the Imprint, Privacy Policy and Terms and nothing else.
 
 Since server-kit 0.10 (server-services §6, settled 2026-10-14):
@@ -72,7 +72,7 @@ Since server-kit 0.10 (server-services §6, settled 2026-10-14):
   `reviewer_last_name`, and `reviewer_name` is the name in the reader's order; all three
   are NULL once the account is erased;
 - a `PUT` or `clear` body with an unknown field is refused, 422;
-- an account export holds the reviewer's verdicts in one shape, keksdose's:
+- an account export holds the reviewer's verdicts in one shape, App A's:
   `data.translation_verdicts`, each `{ locale, string, text, verdict, suggestion, note,
   reviewed_at }`, oldest first. The message key goes in `string`, because the export
   check reads a bare `key` as a secret.
@@ -92,9 +92,9 @@ and the pure half (`translationRows`, `reviewStatus`, `placeholderMismatch`,
 `fromApiReview` / `toApiWrite`, …; `src/lib/translation-review.ts`). `kitLabelStrings`
 adds the kit's own words to every app's review as a `kit.` namespace.
 
-What the kit parts take from the app, never derive: the reference locale (keksdose reads
+What the kit parts take from the app, never derive: the reference locale (App A reads
 everything against en, en against de-CH); the locales the viewer may review, and the area
-scope — never from a role name; a row **source** (kastlan: screen | documents) beside the
+scope — never from a role name; a row **source** (App B: screen | documents) beside the
 namespace. Five statuses: **missing** (the locale lacks the string and has no verdict; a
 suggestion for it is stored as NEEDS_CHANGE on the empty text), unreviewed, changed (the
 string or its reference changed since the verdict), needs_change, approved. The
@@ -102,7 +102,7 @@ placeholder check reads `{{x}}`, `<tag>`, `$t(…)` and Python `{field}`.
 
 **H2 — One language registry (kit).** One list of languages, one region mapping and
 one bridge to the kit's catalogues, instead of one per app that disagree (zh-TW was
-German in kastlan and Chinese in Kurvenschmiede). It is in the main entry,
+German in App B and Chinese in App C). It is in the main entry,
 `@eifi1/ui-kit` (`src/i18n/languages.ts`; there is no `i18n/languages` subpath:
 `@eifi1/ui-kit/i18n/*` names the seven catalogues only):
 - `KIT_LANGUAGES`: the seven codes (`KitLanguageCode`), each with its native name, its
@@ -144,8 +144,8 @@ account followed, the device reset, the pick saved to the account).
 home: `de-CH`, `en-GB` (British, like the spelling), `es-ES`, `fr-FR`, `it-IT`,
 `hu-HU`, `zh-CN` — the tag `formatLocaleOf(code)` gives each code, for
 `<UiKitProvider locale>`, `<html lang>` and the app's own `Intl` calls. A tag of a
-language the kit does not ship formats as itself (keksdose's ISO date order, `sv-SE`).
-Formats fixed by a standard stay as the standard says (kastlan's QR-bill fields, per the
+language the kit does not ship formats as itself (App A's ISO date order, `sv-SE`).
+Formats fixed by a standard stay as the standard says (App B's QR-bill fields, per the
 SIX spec).
 
 **H7 — Server text.** Same small helper shape in the three backends: server-kit's
@@ -158,7 +158,7 @@ admin's own (`InvitationsPanel` sends `locale`, picked with `LanguageSelect`).
 **H8 — Catalogue checks, same set in every app.** Parity against one reference, no
 orphan keys, `_one`/`_other` for every `{{count}}` with `withAllPlurals` for CLDR `many`,
 placeholder parity, every `t()` literal resolves, `missingKitLabels` per language. A
-shrink-only allowlist for known gaps (kastlan's) is the model for a catalogue that lags.
+shrink-only allowlist for known gaps (App B's) is the model for a catalogue that lags.
 
 **H9 — Switcher.** The kit's `LanguageMenu` (the top bar) and `LanguageSetting` (the
 settings row) everywhere, with the rows `languageOptions(codes)` builds from the
@@ -173,7 +173,7 @@ the current one marked). The legal round (`docs/legal-harmonization.md`) builds 
 shared wording, the page frame and the kit's sections on it. The legal texts stay in
 each app, under the `legal` review area.
 
-**Not proposed:** renaming keys across apps (camelCase in kastlan, snake_case
+**Not proposed:** renaming keys across apps (camelCase in App B, snake_case
 elsewhere) — costly, invisible to users. Translating API error `detail`s — real, but a
 separate round (error codes + frontend catalogues).
 
@@ -183,13 +183,13 @@ separate round (error codes + frontend catalogues).
    `it-IT`, `hu-HU`, `zh-CN`.
 2. **English spelling: British.**
 3. **Translation review (H1): one contract + kit parts.** The kit builds the review
-   page's presentational parts from keksdose's page; kastlan uses them instead of a
+   page's presentational parts from App A's page; App B uses them instead of a
    second page; both include the kit's words via `kitLabelStrings`.
 
 The round's order is in the archive.
 
 ## 4. Per repo
 
-Moved to [archive/i18n-history.md](archive/i18n-history.md): the 2026-10-02 to-dos per
+Moved to [archive/i18n-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/i18n-history.md): the 2026-10-02 to-dos per
 repo, H by H. The kit's side shipped as the status table says; each app's state is in
 its own repo.

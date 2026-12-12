@@ -8,15 +8,14 @@ ships in the same release as billing §16 and the admin area: **ui-kit 0.42, ser
 Marcel, in the ui-kit session, 2026-10-17:
 - "The top bar lacks harmonization. The ordering Search, light/dark mode, feedback and
   tours shall be there in that order. The language select shall come inside the user menu
-  like in keksdose. The tour icons are not harmonized, take the one from keksdose. The plan
+  like in App A. The tour icons are not harmonized, take the one from App A. The plan
   and role switcher shall both be there for all apps in local dev mode."
-- "Since kastlan is also supposed to be local first there shall be a similar sync
-  indication like in the keksdose top bar. All of the above also applies for
-  kurvenschmiede."
+- "Since App B is also supposed to be local first there shall be a similar sync
+  indication like in the App A top bar. All of the above also applies for
+  App C."
 - His answers to the open points (§2) are quoted there.
 
-The inventories, with file:line, are in audits/round-043/topbar-{keksdose,kastlan,
-kurvenschmiede}.md. **kk** = keksdose, **ka** = kastlan, **KS** = Kurvenschmiede.
+The inventories, with file:line, are in audits/round-043/, one file per app.
 
 ## Status
 
@@ -30,7 +29,7 @@ is now an index whose items keep the numbers the code cites.
 | 2.1 | The order | ui-kit 0.42 | |
 | 2.2 | Theme in the bar | ui-kit 0.42 | §6.4 |
 | 2.3 | The language select in the account menu | ui-kit 0.42 | §6.5 |
-| 2.4 | Tours: keksdose's trigger | ui-kit 0.42 | §6.7 |
+| 2.4 | Tours: App A's trigger | ui-kit 0.42 | §6.7 |
 | 2.5 | Search | ui-kit 0.42 (the apps) | §6.8, §6.11 |
 | 2.6 | Sync | ui-kit 0.42 | §6.9, §6.10; the `storage: "none"` preset (adopt-0.42, local-first §1.4); §2.6.1 (ui-kit 0.55: `HeldChangesBanner`) |
 | 2.7 | Dev switchers, role and plan | ui-kit 0.42, server-kit 0.14 | §6.1–§6.3; §2.7.1 (ui-kit 0.51: one `DevMenu`; 0.51.4: a column per group); ui-kit 0.52 (`DevSwitchers` removed) |
@@ -42,7 +41,7 @@ is now an index whose items keep the numbers the code cites.
 
 ## 1. Where each one stands (2026-10-17)
 
-| | keksdose | kastlan | Kurvenschmiede |
+| | App A | App B | App C |
 |---|---|---|---|
 | **Bar, start → end** | brand + env badge · Search · Sync · dev role · dev plan · Tours · Feedback · account | brand · company · Search · Theme · Language · Feedback · Assistant (off) · Tours · Platform · dev role · account | brand · Language · Theme · Feedback · account |
 | **Theme** | none in the bar (Settings → Appearance since `87ea0489`) | `ThemeToggle` | `ThemeToggle` |
@@ -58,32 +57,32 @@ is now an index whose items keep the numbers the code cites.
 
 (Marcel: "Status at the end"):
 
-brand (kk's env badge in it) · kastlan's company switcher · **Search** · **Theme** ·
-**Feedback** · **Tours** (kastlan's Assistant beside it, while on) · **Sync** ·
-dev role · dev plan · kastlan's platform button · **account menu**.
+brand (App A's env badge in it) · App B's company switcher · **Search** · **Theme** ·
+**Feedback** · **Tours** (App B's Assistant beside it, while on) · **Sync** ·
+dev role · dev plan · App B's platform button · **account menu**.
 
 The bar is the same on a phone; an item the app has no part for is left out, never a
 gap.
 
 ### 2.2 Theme in the bar
 
-In every app: keksdose gets the kit's `ThemeToggle` back.
+In every app: App A gets the kit's `ThemeToggle` back.
 Settings → Appearance keeps the three-way choice (light, dark, system).
 - **The toggle writes the app's theme preference** through its `onChange`, never a key
-  of its own (kk K-4). From "system", a tap goes to the opposite of what is shown;
+  of its own (App A K-4). From "system", a tap goes to the opposite of what is shown;
   Settings keeps "system".
 
 ### 2.3 The language select is inside the account menu when signed in
 
-As keksdose has it:
+As App A has it:
 a sub-list, one row per offered language with its flag, the active one checked. It is
-first after the app's context rows (keksdose's budgets).
-- **One account-menu order** (kk Q1, ka Q1): the app's context rows (keksdose's budgets)
+first after the app's context rows (App A's budgets).
+- **One account-menu order** (App A Q1, App B Q1): the app's context rows (App A's budgets)
   · Language · the account's own pages (Notifications, Settings) · the role tools
-  (Administration, Translations) · What's new · toggles (keksdose's presentation mode) ·
+  (Administration, Translations) · What's new · toggles (App A's presentation mode) ·
   divider · Log out; the `LegalLinks` footer.
 - **Signed out, the language button stays in the bar** (the public pages, sign-in,
-  sign-up, the landing), because there is no account menu there (KS F100).
+  sign-up, the landing), because there is no account menu there (App C F100).
 - **Where the choice is kept** (Marcel: "Can it as fallback be stored in the local
   storage of the browser if not persisted to database?"): yes, that's how it works
   already (settings §6.2). A pick is stored in the browser under `<app>-lang`, signed
@@ -91,60 +90,60 @@ first after the app's context rows (keksdose's budgets).
   A signed-out visitor's pick stays in the browser, and it carries over at sign-in:
   the device's own choice wins over the account's. A demo never writes the account.
 
-### 2.4 Tours: keksdose's trigger
+### 2.4 Tours: App A's trigger
 
 Lucide `Compass`. The kit's `TourMenu` is a
 `TopBarActionMenu` that is also a link to the app's tours page, with a NEW dot. Its
-list: "This page", up to three "New", a divider, and "All tours…". kastlan swaps
+list: "This page", up to three "New", a divider, and "All tours…". App B swaps
 `LifeBuoy`.
-- KS has no tours yet: KS adds the kit's tour engine and a first tour, "Your first
-  curve" on `/curves`, and the trigger comes with it (KS 2). Without a tours page the
+- App C has no tours yet: App C adds the kit's tour engine and a first tour, "Your first
+  curve" on `/curves`, and the trigger comes with it (App C 2). Without a tours page the
   trigger has no `href`: it is a button over the list.
 
 ### 2.5 Search
 
-In every app (the kit's `GlobalSearch`, ⌘K). In KS it finds pages,
+In every app (the kit's `GlobalSearch`, ⌘K). In App C it finds pages,
 settings sections and admin sections; content stays out, because it is sealed. Search
-filters by role (KS 3): admin sections for admins only, public pages when signed out,
-and never content. The trigger shows on a phone too (keksdose's choice; kastlan drops
-`hideTriggerOnPhone`, ka F5).
+filters by role (App C 3): admin sections for admins only, public pages when signed out,
+and never content. The trigger shows on a phone too (App A's choice; App B drops
+`hideTriggerOnPhone`, App B F5).
 
 ### 2.6 Sync, "Show what's real"
 
 (Marcel):
-- **The kit's `SyncStatusIndicator`** takes over keksdose's state table and ranking:
+- **The kit's `SyncStatusIndicator`** takes over App A's state table and ranking:
   blocked, waiting for a plan, offline, error, syncing, pending, synced (and since ui-kit
   0.55 waiting for another tab, after offline: §2.6.2). It is a status that is also a
   "sync now" button, with a ✓ badge when synced and a spin while syncing.
 - It is fed by a small contract, `SyncStatus {phase, online, pending, blocked?,
   waitingForPlan?, lastSyncedAt?, waitingForTab?}`, plus `onSync`. It has `hideWhenIdle`, and optional
   `scope` words. `onSync` is optional: without it the indicator is a status, not a
-  button (KS 4).
-- **keksdose:** unchanged in behaviour, now on the kit part.
-- **kastlan:** the handover copy's state, from its sync controller and the legacy
+  button (App C 4).
+- **App A:** unchanged in behaviour, now on the kit part.
+- **App B:** the handover copy's state, from its sync controller and the legacy
   photo outbox. It uses `hideWhenIdle`, so it shows only while offline, syncing or with
   changes waiting, held or refused. The short labels are "Offline", "Syncing…", "3
   waiting", and "handovers" goes in the tooltip, because only they work offline
   ("Handovers on this device: 3 changes waiting to sync"; "Offline: handovers keep
-  working on this device; everything else needs a connection") (ka F7, Q4). The
-  floating pill (`offline-indicator.tsx`) goes; `HandoverSyncBanner` stays above the
-  handover pages for the refusals. A "last synced at" needs kastlan to store a time
-  after a good round (`sync.ts:122`).
-- **Kurvenschmiede:** offline and saving only, from the online state and
-  `useIsMutating`, with `hideWhenIdle`. There is no pending count, since KS keeps
+  working on this device; everything else needs a connection") (App B F7, Q4). The
+  floating pill goes; `HandoverSyncBanner` stays above the
+  handover pages for the refusals. A "last synced at" needs App B to store a time
+  after a good round.
+- **App C:** offline and saving only, from the online state and
+  `useIsMutating`, with `hideWhenIdle`. There is no pending count, since App C keeps
   nothing on the device.
-- Making more of kastlan, or any of KS, work offline is a round of its own, later.
+- Making more of App B, or any of App C, work offline is a round of its own, later.
 
 #### 2.6.1 Addendum (ui-kit 0.55): `HeldChangesBanner`, the action the `blocked` state has no room for
 
 The indicator ranks `blocked` first: changes kept on this device that cannot be sent from where
 the user is now. Waiting cannot help them, so the user has to act, and the indicator is one
 control in the top bar with no room for an action. Two apps built the same banner by hand for it:
-- **keksdose** (app/held-changes-banner.tsx): after a budget switch the queue waits for the
+- **App A** (its held-changes banner): after a budget switch the queue waits for the
   budget it was made in. A warning strip in the shell offers "Switch back" (when the account can
   still open that budget) and "Discard…", which asks first with the count, then discards and
   syncs.
-- **kastlan** (handover-sync-banner.tsx:57-68): the changes the server refused, a danger box with
+- **App B** (its handover sync banner): the changes the server refused, a danger box with
   their reasons and a Discard that asked nothing.
 
 **The shape.** `HeldChangesBanner` (`@eifi1/ui-kit/shell` and the barrel) is an `AlertBanner` in
@@ -152,9 +151,9 @@ the warning tone. Nothing is lost until the user says so, and the indicator alre
 danger.
 - **Props:** `count` (0 renders nothing), `onDiscard`, and optionally `message`, `extra`,
   `onSwitchBack`, `formatError`, `variant`, `labels`, `className` and `data-*`.
-  - `message` is the app's sentence (keksdose names the budget). Without it the kit says how
+  - `message` is the app's sentence (App A names the budget). Without it the kit says how
     many, that they stay on this device, and that they can be discarded. It names no way back.
-  - `extra` goes under the sentence, for kastlan's refusal reasons.
+  - `extra` goes under the sentence, for App B's refusal reasons.
   - `onSwitchBack` gives "Switch back", which comes first, so the destructive action is never
     the only button. Without it, Discard is the one way out.
   - `variant`: `"box"` (default) for above a page. On a phone its actions take a line of their
@@ -169,9 +168,9 @@ danger.
   reaches 0. A refused `onSwitchBack` shows its error the same way. The banner is not behind
   the write lock, because the held changes are not the page's.
 - **The app keeps the logic:** what counts as held, the discard itself and the sync after it
-  (keksdose `discardWaitingChanges`, kastlan `discardRejected` then `onSync`), and the way back.
+  (App A `discardWaitingChanges`, App B `discardRejected` then `onSync`), and the way back.
 - **The words** are a new namespace, `heldChanges`: `message(count)`, `switchBack`, `discard`,
-  `confirmTitle(count)`, `confirmBody(count)`, `confirmAction` and `failed`. They are keksdose's
+  `confirmTitle(count)`, `confirmBody(count)`, `confirmAction` and `failed`. They are App A's
   reviewed words without its budgets, in all seven catalogues, and the three count labels have
   samples in `KIT_LABEL_SAMPLES`. Cancel is `confirmDialog.cancel`.
 
@@ -180,7 +179,7 @@ danger.
 Held back from 0.53. Since 0.52 the kit's sync engine runs a round under a Web Lock per
 database (local-first §2.3, FLW-1), so the tabs on one device copy take turns, and a round
 asked for while another tab's runs waits for it. The user saw nothing of the wait: a tap on
-"Sync now" spun for as long as the other tab's round took (minutes, with kastlan's photos),
+"Sync now" spun for as long as the other tab's round took (minutes, with App B's photos),
 and the sign-out dialog's "Sync now" with it.
 - **The engine** says it: `SyncEngineState.waitingForTab` is true from the moment a round
   finds the lock taken until its turn comes (or `stop()` / `forget()` takes it out of the
@@ -188,7 +187,7 @@ and the sign-out dialog's "Sync now" with it.
   engine never says both. Without Web Locks (plain http) no round waits, so it is never
   said.
 - **The contract:** `SyncStatus.waitingForTab?: boolean`, filled by `useSyncStatus(engine)`.
-  An app that spreads the hook's status (kastlan's `use-sync-status.ts`) carries it without
+  An app that spreads the hook's status (App B's sync-status hook) carries it without
   a change.
 - **The indicator:** an eighth state, `waitingForTab`, ranked after offline (the round would
   end offline anyway) and before error, syncing and the rest: it is the start of a round,
@@ -210,39 +209,39 @@ and plan.
   (§2.7.1), and `DevSwitchers` is removed in 0.52.
 - **server-kit's dev-only route** `POST /dev/switch {role?, plan?}`, otherwise `404`,
   never mounted in a deployment.
-- **The gate, a safety rule** (kk K-1, ka F3, KS 5). All three apps default to
+- **The gate, a safety rule** (App A K-1, App B F3, App C 5). All three apps default to
   "development" or have a hosted dev deployment, so an environment name is never the
   gate. server-kit's gate is a predicate that needs **both**:
   - an explicit setting that is off by default and set only in the local `.env`
     (`<APP>_DEV_SWITCH_ENABLED`);
-  - the app's own proof of a local run (KS: the local-database / shipped-keys test,
-    `feedback_loop.py:266`; kastlan: a loopback database host and no `K_SERVICE`;
-    keksdose: a local database and no Cloud SQL socket). Never `environment !=
-    "production"` (the build reviews, kastlan B3).
+  - the app's own proof of a local run (App C: the local-database / shipped-keys test;
+    App B: a loopback database host and no `K_SERVICE`;
+    App A: a local database and no Cloud SQL socket). Never `environment !=
+    "production"` (the build reviews, App B B3).
 
   The app refuses to start when the flag is set in production. The route is mounted only
   when the predicate holds; otherwise it is absent (404).
-- **What the role switch writes** (kk K-2, ka F1, KS Q2). In all three apps the server
+- **What the role switch writes** (App A K-2, App B F1, App C Q2). In all three apps the server
   reads the role from the database on every request, so the switch **writes the role in
-  the local database**: keksdose `users.role`, kastlan the acting company's
-  `user_role_assignments` and then `issue_session`, KS `users.role` (it skips
+  the local database**: App A `users.role`, App B the acting company's
+  `user_role_assignments` and then `issue_session`, App C `users.role` (it skips
   `set_role`'s self and last-admin refusals; its refusal of CUSTOMER for an account that
   owns work went with the role, migration 0060). The route needs only a signed-in user, so
   a lesser role can switch back, and the menu offers "Back to {original role}", which the
   kit keeps in session storage. A switch never writes the admin action log, nor tags
-  itself `dev_switch` there (kk K-3).
-- **The plan switch** goes through the operator's grant, permanent (keksdose `set_plan`,
-  kastlan `BillingService.set_plan(…, comped_until=None)`, KS `change_plan` on the
+  itself `dev_switch` there (App A K-3).
+- **The plan switch** goes through the operator's grant, permanent (App A `set_plan`,
+  App B `BillingService.set_plan(…, comped_until=None)`, App C `change_plan` on the
   caller's own row). While billing is off nothing is enforced, so the plan group says
-  "Billing is off locally: plans change nothing" and stays usable (ka F2, KS Q2).
+  "Billing is off locally: plans change nothing" and stays usable (App B F2, App C Q2).
 - Then the client re-reads `/auth/me` and the overview.
-- keksdose's screen-only switchers become server-backed. kastlan's real
+- App A's screen-only switchers become server-backed. App B's real
   `/auth/switch-role` (a held role, a feature) stays as it is.
 
 #### 2.7.1 Addendum (ui-kit 0.51): one flask, `DevMenu`, and the app's own dev sections
 
-Agreed with keksdose and put in round 0.51 by Marcel. An app has more dev controls than a
-role and a plan (keksdose: its budget role, a "today" override, resets), and 0.42's two
+Agreed with App A and put in round 0.51 by Marcel. An app has more dev controls than a
+role and a plan (App A: its budget role, a "today" override, resets), and 0.42's two
 flasks had no place for them. So the kit's part is now the MENU, and the app's dev rows go
 in it.
 
@@ -282,7 +281,7 @@ behind `RoleSwitcher`'s amber flask.
   panel at `100dvh − 4rem` with `overflow-y-auto`. Every other menu keeps its natural
   height. The arrow keys, Home and End still bring the focused row into view (the roving
   focus is a plain `focus()`).
-- **From `md` up, one column per group** (ui-kit 0.51.4; keksdose dev #640, Marcel: "Each
+- **From `md` up, one column per group** (ui-kit 0.51.4; App A dev #640, Marcel: "Each
   group gets a column"). `TopBarActionMenu` has a second opt-in, `columns`, which
   `DevMenu` turns on:
   - The heading groups stand side by side, in their order, each column 14rem, the panel
@@ -307,7 +306,7 @@ kit cannot enforce them.
    sections' code (their handlers, their endpoints' paths) from the production bundle.
    The constant does that, because the minifier drops the dead branch and what only it
    uses: a static import used only in an `import.meta.env.DEV && …` slot is enough
-   (kastlan's, whose production build carries no dev-switch code), as long as the sections
+   (App B's, whose production build carries no dev-switch code), as long as the sections
    are defined in that module. A lazy import makes it a chunk of its own:
 
    ```tsx
@@ -330,10 +329,10 @@ kit cannot enforce them.
    keys, and a screen reader in a menu does not expect one. A free value, such as a date,
    is a "Custom…" row that opens the app's own dialog.
 5. **A "today" override is read at boot, before the first render** (server-kit 0.20's dev
-   clock, `DevSwitchAnswer.today`; keksdose's 0.51 review). The menu's own probe sits in
+   clock, `DevSwitchAnswer.today`; App A's 0.51 review). The menu's own probe sits in
    the lazy chunk of rule 2, so a reload waiting for it works out dates — a month end, a
    "Committed <date>" — on the device clock until it answers. A dev-only hook outside the
-   chunk reads the answer first, and the app's own "today" (keksdose's `todayIso()`) takes
+   chunk reads the answer first, and the app's own "today" (App A's `todayIso()`) takes
    it from there. Since ui-kit 0.55 that "today" is the kit's: the hook and the Time rows
    call `setToday(answer.today)` (`@eifi1/ui-kit/dates`), and the kit's date helpers
    (`todayIso`, `shiftIso`, `startOfMonthIso`, the range presets), its calendars (a
@@ -347,7 +346,7 @@ kit cannot enforce them.
 - `TopBarActions`: draws the items in §2.1's order from named slots (`companySwitcher`,
   `search`, `theme`, `feedback`, `tours`, `assistant`, `sync`, `dev`, `platform`,
   `account`), so the order can't drift, plus two signed-out slots, `language` and
-  `signIn`, used when no account is set, as on KS's public pages (KS 1). An app may
+  `signIn`, used when no account is set, as on App C's public pages (App C 1). An app may
   still compose by hand in that order.
 - `AccountMenuLanguage`: the account-menu sub-list (§2.3), on `Disclosure` and
   `MenuItem`, with flags. `LanguageMenu` stays the signed-out bar button.
@@ -367,19 +366,19 @@ kit cannot enforce them.
 
 Every app: the account menu in §2.3's order; the dev route behind §2.7's gate.
 
-- **keksdose:**
+- **App A:**
   - the order: Feedback before Tours, Sync after Tours, and the dev switchers after Sync;
   - `ThemeToggle` back in the bar, writing the app's theme preference;
   - the kit's `AccountMenuLanguage`, `TourMenu`, `SyncStatusIndicator` and `DevSwitchers`;
   - the dev route.
-- **kastlan:**
+- **App B:**
   - the language moves into the account menu (and stays in the bar when signed out);
   - Tours → Compass;
   - the sync pill → the bar indicator, `hideWhenIdle`, "handovers" in the tooltip;
   - the dev plan switcher and the dev route;
   - the order: dev switchers before the platform button;
   - the Search trigger on a phone (`hideTriggerOnPhone` goes).
-- **Kurvenschmiede:**
+- **App C:**
   - Search (by role, never content), "Your first curve" and a `TourMenu` without `href`;
   - the sync indicator (offline and saving);
   - the dev switchers and the dev route;
@@ -393,10 +392,10 @@ Answered by the reviews (§6); the answers are in §2–§4.
 
 1. Where exactly the language sub-list sits in your account menu, and whether your menu's
    rows need a shared order beyond it.
-2. kastlan, KS: how the dev role and plan switch is applied on your server (tokens, the
+2. App B, App C: how the dev role and plan switch is applied on your server (tokens, the
    plan row), and what "local development" is in your settings.
-3. KS: which first tour, and what Search should find.
-4. kastlan: the sync words: "handovers" in every state, or only in the tooltip?
+3. App C: which first tour, and what Search should find.
+4. App B: the sync words: "handovers" in every state, or only in the tooltip?
 5. Anything in your bar this order leaves without a place.
 
 ## 6. The reviews and what they change (2026-10-17)
@@ -406,50 +405,50 @@ section it amends. The items keep their numbers, which the code cites, and point
 
 ### 6.1 The dev switch's gate, a safety rule
 
-(kk K-1, ka F3, KS 5) → §2.7: an explicit local flag AND the app's proof of a local run,
+(App A K-1, App B F3, App C 5) → §2.7: an explicit local flag AND the app's proof of a local run,
 never an environment name; otherwise the route is absent (404).
 
 ### 6.2 What the switch writes
 
-(kk K-2, ka F1, KS Q2) → §2.7: the role in the local database; "Back to {original role}"
+(App A K-2, App B F1, App C Q2) → §2.7: the role in the local database; "Back to {original role}"
 kept in session storage; never the admin action log.
 
 ### 6.3 The plan switch
 
-(ka F2, KS Q2) → §2.7: the operator's grant, permanent; with billing off the plan group
+(App B F2, App C Q2) → §2.7: the operator's grant, permanent; with billing off the plan group
 says so and stays usable.
 
 ### 6.4 `ThemeToggle` writes the app's theme preference
 
-(kk K-4) → §2.2.
+(App A K-4) → §2.2.
 
 ### 6.5 One account-menu order
 
-(kk Q1, ka Q1) → §2.3.
+(App A Q1, App B Q1) → §2.3.
 
 ### 6.6 `TopBarActions` has signed-out slots
 
-(KS 1) → §3.1.
+(App C 1) → §3.1.
 
 ### 6.7 `TourMenu` works without a tours page
 
-(KS 2) → §2.4, §3.1.
+(App C 2) → §2.4, §3.1.
 
 ### 6.8 Search filters by role
 
-(KS 3) → §2.5.
+(App C 3) → §2.5.
 
 ### 6.9 `SyncStatusIndicator`'s `onSync` is optional
 
-(KS 4) → §2.6, §3.1.
+(App C 4) → §2.6, §3.1.
 
-### 6.10 kastlan's sync
+### 6.10 App B's sync
 
-(ka F7, Q4) → §2.6.
+(App B F7, Q4) → §2.6.
 
 ### 6.11 Search on a phone
 
-(ka F5) → §2.5.
+(App B F5) → §2.5.
 
 ## 7. What shipped (ui-kit 0.42)
 
@@ -463,7 +462,7 @@ All in `@eifi1/ui-kit/shell` (and the barrel). The words are a new namespace,
   at the end. `TOP_BAR_ACTION_ORDER` is the order.
   - **Since 0.66.3, `TopBarSignIn`** for the `signIn` slot: its words where they fit, the
     sign-in icon named by them where they do not. The bar's row neither shrinks nor wraps,
-    and Kurvenschmiede's "Bejelentkezés" (hu, 360 px, Extra large) pushed every page
+    and App C's "Bejelentkezés" (hu, 360 px, Extra large) pushed every page
     385 px wide. The room is measured, as `TopBarNav`'s is: the hidden text button against
     what the brand, a folded nav and the other actions leave (`TopBar` marks its parts
     `data-top-bar-part`). A nav folds first. The icon is a person in a circle since 0.66.4
@@ -485,8 +484,8 @@ All in `@eifi1/ui-kit/shell` (and the barrel). The words are a new namespace,
     the app feeds the list from its own.
 - **`SyncStatusIndicator`** and **`SyncStatus`** `{ phase, online, pending, blocked?,
   waitingForPlan?, lastSyncedAt?, waitingForTab? }` (§2.6, §6.9, §6.10):
-  - `syncState(status)` holds keksdose's ranking: blocked, waitingForPlan, offline, error,
-    syncing, pending, synced; since 0.55 `waitingForTab` comes after offline (§2.6.2). The icons are keksdose's. The tones are the kit's roles:
+  - `syncState(status)` holds App A's ranking: blocked, waitingForPlan, offline, error,
+    syncing, pending, synced; since 0.55 `waitingForTab` comes after offline (§2.6.2). The icons are App A's. The tones are the kit's roles:
     danger for blocked, warning for anything waiting, info while syncing, success when in
     sync. There are no raw palette colours.
   - It shows the ✓ badge when in sync, the spin while syncing, and the tooltip suffix
@@ -496,8 +495,8 @@ All in `@eifi1/ui-kit/shell` (and the barrel). The words are a new namespace,
     words), `showLabel` (the short words "Offline", "Syncing…", "3 waiting"), `labels`
     and `locale`.
   - `storage` (`"device"`, the default, or `"none"`): `"none"` is the online-only preset
-    (KS). It ignores `pending`, `blocked`, `waitingForPlan` and `waitingForTab`. Offline then reads "changes
-    can't be saved until you reconnect", and a round reads "Saving…" (docs/archive/adopt/adopt-0.42.md:109;
+    (App C). It ignores `pending`, `blocked`, `waitingForPlan` and `waitingForTab`. Offline then reads "changes
+    can't be saved until you reconnect", and a round reads "Saving…" ([docs/archive/adopt/adopt-0.42.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/adopt/adopt-0.42.md):109;
     local-first §1.4).
   - "Waiting for a plan" reuses `billing.waitingChanges`.
 - **`DevSwitchers`** (§2.7, §6.2, §6.3): role, then plan, each a `TopBarActionMenu` behind

@@ -266,7 +266,7 @@ function BookingForm({
             </div>
             {/* The app's own line under the field, outside its `data-tour` box, named by
                 the field's aria-describedby: the step's ring frames field and line
-                (keksdose S1, §11.6). */}
+                (App A S1, §11.6). */}
             {category === "" && (
               <p id={noteId} data-testid="gt-category-note" className="mt-1 text-xs text-warning">
                 No category chosen — booked as Uncategorised

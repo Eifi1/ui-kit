@@ -11,10 +11,10 @@ to fail there — the transcripts are in the per-item notes below.
 
 Three findings changed status on contact with the evidence:
 
-* **U-5 is REACHABLE, not plausible.** `steering-design` filters its sessions table on
+* **U-5 is REACHABLE, not plausible.** App C filters its sessions table on
   `gear_title`, a free-text field, so a comma in an option value is one shop name away.
   Fixed.
-* **U-13 is REACHABLE, not plausible, and it is a live rendering bug.** `variance-heatmap`
+* **U-13 is REACHABLE, not plausible, and it is a live rendering bug.** App A's variance heatmap
   passes `HEATMAP_HEX.*.empty` — an `rgba()` string — to `textOn` whenever a category
   has zero assigned and POSITIVE activity (an ordinary refund): `ratio()` returns null
   there while `hasVal` is still true. `parseHex` produced NaNs, `NaN > 0.6` is false, and
@@ -26,7 +26,7 @@ Three findings changed status on contact with the evidence:
   `pointerdown` — a superset of `mousedown` in every browser, so nothing that dismissed
   before stops dismissing. The one behaviour it adds: a touch-drag starting outside an
   open panel now dismisses it at touch-down. Blast radius measured rather than guessed:
-  **1 of Keksdose's 2,698 frontend tests** needed updating, and neither sibling app has a
+  **1 of App A's 2,698 frontend tests** needed updating, and neither sibling app has a
   dismissal test at all.
 
 ## Why it had never been audited
@@ -36,7 +36,7 @@ Three findings changed status on contact with the evidence:
 * The **2026-08-06** plan, in its scope statement: *"`packages/ui` is a git submodule of a separate repository and was deliberately excluded."*
 * The **2026-08-18** plan repeated it as a limitation in slice after slice — *"the @hb/ui components the slice renders (AmountInput's commit normalisation, SwipeableRow, Modal, DataTable) were read only as far as their prop contracts — I did not audit the submodule"*; *"a separate repository this audit may not change and a frontend/src glob cannot see"*.
 
-So 12,641 lines of shared UI across 62 modules, consumed by three applications (Keksdose, kastlan, steering-design), have been carried by two audits that each explicitly declined to read them.
+So 12,641 lines of shared UI across 62 modules, consumed by three applications (App A, App B, App C), have been carried by two audits that each explicitly declined to read them.
 
 ## How this was produced
 
@@ -89,7 +89,7 @@ Everything else is blocked on this, because the house rule is that a fix ships w
 
   What that costs is not hypothetical — it is the rest of this document. `lib/calc.ts` is 273 lines of pure, dependency-free string→number logic whose comments name eight specific field reports it encodes (`#201`, `#334`, `#144`, `#103`, `#9`…), every one of which is a behaviour somebody decided on deliberately and nothing pins. U-2 below is a defect in that file that a five-line test would have caught the day it was written.
 
-  Keksdose's 2,698 frontend tests do exercise this code, but only incidentally and only through rendered consumers: they assert what a page shows, so they cannot fail for `formatResult` returning `"1e-7"` unless some page happens to render that number.
+  App A's 2,698 frontend tests do exercise this code, but only incidentally and only through rendered consumers: they assert what a page shows, so they cannot fail for `formatResult` returning `"1e-7"` unless some page happens to render that number.
 
   **Fix.** Add vitest to this package (it is already the runner in every consumer, so the harness is a copy). Start where the return on a line of test is highest and no DOM is needed: `lib/calc.ts`, `lib/dates.ts`, `components/data-table-sort.ts`, `components/data-table-filters.ts`, `theme/chart-palette.ts`. The edge cases are already written down — the comments in those files are a specification waiting for an assertion.
 

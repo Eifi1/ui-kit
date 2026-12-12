@@ -1031,14 +1031,14 @@ export function Fields022Demo() {
 /* ── FieldSuggestion ─────────────────────────────────────────────────────── */
 
 /**
- * FieldSuggestion (keksdose dev #638): the caption under a field the app filled in, saying
+ * FieldSuggestion (App A dev #638): the caption under a field the app filled in, saying
  * where the value came from, with a button that takes it back out. Passed as the field's
  * `hint`, so the caption, its id and the control's `aria-describedby` are the field's own.
  */
 
 const CATEGORIES = ["Groceries", "Gifts", "Postage & Shipping"];
 
-/** keksdose's memo rule, in miniature: a memo that names postage fills an EMPTY category. */
+/** App A's memo rule, in miniature: a memo that names postage fills an EMPTY category. */
 function categoryFor(memo: string): string | null {
   return /\b(post|parcel|stamps?)\b/i.test(memo) ? "Postage & Shipping" : null;
 }

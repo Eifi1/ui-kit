@@ -18,7 +18,7 @@ import { Example, Note, OutTable, Row, READOUT, code } from "../lib/section";
 
 /**
  * RELEASE NOTES — a changelog for a reader (0.55): the kit's parser for the file every
- * repository writes with commit-and-tag-version, and the card keksdose and kastlan each
+ * repository writes with commit-and-tag-version, and the card two apps each
  * drew on top of their own. The lines below are the generator's real shapes: the compare
  * link before the date, `**scope:**`, the commit link, the trailing references, a patch
  * under `###`, and a hand-written release from before a repository adopted the tool.
@@ -26,24 +26,24 @@ import { Example, Note, OutTable, Row, READOUT, code } from "../lib/section";
 
 const SAMPLE = `# Changelog
 
-## [0.13.9](https://github.com/Eifi1/kastlan/compare/v0.13.8...v0.13.9) (2026-10-20)
+## [0.13.9](https://github.com/example/app/compare/v0.13.8...v0.13.9) (2026-10-20)
 
 ### Features
 
-* **accounts:** a Depot is worth its positions ([3c1eb85](https://github.com/Eifi1/kastlan/commit/3c1eb85)), closes [#455](https://github.com/Eifi1/kastlan/issues/455)
-* **accounts:** buying one moves the money ([4d2fa96](https://github.com/Eifi1/kastlan/commit/4d2fa96))
-* **reports:** a year at a glance, month by month ([5e3ab07](https://github.com/Eifi1/kastlan/commit/5e3ab07))
+* **accounts:** a Depot is worth its positions ([3c1eb85](https://github.com/example/app/commit/3c1eb85)), closes [#455](https://github.com/example/app/issues/455)
+* **accounts:** buying one moves the money ([4d2fa96](https://github.com/example/app/commit/4d2fa96))
+* **reports:** a year at a glance, month by month ([5e3ab07](https://github.com/example/app/commit/5e3ab07))
 
 ### Bug Fixes
 
-* **admin:** a company rename logs both names again ([8f698eb](https://github.com/Eifi1/kastlan/commit/8f698eb)), closes [dev#435](https://github.com/Eifi1/dev/issues/435) [#457](https://github.com/Eifi1/kastlan/issues/457)
-* **admin:** a company rename logs both names again ([9a7b0c1](https://github.com/Eifi1/kastlan/commit/9a7b0c1))
+* **admin:** a company rename logs both names again ([8f698eb](https://github.com/example/app/commit/8f698eb)), closes [dev#435](https://github.com/example/dev/issues/435) [#457](https://github.com/example/app/issues/457)
+* **admin:** a company rename logs both names again ([9a7b0c1](https://github.com/example/app/commit/9a7b0c1))
 
-### [0.13.8](https://github.com/Eifi1/kastlan/compare/v0.13.7...v0.13.8) (2026-10-14)
+### [0.13.8](https://github.com/example/app/compare/v0.13.7...v0.13.8) (2026-10-14)
 
 ### Performance Improvements
 
-* **invoices:** the list opens without waiting for the totals ([1b2c3d4](https://github.com/Eifi1/kastlan/commit/1b2c3d4))
+* **invoices:** the list opens without waiting for the totals ([1b2c3d4](https://github.com/example/app/commit/1b2c3d4))
 
 ## [0.2.0] - 2026-04-10
 

@@ -9,15 +9,15 @@
  * - CONTRIBUTING → Documentation: a round's last commit folds its reviews and deviations
  *   into the sections they amend and updates the contract's Status table. A sentence that
  *   lets a later section "win over" the body is the fold not done.
- * - docs/README.md lists every contract and every adopt note, top level and archived.
+ * - docs/README.md lists every contract and every adopt note. A note every app has adopted is
+ *   deleted, not archived: the archive left the tree on 2026-12-12 (the git history keeps it).
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 const DOCS = resolve(dirname(fileURLToPath(import.meta.url)), "../../docs");
-const ARCHIVED_NOTES = join(DOCS, "archive/adopt");
 
 const read = (path: string) => readFileSync(path, "utf8");
 const contracts = readdirSync(DOCS)
@@ -61,17 +61,12 @@ describe("docs/README.md indexes every contract and every adopt note", () => {
   });
 
   const topLevelNotes = readdirSync(DOCS).filter((name) => /^adopt-0\.\d+\.md$/.test(name));
-  const archivedNotes = readdirSync(ARCHIVED_NOTES).filter((name) => /^adopt-0\.\d+\.md$/.test(name));
 
   it.each(topLevelNotes)("lists %s", (name) => {
     expect(index).toContain(`](${name})`);
   });
 
-  it.each(archivedNotes)("lists archive/adopt/%s", (name) => {
-    expect(index).toContain(`](archive/adopt/${name})`);
-  });
-
-  it("keeps no adopt note both at the top level and in the archive", () => {
-    expect(topLevelNotes.filter((name) => archivedNotes.includes(name))).toEqual([]);
+  it("keeps no archive in the tree: an adopted note is deleted, and the git history keeps it", () => {
+    expect(existsSync(join(DOCS, "archive"))).toBe(false);
   });
 });

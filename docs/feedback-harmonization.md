@@ -3,26 +3,23 @@
 Led from ui-kit at Marcel's request, built from a read-only survey of each app's working
 tree (2026-10-04). Marcel's decisions are in §2. It follows the pattern of the language
 round ([i18n-harmonization.md](i18n-harmonization.md)): **one contract + kit parts**. The
-contract is keksdose's, read off its code; the kit owns every visible word and every
+contract is App A's, read off its code; the kit owns every visible word and every
 part that three apps were building separately; each app keeps its data, API client,
 auth and routes.
-
-Paths below are relative to each repo: **kk** = keksdose, **ka** = kastlan,
-**KS** = Kurvenschmiede.
 
 ## Status
 
 The body says what the build does as of ui-kit 0.34.0 and server-kit 0.8.0; the settled
 points and the 0.31 amendment are folded into the sections they amended, and the table
 names them. The snapshot, the per-repo to-dos and the review records are in
-[archive/feedback-history.md](archive/feedback-history.md).
+[archive/feedback-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/feedback-history.md).
 
 | § | Section | Shipped in | Amended by |
 |---|---|---|---|
 | 1 | Where each one stands | — (archived) | |
 | 2 | Decisions | — | §7.2, §7.4, §7.7; §8.2 (READY, 0.31) |
 | 3 | The API contract (A) | server-kit 0.1.0 (`feedback`); apps' backends | §7.1, §7.5–§7.9, §7.15, §7.16; §8.2 (server-kit 0.5); round 0.36 (§3.5, §3.6: the limiter is charged before the work, as the three apps do; [server-services §2.11](server-services-harmonization.md)) |
-| 3.8 | What kastlan and Kurvenschmiede change | — (archived) | |
+| 3.8 | What App B and App C change | — (archived) | |
 | 4 | The UI contract (B) | ui-kit 0.27.0 | §7.3, §7.4, §7.10–§7.14; §8.1, §8.2 (ui-kit 0.31); ui-kit 0.52 (§4.5: the Undo from the mutation's promise); §13 (ui-kit 0.55: §4.3's pages assembled by the kit, `?row=` digits only); §13.6 (ui-kit 0.57: the bulk edit, §4.5's one Undo per batch, swipes resting while the phone selects); ui-kit 0.60 (§4.5: the advance through NEEDS_LIVE_TEST, the `postpone` swipe) |
 | 5 | What the kit adds, what stays app-side (C) | ui-kit 0.27.0, server-kit 0.1.0 | §8.1, §8.2 (ui-kit 0.31, server-kit 0.5) |
 | 6 | Per repo (D) | — (archived) | |
@@ -32,19 +29,19 @@ names them. The snapshot, the per-repo to-dos and the review records are in
 | 10 | Round 0.40: rework as a conversation entry, the feedback menu | **§10 settled 2026-10-16 (round 0.40)**, for server-kit 0.13 / ui-kit 0.40 | amends §2.1 (REWORK), §2.2, §3.4 (the rework), §4.1 (the menu), §4.3–§4.5, §5; §9.7, §9.11, §9.12, §9.13 |
 | 11 | Round 0.46: admin alerts for new reports and reworks | **§11 settled 2026-10-19 (round 0.46)**, for server-kit 0.16 / ui-kit 0.46 | adds a notification type (notifications §10.2); amends §10.2 decision 10 (no admin mail) |
 | 12 | Round 0.47: attachments on admin replies and public comments, inline images | **§12 settled 2026-10-21 (Marcel)**, for server-kit 0.18 / ui-kit 0.47; the apps review it in the build review | amends §9.7 (a reply's file), §9.8 (a comment's file), §9.10 (the files predicate, a comment's URL), §9.12 (erasure), §10.3 (who draws an entry's file), §4.4.3 (the Attachment section) |
-| 13 | Round 0.55: the inbox, assembled once | **§13 (2026-11-04)**, ui-kit 0.55, from the kastlan reuse audit 2026-11-02 (proposal 2); no server change. §13.6 the bulk edit, ui-kit 0.57 (keksdose dev #663); no server change. §13.7 the `?ids=` set, ui-kit 0.59 (keksdose live #500, dev #678), and its line above the desktop table while the # column is hidden, ui-kit 0.60; no server change | amends §4.3 (the two pages' canonical assembly: `FeedbackInbox` / `useFeedbackInbox`; `?row=` digits only), §5 (the kit's list; the app keeps its queries and mutations); §13.6 amends §4.5 (one Undo per batch) and §3.4's use (`category` through `update`); §13.7 amends §4.3 (the inbox reads `?ids=` beside `?row=`) and §9.11 (a notice about several of a person's reports links `/my-feedback?ids=…`) |
-| 14 | Round 0.61: the public page, assembled once | **§14 (2026-11-12)**, ui-kit 0.61 (Marcel: Kurvenschmiede's feedback area as keksdose's); no server change | amends §9.15 (`/all-feedback`'s canonical assembly: `FeedbackPublicPage` / `useFeedbackPublicPage`, its URL state; `FeedbackPublicList`'s `empty`, `FeedbackPublicDetail`'s `commentsError`), §9.8 (the thread's hook, `useFeedbackComments`: `pending` a comment only, `updateFailed` for a hide or a delete) |
+| 13 | Round 0.55: the inbox, assembled once | **§13 (2026-11-04)**, ui-kit 0.55, from the App B reuse audit 2026-11-02 (proposal 2); no server change. §13.6 the bulk edit, ui-kit 0.57 (App A dev #663); no server change. §13.7 the `?ids=` set, ui-kit 0.59 (App A live #500, dev #678), and its line above the desktop table while the # column is hidden, ui-kit 0.60; no server change | amends §4.3 (the two pages' canonical assembly: `FeedbackInbox` / `useFeedbackInbox`; `?row=` digits only), §5 (the kit's list; the app keeps its queries and mutations); §13.6 amends §4.5 (one Undo per batch) and §3.4's use (`category` through `update`); §13.7 amends §4.3 (the inbox reads `?ids=` beside `?row=`) and §9.11 (a notice about several of a person's reports links `/my-feedback?ids=…`) |
+| 14 | Round 0.61: the public page, assembled once | **§14 (2026-11-12)**, ui-kit 0.61 (Marcel: App C's feedback area as App A's); no server change | amends §9.15 (`/all-feedback`'s canonical assembly: `FeedbackPublicPage` / `useFeedbackPublicPage`, its URL state; `FeedbackPublicList`'s `empty`, `FeedbackPublicDetail`'s `commentsError`), §9.8 (the thread's hook, `useFeedbackComments`: `pending` a comment only, `updateFailed` for a hide or a delete) |
 
 ## 1. Where each one stands
 
-Moved to [archive/feedback-history.md](archive/feedback-history.md): the three apps and
+Moved to [archive/feedback-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/feedback-history.md): the three apps and
 the kit (0.26) as surveyed on 2026-10-04.
 
 ## 2. Decisions (Marcel, 2026-10-04)
 
 1. **All eight statuses everywhere**, in chain order: OPEN, READY, IN_PROGRESS,
    IN_EVALUATION, NEEDS_LIVE_TEST, POSTPONED, DONE, WONT_DO. READY, "Ready to implement",
-   joined in 0.31 (keksdose live #396): **OPEN means "filed, not yet triaged"**, and
+   joined in 0.31 (App A live #396): **OPEN means "filed, not yet triaged"**, and
    nobody works on an OPEN row, agents included; an admin releases it for implementation
    by setting READY. An app whose status column is a database enum adds each value it
    lacks (Postgres: `ALTER TYPE feedbackstatus ADD VALUE 'READY' AFTER 'OPEN'`); existing
@@ -54,40 +51,38 @@ the kit (0.26) as surveyed on 2026-10-04.
    an answered item back for **rework** (a note and at most one file; the server
    reopens it, §3.4). An answered item stays answered unless its author sends it back:
    there is no author verdict ("done") beside the rework.
-   kastlan's comment thread goes: its comments were folded into their items' bodies as
+   App B's comment thread goes: its comments were folded into their items' bodies as
    `--- COMMENT <YYYY-MM-DD HH:MM> · <name> ---` blocks, which never count as rework
-   (§3.4), and its comments table and routes were dropped. keksdose's support chat stays
-   keksdose-only and is out of scope (it keeps using the kit's `FeedbackThread` /
+   (§3.4), and its comments table and routes were dropped. App A's support chat stays
+   App A-only and is out of scope (it keeps using the kit's `FeedbackThread` /
    `FeedbackComposer`).
 3. **Routes**: `/feedback` (admin inbox) + `/my-feedback` (the user's own), in every
    app.
-4. **Canon = keksdose's wording and behaviour**, owned by the kit in all 7 languages —
-   except the submit button says **"Send"** (keksdose: "Save") and the dialog's body
-   field asks **"What happened? (optional)"** (keksdose: "Description (optional)"), also
+4. **Canon = App A's wording and behaviour**, owned by the kit in all 7 languages —
+   except the submit button says **"Send"** (App A: "Save") and the dialog's body
+   field asks **"What happened? (optional)"** (App A: "Description (optional)"), also
    the description editor's placeholder; the body stays optional.
    Multiple attachments + screenshot capture, crash auto-filing, Undo on status changes
-   (swipes included), phone swipes on the inbox. **keksdose is the source** (Marcel,
+   (swipes included), phone swipes on the inbox. **App A is the source** (Marcel,
    2026-10-04): where the kit's draft had made its own calls (the menu, the submit hint,
-   the empty state, the detail heading, the crash payload's caps), keksdose's behaviour
-   wins, except for Marcel's own decisions and keksdose's real defects, which the kit
+   the empty state, the detail heading, the crash payload's caps), App A's behaviour
+   wins, except for Marcel's own decisions and App A's real defects, which the kit
    fixes (§4.3, §4.4, §4.6).
 
 ## 3. The API contract (A)
 
-Derived from kk `backend/keksdose/adapters/api/feedback_router.py`,
-`domain/schemas/feedback.py`, `domain/models/feedback.py`,
-`domain/services/feedback_service.py`, `adapters/api/upload_guards.py`, and the client
-in kk `frontend/src/shared/api/endpoints.ts` (`feedbackApi`). All paths under
+Derived from App A's feedback router, schemas, models and service, its upload guards,
+and its API client (`feedbackApi`). All paths under
 `/api/v1`, bearer auth on every route, JSON unless stated.
 
 ### 3.1 The resource
 
-`FeedbackResponse` (kk `schemas/feedback.py`; server-kit `feedback.FeedbackResponse`):
+`FeedbackResponse` (App A's feedback schemas; server-kit `feedback.FeedbackResponse`):
 
 ```jsonc
 {
   "id": 412,
-  "user_id": 7,                 // null = the author's account was erased (kk live #275)
+  "user_id": 7,                 // null = the author's account was erased (App A live #275)
   "user_email": "a@b.ch",       // admin list only (joined); null on /my, create, update
   "title": "Chart jumps on save",
   "body": "…",                  // "" when none; rework rounds are appended here (§3.4)
@@ -103,16 +98,16 @@ in kk `frontend/src/shared/api/endpoints.ts` (`feedbackApi`). All paths under
 }
 ```
 
-- Extra fields are allowed and ignored by the kit (kastlan's `company_id`, `user_name`).
+- Extra fields are allowed and ignored by the kit (App B's `company_id`, `user_name`).
 - **No rework counter field.** The count is read from the body's
-  `--- REWORK <stamp> ---` lines (kk `frontend/src/features/feedback/body-attachments.ts`
+  `--- REWORK <stamp> ---` lines (App A's body helpers'
   `reworkCount`), so nothing can forget to set it. The kit ships the reader (§5),
-  anchored on `^---\s*REWORK\b` so kastlan's folded `--- COMMENT … ---` blocks (§2.2)
+  anchored on `^---\s*REWORK\b` so App B's folded `--- COMMENT … ---` blocks (§2.2)
   never count.
 - Storage (recommended, not wire): the same column names in all three
   (`feedback.title, body, category, status, context, screenshot_url, attachment_urls,
   outcome, resolved_at, crash_fingerprint`), so the outcome-writing loop tools
-  (kk `scripts/feedback-live-*.sh`, KS `backend/kurvenschmiede/feedback_loop.py`) and
+  (App A's loop scripts, App C's loop script) and
   one agent prompt work on every repo. The tools pick READY and IN_PROGRESS rows, never
   OPEN ones (§2.1).
 
@@ -123,34 +118,34 @@ optional on read; readers treat a missing key as "unknown":
 
 | Key | Value | Withheld when "Attach current page URL" is off? |
 |---|---|---|
-| `url` | full `location.href` at open time; readers also accept a path-only value (KS backfills old rows with path + search) | yes → `""` |
+| `url` | full `location.href` at open time; readers also accept a path-only value (App C backfills old rows with path + search) | yes → `""` |
 | `route` | its pathname | yes → `""` |
 | `origin` | `location.origin` | no — which copy of the app, not personal |
-| `environment` | `"prod"` / `"dev"` / `"local"` (kk `app/deploy-environment.ts`) | no |
+| `environment` | `"prod"` / `"dev"` / `"local"` (App A's deploy-environment helper) | no |
 | `user_id`, `user_email`, `user_display_name` | the submitter, snapshot | no |
 | `viewport` | `"406x816"` | no |
 | `ua` | `navigator.userAgent` | no |
 | `version` | the app build (`__APP_VERSION__`) | no |
-| `diagnostics` | the app's own record about what is reported (keksdose's stuck receipt scan, live #481): flat, short values, never the reported content itself. Handed to `open(category, { diagnostics })` and taken when the dialog opens; the dialog's context box shows it to the reporter read-only and sends it as the last key, none when it has no key (§4.2, ui-kit 0.54); the row detail shows it to the admin and the author only (§4.4, item 2) | no — the app decides what goes in, and the reporter sees it in the box |
+| `diagnostics` | the app's own record about what is reported (App A's stuck receipt scan, live #481): flat, short values, never the reported content itself. Handed to `open(category, { diagnostics })` and taken when the dialog opens; the dialog's context box shows it to the reporter read-only and sends it as the last key, none when it has no key (§4.2, ui-kit 0.54); the row detail shows it to the admin and the author only (§4.4, item 2) | no — the app decides what goes in, and the reporter sees it in the box |
 
-**Identity is the server's** (recommended for all three; Kurvenschmiede does it): the
+**Identity is the server's** (recommended for all three; App C does it): the
 server overwrites `user_id`, `user_email`, `user_display_name` from the session and
 caps the object's size (server-kit `stamp_identity`, 8 KB), so a client cannot file in
 someone else's name. Encrypting `context` at rest like the other reporter data is the
-app's choice. None of the three does: Kurvenschmiede did until its migration 0059, and
-keeps its feedback in plain text since, as keksdose (Marcel, 2026-11-12).
+app's choice. None of the three does: App C did until its migration 0059, and
+keeps its feedback in plain text since, as App A (Marcel, 2026-11-12).
 
-Crash rows add (server-written, kk `feedback_service.record_crash`): `fingerprint`,
+Crash rows add (server-written, App A's `feedback_service.record_crash`): `fingerprint`,
 `boundary` (`app`/`page`), `online`, `occurrences`, `first_seen_at`, `last_seen_at`,
 `auto_reported: true` — and `origin` / `environment`, which the crash payload carries
-(§3.6) and the server copies into `context` (keksdose does since 2026-10-04; older crash
+(§3.6) and the server copies into `context` (App A does since 2026-10-04; older crash
 rows have neither and read as prod). The admin list shows a non-`prod` `environment` as
-a chip in the subject cell (kk `feedback-page.tsx` `environmentLabel`).
+a chip in the subject cell (App A's feedback page, `environmentLabel`).
 
-**On account erasure** (keksdose; kastlan has no erasure) the row stays and its
+**On account erasure** (App A; App B has no erasure) the row stays and its
 `context` keeps only an **allow-list** — `route`, `environment`, `viewport`, `version`,
 `boundary`, `online`, `occurrences`, `first_seen_at`, `last_seen_at`, `auto_reported`
-(kk `domain/services/budgets_service.py` `_FEEDBACK_CONTEXT_KEEP`). Everything else goes
+(App A's `_FEEDBACK_CONTEXT_KEEP`). Everything else goes
 — `url`, `ua`, `fingerprint`, `user_*`, and **`origin`** too: on a developer's machine it
 is a LAN address or a name with an IP in it, and `environment` already says which copy
 it was. The erased person's email written into the title or body (a crash body's `User:`
@@ -171,37 +166,37 @@ erases accounts.
 | `GET /feedback?status_filter=` | **ADMIN** | optional status | `FeedbackResponse[]` all rows, newest first, with `user_email` |
 | `PATCH /feedback/{id}` | ADMIN, or the author within the rules of §3.4 | `FeedbackUpdate` | `FeedbackResponse` |
 
-"ADMIN" is each app's role, not "the product maintainer": in kastlan it is a
+"ADMIN" is each app's role, not "the product maintainer": in App B it is a
 **company-scoped** ADMIN (feedback is company-scoped under forced RLS; the maintainer
 works through the database), so no kit string may name "the developers" or "the team
-behind the app". **The inbox is for admins only**: every other role, kastlan's MANAGER
+behind the app". **The inbox is for admins only**: every other role, App B's MANAGER
 included, lists its own reports through `GET /feedback/my`. A list is a plain array in
 every app; the kit takes rows, and an envelope would be the app's to unwrap.
 
 App-specific:
 
-- **keksdose** demo sessions: `POST /feedback` → 403 `Demo sessions cannot submit
+- **App A** demo sessions: `POST /feedback` → 403 `Demo sessions cannot submit
   feedback`, `POST /feedback/attachments` → 403 (`upload_guards.refuse_demo`),
-  `POST /feedback/crash` → 202 `stored: false`. kastlan has no demo users.
-- **kastlan**: its admin-only reach also covers `GET /feedback/{id}`,
+  `POST /feedback/crash` → 202 `stored: false`. App B has no demo users.
+- **App B**: its admin-only reach also covers `GET /feedback/{id}`,
   `GET /feedback/counts`, the overview tiles and the activity feed's "Feedback #x
   submitted" items (all app-side).
 
 Not in the contract: `GET /feedback/{id}` (`?row=` deep links work off the list;
-keksdose has none, and kastlan's admin-only one may stay as an app extension, the kit
-never calls it), kastlan's `GET /feedback/counts` (app extension for its overview
-tiles), Kurvenschmiede's `GET /feedback/categories` (the kit carries the limits), and
+App A has none, and App B's admin-only one may stay as an app extension, the kit
+never calls it), App B's `GET /feedback/counts` (app extension for its overview
+tiles), App C's `GET /feedback/categories` (the kit carries the limits), and
 every comments route.
 
 ### 3.4 Writes
 
-**Create** — `FeedbackCreate` (kk `schemas/feedback.py`; server-kit `feedback.FeedbackCreate`):
+**Create** — `FeedbackCreate` (App A's feedback schemas; server-kit `feedback.FeedbackCreate`):
 
 | Field | Rule |
 |---|---|
 | `title` | 1–255 chars, not blank |
 | `body` | optional, default `""`; whitespace-only is stored as `""` |
-| `category` | default `OTHER`; **`CRASH` → 422** for everyone (kk `_reject_manual_crash`) |
+| `category` | default `OTHER`; **`CRASH` → 422** for everyone (App A's `_reject_manual_crash`) |
 | `context` | object or null (§3.2) |
 | `screenshot_url` | the captured screenshot's upload URL, or null; **MUST** match the app's own attachment URL pattern, like `attachment_urls` — the kit fetches it with the bearer token, so a foreign absolute URL would send the token off-origin. server-kit's `AttachmentUrlPolicy` checks both |
 | `attachment_urls` | ≤ 5, each must match the app's own attachment URL pattern, deduplicated, order kept |
@@ -215,7 +210,7 @@ report, whoever's session it came from (server-kit `initial_status`). The client
 sends a status with a new row.
 
 **Update** — `PATCH /feedback/{id}` with any of `status`, `title`, `body`, `category`,
-`outcome` (`FeedbackUpdate`). Rules (kk `feedback_service.update_feedback`; server-kit
+`outcome` (`FeedbackUpdate`). Rules (App A's `feedback_service.update_feedback`; server-kit
 `plan_update`):
 
 - **None means "not sent"**: an explicit `null` for `status`, `title`, `body` or
@@ -230,7 +225,7 @@ sends a status with a new row.
   extends the old one is an append. On a row outside OPEN / READY / IN_PROGRESS the
   **server** sets the status: **READY when an admin sends the rework**, which is already
   triaged, and **OPEN otherwise**, new input for the triager (server-kit
-  `rework_status`; kk `_is_rework_append`, live #331). The client never sends a status
+  `rework_status`; App A's `_is_rework_append`, live #331). The client never sends a status
   with it. The appended shape is fixed:
 
   ```text
@@ -245,49 +240,49 @@ sends a status with a new row.
   - `\n\n` is left out when the old body is `""`.
 
   Reading it back: the rework count anchors on `^---\s*REWORK\b` (whole line), so
-  kastlan's folded `--- COMMENT <YYYY-MM-DD HH:MM> · <name> ---` blocks (§2.2) never
+  App B's folded `--- COMMENT <YYYY-MM-DD HH:MM> · <name> ---` blocks (§2.2) never
   count; the file line is `^\[screenshot\]\s+(/api/v1/feedback/attachments/[\w.-]+)\s*$`.
   Keys are opaque (§3.5), so no helper assumes `[a-f0-9]{12}`. Reworkable statuses, the
   answered ones: IN_EVALUATION, NEEDS_LIVE_TEST, POSTPONED, DONE, WONT_DO (READY is not
   among them).
 - **`resolved_at`**: stamped only on a real transition **into** DONE/WONT_DO (a DONE→DONE
-  re-PATCH keeps the date), cleared on leaving them (kk `update_feedback`, feedback #96).
+  re-PATCH keeps the date), cleared on leaving them (App A's `update_feedback`, feedback #96).
 - **Re-labelling to CRASH** → 422; CRASH → BUG stays an ordinary admin update.
 
 ### 3.5 Attachments
 
-From kk `upload_guards.py` and `store_attachment_bytes`; server-kit `uploads.check_upload`
+From App A's upload guards and `store_attachment_bytes`; server-kit `uploads.check_upload`
 and `feedback.attachments`:
 
 - Types: `image/png`, `image/jpeg`, `image/webp`, `image/gif`, `application/pdf`,
   `text/plain` (no SVG/HTML). Type taken from the bare media type; anything else → 415.
 - Size: **10 MB** per file (413), empty file → 400, an `image/*` that does not decode → 400.
-- Count: **one screenshot + up to 5 other files** per report (kk `MAX_ATTACHMENT_URLS`).
-- Key: **opaque**. keksdose content-addresses (`sha256(bytes)[:12].<ext>`, the same paste
-  twice is one URL), Kurvenschmiede likewise with an HMAC-SHA256 under its data key
-  (same shape); kastlan's `FileStoragePort` keys are `<uuid32>_<sha12>.<ext>` (the same
+- Count: **one screenshot + up to 5 other files** per report (App A's `MAX_ATTACHMENT_URLS`).
+- Key: **opaque**. App A content-addresses (`sha256(bytes)[:12].<ext>`, the same paste
+  twice is one URL), App C likewise with an HMAC-SHA256 under its data key
+  (same shape); App B's `FileStoragePort` keys are `<uuid32>_<sha12>.<ext>` (the same
   paste twice is two URLs). Clients and kit helpers match `[\w.-]+` and never a fixed
   key shape; each server validates only its own pattern.
 - Download: authenticated, so clients fetch through the authed client (`AuthedImage`
-  for pictures, blob download for pdf/txt — kk `FeedbackFileDownload`); non-images are
+  for pictures, blob download for pdf/txt — App A's `FeedbackFileDownload`); non-images are
   always served as `attachment`, never inline.
-- Throttle: 20 uploads / hour / user → 429 with `Retry-After` (kk `throttle_attachment`),
+- Throttle: 20 uploads / hour / user → 429 with `Retry-After` (App A's `throttle_attachment`),
   **charged before the file is read**, in all three apps (amended in round 0.36,
   [server-services §2.11](server-services-harmonization.md)): the window bounds the work a
   looping client makes the server do, and reading and sniffing 10 MB is that work. So a
   refused file uses a slot too, and one full report is up to 6 uploads. App-specific:
-  keksdose's window is **shared with support-chat uploads**
-  (`upload_guards._attachment_limiter`). kastlan has the same in-process limiter
-  (20 uploads/h, 20 crashes/h per user); Kurvenschmiede's are per process (2 uvicorn
+  App A's window is **shared with support-chat uploads**
+  (`upload_guards._attachment_limiter`). App B has the same in-process limiter
+  (20 uploads/h, 20 crashes/h per user); App C's are per process (2 uvicorn
   workers → effectively 40/h).
-- Storage is the app's: Kurvenschmiede keeps its own attachment table, its files sealed
-  in it until they move to an object store, plain, as keksdose's (its migration 0059's
+- Storage is the app's: App C keeps its own attachment table, its files sealed
+  in it until they move to an object store, plain, as App A's (its migration 0059's
   plan, Marcel 2026-11-12; server-kit 0.26's `objects`). The two-step
-  upload's orphans are the app's to clean (Kurvenschmiede: each upload sweeps unattached
+  upload's orphans are the app's to clean (App C: each upload sweeps unattached
   uploads older than 24 h, with no scheduler); the URL shape the client sees is this
   section's.
 
-**Accepted variations** (Kurvenschmiede's; app-side and invisible to the client):
+**Accepted variations** (App C's; app-side and invisible to the client):
 
 - an attachment is readable by its uploader and by anyone who can see the report that
   links it; anything else is a 404;
@@ -302,7 +297,7 @@ and `feedback.attachments`:
 
 ### 3.6 Crash filing
 
-`POST /feedback/crash`, kk `feedback_router.report_crash` + `feedback_service.record_crash`:
+`POST /feedback/crash`, App A's `feedback_router.report_crash` + `feedback_service.record_crash`:
 
 ```jsonc
 // CrashReportCreate — every string is truncated server-side, never refused
@@ -312,19 +307,19 @@ and `feedback.attachments`:
   "url": "https://…/accounts?p=2", "route": "/accounts",     // ≤2000 / ≤500
   "version": "0.4.26", "viewport": "406x816", "ua": "…",     // ≤50 / ≤50 / ≤500
   "online": true, "occurred_at": "2026-10-04T09:12:00Z",
-  "origin": "https://dev.keksdose.app", "environment": "dev" } // optional, ≤200 / ≤20 (§3.2)
+  "origin": "https://dev.app-a.example", "environment": "dev" } // optional, ≤200 / ≤20 (§3.2)
 
 // CrashReportResponse — always 202
 { "stored": true, "duplicate": false, "feedback_id": 512, "reference": "3fae6774" }
 ```
 
 Server rules: suppressed (`stored: false`) above 20 reports / hour / user (and for
-keksdose's demo users); **fingerprint** = `sha256(user id, version, route, name,
+App A's demo users); **fingerprint** = `sha256(user id, version, route, name,
 normalised message, first 3 normalised stack lines)[:32]`, normalising hex runs ≥ 6 and
 digits to `#`; a fingerprint matching a row **not** in DONE/WONT_DO bumps
 `context.occurrences` and `last_seen_at` (`duplicate: true`), a settled one files a new
 row (a regression is news). New row: category CRASH, status OPEN, title
-`[crash] <name>: <message>` (≤ 255), body a plain-text diagnostics block (kk
+`[crash] <name>: <message>` (≤ 255), body a plain-text diagnostics block (App A's
 `_crash_body`), `crash_fingerprint` in its own indexed column. `reference` = the first 8
 fingerprint characters, shown in the fallback so a user can quote it. The limiter is hit
 **before** the dedupe, in all three apps (amended in round 0.36,
@@ -334,51 +329,51 @@ the work a page in a render loop makes the server do. So duplicates count too, a
 
 ### 3.7 Errors
 
-FastAPI's `{"detail": "<sentence>"}` in all three (kastlan's `DomainError` handler emits
+FastAPI's `{"detail": "<sentence>"}` in all three (App B's `DomainError` handler emits
 the same shape); validation errors are FastAPI's `{"detail": [ … ]}` list. Clients show
-`detail` when it is a string, else their fallback toast (kk `extractApiErrorMessage`).
+`detail` when it is a string, else their fallback toast (App A's `extractApiErrorMessage`).
 
 | Status | When |
 |---|---|
 | 400 | empty file; image that does not decode |
 | 403 | not admin on `GET /feedback` (`Insufficient role`); not the author; author changing a forbidden field or a frozen row |
-| 403 (keksdose only) | demo session on `POST /feedback` (`Demo sessions cannot submit feedback`) or `POST /feedback/attachments` |
+| 403 (App A only) | demo session on `POST /feedback` (`Demo sessions cannot submit feedback`) or `POST /feedback/attachments` |
 | 404 | `Feedback not found`; `Attachment not found` |
 | 413 / 415 | file over 10 MB / type outside §3.5 |
 | 422 | CRASH set by hand; explicit null on a NOT NULL field; blank title; an `attachment_urls` or `screenshot_url` entry that is not the app's own (§3.4) |
 | 429 | upload throttle (`Retry-After`) |
 
 The kit only toasts `detail`, so an app may answer a foreign row with 404 rather than
-403 (Kurvenschmiede does, §3.5) without the client noticing.
+403 (App C does, §3.5) without the client noticing.
 
-### 3.8 What kastlan and Kurvenschmiede change
+### 3.8 What App B and App C change
 
-Moved to [archive/feedback-history.md](archive/feedback-history.md): the two apps' changes
-to reach the contract, all made. Kurvenschmiede's accepted variations are in §3.5.
+Moved to [archive/feedback-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/feedback-history.md): the two apps' changes
+to reach the contract, all made. App C's accepted variations are in §3.5.
 
 ## 4. The UI contract (B)
 
-The canonical English is keksdose's (kk `frontend/src/shared/i18n/locales/en.json`,
-`feedback.*`), the German its `de-CH.json` (ss, never ß), except the two decided
+The canonical English is App A's (its English locale,
+`feedback.*`), the German its de-CH locale (ss, never ß), except the two decided
 changes marked ★ and the wording of §2.4. The kit carries all seven languages (fr, it,
 es, hu, zh translated). Key names in backticks are the kit's label paths (§5). No string
 names "the developers" or "the team": "admin" means a different person per app (§3.3).
 
 ### 4.1 Top-bar feedback menu
 
-The kit's `FeedbackMenu`, keksdose's menu on the kit's `TopBarActionMenu`. No heading.
+The kit's `FeedbackMenu`, App A's menu on the kit's `TopBarActionMenu`. No heading.
 
 | Part | Canon | EN | DE-CH |
 |---|---|---|---|
 | Trigger | `MessageSquare`, `aria-label` | Send feedback | Feedback senden |
 | Rows | `Bug`, `Lightbulb`, `HelpCircle`, `MoreHorizontal` → opens the dialog on that category | Bug · Idea · Question · Other | Fehler · Idee · Frage · Sonstiges |
 | Divider | always | — | — |
-| Extra entries (app, optional) | keksdose: `Sparkles` Help assistant → `/assistant`, `MessagesSquare` Support chat → `/support` with unread chip | Help assistant · Support chat | Hilfe-Assistent · Support-Chat |
+| Extra entries (app, optional) | App A: `Sparkles` Help assistant → `/assistant`, `MessagesSquare` Support chat → `/support` with unread chip | Help assistant · Support chat | Hilfe-Assistent · Support-Chat |
 | List link, last | `Inbox`, ONE by role: **admins** → `/feedback`, **everyone else** → `/my-feedback` | View feedback / My feedback | Feedback ansehen / Mein Feedback |
-| Trigger badge (optional) | `iconBadge` the app supplies (keksdose: support unread, `danger`) | app's words | app's words |
+| Trigger badge (optional) | `iconBadge` the app supplies (App A: support unread, `danger`) | app's words | app's words |
 
 CRASH never appears as a row. Position in the bar stays each app's. The list link is
-keksdose's (feedback #331): an admin reaches their own reports through the inbox. The
+App A's (feedback #331): an admin reaches their own reports through the inbox. The
 menu is the one entry point: no hotkey, event or account-menu item opens the dialog.
 
 ### 4.2 Submit dialog
@@ -386,7 +381,7 @@ menu is the one entry point: no hotkey, event or account-menu item opens the dia
 The kit's `FeedbackDialog` in `attachments="multiple"`, `requireBody={false}`, wired by
 `useFeedbackSubmit`. Default category when opened from a row: that row's.
 
-A screen's own report (ui-kit 0.54, keksdose live #481: "Report this problem" on a
+A screen's own report (ui-kit 0.54, App A live #481: "Report this problem" on a
 receipt scan that never finished) opens with `open(category, { diagnostics, title, body })`:
 `title` and `body` prefill the subject and the body, which the reporter edits as typed
 text; `diagnostics` is copied when the dialog opens, shown in the context box below and
@@ -437,7 +432,7 @@ One page component, two routes: `/feedback` is the admin inbox (editable; a non-
 redirected to `/my-feedback`), `/my-feedback` the user's own: no status or outcome
 editing there (also for an admin), but the author can send an answered item back for
 rework **and** edit the description while it is OPEN, READY or IN_PROGRESS
-(`FEEDBACK_AUTHOR_EDITABLE_STATUSES`; keksdose's `canAuthorEdit`), on either page.
+(`FEEDBACK_AUTHOR_EDITABLE_STATUSES`; App A's `canAuthorEdit`), on either page.
 
 Since ui-kit 0.55 the page is assembled by the kit: **`FeedbackInbox`** over
 **`useFeedbackInbox`** (§13) draws everything below and in §4.4–§4.5 from the app's rows
@@ -447,7 +442,7 @@ and three mutations; the parts stay exported for a page that lays them out itsel
 |---|---|---|
 | Title `/feedback` | Feedback | Feedback |
 | Title `/my-feedback` | My feedback | Mein Feedback |
-| Empty table, both pages, also when a filter leaves nothing; no hint beneath (keksdose `common.none`) | None | Keine |
+| Empty table, both pages, also when a filter leaves nothing; no hint beneath (App A's `common.none`) | None | Keine |
 | Erased author | <deleted user> | <gelöschter Nutzer> |
 
 Columns, in order (kit `DataTable`, `urlSync`, `storageKey="feedback"`, newest first):
@@ -465,14 +460,14 @@ Columns, in order (kit `DataTable`, `urlSync`, `storageKey="feedback"`, newest f
 | 9 | Resolved / Erledigt am | `resolved_at` date | date | hidden |
 
 - **Deep link: `?row=<id>`** (kit `useSearchParamState`, `history: "replace"`); every row
-  is a real link that keeps the table's other params. Kurvenschmiede's `?report=` is
+  is a real link that keeps the table's other params. App C's `?report=` is
   read once and rewritten. The id is digits only, no leading zero (§13.2): anything
   else opens no row.
 - **Phone**: cards grouped by day header; card = title + env chip + rework chip +
   `FeedbackStatusBadge` on one line, compact category badge · date · (admin) submitter
   beneath. The kit's `FeedbackMobileCard` renders the two chips **itself**: `DataTable`
   (`src/components/data-table.tsx`) never renders the `mobilePrimary` cell when
-  `mobileCard` is set, which is why keksdose's own cards showed neither. Admin only: a
+  `mobileCard` is set, which is why App A's own cards showed neither. Admin only: a
   `FloatingActionGroup` (aria "Feedback actions" / "Feedback-Aktionen") with one `Eye`
   toggle, `FeedbackAwaitingToggle`, **"Only what is waiting for you" / "Nur was auf Sie
   wartet"**, narrowing to OPEN, IN_EVALUATION and NEEDS_LIVE_TEST
@@ -484,7 +479,7 @@ Columns, in order (kit `DataTable`, `urlSync`, `storageKey="feedback"`, newest f
 Expanded inline under its row, the kit's `FeedbackRowDetail` (on `FeedbackDetail` +
 `FeedbackDetailSection`). It **opens with the subject**, `FeedbackSubject` (title and
 category badge), so a scrolled table still says which entry is being answered
-(keksdose live #395); `showSubject={false}` leaves it out for an app that already shows
+(App A live #395); `showSubject={false}` leaves it out for an app that already shows
 the title beside the detail. Then the sections, in this order:
 
 1. **Description** / **Beschreibung** — the body without its
@@ -493,28 +488,28 @@ the title beside the detail. Then the sections, in this order:
    description** / **Beschreibung bearbeiten** → `FeedbackNoteEditor` (placeholder =
    the dialog's body label, **Save** / **Speichern**, **Cancel** / **Abbrechen**);
    clearing it saves `""`. The editor holds **only the original description**
-   (`splitDescription`, `replaceDescription`): editing the raw body, as keksdose's did,
+   (`splitDescription`, `replaceDescription`): editing the raw body, as App A's did,
    would let an author delete `--- REWORK … ---` blocks and `[screenshot] /api/…` lines
    and lose the history. The kit keeps the rework (and folded comment) blocks and the
    file lines out of the editable text and re-appends them unchanged on save.
 2. **URL** — when `context.url` is set, else `context.route` (a path-only `url` is
-   accepted — Kurvenschmiede's backfilled rows): the link's text and `href` are the path
+   accepted — App C's backfilled rows): the link's text and `href` are the path
    only (ui-kit 0.52, the code review's bypass through `/login?next=/join?token=…`: a
    query is the reporter's to write and a forwarding page acts on it), the query and hash
    shown as text beside it, and `CopyButton` **Copy URL** / **URL kopieren** copies the
    full `context.url`. A one-shot path (`/join`, `/register`, `/verify-email`,
    `/reset-password`, an app's `pageLinkExclude`; matched decoded and in any case) shows
    as text with Copy. **The params the app lists** (`pageLinkParams`, ui-kit 0.61,
-   Kurvenschmiede production feedback #7: `/curves/2?profile=5` opened `/curves/2`) are
+   App C production feedback #7: `/curves/2?profile=5` opened `/curves/2`) are
    kept on the link and its text, in the page's order, reduced as the crash reporter and
    the dialog reduce their page (§4.6's `allowParams`, which `useFeedbackSubmit` takes too
    since 0.60: the same list); the text beside it is
    then only what the link does not carry, the other params and the hash. An allow-list,
    default none: a param nobody listed is text, so `/login?next=…` stays a bare `/login`.
    An app never lists a param that forwards or acts on load (`next`, `returnTo`, a token);
-   a one-shot path stays text whatever it holds. keksdose's label is its shared `more.copy_url` key,
+   a one-shot path stays text whatever it holds. App A's label is its shared `more.copy_url` key,
    which stays app-side; the kit carries the same words in its own namespace.
-   Below it, **Diagnostics** / **Diagnose** (the round after ui-kit 0.53, keksdose live
+   Below it, **Diagnostics** / **Diagnose** (the round after ui-kit 0.53, App A live
    #481): `context.diagnostics` as the app wrote it, each key and its value in
    monospace (an object or a list as JSON, nothing as "—"), for the admin (`canEdit`)
    and the author only; never for another viewer of a shared row. No section when
@@ -560,7 +555,7 @@ Any failed PATCH toasts the server's `detail`, else **Could not save that change
 | Row detail | `variant="pill"`, `selectableFeedbackStatuses` for the admin |
 | Phone card | swipe (admin, `/feedback` only) |
 
-**Undo** (the kit's `useFeedbackStatusUndo`; keksdose's `changeStatusUndoably`): after
+**Undo** (the kit's `useFeedbackStatusUndo`; App A's `changeStatusUndoably`): after
 the PATCH lands, an 8 s success toast
 **Set to “{{status}}”: {{title}}** / **Auf „{{status}}“ gesetzt: {{title}}** with action
 **Undo** / **Rückgängig**, which PATCHes the previous status and confirms **Back to
@@ -586,16 +581,16 @@ selected. The category and Visible to others take the same toast and the same Un
 
 **Swipes** (the kit's `feedbackSwipePlan`, `DEFAULT_FEEDBACK_SWIPE`): actions `advance`
 (to `nextFeedbackStatus`, `ChevronsRight`, tone `info`, label = the next status), `done`
-(`Check`, tone `success`, "Done"), `postpone` (ui-kit 0.60, keksdose live #515:
+(`Check`, tone `success`, "Done"), `postpone` (ui-kit 0.60, App A live #515:
 `PauseCircle`, tone `neutral`, "Postponed"), `wont_do` (`Ban`, tone `danger`, "Won't do");
 an action the row cannot take drops out. **The advance walks OPEN → READY → IN_PROGRESS →
-IN_EVALUATION → NEEDS_LIVE_TEST → DONE** (ui-kit 0.60, keksdose live #513, Marcel
+IN_EVALUATION → NEEDS_LIVE_TEST → DONE** (ui-kit 0.60, App A live #513, Marcel
 2026-11-11): an evaluated report goes out with the next deploy and is checked there. The
 table cell's and the detail's pills are unchanged: they already offer NEEDS_LIVE_TEST from
 every chain status and DONE from IN_EVALUATION, so a fix that needs no deploy is closed
 there without the stop, and `done` swipes to DONE from anywhere. Default binding: toward the
 end advance, then done on the longer drag; toward the start postpone, then won't do on the
-longer drag (0.60; before, won't do alone). keksdose lets the user rebind them
+longer drag (0.60; before, won't do alone). App A lets the user rebind them
 (Settings → Interaction) and stores **physical** `right` / `left` ladders with `"none"`
 fillers over the ids `advance` | `done` | `postpone` | `wont_do`, mapping them to
 `{ end: right, start: left }` as its translations page does. The kit's inbox binding
@@ -609,12 +604,12 @@ selecting touch.
 
 ### 4.6 Crash filing (client)
 
-The kit's `createCrashReporter` (keksdose's `crash-report.ts`, lifted) as the boundary's
+The kit's `createCrashReporter` (App A's crash reporter, lifted) as the boundary's
 `onReport` + `redact`, on both placements (`app`, `page`):
 
 - maps the kit's `CrashReport` to §3.6 (`placement` → `boundary`, anything but `app` is
   `page`), adds `origin` and `environment`, clamped to the server's caps;
-- `redact` reduces the page to its path + an **allow-list** of query params (kk: `p ps
+- `redact` reduces the page to its path + an **allow-list** of query params (App A: `p ps
   sort tab g granularity month preset from to tstate future archived uncleared`) — the
   list is the app's, the mechanism the kit's; no `q`, no `f.*`, no ids;
 - never files: chunk-load errors (the kit already withholds them), demo sessions, a
@@ -626,13 +621,13 @@ The kit's `createCrashReporter` (keksdose's `crash-report.ts`, lifted) as the bo
   computer, local-first D6), flushed at start-up and when a token appears (`flushPending`,
   wired by the app);
   401/5xx are retried, other 4xx dropped. A signed-out visitor's crash stays buffered
-  until a sign-in (Kurvenschmiede's public pages; accepted — there is no
+  until a sign-in (App C's public pages; accepted — there is no
   unauthenticated crash endpoint);
 - resolves "filed" **only when the server answered `stored === true`** —
   `{ reference }` when it gave one, `{}` otherwise; `stored: false` (limiter, demo) and
   every failure resolve `{ filed: false }`, so the fallback (`ErrorBoundary`,
   `src/components/error-boundary.tsx`) never claims a report that was not filed.
-  keksdose's own reporter keyed on `res.ok` + `reference` and claimed a filing on a 202
+  App A's own reporter keyed on `res.ok` + `reference` and claimed a filing on a 202
   `stored: false`; the kit's doesn't;
 - must never throw.
 
@@ -640,7 +635,7 @@ The kit's `createCrashReporter` (keksdose's `crash-report.ts`, lifted) as the bo
 
 **Kit** (all under `@eifi1/ui-kit/feedback`, re-exported from the main barrel):
 
-- **Label namespaces**, all 7 languages, keksdose's text as the English defaults:
+- **Label namespaces**, all 7 languages, App A's text as the English defaults:
   `feedbackStatus` (8; READY is "Ready to implement" / „Bereit zur Umsetzung"),
   `feedbackCategory` (5), `feedbackMenu`, `feedbackContext`,
   `feedbackPage` (titles, columns, empty, deleted user, rework chip, awaiting filter,
@@ -661,12 +656,12 @@ The kit's `createCrashReporter` (keksdose's `crash-report.ts`, lifted) as the bo
   `FEEDBACK_PICKABLE_CATEGORIES` (no CRASH), `FEEDBACK_REWORKABLE_STATUSES` (the five
   answered), `FEEDBACK_AUTHOR_EDITABLE_STATUSES` (OPEN, READY, IN_PROGRESS),
   `FEEDBACK_AWAITING_STATUSES` (OPEN, IN_EVALUATION, NEEDS_LIVE_TEST).
-- **Body helpers** (from kk `body-attachments.ts`): `appendRework(body, note, url?, now)`
+- **Body helpers** (from App A's body helpers): `appendRework(body, note, url?, now)`
   (one file, UTC stamp), `reworkCount(body)` anchored on `^---\s*REWORK\b`,
   `feedbackAttachmentLine(url)`, `splitBodyAttachments(body)`, `splitDescription(body)`
   and `replaceDescription(body, description)` (the original description vs the appended
   rework/comment blocks, for §4.4.1's editor), `isImageAttachment(url)`,
-  `attachmentName(url)` — every key match is `[\w.-]+` (kastlan's `<uuid32>_<sha12>`
+  `attachmentName(url)` — every key match is `[\w.-]+` (App B's `<uuid32>_<sha12>`
   keys), never a fixed hex shape.
 - **`FeedbackMenu`** — `TopBarActionMenu` preset: the four category rows, divider,
   `extraEntries`, then "View feedback" when `isAdmin`, else "My feedback"; `iconBadge`,
@@ -679,7 +674,7 @@ The kit's `createCrashReporter` (keksdose's `crash-report.ts`, lifted) as the bo
   — the dialog with the canon props (`multiple`, accept, limits, error toasts, capture),
   taking `upload(file) → url` and `create(payload)` (a `FeedbackCreatePayload`) from the
   app; it uploads every file, then creates. `open`'s second argument since 0.54 (§4.2).
-- **`captureAppScreenshot({ rootId = "root" })`** — keksdose's `capture-screenshot.ts`
+- **`captureAppScreenshot({ rootId = "root" })`** — App A's screenshot capture
   (style-property allow-list, viewport and `display:none` filter, WebP with PNG
   fallback). `modern-screenshot` becomes an **optional peer**
   (`peerDependenciesMeta.optional`, like `sonner`) loaded with a dynamic `import()`, so
@@ -723,13 +718,13 @@ erasure (`FEEDBACK_CONTEXT_KEEP`, `anonymise_feedback`), `AttachmentUrlPolicy` a
 registration and the `/feedback` → `/my-feedback` redirect; the upload/create calls
 handed to the kit; `AuthedImage`'s fetcher; app version and deploy environment; the
 crash endpoint, token source, demo check and query-param allow-list; swipe-binding
-storage (keksdose's Settings → Interaction); tour anchors; keksdose's support chat and
-help assistant entries; the outcome loop tooling; app-only extras (kastlan's counts
+storage (App A's Settings → Interaction); tour anchors; App A's support chat and
+help assistant entries; the outcome loop tooling; app-only extras (App B's counts
 tiles).
 
 ## 6. Per repo (D)
 
-Moved to [archive/feedback-history.md](archive/feedback-history.md): the kit's and each
+Moved to [archive/feedback-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/feedback-history.md): the kit's and each
 app's steps to the contract, all shipped (ui-kit 0.27, server-kit 0.1, and the apps'
 adoptions).
 
@@ -737,18 +732,18 @@ adoptions).
 
 The points keep their numbers, which the code cites. Each one is folded into the section
 it settled and points there; the wording is in
-[archive/feedback-history.md](archive/feedback-history.md). (M) marks Marcel's own
+[archive/feedback-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/feedback-history.md). (M) marks Marcel's own
 decisions.
 
 1. **(M) Rework** → §3.4.
 2. **(M) The author's "done" goes** → §2.2.
 3. **Detail heading** → §4.4.
 4. **(M) The dialog's body field, and "Send"** → §2.4, §4.2, §4.4.
-5. **kastlan's list envelope** → §3.3.
+5. **App B's list envelope** → §3.3.
 6. **(M) Inbox access: admins only** → §3.3.
-7. **(M) kastlan's existing comments fold into the item** → §2.2, §3.4.
-8. **Kurvenschmiede's attachment storage** → §3.5.
-9. **Kurvenschmiede's `context` encryption** → §3.2.
+7. **(M) App B's existing comments fold into the item** → §2.2, §3.4.
+8. **App C's attachment storage** → §3.5.
+9. **App C's `context` encryption** → §3.2.
 10. **(M) Undo on swipes** → §4.5.
 11. **Entry points** → §4.1.
 12. **Submit hint** → §4.2.
@@ -757,19 +752,19 @@ decisions.
 15. **`GET /feedback/{id}`** → §3.3.
 16. **Crash payload and erasure** → §3.2, §3.6.
 
-keksdose's defects the kit fixed rather than copied (the crash reporter's "filed", the
+App A's defects the kit fixed rather than copied (the crash reporter's "filed", the
 phone cards' chips, the description editor) are in §4.6, §4.3 and §4.4.
 
 ## 8. Amendment for 0.31 (Marcel, 2026-10-07)
 
-Two of Marcel's keksdose feedback rows, built in ui-kit 0.31 and server-kit 0.5. Both are
+Two of Marcel's App A feedback rows, built in ui-kit 0.31 and server-kit 0.5. Both are
 folded into the sections they amend; the wording is in the archive.
 
-### 8.1 The subject in the expanded row (keksdose live #395)
+### 8.1 The subject in the expanded row (App A live #395)
 
 → §4.4 (`FeedbackSubject`, `showSubject`) and §5.
 
-### 8.2 A triage step: READY, "Ready to implement" (keksdose live #396)
+### 8.2 A triage step: READY, "Ready to implement" (App A live #396)
 
 → §2.1 (the eighth status, what OPEN means, the database enum), §3.1 (the loop tools),
 §3.4 (the first status, the author's edits, where a rework goes), §4.3 and §4.4 (the
@@ -778,36 +773,36 @@ author's edit, the awaiting toggle), §5 (the colour, the constants, server-kit'
 
 ## 9. Round 0.38: public feedback (settled 2026-10-14)
 
-Round 0.38 (Marcel, 2026-10-14, relayed by keksdose) opens the reports to the app's other
+Round 0.38 (Marcel, 2026-10-14, relayed by App A) opens the reports to the app's other
 users: the people the app lets in read the reports, say "I want this too", and comment;
 the admin's answer becomes a list of replies instead of one `outcome` field. Built from a
-read-only survey on 2026-10-14 (kk `f6acbc41`, ka `fe8bf78`, KS `7dc6985`, all on
+read-only survey on 2026-10-14 (App A `f6acbc41`, App B `fe8bf78`, App C `7dc6985`, all on
 `feat/kit-0.37`; server-kit 0.10.0 `2023006`; ui-kit `495d6b1`) and the three apps' reviews
 of the same day (9.18). **Settled 2026-10-14 (Marcel, in the ui-kit session).** Built for
-**server-kit 0.11** and **ui-kit 0.38**. keksdose's shape is the model. §1–§8 stand; where
+**server-kit 0.11** and **ui-kit 0.38**. App A's shape is the model. §1–§8 stand; where
 this section changes them it says so (§3.1 `outcome`, §3.3 the routes, §4.4.4 the
 Outcome section, §5 the kit's parts).
 
 ### 9.1 Where each one stands
 
-| | keksdose | kastlan | Kurvenschmiede |
+| | App A | App B | App C |
 |---|---|---|---|
-| Others' reports, for a non-admin | none: `GET /feedback/my` only; the inbox is `admin_guard` (the kit's router, `router.py:215-235`; kk `adapters/api/feedback_router.py:75-87`, `require_role(ADMIN)` `:81`) | none: `/feedback`, `/feedback/{id}`, `/feedback/counts` are `ADMIN_ONLY` (`adapters/api/feedback_router.py:73`, `:86-103`); `/my-feedback` redirect `pages/feedback-page.tsx:106` | none: `visible_to` narrows a non-admin to `user_id = viewer` (`domain/services/feedback_service.py:112-122`); a foreign row is 404 (`:72`) |
-| Scope of "every user" | the whole app | **one company**: `Feedback` is a `CompanyMixin` table under forced RLS (`domain/models/feedback.py:21`, `infrastructure/rls.py:65-82`), and the roles are per company, TENANT included (`domain/models/auth.py:17-21`, `:144-154`) | the whole app; roles ADMIN, MEMBER, CUSTOMER (an outside reader who may file, `adapters/api/feedback_router.py:56-60`), REVIEWER (`domain/models/user.py:41-58`) |
-| The answer | `outcome` Text, one field, overwritten (`domain/models/feedback.py:72`) | `outcome` Text (`domain/models/feedback.py:56`); also read by the export (`domain/services/account_service.py:300`) | `outcome` sealed, `EncryptedText` (`domain/models/feedback.py:137`) |
-| Comments | `feedback_comments`, **dormant**: model kept as "RETAINED DATA", routes deleted in refactor L2-8, 14 live rows of 2026-08-11 on #181–#194 (`domain/models/feedback.py:76-106`); created in `alembic/versions/20260430_0001_initial_schema.py:218-227` (`feedback_id` `ON DELETE CASCADE`), `user_id` nullable since `20260906_0098_feedback_anonymisable.py:56`. Still read by the export (`account_export_service.py:270-278`, `:324-325`, as `"from": "you" \| "keksdose"`), scrubbed by the erasure (`budgets_service.py:1255-1260`), reaped for demo users | **dropped**: folded into `body` as `--- COMMENT <stamp> · <First Last \| email \| user #id> ---` blocks (`alembic/versions/b4d6f8a0c2e4_feedback_fold_comments.py:1-22`, `:43-68`); none left to split (0 blocks: 62 rows local, 17 in prod) | none; the conversation is `body`'s rework blocks and `outcome` |
-| Titles and bodies | plain | plain | **sealed** (`EncryptedText`, `domain/models/feedback.py:122`, `:127`; `context` `EncryptedJson` `:130`): no SQL search or sort on them; decrypting costs ~30 µs a value |
-| Attachments, by key | any signed-in user who has the URL (the storage's `read` ignores the viewer) | the same | the uploader, or anyone who can see the report that links it (§3.5's accepted variation; `feedback_service.py:470-480`) |
-| Votes | none | none (the only votes are owner-meeting tallies, `domain/models/owner_meeting.py:125-127`) | none |
-| First names | `first_name` NOT NULL, `last_name` default `""`; **migration 0114 moved the old `display_name` whole into `first_name`** (`domain/models/user.py:51-58`); such an account is `name_incomplete` until it completes its name (`frontend/src/features/auth/complete-name-prompt.tsx`) | `first_name`, `last_name`, both NOT NULL (`domain/models/auth.py:30-31`); every non-demo account complete | `first_name` NOT NULL, `last_name`; the old `display_name` moved into `first_name` (`domain/models/user.py:67-74`) |
-| The loop's write path | `keksdose_feedback` login: `SELECT` on `feedback`, `UPDATE (status, outcome)`; may not read `users` (`scripts/feedback-live-setup.sh:39-41`, `:54-56`); `feedback-live-write.sh` runs a file of `UPDATE`s under `psql -1`, one transaction, terminal status IN_EVALUATION (`:6-9`, `:18`) | the Claude session's raw SQL `UPDATE feedback SET status, outcome` through `scripts/feedback-db.sh`, as `kastlan_app` after `SET app.bypass_rls` (`:56-57`) | `feedback_loop.py --resolve` writes status and outcome through `feedback_service.save` as the first admin, on the app's own login (`feedback_loop.py:244-297`) |
-| A feedback notification | none (`domain/models/push_subscription.py:38-63`: nine types, no feedback one) | none (`domain/services/notification_types.py:18-22`); its `app` channel is a company-wide poller | `feedback_answered`, e-mail, on (`domain/models/notification.py:40`, `:48-53`), fired from `save` → `notification_service.feedback_saved` when the status crosses into an answered one (`notification_service.py:224`, `:245-272`) |
-| Erasure | the kit's `erase_author`, then the comments scrubbed and nulled (`budgets_service.py:1218-1262`) | `erase_author` (`admin_user_service.py:375-377`) | `erase_author` (`erasure_service.py:423-438`) |
-| Export | own reports with `outcome` and every comment on them (`account_export_service.py:268-331`) | own reports with `outcome` (`account_service.py:244`, `:294-305`) | own reports (`export_service.py:89-92`) |
-| Demo | refused on writes (§3.3) | throwaway `is_demo` accounts, minted at the gate (`domain/services/demo_session_service.py:119`, `last_name=""` `:129`), refused on writes at sign-in (`adapters/api/feedback_router.py:58-62`) | `is_demo` accounts, refused by `not_in_the_demo` (`feedback_router.py:78`); **the demo is public**: anyone may open `/demo`, no invitation (`frontend/src/features/demo/demo-pages.tsx:12`) |
+| Others' reports, for a non-admin | none: `GET /feedback/my` only; the inbox is `admin_guard` (the kit's router, `router.py:215-235`; App A's feedback router, `require_role(ADMIN)`) | none: `/feedback`, `/feedback/{id}`, `/feedback/counts` are `ADMIN_ONLY` (its feedback router); `/my-feedback` redirects (its feedback page) | none: `visible_to` narrows a non-admin to `user_id = viewer` (its feedback service); a foreign row is 404 |
+| Scope of "every user" | the whole app | **one company**: `Feedback` is a `CompanyMixin` table under forced RLS, and the roles are per company, TENANT included | the whole app; roles ADMIN, MEMBER, CUSTOMER (an outside reader who may file), REVIEWER |
+| The answer | `outcome` Text, one field, overwritten | `outcome` Text; also read by the export | `outcome` sealed, `EncryptedText` |
+| Comments | `feedback_comments`, **dormant**: model kept as "RETAINED DATA", routes deleted in refactor L2-8, 14 live rows of 2026-08-11 on #181–#194; created in the initial schema migration (`feedback_id` `ON DELETE CASCADE`), `user_id` nullable since its migration 0098. Still read by the export (as `"from": "you" \| "<app name>"`), scrubbed by the erasure, reaped for demo users | **dropped**: folded into `body` as `--- COMMENT <stamp> · <First Last \| email \| user #id> ---` blocks (its migration `b4d6f8a0c2e4`); none left to split (0 blocks: 62 rows local, 17 in prod) | none; the conversation is `body`'s rework blocks and `outcome` |
+| Titles and bodies | plain | plain | **sealed** (`EncryptedText`; `context` `EncryptedJson`): no SQL search or sort on them; decrypting costs ~30 µs a value |
+| Attachments, by key | any signed-in user who has the URL (the storage's `read` ignores the viewer) | the same | the uploader, or anyone who can see the report that links it (§3.5's accepted variation) |
+| Votes | none | none (the only votes are owner-meeting tallies) | none |
+| First names | `first_name` NOT NULL, `last_name` default `""`; **migration 0114 moved the old `display_name` whole into `first_name`**; such an account is `name_incomplete` until it completes its name (its complete-name prompt) | `first_name`, `last_name`, both NOT NULL; every non-demo account complete | `first_name` NOT NULL, `last_name`; the old `display_name` moved into `first_name` |
+| The loop's write path | a restricted feedback login: `SELECT` on `feedback`, `UPDATE (status, outcome)`; may not read `users` (its loop setup script); its loop write script runs a file of `UPDATE`s under `psql -1`, one transaction, terminal status IN_EVALUATION | the Claude session's raw SQL `UPDATE feedback SET status, outcome` through its feedback DB script, as the app's database role after `SET app.bypass_rls` | its loop script's `--resolve` writes status and outcome through `feedback_service.save` as the first admin, on the app's own login |
+| A feedback notification | none (nine push types, no feedback one) | none; its `app` channel is a company-wide poller | `feedback_answered`, e-mail, on, fired from `save` → `notification_service.feedback_saved` when the status crosses into an answered one |
+| Erasure | the kit's `erase_author`, then the comments scrubbed and nulled | `erase_author` | `erase_author` |
+| Export | own reports with `outcome` and every comment on them | own reports with `outcome` | own reports |
+| Demo | refused on writes (§3.3) | throwaway `is_demo` accounts, minted at the gate (`last_name=""`), refused on writes at sign-in | `is_demo` accounts, refused by `not_in_the_demo`; **the demo is public**: anyone may open `/demo`, no invitation |
 
-Kurvenschmiede's column is the survey's. Since 2026-11-12 (Marcel) its feedback is plain
-text, as keksdose's (its migration 0059: titles, bodies, `context`, `outcome`, replies and
+App C's column is the survey's. Since 2026-11-12 (Marcel) its feedback is plain
+text, as App A's (its migration 0059: titles, bodies, `context`, `outcome`, replies and
 comments), and it has no CUSTOMER role (0060: every customer became a member).
 
 The kit: `FeedbackResponse` has one `outcome` (server-kit `feedback/schemas.py:155-182`;
@@ -820,7 +815,7 @@ conversation part, `FeedbackThread` with `own`, `staff` and event lines
 ### 9.2 Decisions
 
 Marcel settled the round on 2026-10-14 in the ui-kit session: "as recommended", and "Add
-kastlan recommended, option b where all the past ones can be seen. They are essentially
+App B recommended, option b where all the past ones can be seen. They are essentially
 only mine." The five relayed decisions are confirmed. Each line below is the rule.
 
 **The five (confirmed):**
@@ -833,7 +828,7 @@ only mine." The five relayed decisions are confirmed. Each line below is the rul
 3. **Names: others by first name only**, on reports, comments and replies (9.5). The
    admin still sees the whole account.
 4. **Comments by others: each its own row** (author, date, body), a thread, never folded
-   into a text field. The admin hides a comment. keksdose's `feedback_comments` is
+   into a text field. The admin hides a comment. App A's `feedback_comments` is
    revived (9.8).
 5. **Admin replies as a list:** each answer its own row (author, date, body, the status
    change it made, if any), a timeline in the admin row. Each existing `outcome`
@@ -856,15 +851,15 @@ only mine." The five relayed decisions are confirmed. Each line below is the rul
      Dateien)."**
 7. **Who sees the public parts is the app's predicate**, a callable on the viewer in
    `FeedbackDeps` (`public_viewer`). An admin always passes; a demo never does (8).
-   keksdose: every signed-in user. Kurvenschmiede: ADMIN, MEMBER, REVIEWER, which is
+   App A: every signed-in user. App C: ADMIN, MEMBER, REVIEWER, which is
    every signed-in user since its CUSTOMER role went (migration 0060, 2026-11-12; until
-   then a customer filed and read their own reports only). kastlan: **off**
+   then a customer filed and read their own reports only). App B: **off**
    (`None`): the public routes are not mounted, no menu entry, no votes, no comments;
-   **replies ship everywhere** (they are not public parts). Should kastlan switch it on
+   **replies ship everywhere** (they are not public parts). Should App B switch it on
    later: per company (RLS), staff only (`ALL_EMPLOYEES`, never TENANT).
 8. **A demo is treated as not signed in for the public parts:** the public GETs answer
    it 404, as to anyone outside the predicate; a vote or comment is the app's demo
-   refusal (403 `demo_refused`, kastlan's sign-in refusal `demo_read_only`). KS's demo
+   refusal (403 `demo_refused`, App B's sign-in refusal `demo_read_only`). App C's demo
    is open to anyone, so no public report may reach it.
 9. **Crash reports are private** (P-a): a CRASH row is never public, whatever its flag;
    its body carries the reporter's address. It gets no votes and no comments; replies
@@ -883,12 +878,12 @@ only mine." The five relayed decisions are confirmed. Each line below is the rul
     toward a reply, and the status picker lives in the reply composer (9.7, 9.15).
 14. **Notifications:** `feedback_answered` (a reply) and `feedback_comment` (a visible
     comment), to the author and the earlier commenters, never the writer; on by default;
-    no content in mail or push. kastlan: `feedback_answered` by e-mail only;
+    no content in mail or push. App B: `feedback_answered` by e-mail only;
     `feedback_comment` not declared while public is off. 9.11.
-15. **The loops write replies** (9.13): keksdose through its restricted login with a
-    grant and a `notified_at` queue the jobs runner sends; kastlan by raw SQL that
-    copies `company_id`, no notice yet; Kurvenschmiede through the kit's service.
-16. **keksdose's 14 comments migrate per row by data** (admin writer → staff comment;
+15. **The loops write replies** (9.13): App A through its restricted login with a
+    grant and a `notified_at` queue the jobs runner sends; App B by raw SQL that
+    copies `company_id`, no notice yet; App C through the kit's service.
+16. **App A's 14 comments migrate per row by data** (admin writer → staff comment;
     the author → a comment; no writer → <deleted user>) and stay comments (K2). 9.8.
 17. **Moderation:** the admin hides and unhides; the writer deletes their own comment;
     nobody edits a comment; no flags, bans or locks.
@@ -899,7 +894,7 @@ only mine." The five relayed decisions are confirmed. Each line below is the rul
     `Retry-After`, charged before the work (§3.5).
 20. **The author's report is their vote**, cast on filing: the count starts at 1;
     existing reports are backfilled. 9.6.
-21. **keksdose's menu:** a separate **"All feedback"** entry (`publicHref`); "My
+21. **App A's menu:** a separate **"All feedback"** entry (`publicHref`); "My
     feedback" unchanged (K4). The page is `/all-feedback`, "All feedback" / "Alle
     Rückmeldungen".
 22. **`outcome` read-only for one release, then dropped.**
@@ -935,7 +930,7 @@ only mine." The five relayed decisions are confirmed. Each line below is the rul
 - **Switching `public`** is `PATCH /feedback/{id} {"public": false}` (§3.4's route).
   The admin sets it any time. The author sets it (both ways) while the status is in
   `AUTHOR_EDITABLE_STATUSES`, or at any status when `filed_private` is true; otherwise
-  403, keksdose's wording ("Entry is in DONE; only OPEN / READY / IN_PROGRESS entries
+  403, App A's wording ("Entry is in DONE; only OPEN / READY / IN_PROGRESS entries
   can be edited by the author"). `filed_private` is set by the migration only, never by
   the API.
 - **Switched off**, the report leaves the public list; its comments and votes stay
@@ -949,8 +944,8 @@ the client:
 - drops every `[screenshot] <url>` line (§3.4's pattern);
 - **removes every other attachment URL anywhere** in the text (`policy.prefix` + a key the
   policy accepts, wherever it stands): a user may paste one into their own text or a
-  rework note, and kk and ka serve a key to any signed-in user (P-b);
-- rewrites kastlan's folded headers `--- COMMENT <stamp> · <name> ---` to
+  rework note, and App A and App B serve a key to any signed-in user (P-b);
+- rewrites App B's folded headers `--- COMMENT <stamp> · <name> ---` to
   `--- COMMENT <stamp> ---`: the name may be an address;
 - keeps the `--- REWORK <stamp> ---` lines and the notes: the author's own words.
 
@@ -963,10 +958,10 @@ admin (P-e). A removed URL leaves `[…]`.
 `first_name_of(first, last) -> str | None` (server-kit, `auth.accounts`, beside
 `full_name` and `name_incomplete`): `first.strip()` when `last.strip()` is not empty,
 otherwise `None`. **No first-word guessing** ("王小明", "Dr. Anna Muster", "Muster, Anna"
-all break it). An account whose old display name moved whole into `first_name` (kk 0114,
-KS) is `name_incomplete` and shows no name until it completes it; kk already asks it to
+all break it). An account whose old display name moved whole into `first_name` (App A's migration 0114,
+App C) is `name_incomplete` and shows no name until it completes it; App A already asks it to
 (`CompleteNameDialog`). `None` is drawn as **"A user"** / **"Eine Person"** (the kit's
-label, `feedbackPublic.anonymous`), the same as an erased author. kastlan: every non-demo
+label, `feedbackPublic.anonymous`), the same as an erased author. App B: every non-demo
 account is complete; its demo throwaways keep `last_name ""` and so are never named (and
 cannot write). The admin sees `full_name` and the address, as today. A name is the
 server's: the client never builds one from an id.
@@ -974,7 +969,7 @@ server's: the client never builds one from an id.
 ### 9.6 Votes
 
 Table `feedback_votes (feedback_id FK ON DELETE CASCADE, user_id FK users ON DELETE
-CASCADE, created_at server_default now(), PRIMARY KEY (feedback_id, user_id))`; in kastlan
+CASCADE, created_at server_default now(), PRIMARY KEY (feedback_id, user_id))`; in App B
 a `CompanyMixin` table.
 
 - **`votes`**: the row count, an SQL count per page (`GROUP BY`), never per row;
@@ -994,8 +989,8 @@ a `CompanyMixin` table.
 
 Table `feedback_replies (id serial, feedback_id FK ON DELETE CASCADE, author_id FK users
 nullable, body Text NOT NULL, status_from nullable, status_to nullable, created_at
-server_default now())`; keksdose adds `notified_at timestamptz NULL` (9.13); KS's `body`
-is plain text since its migration 0059 (sealed until then); kastlan's is a `CompanyMixin`
+server_default now())`; App A adds `notified_at timestamptz NULL` (9.13); App C's `body`
+is plain text since its migration 0059 (sealed until then); App B's is a `CompanyMixin`
 table. Both status columns use the app's status type.
 
 ```jsonc
@@ -1022,15 +1017,15 @@ table. Both status columns use the app's status type.
 - **No edit, no delete** in the API: a correction is a new reply.
 - **The outcome migration** (each app, one Alembic step): one reply per row whose
   `outcome` is not blank: `body = outcome`, `author_id = NULL`, `status_from` and
-  `status_to` NULL, `created_at = coalesce(resolved_at, updated_at)` (kk's raw `UPDATE`
-  never bumped `updated_at`, so it is the last app write; fine), and in kk
-  `notified_at = created_at` (never sent). KS sealed the copy under the same key (plain
-  since its migration 0059); kastlan runs it under `SET LOCAL app.bypass_rls` and copies
+  `status_to` NULL, `created_at = coalesce(resolved_at, updated_at)` (App A's raw `UPDATE`
+  never bumped `updated_at`, so it is the last app write; fine), and in App A
+  `notified_at = created_at` (never sent). App C sealed the copy under the same key (plain
+  since its migration 0059); App B runs it under `SET LOCAL app.bypass_rls` and copies
   `company_id`.
 - **`outcome` is frozen for one release:** the column stays and is answered as stored
   (an old client still shows the last answer); nothing writes it any more, and nothing
   computes it from replies; `PATCH {outcome}` is 422 "outcome is read-only; post a
-  reply". The release after drops the column, kk's `UPDATE (outcome)` grant with it.
+  reply". The release after drops the column, App A's `UPDATE (outcome)` grant with it.
 - **Rework** is unchanged: the author's note is appended to the body (§3.4), not a reply
   or a comment, and it still reopens the row.
 
@@ -1039,8 +1034,8 @@ table. Both status columns use the app's status type.
 Table `feedback_comments (id serial, feedback_id FK ON DELETE CASCADE, user_id FK users
 nullable, body Text NOT NULL, staff boolean NOT NULL default false, created_at
 server_default now(), updated_at, hidden_at nullable, hidden_by FK users nullable)`:
-keksdose's table plus `staff` and the two hide columns; KS's `body` is plain text since
-its migration 0059 (sealed until then); kastlan's would be a `CompanyMixin` table (not
+App A's table plus `staff` and the two hide columns; App C's `body` is plain text since
+its migration 0059 (sealed until then); App B's would be a `CompanyMixin` table (not
 built while public is off).
 
 ```jsonc
@@ -1057,8 +1052,8 @@ built while public is off).
 - **Who comments:** anyone who sees the report under 9.3 (its author included), on any
   status; not a demo; not on a CRASH. A comment never changes the status.
 - **An admin's post is a reply** (9.7), so the answer is in one place. `staff` is true
-  only on keksdose's migrated rows whose writer is an admin.
-- **keksdose's 14 rows (K2)** stay comments, decided per row by data in the migration:
+  only on App A's migrated rows whose writer is an admin.
+- **App A's 14 rows (K2)** stay comments, decided per row by data in the migration:
   writer an admin → `staff = true`; writer the report's author → an ordinary comment;
   `user_id` NULL → <deleted user> ("A user"). Marcel's check:
   `SELECT c.id, c.user_id = f.user_id AS by_author, u.role FROM feedback_comments c JOIN
@@ -1075,7 +1070,7 @@ built while public is off).
 ### 9.9 Endpoints
 
 Under `/api/v1/feedback`, bearer auth, the app's guards first in each route's
-dependencies (server-services §2.8). keksdose's names (`list_*`, `create_*`):
+dependencies (server-services §2.8). App A's names (`list_*`, `create_*`):
 
 | Method + path | Endpoint | Who (else) | Answer |
 |---|---|---|---|
@@ -1090,14 +1085,14 @@ dependencies (server-services §2.8). keksdose's names (`list_*`, `create_*`):
 | `POST /{feedback_id}/replies` | `create_reply` | admin guard, demo guard | 201 `FeedbackResponse`, `replies` included |
 
 - **Mounted:** `create_reply` when the app passes the reply store (all three); the other
-  eight only when `public_viewer` is set (kk, KS). They go before `PATCH /{feedback_id}`
+  eight only when `public_viewer` is set (App A, App C). They go before `PATCH /{feedback_id}`
   in the router, and `/public` before any `/{feedback_id}` GET of the app's own.
 - **"Who sees the report":** an admin; its author (comments only when the author passes
   `public_viewer` too: an author outside it gets 404); anyone passing `public_viewer` when
   the report is public. A demo never passes (decision 8).
 - **The list (B4):** titles only, no body; `q` searches `title` and only where it is a
-  plaintext column (kk, ka, and KS since its migration 0059); an app whose titles are
-  sealed sets `FeedbackDeps.public_search=False`, and `q` is a 422 there (KS until 0059);
+  plaintext column (App A, App B, and App C since its migration 0059); an app whose titles are
+  sealed sets `FeedbackDeps.public_search=False`, and `q` is a 422 there (App C until 0059);
   sort as 9.6; `limit` 1–100 (default 50); counts in SQL.
 - **The detail** carries the public body and the replies; the comments are fetched
   with it (`list_comments`), since they may be many.
@@ -1105,8 +1100,8 @@ dependencies (server-services §2.8). keksdose's names (`list_*`, `create_*`):
   and PATCH answers (a report has few); `GET /feedback` and `/my` keep their shapes plus
   the new fields (9.3). The table shows no answer column: the answer is read in the
   detail.
-- `PATCH /feedback/{id}` gains `public` (9.3). Routes added, none renamed; kk's
-  `openapi-schema.d.ts` gains them.
+- `PATCH /feedback/{id}` gains `public` (9.3). Routes added, none renamed; App A's
+  OpenAPI schema types gain them.
 
 ### 9.10 Privacy rules
 
@@ -1121,8 +1116,8 @@ columns, the body's file lines, a pasted URL), `crash_fingerprint`, `public`,
 `filed_private`, `hidden_by`, `status_from`, who voted. A CRASH row, never.
 
 - **The files predicate (decision 12)** is not the report's: a file is read by its
-  uploader, the author of a report naming it, or an admin. kk and ka serve a key to any
-  signed-in user; that stays safe only because no key reaches anyone else (above). KS's
+  uploader, the author of a report naming it, or an admin. App A and App B serve a key to any
+  signed-in user; that stays safe only because no key reaches anyone else (above). App C's
   "anyone who can see the report that links it" narrows to the three. The rule is
   written into `AttachmentStorage.read`'s docstring (9.14).
 - **Mail and push carry no content** (notifications §2.8): no title, no body, no comment.
@@ -1145,21 +1140,21 @@ since two apps declare them:
   Voters are not told. A recipient must still see the report (9.9: an author always;
   a commenter while it is public and they pass `public_viewer`); never a deactivated,
   erased or demo account. `feedback_recipients(...)` (layer 1) computes the list.
-- **Channels:** kk `app` (inbox + push); ka **e-mail only** (`app=None`: its poller
+- **Channels:** App A's `app` (inbox + push); App B **e-mail only** (`app=None`: its poller
   carries company-wide counts, not a person's event) until push, and `feedback_comment`
-  not declared while public is off; KS e-mail. The mail says "Your report has an answer"
+  not declared while public is off; App C e-mail. The mail says "Your report has an answer"
   / "New comment on a report you follow", names the report by number and links
   `?row=<id>`; the words are the app's.
-- **KS's `feedback_answered` changes its trigger** from "the status crosses into an
-  answered one" (`notification_service.py:224`) to "a reply" (decision 13).
+- **App C's `feedback_answered` changes its trigger** from "the status crosses into an
+  answered one" to "a reply" (decision 13).
 - **Hidden later** does not unsend.
 - **Where it fires:** the reply and comment stores' `add`, which see the actor
   (server-services §2.16), sent after the commit (notifications §9.2.4). A request's
   reply is tried once (notifications decision 5).
-- **keksdose's loop replies** run no app code: the jobs runner sends `feedback_answered`
+- **App A's loop replies** run no app code: the jobs runner sends `feedback_answered`
   for `feedback_replies` rows with `notified_at IS NULL` and sets `notified_at` in the
   same transaction as the inbox write (the `digest_sent` pattern). The app's own writes
-  set `notified_at` at once (K3). kastlan's loop replies send nothing yet (the author
+  set `notified_at` at once (K3). App B's loop replies send nothing yet (the author
   sees the answer on the next visit).
 
 ### 9.12 The notice to existing authors, erasure, export
@@ -1173,8 +1168,8 @@ job through the app's once-marker (notifications §3.4; event key
 recipient's language: from <date> other users of <app> see the title and text of your
 reports #12, #31, … (numbers only, no titles); never your screenshots, files or address,
 and only your first name; to keep one private, open it in "My feedback" and turn off
-"Visible to others", at any status; link `/my-feedback`. keksdose and Kurvenschmiede
-send it; kastlan has no public parts.
+"Visible to others", at any status; link `/my-feedback`. App A and App C
+send it; App B has no public parts.
 
 **Erasure** (`FeedbackService.erase_author` grows; the app calls it as today):
 1. the reports, as now (§3.2, server-services §2.15);
@@ -1183,21 +1178,21 @@ send it; kastlan has no public parts.
 3. **votes** by the person: deleted;
 4. **replies** by the person (an admin): `author_id` NULL, body scrubbed; kept;
 5. `hidden_by` NULL where it was them.
-`ErasedFeedback` gains `comments`, `votes`, `replies` counts (defaults 0). kk's own scrub
-(`budgets_service.py:1255-1260`) goes into the kit's.
+`ErasedFeedback` gains `comments`, `votes`, `replies` counts (defaults 0). App A's own scrub
+goes into the kit's.
 
 **Export:** `data.feedback[]` (own reports) gains `public`, `votes` (the count) and
 `replies: [{ body, status, created_at }]` (no author name); `data.feedback_comments:
 [{ report, body, hidden, created_at }]`, the comments the person wrote on any report,
 and `data.feedback_votes: [{ report, created_at }]`, oldest first. **`report` is the id
-only** (decision 18): another person's title is theirs. keksdose's `comments` key with
-`"from": "you" | "keksdose"` (`account_export_service.py:324-325`) goes; others'
+only** (decision 18): another person's title is theirs. App A's `comments` key with
+`"from": "you" | "<app name>"` goes; others'
 comments on the person's reports are not exported (user-admin §6.5).
 
 ### 9.13 The loops' write paths
 
-**keksdose** answers with a reply, through `feedback-live-write.sh`, which runs the file
-with `psql -1` (`:18`): one transaction already, so **the file has no `BEGIN`/`COMMIT`**
+**App A** answers with a reply, through its loop write script, which runs the file
+with `psql -1`: one transaction already, so **the file has no `BEGIN`/`COMMIT`**
 (a `COMMIT` inside would end it early, and a later failure would no longer roll back
 what came before). Per row:
 
@@ -1207,30 +1202,30 @@ INSERT INTO feedback_replies (feedback_id, body, status_from, status_to)
 UPDATE feedback SET status = 'IN_EVALUATION' WHERE id = 412;
 ```
 
-Grants for `keksdose_feedback` (`feedback-live-setup.sh:39-41`, re-run as
-`keksdose_owner`), K1:
+Grants for its restricted feedback login (its loop setup script, re-run as
+the database owner), K1:
 - **may:** `SELECT` on `feedback`, `feedback_replies`, `feedback_comments`; `INSERT
   (feedback_id, body, status_from, status_to)` on `feedback_replies`; `USAGE` on
   `feedback_replies_id_seq`; `UPDATE (status)` on `feedback`;
 - **may not:** read `users` or `feedback_votes` (step 4 checks both and fails on
   either); set `author_id`, `created_at` or `notified_at` (the defaults fill them:
-  `created_at` `server_default now()`, since kk's timestamps are Python-side,
-  `models/base.py:35-39`; `notified_at` NULL, so a loop reply is always "Admin" and
+  `created_at` `server_default now()`, since App A's timestamps are Python-side;
+  `notified_at` NULL, so a loop reply is always "Admin" and
   always queued); update or delete a reply; write or hide a comment; set `resolved_at`;
 - `UPDATE (outcome)` stays for the one release and goes with the column; the loop no
   longer writes it.
-- `feedback-live-read.sh` shows each report's replies (oldest first, with `status_to`)
+- Its loop read script shows each report's replies (oldest first, with `status_to`)
   and its comments (body, `created_at`, hidden), without names.
 The foreign key to `users` needs no grant: Postgres checks it as the table's owner.
 
-**kastlan** answers with a reply by raw SQL through `scripts/feedback-db.sh` (as
-`kastlan_app`, RLS bypassed): `INSERT INTO feedback_replies (company_id, feedback_id,
+**App B** answers with a reply by raw SQL through its feedback DB script (as
+the app's database role, RLS bypassed): `INSERT INTO feedback_replies (company_id, feedback_id,
 body, status_from, status_to) SELECT company_id, id, $$…$$, status, 'IN_EVALUATION' FROM
 feedback WHERE id = N;` then the status `UPDATE`. `company_id` is copied from the report;
-`created_at` has `server_default now()`. No notice yet (9.11). kastlan updates its
-`CLAUDE.md` loop text and `scripts/feedback-prod-migrate.sql` at adoption.
+`created_at` has `server_default now()`. No notice yet (9.11). App B updates its
+agent instructions' loop text and its prod migration SQL at adoption.
 
-**Kurvenschmiede**'s `feedback_loop.py --resolve` writes a reply through the kit's
+**App C**'s loop script, with `--resolve`, writes a reply through the kit's
 `FeedbackService.reply` as the first admin, so `feedback_answered` fires in the store's
 `add`.
 
@@ -1338,7 +1333,7 @@ Additive: no name is removed or renamed; every new parameter has a default that 
 
 **Tests** (100 % line and branch coverage kept): `tests/feedback/test_public.py`
 (`public_body`: screenshot lines, a pasted URL mid-line, a URL in a rework note, two
-URLs, a foreign prefix kept, kastlan's header rewritten, rework lines kept;
+URLs, a foreign prefix kept, App B's header rewritten, rework lines kept;
 `public_text`; `is_public` for each category; `feedback_recipients`);
 `tests/auth/test_accounts.py` (`first_name_of`: "Anna"/"Muster", "Anna Muster"/"",
 "王小明"/"", whitespace, None); `tests/feedback/test_rules.py` (`plan_reply`, the
@@ -1434,28 +1429,28 @@ Size: **M–L** (~900 code, ~900 test lines, seven locales).
 
 ### 9.16 Per app
 
-- **keksdose (canon), M:** migrations: `feedback.public` (true but CRASH) and
+- **App A (canon), M:** migrations: `feedback.public` (true but CRASH) and
   `filed_private` (true on every existing row), `feedback_replies` (+ `notified_at`),
   the outcome copy, `feedback_votes` + the author backfill, `feedback_comments` +
   `staff`, `hidden_at`, `hidden_by` (the 14 rows per K2); the stores, `PeopleLookup`,
   `public_viewer = lambda a: True`; the two types in `NOTIFICATION_TYPES` and the job
   for `notified_at`; the notice job (9.12); the export and the erasure (its scrub moves
-  into the kit); the grants, `feedback-live-read.sh`, the SQL template and the agent
+  into the kit); the grants, the loop read script, the SQL template and the agent
   prompt (9.13); `/all-feedback` and `publicHref`; `publicNotice`.
-- **kastlan, S:** `feedback_replies` as a `CompanyMixin` table under forced RLS with
+- **App B, S:** `feedback_replies` as a `CompanyMixin` table under forced RLS with
   `server_default now()`; the outcome copy under bypass; the reply store; no
-  `public_viewer`; `feedback_answered` by e-mail; the export (`account_service.py:300`
-  → replies) and the erasure; the loop's SQL (9.13), `CLAUDE.md` and
-  `scripts/feedback-prod-migrate.sql`. The kit's `FeedbackRowDetail` takes the
+  `public_viewer`; `feedback_answered` by e-mail; the export (`outcome`
+  → replies) and the erasure; the loop's SQL (9.13), its agent instructions and
+  its prod migration SQL. The kit's `FeedbackRowDetail` takes the
   timeline.
-- **Kurvenschmiede, M:** `public` and `filed_private` on `feedback`, the three tables, comment
+- **App C, M:** `public` and `filed_private` on `feedback`, the three tables, comment
   and reply bodies sealed; the outcome copy sealed; the stores and `PeopleLookup` (no
   demo or system account named); `public_viewer` = not demo and role in ADMIN, MEMBER,
   REVIEWER (`FeedbackActor.role`); `public_search=False`; the files predicate narrowed
   (9.10); `feedback_answered` moves to "a reply", `feedback_comment` added, both in
   seven languages; the notice; `--resolve` writes a reply through the kit's service;
   export and erasure; `publicNotice`.
-  Recorded at its adoption (2026-10-14): **no `server_default`** on `created_at` — KS's
+  Recorded at its adoption (2026-10-14): **no `server_default`** on `created_at` — App C's
   schema rule forbids database defaults (a test enforces it), and its loop writes through
   the ORM, so the model sets it; **a CUSTOMER's report is filed private**, and migration 0052
   left customers' existing reports private (a customer is never shown `publicNotice`, so
@@ -1475,49 +1470,49 @@ Size: **M–L** (~900 code, ~900 test lines, seven locales).
 
 ### 9.18 Reviews and decisions
 
-The draft (ui-kit `e09adf2`) was reviewed on 2026-10-14 by keksdose (keksdose-cb, at
-`52fa9f6a`; full review in kk `.feedback-live/kit038-review.md`), kastlan (kastlan-d1,
-at `fe8bf78`) and Kurvenschmiede (kurvenschmiede-1b, at `7dc6985`). Marcel settled it the
-same day in the ui-kit session: "Add kastlan recommended, option b where all the past
+The draft (ui-kit `e09adf2`) was reviewed on 2026-10-14 by App A (its session, at
+`52fa9f6a`; full review in its loop notes), App B (its session,
+at `fe8bf78`) and App C (its session, at `7dc6985`). Marcel settled it the
+same day in the ui-kit session: "Add App B recommended, option b where all the past
 ones can be seen. They are essentially only mine.", on top of "as recommended". Where
 each point went:
 - **Marcel:** the five relayed decisions confirmed → decisions 1–5; **existing reports:
-  keksdose relayed option (a)** (only new reports public; older ones private unless
+  App A relayed option (a)** (only new reports public; older ones private unless
   marked), **Marcel chose option (b) in the ui-kit session** after seeing both: every
   existing report public at the migration, a notice with an opt-out to other authors →
-  decision 6, 9.3, 9.12; kastlan off → decision 7; the demo's last name stays "" →
+  decision 6, 9.3, 9.12; App B off → decision 7; the demo's last name stays "" →
   9.5; the rest "as recommended" → decisions 7–23.
-- **keksdose:** K1 the grant, `server_default`, `notified_at` NULL with no grant, no
+- **App A:** K1 the grant, `server_default`, `notified_at` NULL with no grant, no
   `BEGIN`/`COMMIT` in the template, the read script, step 4 refusing `feedback_votes` →
   9.13; K2 the 14 rows per row by data, kept as comments → decision 16, 9.8; K3 the
   `notified_at` queue → 9.11; K4 "All feedback" via `publicHref`, "My feedback" as it
   is → decision 21, 9.15; P-a crash reports private (required) → decision 9; P-b and P-e
   the URL strip anywhere, on comments too → decision 10, 9.4; P-c → decision 6; P-d the
-  first name only for complete names → 9.5; the export label `:324-325` → 9.1, 9.12;
+  first name only for complete names → 9.5; the export label → 9.1, 9.12;
   "Admin" for a null author, both types quiet → 9.7, 9.11.
-- **kastlan:** A1 off; if on, per company and staff only → decision 7; A2 the export
-  reads `outcome` (`account_service.py:300`), and kastlan **has** a loop write path
-  (raw SQL as `kastlan_app` under bypass, `company_id` copied, `server_default`, no
+- **App B:** A1 off; if on, per company and staff only → decision 7; A2 the export
+  reads `outcome`, and App B **has** a loop write path
+  (raw SQL as the app's database role under bypass, `company_id` copied, `server_default`, no
   notice yet) → 9.1, 9.13, 9.16; A3 nothing to split → 9.1; it **has** throwaway demo
-  accounts → 9.1, 9.5; `CompanyMixin` at `feedback.py:21` → 9.1; `feedback_answered` by
+  accounts → 9.1, 9.5; `CompanyMixin` on its feedback model → 9.1; `feedback_answered` by
   e-mail only, `feedback_comment` not declared while off, a reply tried once → 9.11.
-- **Kurvenschmiede:** the public demo → decision 8; B1 the app's predicate, CUSTOMER
+- **App C:** the public demo → decision 8; B1 the app's predicate, CUSTOMER
   never → decision 7, 9.9; B2 a reply notifies, the nudge and the picker in the
   composer → decision 13, 9.7; B3 no first-word guessing, "A user" → decision 11, 9.5;
   B4 titles only, plaintext sort and search, SQL counts → decision 23, 9.9; the files
   predicate in the storage port's docs → decision 12, 9.10; the outcome only in the
   detail → 9.9; the export by id → decision 18; global report numbers fine.
 
-The cites in 9.1 were re-read at settling: kk at `52fa9f6a`, ka at `187ffe3` (two release
-commits after `fe8bf78`, no code change in the cited files), KS at `a35d44c` (a
+The cites in 9.1 were re-read at settling: App A at `52fa9f6a`, App B at `187ffe3` (two release
+commits after `fe8bf78`, no code change in the cited files), App C at `a35d44c` (a
 dependency bump after `7dc6985`).
 
 ## 10. Round 0.40: rework as a conversation entry, and the feedback menu (settled 2026-10-16)
 
-Two of Marcel's keksdose rows, answered on 2026-10-16 in the replies to the loop's
-proposals (kk live #418 "Yes", #419 with his own labels; relayed by keksdose run 79,
-`.feedback-live/run79-replies.md`). Drafted from a read-only survey on 2026-10-16 (kk
-`6473cef0`, ka `4997d49`, KS `228cfe1`, all on ui-kit 0.39.1; server-kit `c47106b` =
+Two of Marcel's App A rows, answered on 2026-10-16 in the replies to the loop's
+proposals (App A live #418 "Yes", #419 with his own labels; relayed by App A's run 79,
+in its loop notes). Drafted from a read-only survey on 2026-10-16 (App A
+`6473cef0`, App B `4997d49`, App C `228cfe1`, all on ui-kit 0.39.1; server-kit `c47106b` =
 0.12.0; ui-kit `b99604b`), reviewed by the three apps and **settled 2026-10-16 (Marcel, in
 the ui-kit session)** (10.10). Built for **server-kit 0.13** and **ui-kit 0.40**. §1–§9
 stand; where this section changes them it says so (§2.1 the statuses, §2.2 and §3.4 the
@@ -1526,21 +1521,21 @@ loops).
 
 ### 10.1 Where each one stands
 
-| | keksdose | kastlan | Kurvenschmiede |
+| | App A | App B | App C |
 |---|---|---|---|
-| A rework today | the kit's rework section appends `--- REWORK <stamp> ---` + the note (+ one `[screenshot]` line) to `body` by PATCH; the server re-queues it. Today's: #421, block `2026-10-16 06:12`, Marcel's (admin) → READY (`.feedback-live/queue-run79.txt`, run 79's read) | the same through the kit (`CLAUDE.md:85`, `:117`) | the same through the kit (`frontend/src/shared/api/endpoints.ts:603`); seeded example `seed/__init__.py:149-150` |
-| Rows with REWORK blocks | live: 151 of 423 rows, 286 blocks, all in `body` and all `--- REWORK YYYY-MM-DD HH:MM ---`; 8 `[screenshot]` lines; 145 DONE, 4 NEEDS_LIVE_TEST, 1 WONT_DO, 1 IN_EVALUATION; none queued; most on one row #103 ×14. `outcome` holds 10 more `REWORK_RULE_RE` matches from old loop answers (`--- REWORK ANSWERED 2026-09-16 ---`, date-only `--- REWORK 2026-09-04 ---`, `(2)`): not blocks | local 19 of 62 rows, prod 0 of 17; no `user_id` NULL among them | the seed's REWORKED example; the rework file is already a `FeedbackAttachment` of kind `rework` (`domain/models/feedback.py:239`, `:242-282`) |
-| Status column | Postgres enum `feedback_status` (`domain/models/feedback.py:58-59`); READY was added in an autocommit block (`alembic/versions/20261007_0119_feedback_ready.py:74-76`) | Postgres enum `feedbackstatus` (`domain/models/feedback.py:41-45`); READY was a bare `ALTER TYPE … ADD VALUE IF NOT EXISTS` (`alembic/versions/c5e7a9b1d3f4_feedback_ready.py:33`, `transaction_per_migration`) | `String(20)` (`domain/models/feedback.py:147`): no type change |
-| Replies table | `feedback_replies` with `notified_at` (`domain/models/feedback.py:123-147`); the store's `add` (`adapters/persistence/feedback_public_stores.py:62-81`) | `feedback_replies`, `CompanyMixin` + forced RLS (`domain/models/feedback.py:68-86`); the store copies `company_id` (`adapters/persistence/feedback_reply_store.py:49-60`) and sends the mail in `add` (`:66-68`) | `feedback_replies`, body sealed (`domain/models/feedback.py:286-319`); no DB default for `created_at` |
-| The loop's queue | READY, IN_PROGRESS (`scripts/feedback-live-read.sh:38`); reads replies and comments since 0128 (`:66-77`) | READY, IN_PROGRESS (`CLAUDE.md:92-96`); rework "now in the `body`" (`:117`) | OPEN, READY, IN_PROGRESS (`backend/kurvenschmiede/feedback_loop.py:99`); a `[rework ×N]` marker off the body (`:148-151`) |
-| The loop's write | `INSERT (feedback_id, body, status_from, status_to)` on `feedback_replies` + `UPDATE (status)` under the restricted login (`scripts/feedback-live-setup.sh:46-53`) | raw SQL as `kastlan_app` under bypass, `company_id` copied (`CLAUDE.md:109-111`) | `--resolve` → the kit's `FeedbackService.reply` as the first admin (`feedback_loop.py:300-335`) |
-| Feedback menu | `isAdmin`, `publicHref="/all-feedback"` (`frontend/src/app/top-bar.tsx:132-138`): admin 2 links, member 2 | `isAdmin` only (`frontend/src/app/top-bar.tsx:125`, comment `:120-121`): admin 1, member 1 | `isAdmin`, `publicHref` when `seesPublicFeedback` (`frontend/src/app/top-bar.tsx:59-63`; `shared/lib/roles.ts:13`, `:44-47`): admin 2, member 2, customer 1 |
-| An admin's own list | `/my-feedback` works for an admin (`features/feedback/feedback-page.tsx:148`), but no menu link | the same (`features/feedback/pages/feedback-page.tsx:121`; `CLAUDE.md:86` says admins review their own there) | the same (`features/feedback/feedback-page.tsx:87-107`) |
-| The PWA cache | `registerType: "prompt"` (`frontend/vite.config.ts:171`, `src/sw.ts:23`): an old bundle lives for days | — | — |
+| A rework today | the kit's rework section appends `--- REWORK <stamp> ---` + the note (+ one `[screenshot]` line) to `body` by PATCH; the server re-queues it. Today's: #421, block `2026-10-16 06:12`, Marcel's (admin) → READY (run 79's read of the queue) | the same through the kit | the same through the kit; a seeded example |
+| Rows with REWORK blocks | live: 151 of 423 rows, 286 blocks, all in `body` and all `--- REWORK YYYY-MM-DD HH:MM ---`; 8 `[screenshot]` lines; 145 DONE, 4 NEEDS_LIVE_TEST, 1 WONT_DO, 1 IN_EVALUATION; none queued; most on one row #103 ×14. `outcome` holds 10 more `REWORK_RULE_RE` matches from old loop answers (`--- REWORK ANSWERED 2026-09-16 ---`, date-only `--- REWORK 2026-09-04 ---`, `(2)`): not blocks | local 19 of 62 rows, prod 0 of 17; no `user_id` NULL among them | the seed's REWORKED example; the rework file is already a `FeedbackAttachment` of kind `rework` |
+| Status column | Postgres enum `feedback_status`; READY was added in an autocommit block (its migration 0119) | Postgres enum `feedbackstatus`; READY was a bare `ALTER TYPE … ADD VALUE IF NOT EXISTS` (its migration `c5e7a9b1d3f4`, `transaction_per_migration`) | `String(20)`: no type change |
+| Replies table | `feedback_replies` with `notified_at`; the store's `add` | `feedback_replies`, `CompanyMixin` + forced RLS; the store copies `company_id` and sends the mail in `add` | `feedback_replies`, body sealed; no DB default for `created_at` |
+| The loop's queue | READY, IN_PROGRESS (its loop read script); reads replies and comments since 0128 | READY, IN_PROGRESS (its agent instructions); rework "now in the `body`" | OPEN, READY, IN_PROGRESS (its loop script); a `[rework ×N]` marker off the body |
+| The loop's write | `INSERT (feedback_id, body, status_from, status_to)` on `feedback_replies` + `UPDATE (status)` under the restricted login (its loop setup script) | raw SQL as the app's database role under bypass, `company_id` copied (its agent instructions) | `--resolve` → the kit's `FeedbackService.reply` as the first admin |
+| Feedback menu | `isAdmin`, `publicHref="/all-feedback"` (its top bar): admin 2 links, member 2 | `isAdmin` only (its top bar, with a comment): admin 1, member 1 | `isAdmin`, `publicHref` when `seesPublicFeedback` (its top bar and roles helper): admin 2, member 2, customer 1 |
+| An admin's own list | `/my-feedback` works for an admin (its feedback page), but no menu link | the same (its feedback page; its agent instructions say admins review their own there) | the same (its feedback page) |
+| The PWA cache | `registerType: "prompt"` (its Vite config and service worker): an old bundle lives for days | — | — |
 
-Kurvenschmiede's column is the survey's: its reply bodies are plain text since its
+App C's column is the survey's: its reply bodies are plain text since its
 migration 0059 and it has no customer since 0060 (Marcel, 2026-11-12), so its menu rows
-are keksdose's.
+are App A's.
 
 **What today's run shows.** Marcel answered nine of the loop's questions on his own
 reports (#405–#419, 14:00–14:14) with the admin's **reply** composer, no status, then moved
@@ -1569,7 +1564,7 @@ merged thread (`feedback-comment-thread.tsx:124-207`), the menu's one list link 
 
 ### 10.2 Decisions
 
-**Marcel's (kk #418, #419; confirmed at settle):**
+**Marcel's (App A #418, #419; confirmed at settle):**
 1. **A rework is a conversation entry from the author**, like a reply: its own row, dated,
    in the report's timeline. Nothing is appended to `body` any more.
 2. **A rework has its own status, "Rework requested"** (`REWORK`), so the queue shows
@@ -1590,7 +1585,7 @@ merged thread (`feedback-comment-thread.tsx:124-207`), the menu's one list link 
    REWORK row moves to next; only WONT_DO shares the red tint, at the far end, with `Ban`.
 5. **Who lands where (§8.2 kept).** A rework entry by an admin → `REWORK` (already
    triaged, as READY is today); anyone else's → `OPEN` (new input for the triager; in
-   kastlan a tenant's rework reaches the company's admin, never the dev loop past them).
+   App B a tenant's rework reaches the company's admin, never the dev loop past them).
    The entry marks it: the inbox shows the Rework chip on that OPEN row, and the triager
    releases it to `REWORK`. `rework_status(actor_is_admin=)` answers REWORK / OPEN.
 6. **The admin keeps the reply composer; the Rework button is for authors without it.**
@@ -1603,28 +1598,28 @@ merged thread (`feedback-comment-thread.tsx:124-207`), the menu's one list link 
 7. **Entry kind, not a comment flag.** `feedback_replies.kind` (`'reply'` | `'rework'`,
    NOT NULL, default `'reply'`) and `attachment_url` (nullable, the rework's one file). A
    rework moves the status as a reply does (`status_from`/`status_to`); comments never move
-   one, can be hidden, exist only where public parts are on (kastlan has no comments
+   one, can be hidden, exist only where public parts are on (App B has no comments
    table), and are public-gated. The table keeps its name, so grants, RLS and stores stay.
-8. **Migration.** One Alembic step per app (kastlan: two, 10.4) turns every `--- REWORK
+8. **Migration.** One Alembic step per app (App B: two, 10.4) turns every `--- REWORK
    <stamp> ---` block **in `body`** into a `rework` entry; `outcome` is never split. For
    **one release** (server-kit 0.13) the server still takes the old PATCH append and
-   writes it as an entry: needed, since keksdose's PWA keeps an old bundle for days
+   writes it as an entry: needed, since App A's PWA keeps an old bundle for days
    (`registerType: "prompt"`). ~~From server-kit 0.14 an append is a 422.~~ The conversion
    stayed through 0.15; **from server-kit 0.16 an append is a 422 with code
-   `legacy_rework_append`** (Marcel 2026-10-19; kastlan and Kurvenschmiede agreed, 10.3).
+   `legacy_rework_append`** (Marcel 2026-10-19; App B and App C agreed, 10.3).
 9. **The loops** still write replies only; `kind` and `attachment_url` are not in their
    INSERT, so a loop can never write a rework. They read `REWORK` rows and each entry's
-   kind (10.5). **Kurvenschmiede keeps OPEN in its loop queue** (OPEN, READY, REWORK,
+   kind (10.5). **App C keeps OPEN in its loop queue** (OPEN, READY, REWORK,
    IN_PROGRESS): Marcel is its only admin and OPEN is how untriaged reports reach him; a
-   documented KS difference from §8.2's queue.
+   documented App C difference from §8.2's queue.
 10. **Notifications.** A rework entry sends nothing: no `feedback_answered` (the reply
     store's `add` fires it for `kind = 'reply'` only), commenters not told, and **no admin
-    mail** (Kurvenschmiede mails no admin about any filing today, `notification_service.py`
-    types `:280`, `:310`, `:336`, `:371`, `:385`). The REWORK status (or
+    mail** (App C mails no admin about any filing today, in any of its
+    notification types). The REWORK status (or
     the chip on OPEN) is the signal in the inbox. Admin alerts for new reports and reworks
     are a later round's new notification type. An admin's reply with status REWORK is a
     reply: it fires `feedback_answered` as §9.11 says (never to its writer, so an admin on
-    their own report tells only earlier commenters). keksdose's app write sets
+    their own report tells only earlier commenters). App A's app write sets
     `notified_at` at once, as for any app reply.
 11. **The menu by role:** three link rows under the divider, in this order: **Feedback
     discussion** (`Users`, when `publicHref`), **My feedback** (`User`, always), **Feedback
@@ -1633,12 +1628,12 @@ merged thread (`feedback-comment-thread.tsx:124-207`), the menu's one list link 
     follow the menu: `/feedback` "Feedback inbox", `/all-feedback` "Feedback discussion".
 12. **A migrated rework's author is the report's author** (`user_id`). Who pressed the
     button was never recorded; nearly all are the author's. Where the report's author is
-    erased (`user_id` NULL), kastlan and Kurvenschmiede write `author_id` NULL, drawn as an
-    unattributed rework ("A user"), never as "Admin". **Not in keksdose**, where a NULL
+    erased (`user_id` NULL), App B and App C write `author_id` NULL, drawn as an
+    unattributed rework ("A user"), never as "Admin". **Not in App A**, where a NULL
     reply author is the loop's team answer (`feedback_answered` by the jobs runner, the read
     script): its step leaves such a row's blocks in `body` and prints those ids (amended at
-    keksdose's adoption, 0.40.1: not stopping the deploy; `feedbackReworkCount` still counts
-    the blocks there, and no author-less entry reads as a team answer). Kurvenschmiede takes the uploader of a
+    App A's adoption, 0.40.1: not stopping the deploy; `feedbackReworkCount` still counts
+    the blocks there, and no author-less entry reads as a team answer). App C takes the uploader of a
     matching rework attachment first (10.4).
 
 ### 10.3 The rework entry
@@ -1674,7 +1669,7 @@ merged thread (`feedback-comment-thread.tsx:124-207`), the menu's one list link 
 - **`outcome`'s shim** (`service.py:530-534`) takes the newest entry of kind `reply`.
 - **Erasure (amends §9.12 step 4):** a rework entry by the person: `author_id` NULL, body
   scrubbed, kept, shown as "A user"; its file joins the keys `erase_author` purges (in
-  Kurvenschmiede it already goes with the report's attachments, 10.4). **Export:**
+  App C it already goes with the report's attachments, 10.4). **Export:**
   `data.feedback[].replies[]` gains `kind`.
 - **The legacy PATCH (server-kit 0.13–0.15):** an append (`is_rework_append`) is split by
   `split_rework_blocks` and written as the actor's rework entry when the actor is the
@@ -1697,26 +1692,26 @@ matches `REWORK_BLOCK_RE` = `^--- REWORK (\d{4}-\d{2}-\d{2} \d{2}:\d{2}) ---$` (
 end; its first `[screenshot]` line is `url`, the rest trimmed is `note`. A line that
 matches `REWORK_RULE_RE` but not the stamp (`--- REWORK ANSWERED 2026-09-16 ---`,
 `--- REWORK 2026-09-04 ---`, `(2)`) raises `ValueError`, so a step stops rather than guess.
-**Only `body` is split, never `outcome`**: keksdose's `outcome` holds 10 such lines from
+**Only `body` is split, never `outcome`**: App A's `outcome` holds 10 such lines from
 old loop answers, and `reworkCount` never reads it either.
 - one `rework` entry per block: `author_id` per decision 12, `body` = the note,
   `attachment_url` = the block's `url`, `created_at` = the stamp **written explicitly**
   (UTC, to the minute; ties keep block order by id), `status_from`/`status_to` NULL;
-- `body` = the description, plus kastlan's `--- COMMENT … ---` blocks as they are (0 rows
+- `body` = the description, plus App B's `--- COMMENT … ---` blocks as they are (0 rows
   today, §9.1);
 - **statuses unchanged** (a READY row with a fresh block stays in the queue);
 - the columns: `kind VARCHAR(12) NOT NULL DEFAULT 'reply'` and `attachment_url
   VARCHAR(500) NULL` on `feedback_replies`;
-- **keksdose** (one step): the enum label `ALTER TYPE feedback_status ADD VALUE IF NOT
+- **App A** (one step): the enum label `ALTER TYPE feedback_status ADD VALUE IF NOT
   EXISTS 'REWORK' AFTER 'READY'` in an autocommit block first (0119's pattern); the
   columns; the entries with `notified_at = created_at` (never sent); refuses on a NULL
   `user_id` with blocks (decision 12). Live: 151 rows, 286 entries, 8 with a file;
-- **kastlan** (two steps; prod runs them through Alembic in the `kastlan-migrate` job):
+- **App B** (two steps; prod runs them through Alembic in its migrate job):
   step 1 only `ALTER TYPE feedbackstatus ADD VALUE IF NOT EXISTS 'REWORK' AFTER 'READY'`,
   committed before any step writes the value (the same type serves `feedback.status` and
   the replies' `status_from`/`status_to`); step 2 the columns and the entries under
   `SET LOCAL app.bypass_rls`, `company_id` copied from the report;
-- **Kurvenschmiede** (one step): no type change; `kind` added with
+- **App C** (one step): no type change; `kind` added with
   `server_default='reply'` and the default dropped in the same step (the model sets it);
   decrypt the body, re-seal the body and each entry under their keys as 0052 does; nothing
   to copy for a file: the rework file already is a `FeedbackAttachment` of kind `rework`
@@ -1729,21 +1724,21 @@ old loop answers, and `reworkCount` never reads it either.
 - **downgrade:** re-appends each entry in `append_rework`'s shape (oldest first), deletes
   the entries, drops the columns; a Postgres enum label cannot be dropped, so the label
   stays and every `REWORK` in `feedback.status`, `status_from` and `status_to` becomes
-  READY (Kurvenschmiede the same on its string column).
+  READY (App C the same on its string column).
 
 ### 10.5 The loops' write paths
 
 The writes stay §9.13's. What changes is the read:
-- **keksdose:** `feedback-live-read.sh:38` adds `'REWORK'` to the queue, guarded by
-  `pg_enum` as READY was; the replies query (`:66-77`) selects `kind` and
-  `attachment_url`. `feedback-live-setup.sh:51-52` unchanged: the table-level `SELECT`
+- **App A:** its loop read script adds `'REWORK'` to the queue, guarded by
+  `pg_enum` as READY was; the replies query selects `kind` and
+  `attachment_url`. Its loop setup script unchanged: the table-level `SELECT`
   covers the new columns, the `INSERT` column grant stays without `kind` and
   `attachment_url`, so a loop row defaults to `'reply'`.
-- **kastlan:** `CLAUDE.md:92-117`: the queue `status IN ('READY', 'REWORK',
+- **App B:** its agent instructions: the queue `status IN ('READY', 'REWORK',
   'IN_PROGRESS')`; "the rework note is the newest `kind = 'rework'` entry, or the newest
   reply with `status_to = 'REWORK'`"; the INSERT unchanged (`kind` defaults to `'reply'`).
-- **Kurvenschmiede:** `feedback_loop.py:99` `QUEUE = (OPEN, READY, REWORK, IN_PROGRESS)`
-  (decision 9); the `[rework ×N]` marker (`:148-151`) counts entries; `thread_of` shows the
+- **App C:** its loop script's `QUEUE = (OPEN, READY, REWORK, IN_PROGRESS)`
+  (decision 9); the `[rework ×N]` marker counts entries; `thread_of` shows the
   kind.
 - Every loop reads what is asked from the newest rework entry or REWORK reply, and answers
   with a reply (status IN_EVALUATION or NEEDS_LIVE_TEST), as any queued row.
@@ -1845,8 +1840,8 @@ Size: **M** (~350 code, ~600 test lines).
   (`labels.inbox`, `Inbox`, `to: inboxHref`, when `isAdmin`); `FeedbackMenuLabels` gains
   `discussion`, `inbox`; `allFeedback`, `viewFeedback` optional and `@deprecated` (removed
   in 0.41).
-  Rows per role: admin with public parts 3, member 2; kastlan admin 2, member 1; anyone
-  the app's predicate leaves out (KS's customers, until its migration 0060) 1.
+  Rows per role: admin with public parts 3, member 2; App B admin 2, member 1; anyone
+  the app's predicate leaves out (App C's customers, until its migration 0060) 1.
 - Labels in seven languages (10.6): `src/i18n/german.ts`, `src/i18n/locales/{fr,it,es,hu,
   zh}.ts`, the English defaults; `feedbackMenu.discussion`, `feedbackMenu.inbox`,
   `feedbackPage.title`, `feedbackPublic.title`, `feedbackStatus.REWORK`.
@@ -1864,60 +1859,59 @@ Size: **M** (~300 code, ~350 test lines, seven locales).
 
 ### 10.9 Per app
 
-- **keksdose, S–M:** the migration (10.4); the reply store writes both kinds and fires for
-  `reply` only (`adapters/persistence/feedback_public_stores.py:62-81`); `onRework` on its
-  pages; the read script (10.5); the agent prompt and `feedback-live-write.sh` text name
+- **App A, S–M:** the migration (10.4); the reply store writes both kinds and fires for
+  `reply` only; `onRework` on its
+  pages; the read script (10.5); the agent prompt and the write script's text name
   REWORK.
-- **kastlan, S:** the two migration steps (10.4); the reply store copies `company_id` for
-  both kinds (`adapters/persistence/feedback_reply_store.py:49-60`) and skips the mail for
-  `kind = 'rework'` in `add` (`:66-68`); entries scoped as replies (`CompanyMixin`, forced
+- **App B, S:** the two migration steps (10.4); the reply store copies `company_id` for
+  both kinds and skips the mail for
+  `kind = 'rework'` in `add`; entries scoped as replies (`CompanyMixin`, forced
   RLS), so a tenant's rework is seen by its company's admin only; `onRework`;
-  `top-bar.tsx:120-121` comment; `CLAUDE.md` §"Feedback Loop" (`:76-117`: nine statuses,
+  the top bar's comment; its agent instructions' "Feedback Loop" section (nine statuses,
   the queue, the rework).
-- **Kurvenschmiede, S–M:** the migration with the seals (10.4); the reply store
-  (`domain/services/feedback_stores.py:76`) and `feedback_answered`
-  (`notification_service.py:280`) skip reworks; `feedback_loop.py` (10.5, OPEN kept); the
-  seed's REWORKED example (`seed/__init__.py:149-150`) written as a rework entry through
-  `FeedbackService.rework`; `docs/feedback-loop.md` (the KS queue difference).
+- **App C, S–M:** the migration with the seals (10.4); the reply store and
+  `feedback_answered` skip reworks; its loop script (10.5, OPEN kept); the seed's REWORKED
+  example written as a rework entry through `FeedbackService.rework`; its loop doc (the
+  queue difference).
 - **All:** nothing in the menu call changes (the kit draws the rows by role).
 
 ### 10.10 Reviews and decisions
 
-The draft (ui-kit `75aadd2`) was reviewed on 2026-10-16 by keksdose (keksdose-cb), kastlan
-(kastlan-d1, at `4997d49`) and Kurvenschmiede (kurvenschmiede-1b, at `228cfe1`). Marcel
+The draft (ui-kit `75aadd2`) was reviewed on 2026-10-16 by App A (its session), App B
+(its session, at `4997d49`) and App C (its session, at `228cfe1`). Marcel
 settled it the same day in the ui-kit session ("As recommended"), then confirmed the
 follow-up ("Yes to both"). Where each point went:
 - **Marcel:** the admin keeps the reply composer, which offers REWORK → decision 6; the
   Rework button only for an author without the composer → decision 6, 10.8; REWORK's
-  colour `bg-danger-soft` with `RotateCcw` → decision 4, 10.8; KS keeps OPEN in its loop
+  colour `bg-danger-soft` with `RotateCcw` → decision 4, 10.8; App C keeps OPEN in its loop
   queue → decision 9, 10.5; a migrated rework's author is the report's, NULL only where it
   does not mean a team reply → decision 12, 10.4; no admin mail, admin alerts a later
   round's type → decision 10.
-- **keksdose:** the composer beside Rework → decision 6; the live numbers (151 rows / 286
+- **App A:** the composer beside Rework → decision 6; the live numbers (151 rows / 286
   blocks) and the `outcome` trap (split `body` only, the "REWORK ANSWERED" test) → 10.1,
   10.4, 10.7; the one-release PATCH conversion needed (PWA prompt) → decision 8, 10.3;
-  NULL = a team reply in kk → decision 12; migrated entries without "→ status" → 10.3,
+  NULL = a team reply in App A → decision 12; migrated entries without "→ status" → 10.3,
   10.8; the colour objection → decision 4; the grants (table `SELECT`, column `INSERT`) →
-  10.5; cites `feedback-live-read.sh:66-77`, `feedback_public_stores.py:62-81`,
-  `.feedback-live/queue-run79.txt` → 10.1, 10.9.
-- **kastlan:** a tenant's rework → OPEN, scoped like replies → decision 5, 10.9; menu admin
-  2, others 1 → 10.8; words and colour fine; `scripts/feedback-prod-migrate.sql` dropped
+  10.5; the cites of its read script, its reply store and run 79's queue
+  → 10.1, 10.9.
+- **App B:** a tenant's rework → OPEN, scoped like replies → decision 5, 10.9; menu admin
+  2, others 1 → 10.8; words and colour fine; its prod migration SQL dropped
   (historical; prod runs Alembic) → 10.4; REWORK's label in its own step first, the
-  downgrade to READY with the label kept → 10.4; the cite `:41-45` → 10.1; the mail skip in
-  the store's `add` (`:66-68`) → 10.9; the erased-author NULL → decision 12.
-- **Kurvenschmiede:** OPEN kept → decision 9; no admin mail (KS mails none about any
+  downgrade to READY with the label kept → 10.4; the status enum's cite → 10.1; the mail skip in
+  the store's `add` → 10.9; the erased-author NULL → decision 12.
+- **App C:** OPEN kept → decision 9; no admin mail (App C mails none about any
   filing) → decision 10; customer menu 1 row → 10.8; the colour (IN_PROGRESS's
   tint) → decision 4; the author from a matching rework attachment → decision 12, 10.4; no
   file to copy, erasure via the report's attachments, `kind` with a dropped server
   default, `created_at` explicit, the re-seal like 0052, the seed via the service → 10.4,
-  10.9; cites `endpoints.ts:603`, seed `:149-150` → 10.1.
+  10.9; the client's and the seed's cites → 10.1.
 
 ## 11. Round 0.46: admin alerts for new reports and reworks — SETTLED (round 0.46)
 
-**Settled 2026-10-19** (Marcel, after the keksdose, kastlan and Kurvenschmiede reviews in
-audits/round-047/reviews.md "Feedback alerts §", and his decisions in the KS session).
+**Settled 2026-10-19** (Marcel, after the App A, App B and App C reviews in
+audits/round-047/reviews.md "Feedback alerts §", and his decisions in App C's session).
 §11.2 ends with a **Settled** block that overrides the proposal where they differ; the
-reviews' corrections are folded into §11.1, re-checked at ka 26a2eaa, kk 23c18e71, KS
+reviews' corrections are folded into §11.1, re-checked at App B 26a2eaa, App A 23c18e71, App C
 2b2bdab and server-kit 06c0848; §11.5 records the reviews and the settle. Built for
 **server-kit 0.16 / ui-kit 0.46**, with notifications §10.
 
@@ -1926,7 +1920,7 @@ As drafted: Marcel, 2026-10-19 (audits/round-047/brief-047.md,
 e-mail, **on by default**, and each admin can switch it off. It is the "later round's new
 notification type" that §10.2 decision 10 left open, and it is a type in notifications
 §10.2 (the switch per channel). It is drafted with notifications §10, and uses its inbox
-(§10.1) and its mail bundling (§10.4). Read at kk `2cb460c1`, ka `26a2eaa`, KS
+(§10.1) and its mail bundling (§10.4). Read at App A `2cb460c1`, App B `26a2eaa`, App C
 `2b2bdab`, server-kit `a264f7f` (0.16.0). Paths as in notifications §10.
 
 ### 11.1 Where each one stands
@@ -1934,50 +1928,48 @@ notification type" that §10.2 decision 10 left open, and it is a type in notifi
 **No app tells an admin about a new report, a rework or a crash.** The only signal is the
 attention badge, which the app polls.
 
-**keksdose**
-- Badge: `domain/services/admin_attention_service.py:69-91`, polled every 60 s
-  (`features/admin/use-admin-attention.ts:9-28`).
+**App A**
+- Badge: its admin attention service, polled every 60 s
+  by its admin-attention hook.
 - One admin alert already exists, for support chat. `admin_recipient_ids` picks every
-  real, active admin (`support_chat_service.py:800-817`), and
-  `notify_support_message` pushes to them (`push_notifications.py:1310-1366`).
-- The feedback stores fire `feedback_answered` and `feedback_comment` only
-  (`adapters/persistence/feedback_public_stores.py:63-88`, :135-139). `add` sends nothing
-  (`feedback_repository.py:90-105`).
-- Admin: `users.role == ADMIN` (`domain/models/user.py:28-37`, :66), checked by
-  `require_role` (`infrastructure/dependencies.py:502-510`).
-- **keksdose sends no notification mail yet.** It has no one-click unsubscribe route or
+  real, active admin (in its support chat service), and
+  `notify_support_message` pushes to them.
+- The feedback stores fire `feedback_answered` and `feedback_comment` only.
+  The repository's `add` sends nothing.
+- Admin: `users.role == ADMIN`, checked by
+  `require_role`.
+- **App A sends no notification mail yet.** It has no one-click unsubscribe route or
   `/unsubscribe` page (notifications §3.6).
 
-**kastlan**
-- Feedback is company-scoped, with RLS (`domain/models/feedback.py:21-28`). Triage
-  belongs to the company's ADMIN (`adapters/api/feedback_router.py:43-51`, :91).
-- Roles are per company (`domain/models/auth.py:17-21`). The platform's `is_superuser`
-  (:40-43) has no feedback count (`admin_attention_service.py:80-92`).
-- Badge: `admin_attention_service.py:1-20`, shown at `app/top-bar.tsx:84`.
-- The recipient pattern is the overdue mail's `_recipients` (`overdue_mail.py:95-116`):
+**App B**
+- Feedback is company-scoped, with RLS. Triage
+  belongs to the company's ADMIN.
+- Roles are per company. The platform's `is_superuser`
+  has no feedback count (in its admin attention service).
+- Badge: its admin attention service, shown in its top bar.
+- The recipient pattern is the overdue mail's `_recipients`:
   the role in the event's company, `is_active`, `not is_demo`, `email_verified`, the
   type's switch with its default. The billing notices to a company's admins
-  (`billing_notices.py:67-86`) are account mail (no type switch, no `email_verified`, no
+  are account mail (no type switch, no `email_verified`, no
   unsubscribe parts), not the pattern.
-- `/feedback` is ADMIN-only (`require_role(*ADMIN_ONLY)`, `feedback_router.py:91`, :114,
-  :125; `infrastructure/roles.py:20`), so a manager's link would land on a 403.
-  `receivable_types` knows only "staff anywhere" (`notification_types.py:39-43`).
-- Mail is inline with a 10 s timeout per recipient (`infrastructure/email.py:37`). The
-  repository and the reply store commit each write (`feedback_repository.py:53-54`,
-  `feedback_reply_store.py:71-77`).
-- The reply store mails only a reply (`feedback_reply_store.py:71-77`).
+- `/feedback` is ADMIN-only (`require_role(*ADMIN_ONLY)`),
+  so a manager's link would land on a 403.
+  `receivable_types` knows only "staff anywhere".
+- Mail is inline with a 10 s timeout per recipient. The
+  repository and the reply store commit each write.
+- The reply store mails only a reply.
 
-**Kurvenschmiede**
-- Admin: `role == ADMIN` (`domain/models/user.py:24-58`, :93-97). Marcel is the only one
+**App C**
+- Admin: `role == ADMIN`. Marcel is the only one
   today.
-- `save` "no longer tells anybody anything" (`domain/services/feedback_service.py:287-291`).
-  Only a REPLY entry fires (`feedback_stores.py:111-112`).
-- Badge: `attention_service.py:9-13`.
-- The loop files reports under the first admin (`feedback_loop.py:286-291`, :363-371),
+- `save` "no longer tells anybody anything" (its feedback service).
+  Only a REPLY entry fires.
+- Badge: its attention service.
+- The loop files reports under the first admin,
   through the kit's `FeedbackService.create` on purpose ("the one the POST endpoint
-  runs", :365), with its own constructor call.
+  runs"), with its own constructor call.
 - Mail goes after the commit (`send_after_commit`) through `_tell`
-  (`notification_service.py:196`), with the unsubscribe footer and headers.
+  (its notification service), with the unsubscribe footer and headers.
 
 **The kit**
 - `FeedbackService.create` refuses a demo and a manual CRASH (SK `feedback/service.py:291-319`,
@@ -1994,9 +1986,8 @@ attention badge, which the app polls.
 **Logs**
 - No production line logs a recipient address.
 - The console mailers do log one, and are for development only: SK `mail.py:589-604`;
-  kk `infrastructure/email.py:83`; ka `infrastructure/email.py:88-96`.
-- kastlan's Resend error line logs `response.text`, which could echo the address
-  (`email.py:127`).
+  App A's and App B's own mail adapters.
+- App B's Resend error line logs `response.text`, which could echo the address.
 
 ### 11.2 Proposal
 
@@ -2008,19 +1999,19 @@ attention badge, which the app polls.
      of them. That is open for Marcel.
 2. **On by default** in every channel the app offers (Marcel). This is an exception to
    notifications decision 1's default rule, named there.
-   - Channels: keksdose in the app (inbox) + push + e-mail. kastlan e-mail, plus in the
-     app once its inbox lands (notifications §10.1). KS e-mail.
+   - Channels: App A in the app (inbox) + push + e-mail. App B e-mail, plus in the
+     app once its inbox lands (notifications §10.1). App C e-mail.
    - `quiet = True`: a push waits for the end of quiet hours (§10.4). Each admin switches
      it off per channel on the types card.
 3. **Who receives it** (the registry's `receivable`, notifications §3.1). Never a demo or
    deactivated account, and never the event's actor.
-   - **keksdose:** every active `ADMIN` (`admin_recipient_ids`).
-   - **kastlan:** the active `ADMIN`s **of the report's company**, the role checked in that
+   - **App A:** every active `ADMIN` (`admin_recipient_ids`).
+   - **App B:** the active `ADMIN`s **of the report's company**, the role checked in that
      company at delivery (as `invoices_overdue`). **Rec:** the platform superuser is not
      told; its console has no feedback. Open for Marcel.
-   - **Kurvenschmiede:** every active `ADMIN`, not only the first.
+   - **App C:** every active `ADMIN`, not only the first.
    - An admin who files or reworks is not told about their own report; other admins are.
-   - A report the KS loop files under the first admin tells nobody else today, since KS
+   - A report the App C loop files under the first admin tells nobody else today, since App C
      has one admin.
 4. **What fires it:**
    - `create` (a new report, after the write);
@@ -2036,14 +2027,14 @@ attention badge, which the app polls.
    carry the same text: "New feedback report #123 (Bug)", "Report #123 was sent back for
    rework", "New crash report #123". The link is the admin inbox, `/feedback?row=123`.
    - No title, no body, no reporter name or address in any of them: mail and push are
-     plaintext. (KS sealed its titles then; they are plain text since its migration 0059,
+     plaintext. (App C sealed its titles then; they are plain text since its migration 0059,
      and the rule stands.) The admin reads the rest in the app.
    - Category labels are the app's. The mail carries the unsubscribe footer and headers
      (notifications §3.6).
    - A bundle reads "{n} new feedback reports and reworks", one line each.
 7. **No recipient in logs.** The alert's path logs the type, the report id and the
    recipient's **user id**, never an address. The console mailers stay development-only
-   (said in each app's settings check). **Rec:** kastlan's `email.py:127` logs the
+   (said in each app's settings check). **Rec:** App B's Resend error line logs the
    status and Resend's error `name` instead of `response.text`.
 8. **Where it fires (server-kit).**
    - `FeedbackService(alerts: FeedbackAlerts | None = None)`. `FeedbackAlerts` is a port:
@@ -2052,34 +2043,34 @@ attention badge, which the app polls.
      actor_id)`.
    - It is called after the write, in the request's transaction. The app resolves
      recipients and delivers through its notification plan: an inbox row and a push
-     (kk), or a queued or after-commit mail.
+     (App A), or a queued or after-commit mail.
    - A layer-1 helper, `admin_alert_recipients(admin_ids, *, actor_id) -> list[int]`.
 
 **Settled (2026-10-19).** Rules 1–8 stand with these changes:
 1. **One type, `feedback_received`** (Open 1), for a new report, a rework and a new crash.
-2. **On by default in every channel the app offers** (as proposed). keksdose: in the app,
-   push and e-mail. kastlan: e-mail (its inbox is for `invoices_overdue` only,
-   notifications §10.1). KS: e-mail. `quiet = True`.
+2. **On by default in every channel the app offers** (as proposed). App A: in the app,
+   push and e-mail. App B: e-mail (its inbox is for `invoices_overdue` only,
+   notifications §10.1). App C: e-mail. `quiet = True`.
 3. **Mail by kind** (Open 2 amended, Open 4 as proposed):
    - **A new report and a rework are mailed right away**, after the commit, in every app.
-   - **A crash notifies in the app** (keksdose: an inbox row and a push; kastlan and KS:
+   - **A crash notifies in the app** (App A: an inbox row and a push; App B and App C:
      the attention badge, which counts OPEN) and **is mailed only inside a 15-minute
-     bundle where the app runs the queue** (notifications §10.4): keksdose. kastlan and KS
+     bundle where the app runs the queue** (notifications §10.4): App A. App B and App C
      mail no crash; a crash burst (the fingerprint is per user and version) would be one
      mail per row, and inline on `POST /feedback/crash` it would make a crashed page wait
      N × 10 s.
    - So `feedback_received.bundle = 15 min` applies to crash mails only, and only where a
      flush runs.
 4. **Recipients (3 amended):**
-   - **keksdose:** every active `ADMIN` (`admin_recipient_ids`) but the actor.
-   - **kastlan: the ADMINs of the report's company only**, not managers (they cannot open
+   - **App A:** every active `ADMIN` (`admin_recipient_ids`) but the actor.
+   - **App B: the ADMINs of the report's company only**, not managers (they cannot open
      `/feedback`). The type gets its own receivability rule, **"ADMIN in some company"**
      (beside "staff anywhere"), so managers and accountants are not offered a switch
      they can never receive. At delivery: ADMIN in the report's company, `is_active`,
      `not is_demo`, `email_verified`, the type's switch, the actor skipped, as
-     `_recipients` (`overdue_mail.py:95-116`). A two-company person (ADMIN in A, MANAGER
+     `_recipients`. A two-company person (ADMIN in A, MANAGER
      in B) hears only A's.
-   - **KS: every active, non-demo ADMIN but the actor** (`User.is_person` leaves out the
+   - **App C: every active, non-demo ADMIN but the actor** (`User.is_person` leaves out the
      demo's system account). Its settings resource filters `feedback_received` by
      receivability on the read and on the PATCH (notifications §10.2 Settled).
    - **The platform superuser is not told** (Open 3); it hears this type only where it
@@ -2091,13 +2082,13 @@ attention badge, which the app polls.
      announce a rework whose status move failed), and only when the rework **lands
      OPEN** (an author's); an admin's own rework lands in REWORK, the developer's lane,
      and tells nobody.
-   - **The loops stay silent because their service is built without alerts**: KS's
+   - **The loops stay silent because their service is built without alerts**: App C's
      `feedback_loop.file_report` builds its `FeedbackService` with `alerts=None` (it has
-     its own constructor call); the kit does not tell the two apart. keksdose's and
-     kastlan's loops write by SQL past the service (§9.13, §10.5) and fire nothing.
-6. **The words name the company in kastlan** (a two-company admin acting in B sees
-   nothing of A's: RLS), as the overdue mail does (`{company}`, `overdue_mail.py:133`);
-   the link switches company, or the page says "switch to A". kastlan's subjects:
+     its own constructor call); the kit does not tell the two apart. App A's and
+     App B's loops write by SQL past the service (§9.13, §10.5) and fire nothing.
+6. **The words name the company in App B** (a two-company admin acting in B sees
+   nothing of A's: RLS), as the overdue mail does (`{company}`);
+   the link switches company, or the page says "switch to A". App B's subjects:
    - de-CH: «Neue Rückmeldung #{number} ({category}) bei {company}» / «Rückmeldung
      #{number} bei {company} wurde zur Überarbeitung zurückgeschickt»
    - en: "New feedback report #{number} ({category}) at {company}" / "Report #{number} at
@@ -2110,22 +2101,22 @@ attention badge, which the app polls.
    The type's title: "Neue Rückmeldungen und Überarbeitungen" / "New feedback and
    reworks" / "Nouveaux retours et reprises" / "Nuove segnalazioni e revisioni"; the body
    is `feedback_answered`'s shape ("Guten Tag {first_name}", one line, the link), formal
-   Sie/vous/Lei, in `doc_text/notifications.py` beside `feedback_answered`, under
-   `REVIEW_PENDING`. keksdose and KS name no company (one group of admins). All pushes
+   Sie/vous/Lei, in its notification texts beside `feedback_answered`, under
+   `REVIEW_PENDING`. App A and App C name no company (one group of admins). All pushes
    and inbox rows are quiet (no sound, no vibration); support chat's admin push stays
    apart (conversational, `quiet=False`).
-7. **No recipient in logs (7 amended).** kastlan's `email.py:127` logs the status and the
+7. **No recipient in logs (7 amended).** App B's Resend error line logs the status and the
    JSON's `name` only (falling back to the status), never `response.text`; its SMTP
-   `logger.exception` (:153-154) logs `type(exc).__name__` (aiosmtplib's
-   `SMTPRecipientsRefused` holds the address). keksdose refuses the `console` mailer in
-   production since kk 23c18e71 (notifications §10.4 Settled); KS's console mailer is
+   `logger.exception` logs `type(exc).__name__` (aiosmtplib's
+   `SMTPRecipientsRefused` holds the address). App A refuses the `console` mailer in
+   production since App A 23c18e71 (notifications §10.4 Settled); App C's console mailer is
    development-only (`EMAIL_BACKEND=console`).
 8. **Where it fires (8 amended).** The port is called after the write; the app delivers
-   **after the commit**: kastlan in a background task (inline mail would hold the
-   request), KS through `send_after_commit`, keksdose through its notification plan
+   **after the commit**: App B in a background task (inline mail would hold the
+   request), App C through `send_after_commit`, App A through its notification plan
    (inbox row and push in the transaction, the mail after commit, a crash's mail
-   queued). kastlan wires the port through `FeedbackDeps` (`feedback_router.py:84-107`).
-9. **keksdose's first notification mail** brings its unsubscribe route and the
+   queued). App B wires the port through `FeedbackDeps`.
+9. **App A's first notification mail** brings its unsubscribe route and the
    `/unsubscribe` page with RFC 8058 headers, which needs `send_email`'s `headers`
    parameter (notifications §10.2 Settled).
 
@@ -2139,82 +2130,82 @@ attention badge, which the app polls.
 - **ui-kit XS–S:** the type's words in `useFeedbackNotificationTypes` ("New feedback and
   reworks", "When someone files a report, sends one back, or a page crashes.") in seven
   languages, and an "Admin" group heading the apps may use.
-- **keksdose S–M:**
+- **App A S–M:**
   - the type;
   - its first notification mail, so the unsubscribe route and the `/unsubscribe` page
     with the kit's `UnsubscribePanel` (notifications §3.6);
   - `FeedbackAlerts` over `admin_recipient_ids`.
-- **kastlan S:**
+- **App B S:**
   - the type (staff ADMIN only);
   - the mail through `notification_mail`;
   - the company-scoped recipients;
-  - the `email.py:127` log fix.
-- **Kurvenschmiede S:** the type, the mail through `_tell`/`send_after_commit` (or the
+  - the Resend error line's log fix.
+- **App C S:** the type, the mail through `_tell`/`send_after_commit` (or the
   queue), every ADMIN.
 
 ### 11.4 For the reviews (as asked; answered in §11.5)
 
-- **keksdose:**
+- **App A:**
   - The admin alert as your first notification mail: the unsubscribe route and page now.
   - The inbox and push words.
   - Is support chat's admin push a model to fold in, or does it stay apart?
-- **kastlan:**
+- **App B:**
   - The report's company ADMINs only, or managers too.
   - The superuser left out.
   - The mail's words in four languages.
-- **Kurvenschmiede:** every ADMIN; loop-filed reports silent; crashes in.
+- **App C:** every ADMIN; loop-filed reports silent; crashes in.
 
 **Open for Marcel:**
 1. One type (rec) or two.
 2. Crashes alert, bundled (rec), or never.
-3. kastlan's superuser told (rec: no).
+3. App B's superuser told (rec: no).
 4. The bundle window, 15 min (rec).
 
 ### 11.5 Reviews and settle (2026-10-19)
 
-**Marcel's answers** (2026-10-19, in this session and the KS session)
+**Marcel's answers** (2026-10-19, in this session and App C's session)
 1. **Open 1:** one type, `feedback_received` → §11.2 Settled 1.
 2. **Open 2:** new reports and reworks mailed right away; crashes notify in the app and
-   are mailed only inside a bundle where the app runs the queue (keksdose) → Settled 3.
+   are mailed only inside a bundle where the app runs the queue (App A) → Settled 3.
 3. **Open 3:** the superuser is not told → Settled 4.
 4. **Open 4:** the 15-minute bundle, where a flush runs → Settled 3; notifications §10.4.
-5. kastlan: ADMINs of the report's company only, an "ADMIN somewhere" receivability rule,
+5. App B: ADMINs of the report's company only, an "ADMIN somewhere" receivability rule,
    the mail names the company, the rework alert after `apply` → Settled 4, 5, 6.
-6. KS: every ADMIN, the receivable filter on read and PATCH, the loop's service built
+6. App C: every ADMIN, the receivable filter on read and PATCH, the loop's service built
    with `alerts=None` → Settled 4, 5.
 7. No recipient in logs → Settled 7.
 
-**Where each review point went** (each re-checked at ka 26a2eaa / kk 23c18e71 / KS 2b2bdab /
+**Where each review point went** (each re-checked at App B 26a2eaa / App A 23c18e71 / App C 2b2bdab /
 server-kit 06c0848)
 
 | Review | Point | Where |
 |---|---|---|
-| kk | no admin alert today (`feedback_repository.py:90-105`, the stores, support chat's push, the 60 s poll) | §11.1 (stands) |
-| kk | the unsubscribe route and page with the first notification mail, RFC 8058, `send_email` headers | Settled 9; notifications §10.2 Settled |
-| kk | words fine, quiet; crash bursts make per-event mail noise | Settled 3, 6 |
-| kk | support chat's admin push stays apart | Settled 6 |
-| kk Marcel | in-app and push on, mail only through the bundle | **amended**: reports and reworks mailed right away, crashes bundled (Settled 3) |
-| ka S | the recipient pattern is `overdue_mail.py:95-116`, not the billing notices | §11.1, Settled 4 |
-| ka N | server-kit's lines moved (create :291, report_crash :321, rework :720) | §11.1 |
-| ka | the company's ADMINs only, not managers (`/feedback` is ADMIN-only); "ADMIN in some company"; delivery filters; a two-company person; demo safe; an admin's own report | Settled 4 |
-| ka S/B | crashes: per-user/version fingerprint, no queue in kastlan → in-app only | Settled 3 |
-| ka | superuser left out (`admin_attention_service.py:91-92`) | Settled 4 |
-| ka | registration, unsubscribe parts, the words in `doc_text/notifications.py`, REVIEW_PENDING | Settled 6 |
-| ka S | the words name the company; the link switches company; four languages' subjects, title and body | Settled 6 |
-| ka S | `email.py:127` and :153-154 log the address | Settled 7 |
-| ka | the port through `FeedbackDeps`; the stores commit each write | Settled 8 |
-| ka S | the rework alert after `apply` | Settled 5 |
-| ka S | inline mail's 10 s per recipient: a background task, crashes in-app | Settled 3, 8 |
-| ka N | alert a rework only when it lands OPEN | Settled 5 |
-| KS | every ADMIN but the actor; `is_person` | Settled 4 |
-| KS | the loop files through `FeedbackService.create`: build it with `alerts=None` | Settled 5 |
-| KS | crashes one mail each where no bundle runs | **amended** by Marcel: no crash mail without the queue (Settled 3) |
-| KS | `_tell`, `send_after_commit`, no recipient in logs | §11.1, Settled 7, 8 |
-| KS | one type is enough | Settled 1 |
+| App A | no admin alert today (the repository, the stores, support chat's push, the 60 s poll) | §11.1 (stands) |
+| App A | the unsubscribe route and page with the first notification mail, RFC 8058, `send_email` headers | Settled 9; notifications §10.2 Settled |
+| App A | words fine, quiet; crash bursts make per-event mail noise | Settled 3, 6 |
+| App A | support chat's admin push stays apart | Settled 6 |
+| App A Marcel | in-app and push on, mail only through the bundle | **amended**: reports and reworks mailed right away, crashes bundled (Settled 3) |
+| App B S | the recipient pattern is the overdue mail's, not the billing notices | §11.1, Settled 4 |
+| App B N | server-kit's lines moved (create :291, report_crash :321, rework :720) | §11.1 |
+| App B | the company's ADMINs only, not managers (`/feedback` is ADMIN-only); "ADMIN in some company"; delivery filters; a two-company person; demo safe; an admin's own report | Settled 4 |
+| App B S/B | crashes: per-user/version fingerprint, no queue in App B → in-app only | Settled 3 |
+| App B | superuser left out (its admin attention service) | Settled 4 |
+| App B | registration, unsubscribe parts, the words in its notification texts, REVIEW_PENDING | Settled 6 |
+| App B S | the words name the company; the link switches company; four languages' subjects, title and body | Settled 6 |
+| App B S | the Resend error line and the SMTP `logger.exception` log the address | Settled 7 |
+| App B | the port through `FeedbackDeps`; the stores commit each write | Settled 8 |
+| App B S | the rework alert after `apply` | Settled 5 |
+| App B S | inline mail's 10 s per recipient: a background task, crashes in-app | Settled 3, 8 |
+| App B N | alert a rework only when it lands OPEN | Settled 5 |
+| App C | every ADMIN but the actor; `is_person` | Settled 4 |
+| App C | the loop files through `FeedbackService.create`: build it with `alerts=None` | Settled 5 |
+| App C | crashes one mail each where no bundle runs | **amended** by Marcel: no crash mail without the queue (Settled 3) |
+| App C | `_tell`, `send_after_commit`, no recipient in logs | §11.1, Settled 7, 8 |
+| App C | one type is enough | Settled 1 |
 
 ## 12. Round 0.47: attachments on admin replies and public comments, inline images — SETTLED (Marcel, 2026-10-21)
 
-**Settled by Marcel on 2026-10-21** in the ui-kit session, from keksdose feedback loop run 82
+**Settled by Marcel on 2026-10-21** in the ui-kit session, from App A's feedback loop run 82
 R1 (live #447 r2, audits/round-048/candidates.md): *"Why is the possibility gone to paste a
 screenshot from the clipboard here rightaway. That was nice and should be added again, also
 to the comments, where these attachments then can be observed inline."* Since §10.2 decision 6
@@ -2284,10 +2275,10 @@ so.
   docstring: a file is read by its uploader, the author of a report naming it — **its
   entries included**, so the author reads the file an admin replied with —, an admin, and
   **anyone who sees a VISIBLE comment naming it** (who sees the report for its comments,
-  §9.9). keksdose and kastlan serve any key to any signed-in user, so nothing changes there;
-  Kurvenschmiede's `readable_files` must let a visible comment's readers in (§12.5).
+  §9.9). App A and App B serve any key to any signed-in user, so nothing changes there;
+  App C's `readable_files` must let a visible comment's readers in (§12.5).
 - **A file named by someone else.** A commenter could name a key they did not upload. In
-  keksdose a key is a capability any signed-in user may already read; Kurvenschmiede
+  App A a key is a capability any signed-in user may already read; App C
   records uploaders and **claims the comment's file as the writer's own unfiled upload**
   (422 otherwise), as its reply store does for an entry's file (`hang_rework_file`).
 - **Erasure (§9.12 amended).** An erased person's comment keeps its scrubbed text and loses
@@ -2296,12 +2287,12 @@ so.
   written **before** the shared-key check, and `FeedbackRepository.urls_named_except` now
   answers **every** entry's and comment's `attachment_url` on **any** report, the erased
   rows' included: an admin who replied with the same screenshot the author filed keeps it.
-- **Erasure works both ways (build review, kastlan N2).** The report's AUTHOR erased: the
+- **Erasure works both ways (build review, App B N2).** The report's AUTHOR erased: the
   admin's reply and its file are kept (only the author's own entries are scrubbed), so a
   screenshot of the author's data in an admin's reply survives — the contract's choice. The
   ADMIN erased: `anonymise_reply` takes the file off the reply and it is purged unless
   another entry or report names it, so the author loses the picture.
-- **An app whose files are rows (Kurvenschmiede, build review B1)** ignores the keys, as
+- **An app whose files are rows (App C, build review B1)** ignores the keys, as
   its report files go with the report. That does not cover what §12 adds: the erased
   person's comment files on OTHER people's reports, and the reply files an erased admin
   hung on other people's reports. Its erasure deletes those rows itself (by the comment, or
@@ -2313,14 +2304,14 @@ so.
   every report, asked after the delete — and a comment store that also implements
   `FeedbackCommentFilePurge.purge_files(keys)` is handed those keys before the commit (never
   an empty list) to purge after it. A store without it keeps the file, an unattached upload
-  for the app's sweep as any (§3.5): keksdose for 0.47 (it may add `purge_files` later),
-  kastlan has no comments. Kurvenschmiede ties the file to its comment (`comment` kind,
+  for the app's sweep as any (§3.5): App A for 0.47 (it may add `purge_files` later),
+  App B has no comments. App C ties the file to its comment (`comment` kind,
   `ON DELETE CASCADE`), so its `delete` takes the file with the row.
 - **Mail and push** carry no content, files included (notifications §2.8): unchanged. The
   thumbnails are `data-private` (the thread's redaction), as the names and bodies are.
-- **Export: the app's own rule.** Kurvenschmiede exports a comment's `attachment_url` (the
-  writer's own file). keksdose and kastlan export a COUNT of files, never a key (keksdose
-  §10.8); kastlan adds its author's rework files to the report's count. An admin reply's
+- **Export: the app's own rule.** App C exports a comment's `attachment_url` (the
+  writer's own file). App A and App B export a COUNT of files, never a key (App A
+  §10.8); App B adds its author's rework files to the report's count. An admin reply's
   file is another person's data: at most a count, never in the author's export as a URL.
 
 ### 12.4 What the kits ship
@@ -2368,17 +2359,17 @@ comment's own URL allowed), `check_repository(…, replies=, comments=)` (0.18's
 
 ### 12.5 Per app (migration, routes, the tests that pin the old bodies)
 
-The rows, with file:line, are in [adopt-0.47.md](archive/adopt/adopt-0.47.md) ("Attachments on admin
+The rows, with file:line, are in [adopt-0.47.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/adopt/adopt-0.47.md) ("Attachments on admin
 replies and public comments"). In short:
-- **keksdose:** one Alembic step after `0133_notification_queue`: `feedback_comments.attachment_url`
+- **App A:** one Alembic step after `0133_notification_queue`: `feedback_comments.attachment_url`
   (Text NULL, as 0130's `feedback_replies.attachment_url`); the comment store's `add` writes
   it; `urls_named_except` reads every reply's and comment's file; the client passes
   `onUpload` / `onCaptureScreenshot` / `fetcher` to the composer and the threads.
-- **kastlan:** no migration (no `feedback_comments` table, no comment routes since
+- **App B:** no migration (no `feedback_comments` table, no comment routes since
   `b4d6f8a0c2e4`); the reply route takes the file at once; `urls_named_except` reads every
   reply's file; the client passes the upload to `FeedbackRowDetail` (it does already) and
   turns on `replyAttachments` with the `onReply` wiring.
-- **Kurvenschmiede:** one step after `0056`: `feedback_comments.attachment_url
+- **App C:** one step after `0056`: `feedback_comments.attachment_url
   String(500) NULL` (plaintext, classified `lookup` beside the replies' column); the comment
   store claims the file (`hang_rework_file` or a `comment` kind) and `readable_files` lets a
   visible comment's readers read it; its reply store already hangs a reply's file.
@@ -2388,23 +2379,20 @@ replies and public comments"). In short:
 1. A reply's file stays out of the public detail (decision 5) — or should a public report
    show the admin's picture too?
 2. A deleted comment's file stays as an unattached upload (§12.3) — purge it instead?
-3. Kurvenschmiede: hang a comment's file as `rework` (today's kind for entry files) or a new
+3. App C: hang a comment's file as `rework` (today's kind for entry files) or a new
    `comment` kind; the read rule for a visible comment.
 
 **Answers (build reviews, 2026-10-21):** (1) all three: yes, a reply's file stays out of the
-public detail. (2) The app decides (§12.3 Delete): keksdose keeps it for 0.47, kastlan has no
-comments, Kurvenschmiede purges (cascade). (3) Kurvenschmiede: a new `comment` kind tied to
+public detail. (2) The app decides (§12.3 Delete): App A keeps it for 0.47, App B has no
+comments, App C purges (cascade). (3) App C: a new `comment` kind tied to
 its comment (`feedback_attachment.comment_id`), read by whoever reads the comment's body.
-The rows are in docs/archive/adopt/adopt-0.47.md.
+The rows are in [docs/archive/adopt/adopt-0.47.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/adopt/adopt-0.47.md).
 
 ## 13. Round 0.55: the inbox, assembled once (2026-11-04)
 
-From the **kastlan reuse audit 2026-11-02, proposal 2**, which Marcel put in 0.55. Since
+From the **App B reuse audit 2026-11-02, proposal 2**, which Marcel put in 0.55. Since
 0.27 every part of §4.3–§4.5 is the kit's, but the wiring between them was not: each app
-wrote the same ~150 lines around them (kastlan
-`frontend/src/features/feedback/pages/feedback-page.tsx:40-205`, keksdose
-`frontend/src/features/feedback/feedback-page.tsx:51-303`, Kurvenschmiede
-`frontend/src/features/feedback/feedback-page.tsx:88-245`), so every rename of a part (0.52's
+wrote the same ~150 lines around them (each app's feedback page), so every rename of a part (0.52's
 `mutateAsync`, 0.53's removals) was made and reviewed three times. ui-kit 0.55 ships that
 wiring as **`useFeedbackInbox`** and draws it as **`FeedbackInbox`**
 (`src/feedback/feedback-inbox-page.tsx`, `@eifi1/ui-kit/feedback`). It is **the canonical
@@ -2519,23 +2507,23 @@ The frame carries `aria-busy` while `loading`.
 
 ### 13.4 What differed between the three pages, and where it went
 
-| What | kastlan | keksdose | Kurvenschmiede | 0.55 |
+| What | App B | App A | App C | 0.55 |
 |---|---|---|---|---|
 | Frame | `FillHeight` | `FillHeight className="py-4 md:p-6"` | `FillHeight className={PAGE_SHELL}` | `className` |
 | Header | `PageHeader className="mb-4 md:shrink-0" data-tour` | `size="compact"`, padding, `data-tour` | `size="sm" className="shrink-0"` | `header={(title) => …}` |
-| Rows' order | sorted newest first | sorted newest first | as the server sent them (newest first) | sorted newest first — no visible change for KS |
+| Rows' order | sorted newest first | sorted newest first | as the server sent them (newest first) | sorted newest first — no visible change for App C |
 | Loading | "None" until the rows arrive | "None" until the rows arrive | `LoadingState` instead of the table | `loading`: "Loading…" in the table's empty row, the table's frame kept |
 | `?row=` parse | `Number`, finite | `Number`, finite | `Number(…) \|\| null` | digits only (§13.2) |
-| Opening a row | toggles `?row=` (replace) | the same | `navigate(href, { replace })`; the open row's link closes it | toggles `?row=` (replace); every link opens its row — KS's closing link was a copied link that opened nothing |
+| Opening a row | toggles `?row=` (replace) | the same | `navigate(href, { replace })`; the open row's link closes it | toggles `?row=` (replace); every link opens its row — App C's closing link was a copied link that opened nothing |
 | Row link | `?…` (no path) | `pathname?…` | `pathname?…`, `pathname` when empty | `useHref(pathname)?…` — the same target, a basename included |
-| `?report=` | — | — | rewritten to `?row=` on arrival | stays KS's (six lines before the component): app history, not contract |
+| `?report=` | — | — | rewritten to `?row=` on arrival | stays App C's (six lines before the component): app history, not contract |
 | Columns | `commit: true` | `votes: true` | `votes: publicReader` | `commit`, `votes`, `columns` |
-| Desktop actions column | `commit: true` | `commit: true` | no `commit` | `commit` — one option for the status cell **and** the column: keksdose's cell was not under the lock while the column beside it was, the same write refused in one place and sent in the other |
+| Desktop actions column | `commit: true` | `commit: true` | no `commit` | `commit` — one option for the status cell **and** the column: App A's cell was not under the lock while the column beside it was, the same write refused in one place and sent in the other |
 | Swipe binding | default | the user's (Settings → Interaction) | default | `swipe` |
 | Phone card | `showSubmitter={canEdit}` | + `votes` | + `votes={publicReader}` | `editable`, `votes` |
 | Phone row | inline | inline | `mobileExpandAsDialog` | `table={{ mobileExpandAsDialog: true }}` |
 | Table extras | — | — | `edgeFade`, `locale` | `table` |
-| Detail `pending` | `update` | `update \|\| rework` | `update \|\| rework` | `update \|\| rework` — kastlan's editors now also wait for a rework in flight |
+| Detail `pending` | `update` | `update \|\| rework` | `update \|\| rework` | `update \|\| rework` — App B's editors now also wait for a rework in flight |
 | Detail `onReply` | always | only with `canEdit` | always | always (the detail draws the composer for `canEdit` alone, so the same) |
 | Reply file | `replyAttachments` | `replyAttachments` | `replyAttachments` | on |
 | Capture | `captureAppScreenshot()` | its `useFeedbackCapture()` | `captureAppScreenshot()` | default the kit's; `onCaptureScreenshot` |
@@ -2550,12 +2538,12 @@ The frame carries `aria-busy` while `loading`.
 Each page becomes its queries, its mutations and one component. The mutations keep their
 `mutationFn`s and callbacks; only the variables' names follow §13.1 where they differ.
 
-- **kastlan** (`pages/feedback-page.tsx`): its `useFeedbackReply` and `useFeedbackRework`
+- **App B** (its feedback page): its `useFeedbackReply` and `useFeedbackRework`
   already take `FeedbackReplyPost` and `FeedbackReworkPost`. Leaves: `useSearchParamState`
-  and its parse (`:98-105`), `awaitingOnly` (`:107`), `rowHref` (`:111-119`),
-  `changeStatus`, `statusLabels`, `renderDate`, `labels`, `columns` (`:134-139`), the `rows`
-  memo (`:141-145`) and the whole `PageHeader` + `DataTable` + toggle block (`:151-204`,
-  ~110 lines with the imports).
+  and its parse, `awaitingOnly`, `rowHref`,
+  `changeStatus`, `statusLabels`, `renderDate`, `labels`, `columns`, the `rows`
+  memo and the whole `PageHeader` + `DataTable` + toggle block
+  (~110 lines with the imports).
 
   ```tsx
   <FeedbackInbox rows={(mine ? myList.data : allList.data) ?? []} loading={(mine ? myList : allList).isPending}
@@ -2566,11 +2554,11 @@ Each page becomes its queries, its mutations and one component. The mutations ke
   ```
   No `renderDate`: its `useFeedbackRenderDate()` is the default, and the detail keeps its
   sentence date.
-- **keksdose** (`feedback-page.tsx`): the reply's `url` becomes `attachmentUrl`, the
-  rework's `body` / `url` `note` / `attachmentUrl`. Leaves: the `?row=` state (`:136-142`),
-  `rowHref` (`:143-157`), `changeStatus`, `list` and `visibleRows` (`:184-197`), `columns`,
-  `captureForRework`, and the `PageHeader` + `DataTable` + toggle block (`:211-302`,
-  ~130 lines). `RowComments` stays.
+- **App A** (its feedback page): the reply's `url` becomes `attachmentUrl`, the
+  rework's `body` / `url` `note` / `attachmentUrl`. Leaves: the `?row=` state,
+  `rowHref`, `changeStatus`, `list` and `visibleRows`, `columns`,
+  `captureForRework`, and the `PageHeader` + `DataTable` + toggle block
+  (~130 lines). `RowComments` stays.
 
   ```tsx
   <FeedbackInbox className="py-4 md:p-6" rows={…} loading={…} mine={mine} canEdit={isAdmin}
@@ -2582,10 +2570,10 @@ Each page becomes its queries, its mutations and one component. The mutations ke
   ```
   `commit` puts the status cell under the demo lock too (the column beside it already
   was); leaving it out puts neither under it.
-- **Kurvenschmiede** (`feedback-page.tsx`): the reply's and the rework's `url` become
-  `attachmentUrl`. Leaves: `openId` and `hrefOf` (`:163-172`), `rows` (`:174`), `change`,
-  `columns` (`:151-154`), `navigate`, `statusLabels`, `labels`, and the `LoadingState` /
-  `DataTable` / toggle block (`:180-244`, ~85 lines). The `?report=` rewrite (`:156-162`),
+- **App C** (its feedback page): the reply's and the rework's `url` become
+  `attachmentUrl`. Leaves: `openId` and `hrefOf`, `rows`, `change`,
+  `columns`, `navigate`, `statusLabels`, `labels`, and the `LoadingState` /
+  `DataTable` / toggle block (~85 lines). The `?report=` rewrite,
   `hasConversation` and `ReportComments` stay.
 
   ```tsx
@@ -2610,7 +2598,7 @@ toggle; each slot (`header`, `renderDetail`, `votes`, `columns`, `table`, `loadi
 
 ### 13.6 The bulk edit (ui-kit 0.57)
 
-keksdose dev #663 (Marcel, 2026-11-07): *"I want to have multiselect and bulk edit (back)
+App A dev #663 (Marcel, 2026-11-07): *"I want to have multiselect and bulk edit (back)
 for the feedback table."* The inbox §13 assembles had no selection, so triaging a dozen
 stale reports was a dozen rows. All three apps draw `FeedbackInbox`, so it is the kit's.
 No server change, no new wiring: `src/feedback/feedback-inbox-bulk.tsx`.
@@ -2638,8 +2626,8 @@ No server change, no new wiring: `src/feedback/feedback-inbox-bulk.tsx`.
   a phone the card floats over the page, moves nothing, and comes with the first selected
   card. Under a write lock the bar says the lock's reason once, on a line under its row
   (at Large text and on a touch screen, where a button's reason would be a line), and each
-  button keeps it in its tooltip (0.58, kastlan: three lines grew the phone's card).
-- **The writes.** **No bulk endpoint**: keksdose has only `PATCH /feedback/{id}`, and each
+  button keeps it in its tooltip (0.58, App B: three lines grew the phone's card).
+- **The writes.** **No bulk endpoint**: App A has only `PATCH /feedback/{id}`, and each
   report's change must pass the server's rules for that report (§3.4). So the bar calls the
   page's `update` once per report — `{ id, status }`, `{ id, category }` or `{ id, public }`
   — three in flight at a time, and only for the reports not at the value already. Visible
@@ -2703,13 +2691,13 @@ once, and a refused one shows the bar's one summary (0.66).
 
 ### 13.7 A notice's reports: `?ids=` (ui-kit 0.59)
 
-keksdose live #500 (Marcel tapped "4 of your feedback reports have answers" and saw none of
+App A live #500 (Marcel tapped "4 of your feedback reports have answers" and saw none of
 them: the bare `/my-feedback` the notice opened kept the status filter he had left on,
 which hid all four) and dev #678 (*"Url shows …/feedback?ids=675&row=675. But nowhere in
 the table columns is a filter set (should be in the # column) and the Clear selection also
-does not revert the url to without filtering."*). keksdose answered both on its page — a
+does not revert the url to without filtering."*). App A answered both on its page — a
 Chip above the table and `storageKey: undefined` for several reports, `f.id=N..N` with a
-`notice=1` marker for one (keksdose `91816159`) — and lost the person's saved layout with
+`notice=1` marker for one (App A `91816159`) — and lost the person's saved layout with
 the storage. The inbox §13 assembles now does it, for all three. No server change, no new
 wiring.
 
@@ -2724,7 +2712,7 @@ wiring.
   `inbox.focusIds` (absent without a set).
 - **Who links it.** A notification about several of a person's OWN reports
   (`feedback_answered` bundled, §9.11): `/my-feedback?ids=…`, and `&row=<id>` beside a
-  single one — keksdose's `feedback_notice_url`, which caps the link at 50 ids and opens
+  single one — App A's `feedback_notice_url`, which caps the link at 50 ids and opens
   the bare list past that. Reports a person follows live on the public list
   (`FeedbackPublicList`, §9.3), which keeps no filter of its own and pages on the server:
   one opens in `?row=`, several with `?sort=updated` (they were just answered, so they
@@ -2748,7 +2736,7 @@ wiring.
   keeps them as they were); a filter set inside the view is the view's. When the set goes,
   the saved filters come back: the list the person left. **Only the filters**: the sort,
   the page size, the column widths and the hidden columns are read and written as always,
-  so the layout stays theirs (keksdose's interim, mounting without storage, lost it). A set
+  so the layout stays theirs (App A's interim, mounting without storage, lost it). A set
   that arrives while the page is open (a second notice tapped) starts the view the same way.
 - **"Clear selection" at "0 selected".** The desktop's bulk strip stands open from the
   start (§13.6), and at "0 selected" its Clear cleared nothing — it read as a clear of the
@@ -2759,10 +2747,10 @@ wiring.
 - **The words** (seven catalogues): `feedbackPage.focusIds(count)`; `dataTable.keyFilter(count)`
   ("Only these 3 rows") is `keyFilter`'s default for a table whose owner names none.
 
-**Per app:** keksdose drops its `?ids=` handling from `feedback-page.tsx` — `parseFeedbackIds`,
+**Per app:** App A drops its `?ids=` handling from its feedback page — `parseFeedbackIds`,
 the Chip and `withoutNoticeView`, the `notice=1` marker and `noticeFilterSearch`,
 `FOCUS_TABLE` (`storageKey: undefined`) and the `key` remount — and keeps the backend's
-links as they are. kastlan and Kurvenschmiede link no `ids` today: nothing to change; a
+links as they are. App B and App C link no `ids` today: nothing to change; a
 notice that names several reports links `?ids=` from then on.
 
 **Tests:** `src/feedback/__tests__/feedback-inbox-focus.test.tsx` — the parse (ten malformed
@@ -2777,17 +2765,17 @@ mid-life, the phone). `src/components/__tests__/bulk-action-bar.test.tsx` — `c
 
 ## 14. Round 0.61: the public page, assembled once (2026-11-12)
 
-Marcel, 2026-11-12: Kurvenschmiede's feedback area should look and work exactly like
-keksdose's. Since 0.38 every part of `/all-feedback` is the kit's (`FeedbackPublicList`,
+Marcel, 2026-11-12: App C's feedback area should look and work exactly like
+App A's. Since 0.38 every part of `/all-feedback` is the kit's (`FeedbackPublicList`,
 `FeedbackPublicDetail`, the vote, the thread; §9.15), but the page around them was each app's,
-and the two had drifted: keksdose (`frontend/src/features/feedback/all-feedback-page.tsx`, the
+and the two had drifted: App A (its all-feedback page, the
 canon) keeps the sort, the page, the search and the open row in the URL, draws a failed read
-with a Retry and a paused one as offline, and toasts a link it cannot open; Kurvenschmiede
-(`frontend/src/features/feedback/all-feedback-page.tsx`) kept the sort and the page in
+with a Retry and a paused one as offline, and toasts a link it cannot open; App C
+(its all-feedback page) kept the sort and the page in
 `useState` (a reload or a shared link started over), drew a failed report as a red line with
 nothing to press, and replaced the whole list, sort included, with a banner when the list
-failed. Their comment hooks (keksdose `use-feedback-comments.ts`, Kurvenschmiede
-`use-feedback-conversation.ts`) had drifted too (§14.3). ui-kit 0.61 ships the page as
+failed. Their comment hooks (App A's comments hook, App C's
+conversation hook) had drifted too (§14.3). ui-kit 0.61 ships the page as
 **`useFeedbackPublicPage`** + **`FeedbackPublicPage`** (`src/feedback/feedback-public-page.tsx`)
 and the thread as **`useFeedbackComments`** (`src/feedback/feedback-comments.ts`), all on
 `@eifi1/ui-kit/feedback`. Additive: the parts keep their names and props. No server change.
@@ -2796,7 +2784,7 @@ Three new words (§14.4).
 ### 14.1 What the app keeps, what it hands over
 
 The app keeps its API client and its two reads (TanStack Query in both: the list and the open
-report), who may open the page (Kurvenschmiede's `seesPublicFeedback` and its not-found page),
+report), who may open the page (App C's `seesPublicFeedback` and its not-found page),
 who the admin is, whether titles can be searched, its date writer, upload, capture and file
 fetcher, and its cache refresh. **The kit's own requests are the vote and the thread's**, made
 through the client it is handed (`api`, the app's `feedbackApi` as it is: both apps' method
@@ -2818,8 +2806,8 @@ answer. The hook first, the queries, the component last.
 Every write replaces the history entry. A new sort or a new search writes `p` back to the
 first page in the same navigation. `search` is **off by default**: where titles are sealed
 (`public_search=False`, §9.9) there is no box and `q` is never sent, whatever the address
-says. keksdose and Kurvenschmiede, whose titles are plain text (KS since its migration 0059),
-pass `search`. The server is asked once the typing pauses 300 ms (keksdose's), trimmed.
+says. App A and App C, whose titles are plain text (App C since its migration 0059),
+pass `search`. The server is asked once the typing pauses 300 ms (App A's), trimmed.
 It returns `FeedbackPublicPageState`: the values and their setters, `searchable`, `query` (the
 settled search), `pageSize` (default 50, both apps') and **`request`** — `{ sort, q?, limit,
 offset }`, `q` only with text, the same object until one of them changes — for the list query
@@ -2829,7 +2817,7 @@ to key on and send as it is.
 
 One report's thread (§9.8) through the app's client — `comments(id)`, `comment(id, body,
 attachmentUrl?)`, and the optional `hideComment` / `deleteComment` (without one, no such
-button). `null` reads nothing (no report open; Kurvenschmiede's `enabled: false` for a CRASH or
+button). `null` reads nothing (no report open; App C's `enabled: false` for a CRASH or
 a reader outside the public parts). Plain promises, as `useFeedbackSubmit` (§4.2): the feedback
 area imports no optional peer, and the thread lives in memory while the report is open — never
 in a persisted cache. It returns what `FeedbackPublicDetail` and `FeedbackCommentThread` take:
@@ -2837,13 +2825,13 @@ in a persisted cache. It returns what `FeedbackPublicDetail` and `FeedbackCommen
 `onDelete`, and the read's `loading`, `failed`, `offline` (`navigator.onLine` at the failure)
 and `retry`.
 
-- **`pending` is a comment in flight only** — Kurvenschmiede's. keksdose's was also true while
+- **`pending` is a comment in flight only** — App C's. App A's was also true while
   a hide or a delete was out, which set the composer's Send spinning (`aria-busy`) and locked
   its file field while nothing was being sent; the thread's `pending` means "a comment is being
   sent".
 - **The failure's words**: a comment `feedbackToast.commentFailed`, a hide or a delete
-  `feedbackToast.updateFailed` — Kurvenschmiede's, as `FeedbackCommentThread`'s `onHide`
-  documents. keksdose said "Could not post the comment." for all three. `errorMessage(err,
+  `feedbackToast.updateFailed` — App C's, as `FeedbackCommentThread`'s `onHide`
+  documents. App A said "Could not post the comment." for all three. `errorMessage(err,
   fallback)` lets the server's sentence win (§3.7). A refused write rejects after the toast: the
   composer keeps the draft, the thread puts back what it showed.
 - After a write the hook calls `onChanged(id)` (the app refreshes its lists: `comment_count`)
@@ -2865,11 +2853,11 @@ props, merged last), `labels`, `pageLabels`, `header`, `className`. It draws:
 - **The header**: `<PageHeader title={feedbackPublic.title} className="mb-4 md:shrink-0" />`;
   inside a `FeedbackPageFrame`, the frame's compact header with that title (none where the
   frame has a `title` of its own); an app's `header` (a node, `(title) => node`, `null`) wins.
-  **The frame is `FeedbackPageFrame`'s** (0.61, the same round: keksdose's `py-4 md:p-6`, edge
+  **The frame is `FeedbackPageFrame`'s** (0.61, the same round: App A's `py-4 md:p-6`, edge
   to edge on the phone): the page's root is only the fill-height column.
 - **The list** (`FeedbackPublicList`, `fillHeight`): the sort, the search box with `search`,
   the pager — Next while a page comes back full and **not while the page before's rows stand
-  in for this one** (`isPlaceholderData`, Kurvenschmiede's), the vote on each row.
+  in for this one** (`isPlaceholderData`, App C's), the vote on each row.
 - **Every state a read can be in**, gated on DATA, so a refetch that fails keeps what is on
   screen: loading is the table's "Loading…" (its frame kept) and the opened report's Skeleton;
   `isPaused` is **You’re offline** (`errorBoundary.offlineTitle`) with
@@ -2890,20 +2878,20 @@ props, merged last), `labels`, `pageLabels`, `header`, `className`. It draws:
 - **The conversation**: `useFeedbackComments(view.openId, api, …)`, Hide for `isAdmin` only.
 
 **The words** (`feedbackPublic`, seven catalogues): `loadFailed`, `offlineHint`,
-`rowUnavailable(id)` — keksdose's reviewed `common.load_failed` and
+`rowUnavailable(id)` — App A's reviewed `common.load_failed` and
 `common.feedback_row_unavailable` where it had them (de-CH, fr, it).
 
 ### 14.5 What differed between the two pages, and where it went
 
-| What | keksdose | Kurvenschmiede | 0.61 |
+| What | App A | App C | 0.61 |
 |---|---|---|---|
 | Sort, page | `?sort=`, `?p=` | `useState` | the URL |
 | Search | `?q=`, debounced 300 ms | none (sealed until its migration 0059) | `search` (off by default; both pass it) |
 | `?row=` parse | `Number`, finite (`?row=1e2` opened #100) | `Number(…) \|\| null` | digits only |
 | Next while the next page loads | on | off (`!isPlaceholderData`) | off |
 | The list failed | "No reports yet" | a banner in place of the list, sort gone | the card with Try again in the table, sort kept |
-| The report failed | `QueryState`: Retry, offline | a red line, no Retry | keksdose's |
-| A link to a report not readable | toast | nothing | keksdose's toast |
+| The report failed | `QueryState`: Retry, offline | a red line, no Retry | App A's |
+| A link to a report not readable | toast | nothing | App A's toast |
 | Off-page report fetched | after the list, own query (same key) | after the list | `record` — the open report's one query |
 | Comments read failed | loading lines for good | the same | the conversation's card with Try again |
 | Comment `pending` | comment, hide or delete | comment | comment (§14.3) |
@@ -2914,7 +2902,7 @@ props, merged last), `labels`, `pageLabels`, `header`, `className`. It draws:
 ### 14.6 Per app
 
 Each page becomes the hook, its two queries and one component; both apps drop their comment
-hook for `useFeedbackComments`. `docs/archive/adopt/adopt-0.61.md` names the files.
+hook for `useFeedbackComments`. [docs/archive/adopt/adopt-0.61.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/adopt/adopt-0.61.md) names the files.
 
 **Tests:** `src/feedback/__tests__/feedback-public-page.test.tsx` (35) — the first page newest
 first under the title; the sort and the page read from the address and written to it, a new

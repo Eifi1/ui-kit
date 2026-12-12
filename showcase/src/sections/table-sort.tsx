@@ -5,7 +5,7 @@ import { numberFormat } from "../lib/number-format";
 
 /**
  * The Description list & table page's sorting: `TableHeaderCell sort` and `SortStrip` —
- * keksdose's budget page (dev #679) sorts every category by Available on a hand-built
+ * App A's budget page (dev #679) sorts every category by Available on a hand-built
  * Table. Figures are formatted once with en-GB, so the specimens do not move with the
  * language.
  */

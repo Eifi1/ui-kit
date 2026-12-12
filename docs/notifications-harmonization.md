@@ -8,10 +8,10 @@ PATCH rule §6.1, the language §6.2, the endpoint names §6.5), user-admin §6.
 deactivated account is sent nothing; the export), billing §14.7 (the notices and their
 marker) and auth §7 (signed-out pages).
 
-The shapes are keksdose's (`backend/keksdose/domain/schemas/push.py`), which is canon for
+The shapes are App A's, which is canon for
 everything it already ships: types with defaults, quiet hours, the IANA zone, the digest
-cadence, push devices, the inbox. What it lacks is e-mail, which kastlan stores a switch
-for and nothing reads. **kk** = keksdose, **ka** = kastlan, **KS** = Kurvenschmiede.
+cadence, push devices, the inbox. What it lacks is e-mail, which App B stores a switch
+for and nothing reads.
 
 ## Status
 
@@ -22,17 +22,17 @@ below, and §8 says where each review point went. The build works from §4; each
 steps are §5.
 
 **§9, round 0.37's amendment, settled 2026-10-14** (Marcel: "Do 0.37 as recommended"),
-built for server-kit 0.10.0 / ui-kit 0.37.0: KS's admin transfer of work as a type, with
+built for server-kit 0.10.0 / ui-kit 0.37.0: App C's admin transfer of work as a type, with
 an account notice to an active former owner, and a retry for a notification mail that
 failed to send. It amends §3.4, §3.6, §5.2.6 and §5.3 in place; §9.7 says where each
 review point went.
 
 **§10, round 0.46, settled 2026-10-19** (Marcel, after the three apps' reviews in
-audits/round-047/reviews.md "Notifications §", and his KS-session decisions), for ui-kit
+audits/round-047/reviews.md "Notifications §", and his decisions in App C's session), for ui-kit
 0.46 / server-kit 0.16: the kit's inbox list and an optional bell, a switch per channel
 (in the app, push, e-mail) and per device with an app-level "no push", the time zone on
 the account (reverses decision 6: the pick, else the last device's zone, else Zurich), and
-a queue that is **opt-in per app** (one 15-minute tick; KS runs none). §10.6 amends the
+a queue that is **opt-in per app** (one 15-minute tick; App C runs none). §10.6 amends the
 push rotation route (`POST /notifications/devices/replace`, server-kit 0.16.0); §10.7 says
 where each review point went. It amends decisions 2, 3, 4 and 6, §3.1–§3.5 and §3.8.
 
@@ -58,136 +58,123 @@ its words follow §10.3 as amended on 2026-10-20 (the zone automatic only, no pi
 
 ## 1. Where each one stands
 
-Read at kk `79b2949c` (`feat/kit-0.34`), ka `f2b9574` (`feat/kit-0.35`), KS `c687637`
-(`refactor/plan-2026-10`), and checked by the reviews: kk at `c90d068e` (nothing under
-`backend/keksdose/` changed in between), ka at `f2b9574`, KS at `c687637`. The cites
-below are as the reviews corrected them. kk paths are under `backend/keksdose/` and
-`frontend/src/`, ka's under `kastlan/` and `frontend/src/`, KS's under
-`backend/kurvenschmiede/` and `frontend/src/`.
+Read at App A `79b2949c` (`feat/kit-0.34`), App B `f2b9574` (`feat/kit-0.35`), App C `c687637`
+(`refactor/plan-2026-10`), and checked by the reviews: App A at `c90d068e` (nothing in
+its backend changed in between), App B at `f2b9574`, App C at `c687637`. The cites
+below are as the reviews corrected them.
 
-| | keksdose | kastlan | Kurvenschmiede |
+| | App A | App B | App C |
 |---|---|---|---|
-| Types | 9, each with a missing-row default (`domain/models/push_subscription.py:30-56`) | none; the poller derives two cards | none |
-| Switches | one per type, gating push **and** inbox together (`push_notifications.py:31-35`) | two on `users`: `email_notifications` (default on), `browser_notifications` (default off) (`domain/models/auth.py:72-73`) | none |
+| Types | 9, each with a missing-row default | none; the poller derives two cards | none |
+| Switches | one per type, gating push **and** inbox together | two on `users`: `email_notifications` (default on), `browser_notifications` (default off) | none |
 | Channels | Web Push + an in-app inbox; no notification mail | a browser poller while a tab is open, staff only; no push, no inbox | none |
-| Quiet hours | push only, background types only; a half-set window fails open (`notification_preferences_service.py:154-181`) | none | none |
-| Zone | IANA, on the notification settings row; null or a name that no longer resolves → UTC (`push_subscription.py:187-188`; `notification_preferences_service.py:169-174`) | none; notices written in `Europe/Zurich` (`domain/services/billing_notices.py:36`) | none, by Marcel's decision of 2026-10-12; notices in `Europe/Zurich` (`domain/services/billing_notice_service.py:20-24`, `:394`) |
-| Digest | a type; `weekly` (Monday) or `monthly` (the 1st) in the user's zone, from a daily 06:00 UTC job (`infrastructure/scheduler.py:409`), no marker, tag `digest:<local date>` (`push_notifications.py:1094-1119`) | none | none |
-| E-mail | 8 sends, all account or billing mail | 7 kinds, all account or billing; plain text, no extra headers (`infrastructure/email.py:52`) | 10 kinds (`MailKind`), all account or billing (`infrastructure/email.py:92`) |
-| Endpoints | `/push/*`, PUT under §6.1 (`adapters/api/push_router.py`) | the switches through `PATCH /auth/me`; `GET /notifications/poll` | — |
-| Settings | inbox, types + quiet hours, check-up, devices (`features/auth/settings-index.ts:168-174`) | one card, two switches (`features/settings/pages/settings-page.tsx:290-350`) | no notifications group (`features/settings/settings-page.tsx:36`) |
+| Quiet hours | push only, background types only; a half-set window fails open | none | none |
+| Zone | IANA, on the notification settings row; null or a name that no longer resolves → UTC | none; notices written in `Europe/Zurich` | none, by Marcel's decision of 2026-10-12; notices in `Europe/Zurich` |
+| Digest | a type; `weekly` (Monday) or `monthly` (the 1st) in the user's zone, from a daily 06:00 UTC job, no marker, tag `digest:<local date>` | none | none |
+| E-mail | 8 sends, all account or billing mail | 7 kinds, all account or billing; plain text, no extra headers | 10 kinds (`MailKind`), all account or billing |
+| Endpoints | `/push/*`, PUT under §6.1 | the switches through `PATCH /auth/me`; `GET /notifications/poll` | — |
+| Settings | inbox, types + quiet hours, check-up, devices | one card, two switches | no notifications group |
 
-**keksdose:**
-- **Types and defaults:** `NOTIFICATION_TYPE_DEFAULTS` (`push_subscription.py:30-56`): the
+**App A:**
+- **Types and defaults:** `NOTIFICATION_TYPE_DEFAULTS`: the
   two launch types on, every later type off ("a new trigger never surprises an existing
   user"), except `support_chat` and `scheduled_due`, which fire only in answer to what the
-  person did. The client repeats the list (`features/auth/notifications-card.tsx:53`,
-  `PREF_DEFAULTS`); the model's docstring still says "MISSING ROW = ENABLED"
-  (`push_subscription.py:93`).
-- **Delivery** (`push_notifications.py:366-407`): the type switch decides whether anything
+  person did. The client repeats the list (the notifications card's
+  `PREF_DEFAULTS`); the model's docstring still says "MISSING ROW = ENABLED".
+- **Delivery:** the type switch decides whether anything
   happens; then an inbox row; then push, unless quiet hours hold it. Quiet hours hold the
-  machine-sent types (`respect_quiet_hours=True` at :488, :544, :642, :670, :921, :1067,
-  :1118) and never the ones a person sends (share events :435; announcements pass none,
-  :1175-1178 and :1210-1213, and the default is `False`, :375; support chat :1265). A held
+  machine-sent types (`respect_quiet_hours=True`) and never the ones a person sends (share
+  events; announcements pass none, and the default is `False`; support chat). A held
   push is dropped; the inbox keeps the row. The author of a support message is never
-  notified (:1224-1274). A deadline on a guest's budget (its owner asked to delete their
+  notified. A deadline on a guest's budget (its owner asked to delete their
   account) is a **push and an inbox row** of type `share_events` that skips that type's
-  switch (:752-786, called from `account_deletion_service.py:267`); it is not mail. The
-  owner's own deletion notice is the mail (`account_deletion_service.py:279`).
-- **Push** (`domain/services/push_service.py`): VAPID keys per deployment, unset = push off
-  (:53-59; `infrastructure/settings.py:245-247`). The subject's default is
-  `mailto:admin@…` (`settings.py:247`); production sets it in `deploy/gcp/cloudbuild.yaml:205`
-  (`_VAPID_SUBJECT`) and passes it to the API and every job (:438, :505, :548, :904,
-  :949); `backend/.env.example:139` documents it. One row per endpoint; another account's
-  endpoint is a 409 and the client mints a fresh one (:74-153;
-  `shared/push/use-push.ts:166-181`). TTL 24 h and a 10 s timeout, both explicit
-  (:212-228). A 404/410 deletes the row; other failures count, and the daily job reaps a
-  row at 10 in a row (:180-206, :252-262). A deactivated account gets nothing (:293-309).
-  No `pushsubscriptionchange` handler in `sw.ts`.
-- **The service worker** (`sw.ts:220-336`): payload `{title, body, tag, data: {url}}`; no
-  OS notification while a window is focused (:252-254); a click focuses a window and
+  switch (called from the account deletion); it is not mail. The
+  owner's own deletion notice is the mail.
+- **Push** (its push service): VAPID keys per deployment, unset = push off. The subject's
+  default is `mailto:admin@…`; production sets it in its Cloud Build config
+  (`_VAPID_SUBJECT`) and passes it to the API and every job; the backend's env example
+  documents it. One row per endpoint; another account's
+  endpoint is a 409 and the client mints a fresh one. TTL 24 h and a 10 s timeout, both
+  explicit. A 404/410 deletes the row; other failures count, and the daily job reaps a
+  row at 10 in a row. A deactivated account gets nothing.
+  No `pushsubscriptionchange` handler in its service worker.
+- **The service worker:** payload `{title, body, tag, data: {url}}`; no
+  OS notification while a window is focused; a click focuses a window and
   routes it to `data.url`.
-- **Inbox:** `notification_log`, 90 days (`notification_log_service.py:27`),
+- **Inbox:** `notification_log`, 90 days,
   `GET/POST/DELETE /push/inbox*`.
-- **Zone:** the card fills the device's zone at the first quiet-hours entry
-  (`notifications-card.tsx:288-292`); the picker lists every zone `Intl` knows, city under
-  region, and keeps a stored zone the runtime doesn't list (:131, :530). The picker can't
-  be cleared. For a null zone the card shows the device's zone (:299) while the server
-  applies UTC, and a stored name that no longer resolves is UTC too
-  (`notification_preferences_service.py:169-174`, `push_notifications.py:1097-1102`), though
-  the docstring says "push now" (:159). The PUT checks a zone, so only a name tzdata
+- **Zone:** the card fills the device's zone at the first quiet-hours entry; the picker
+  lists every zone `Intl` knows, city under
+  region, and keeps a stored zone the runtime doesn't list. The picker can't
+  be cleared. For a null zone the card shows the device's zone while the server
+  applies UTC, and a stored name that no longer resolves is UTC too, though
+  the docstring says "push now". The PUT checks a zone, so only a name tzdata
   later drops gets there.
-- **The cards' couplings** (frontend, under `frontend/src/`): the inbox types its icon map
-  on the card's `PrefKey` (`features/auth/notification-inbox.tsx:25`, :42, :137); the
+- **The cards' couplings** (frontend): the inbox types its icon map
+  on the card's `PrefKey`; the
   check-up card shares `usePush` and listens for the `PUSH_SUBSCRIPTION_CHANGED` window
-  event (`push-checkup-card.tsx:18`, :174), which `use-push.ts` (:184, :205) and the devices
-  card (`push-devices-card.tsx:96`) fire; the tours and the settings search target
+  event, which `usePush` and the devices
+  card fire; the tours and the settings search target
   `#settings-notifications-card`, `#settings-devices-card` and
-  `#settings-push-checkup-card` (`features/tour/feature-tours.tsx:466-500`;
-  `settings-index.ts:168-174`); the types come in three groups whose headings are
-  keksdose's words (`PREF_GROUPS`, `notifications-card.tsx:70-79`, drawn at :433-437).
-- **Updates:** the PWA updates on a prompt (`frontend/vite.config.ts:171`,
+  `#settings-push-checkup-card`; the types come in three groups whose headings are
+  App A's words (`PREF_GROUPS`).
+- **Updates:** the PWA updates on a prompt (its Vite config's
   `registerType: "prompt"`), so an installed app keeps its old bundle until the person
   accepts the update.
 - **Export:** `data.notifications = {settings, preferences, inbox, push_registrations}`,
-  never an endpoint (`domain/services/account_export_service.py:234-274`).
-- **Demo:** push registration and the test refused (`push_router.py:57`, :223); the two
-  PUTs are not (:142, :172), and every notification card but the inbox is hidden
-  (`settings-index.ts:236`).
+  never an endpoint.
+- **Demo:** push registration and the test refused; the two
+  PUTs are not, and every notification card but the inbox is hidden.
 
-**kastlan:**
-- **The switches** are columns on `users` (migration `beab6d6e7c9b`), in `GET /auth/me`
-  (`domain/schemas/auth.py:70-71`), the admin's `UserResponse` (:192-193) and
-  `ProfileSettings` (:382-396, not nullable), written by `PATCH /auth/me`
-  (`domain/services/user_service.py:330-359`), exported as
-  `notifications: {email, browser}` (`domain/services/account_service.py:257`).
-- **`browser_notifications`** starts a poller (`app/app-layout.tsx:59-61`;
-  `shared/hooks/use-notifications.ts:47-84`): every 30 s while a tab is open,
-  `GET /notifications/poll`, staff only (`adapters/api/notification_router.py:12-23`).
-  The client sends `since` (`use-notifications.ts:61`); the route takes it (:17) and drops
-  it (:22). The service derives two company-wide counts with no time filter, in English
-  (`domain/services/notification_service.py:33-34`, :44-45), and the client sets no `tag`
-  (`use-notifications.ts:64`). So the same two cards come back every 30 s while a count is
-  above zero. A tenant sees the switch too (the catalogue gates it on the demo only,
-  `features/settings/settings-catalogue.tsx:83`), and its poll is a 403 every 30 s,
-  swallowed (`use-notifications.ts:75-77`).
+**App B:**
+- **The switches** are columns on `users` (migration `beab6d6e7c9b`), in `GET /auth/me`,
+  the admin's `UserResponse` and
+  `ProfileSettings` (not nullable), written by `PATCH /auth/me`, exported as
+  `notifications: {email, browser}`.
+- **`browser_notifications`** starts a poller (the app layout's notifications hook): every
+  30 s while a tab is open,
+  `GET /notifications/poll`, staff only.
+  The client sends `since`; the route takes it and drops
+  it. The service derives two company-wide counts with no time filter, in English,
+  and the client sets no `tag`. So the same two cards come back every 30 s while a count is
+  above zero. A tenant sees the switch too (the catalogue gates it on the demo only), and
+  its poll is a 403 every 30 s, swallowed.
 - **`email_notifications`** gates nothing: no mail reads it. A code comment says so
-  (`settings-page.tsx:290-291`); the card itself says only "Email Notifications". The
-  billing notices go to the company's admins without it (`billing_notices.py:74-78`),
+  (on the settings page); the card itself says only "Email Notifications". The
+  billing notices go to the company's admins without it,
   rightly: they are service mail (§2.8).
-- **Roles are per company** (`infrastructure/dependencies.py:369`): staff in one company
+- **Roles are per company:** staff in one company
   may be a tenant in another.
 - **No timezone** anywhere (`users`, `ManagementCompany`); no inbox; no push: the PWA
-  plugin generates the service worker, which only caches (`frontend/vite.config.ts:28-67`),
-  so push needs `injectManifest` and a worker of kastlan's own that redoes the offline
+  plugin generates the service worker, which only caches,
+  so push needs `injectManifest` and a worker of App B's own that redoes the offline
   caching.
-- **The daily jobs** send nothing but the billing notices (`infrastructure/jobs.py:104-110`).
-  `invoices-overdue` is one bulk UPDATE across companies
-  (`domain/services/invoice_service.py:46-59`), and runs at every start too (`jobs.py:113`,
-  idempotent).
-- **Mail:** two transports, Resend's JSON (`infrastructure/email.py:81-87`) and SMTP's
-  `EmailMessage` (:102-108); no `render_mail`, plain text only.
+- **The daily jobs** send nothing but the billing notices.
+  `invoices-overdue` is one bulk UPDATE across companies,
+  and runs at every start too (idempotent).
+- **Mail:** two transports, Resend's JSON and SMTP's
+  `EmailMessage`; no `render_mail`, plain text only.
 - Languages: de-CH, en, fr, it.
 
-**Kurvenschmiede:**
+**App C:**
 - **Nothing yet**, and no group in its catalogue. Three events reach nobody today: work
-  shared with a team (`domain/services/share_service.py:128`, `grant_team`) or with an
-  existing account (:159, `grant`); an existing account added to a team
-  (`team_service.py:338-348`, an audit row only); and an answer to a feedback report (no
-  read state, no send; `domain/models/feedback.py:97-117`). A fourth is silent too: an
-  admin's transfer of a person's work to another (`admin_service.py:435`).
-- **A report's answer has two writers**, and both go through `feedback_service.save`
-  (:381): the admin's PATCH (`update`, :322-368) and the loop's
-  `npm run feedback -- --resolve` (`feedback_loop.py:176-222`). The loop runs against
+  shared with a team (`grant_team`) or with an
+  existing account (`grant`); an existing account added to a team
+  (an audit row only); and an answer to a feedback report (no
+  read state, no send). A fourth is silent too: an
+  admin's transfer of a person's work to another.
+- **A report's answer has two writers**, and both go through `feedback_service.save`:
+  the admin's PATCH (`update`) and the loop's
+  `npm run feedback -- --resolve`. The loop runs against
   whatever database is configured, the deployed one included, with the mail backend of
   the machine it runs on.
-- **Sealed content:** KS seals report titles, bodies and outcomes; team names are
+- **Sealed content:** App C seals report titles, bodies and outcomes; team names are
   plaintext.
 - **Verified addresses:** migration 0040 left `email_verified_at` null for every existing
-  account (`backend/alembic/versions/0040_email_verification.py:7-10`).
-- Mail goes through one `send(to, message, kind: MailKind)` that skips demo addresses
-  (`infrastructure/email.py:182-189`); `MailKind` is ten kinds (:92).
-- No service worker, no web manifest. Seven languages (`domain/languages.py:35`).
+  account.
+- Mail goes through one `send(to, message, kind: MailKind)` that skips demo
+  addresses; `MailKind` is ten kinds.
+- No service worker, no web manifest. Seven languages.
 
 ## 2. Decisions
 
@@ -197,33 +184,33 @@ named where they fall. Settings §6.1 (the PATCH rule) and user-admin §6.4 (a d
 account is sent nothing) hold as they are.
 
 1. **Types: each app declares its own; the kit has no list of types.** A type is an id
-   (`^[a-z][a-z0-9_]{1,39}$`, it fits keksdose's `String(40)`), a default per channel it
+   (`^[a-z][a-z0-9_]{1,39}$`, it fits App A's `String(40)`), a default per channel it
    offers (§2.3), and whether quiet hours hold it. The server's registry is the one list:
    `GET` answers every type the account can receive, and the card draws what it answers,
-   so the client keeps no defaults (keksdose's `PREF_DEFAULTS` goes). **The default rule
-   is keksdose's:** off, unless the type can only fire in answer to something the person
+   so the client keeps no defaults (App A's `PREF_DEFAULTS` goes). **The default rule
+   is App A's:** off, unless the type can only fire in answer to something the person
    did (a reply to their message, a row they dated forward, an answer to their report);
-   keksdose's two launch types stay on as shipped. So KS's `feedback_answered` is on and
+   App A's two launch types stay on as shipped. So App C's `feedback_answered` is on and
    its `share_granted` and `team_added` are off (§5.3). A type's words move into the kit
    only when a second app declares the same type (the `DateFormatSetting` rule, settings
-   §7.1). Today no two apps share one; KS's `feedback_answered` would be the first
-   candidate. KS's admin transfer of work was not a type in round 0.36 (Marcel); round
+   §7.1). Today no two apps share one; App C's `feedback_answered` would be the first
+   candidate. App C's admin transfer of work was not a type in round 0.36 (Marcel); round
    0.37 made it one, `work_transferred`, off (§9.2 decision 1).
 2. **Channels: three — inbox, push, e-mail. An app offers the ones it has.** Inbox and
    push are one channel to the person, **"in the app"** (`app`): the inbox is the record
-   and push is how it reaches a device. That is keksdose's "consent governs push and
+   and push is how it reaches a device. That is App A's "consent governs push and
    inbox alike". Push has no account switch: **registering a device is the switch**.
-   E-mail is the second channel. kastlan's browser poller is its `app` channel until it
-   has push (decision 11), then it goes; KS has e-mail alone (no push, no worker, no
+   E-mail is the second channel. App B's browser poller is its `app` channel until it
+   has push (decision 11), then it goes; App C has e-mail alone (no push, no worker, no
    manifest).
 3. **Switches: two per type, `app` and `email`, no channel matrix** (Marcel). A type row
    has its switch and, where the type offers e-mail, "By e-mail" under it; where the app
-   has no `app` channel (KS), the e-mail switch is the row's switch. Each has its own
+   has no `app` channel (App C), the e-mail switch is the row's switch. Each has its own
    default. Push and inbox are not split: nobody has asked for an inbox row without the
    push. E-mail is split because it is the costly channel, and one click in a mail must
    turn off that mail and nothing else (§3.6). A matrix per device or per push type is
    left for later (§7).
-4. **Quiet hours hold push only, and a held push is dropped, not delayed.** keksdose's
+4. **Quiet hours hold push only, and a held push is dropped, not delayed.** App A's
    rule: a window of local `HH:MM` times in the account's zone, which may cross midnight.
    Within it, the push of a type marked `quiet` is not sent; the inbox row is written and
    e-mail goes as usual. Machine-sent types are `quiet`; person-sent ones (a share, a
@@ -231,10 +218,10 @@ account is sent nothing) hold as they are.
    (Marcel): an admin picks the moment, and since a held push is dropped, holding one
    would lose it for everyone inside the window. The window **fails open**: half set or
    start = end means no quiet hours. **A zone that no longer resolves counts as unset**,
-   so the app's zone applies (decision 6, §3.4); keksdose's fallback to UTC goes. The
+   so the app's zone applies (decision 6, §3.4); App A's fallback to UTC goes. The
    test push ignores quiet hours. Delaying to the window's end needs a queue (§7).
 5. **The digest is a type with one cadence for the account.** `weekly` (Monday) or
-   `monthly` (the 1st) in the account's zone, default `weekly`, not nullable (keksdose).
+   `monthly` (the 1st) in the account's zone, default `weekly`, not nullable (App A).
    New: a **period marker** like billing's (`billing_notice_sent`, billing §14.7). The
    digest is due from the period's first local day until 3 days after it, and is sent
    once a period, so a missed run doesn't skip it (a Tuesday digest after a missed Monday
@@ -243,29 +230,29 @@ account is sent nothing) hold as they are.
    succeeds: quiet hours drop the push and keep the row, and a marker on the push would
    write a new row every day for three days. **Its tag is the period key**
    (`digest:2026-W42`), so a late copy replaces the earlier OS notification. Only
-   keksdose has a digest.
+   App A has a digest.
 6. **The zone lives with the notification settings, not on the account** (Marcel).
    `timezone`, an IANA name, nullable. It is only for what the server does with no device
    asked: quiet hours and the digest day. **Null means the app's zone, `Europe/Zurich` in
-   all three**, as both notice zones already are; keksdose's null is UTC today, and the
+   all three**, as both notice zones already are; App A's null is UTC today, and the
    change moves only rows with a null zone and quiet hours set (their window, 1–2 h
    earlier in UTC; the digest day doesn't move, since the 06:00 UTC run is the same date
-   in Zurich). It also ends keksdose's mismatch of a card that shows the device's zone
+   in Zurich). It also ends App A's mismatch of a card that shows the device's zone
    for a null while the server applies UTC. It is written by a person's pick, or at the
-   first quiet-hours entry from the device's zone (keksdose). **Never on a session
+   first quiet-hours entry from the device's zone (App A). **Never on a session
    start**, the rule of settings §6.2. No device reads it to show a date. It stays off
    `/auth/me` and the account: Marcel decided on 2026-10-12 that an account keeps no zone
-   (KS), and nothing else needs one (KS's mails print no date). The card says when this
+   (App C), and nothing else needs one (App C's mails print no date). The card says when this
    device is in another zone, and offers it (§4.2).
-7. **Push devices: keksdose's rules, VAPID keys per app.** Register (an upsert by endpoint
+7. **Push devices: App A's rules, VAPID keys per app.** Register (an upsert by endpoint
    for the same account, a 409 for another's), list, remove by id, unregister by endpoint
    in a body. **The endpoint never goes in a URL**: it is a capability. TTL 24 h, timeout
    10 s. A 404/410 deletes the row at once; other failures count, and 10 in a row reaps
    the row. Each app has its own keypair (`<APP>_VAPID_PUBLIC_KEY`, `_PRIVATE_KEY`).
-   **`_SUBJECT` is `mailto:` the app's support address**, not keksdose's `admin@`: its
-   default comes from the app's reply-to (keksdose's `reply_to_address()`, which is
+   **`_SUBJECT` is `mailto:` the app's support address**, not App A's `admin@`: its
+   default comes from the app's reply-to (App A's `reply_to_address()`, which is
    server-kit `support_address`), and the deployment's own setting changes with it
-   (keksdose's `cloudbuild.yaml:205`). A new subject leaves existing subscriptions
+   (App A's Cloud Build config). A new subject leaves existing subscriptions
    working.
 8. **Notification mail carries one-click unsubscribe; service notices carry none.**
    - A mail sent for a notification type carries RFC 8058's `List-Unsubscribe` and
@@ -274,20 +261,20 @@ account is sent nothing) hold as they are.
      from the app's existing signing secret** (Marcel). It can only turn e-mail off, so a
      copy in a request log costs little.
    - **It goes only to a verified address.** Where the address is not verified, the
-     e-mail switches say "Confirm your address to receive these." (Marcel). KS's
+     e-mail switches say "Confirm your address to receive these." (Marcel). App C's
      migration left every existing account unverified, so that line is what most of its
-     people see first; kastlan's card says it too while an address is unverified.
+     people see first; App B's card says it too while an address is unverified.
    - **It never carries sealed content** (Marcel): no title, body or outcome. It names who
      did it, the kind of thing (a project, a gear, a report), the group's name, a count
-     where there is one, and the link (§3.6). KS seals that content; mail is plaintext.
+     where there is one, and the link (§3.6). App C seals that content; mail is plaintext.
    - **Service notices are not notifications:** account mail, billing's notices (§14.7)
-     and keksdose's deadline on a guest's budget, which goes on the app channel (a push
+     and App A's deadline on a guest's budget, which goes on the app channel (a push
      and an inbox row) whatever the type's switch says. They have no switch and no
      unsubscribe, as today.
 9. **Endpoints: `/notifications/*` in every app** (§3.8). One resource,
-   `GET/PATCH /notifications/settings`, replaces keksdose's two PUTs (§6.1 is about
+   `GET/PATCH /notifications/settings`, replaces App A's two PUTs (§6.1 is about
    bodies; a new endpoint takes PATCH); `/push/preferences` would read wrong once e-mail
-   is in it. **keksdose's `/push/*` stays as aliases** (Marcel): the paths are renamed, not
+   is in it. **App A's `/push/*` stays as aliases** (Marcel): the paths are renamed, not
    moved under a prefix, so the two GET/PUT pairs go through a **body shim** that turns
    the old bodies into the new resource and answers the old shape; the aliases are
    mounted with `include_in_schema=False`, so the OpenAPI schema lists each route once;
@@ -295,16 +282,16 @@ account is sent nothing) hold as they are.
    after one release: the PWA updates on a prompt, so an installed app keeps its old
    bundle until the person accepts (§5.1).
 10. **Nothing in `/auth/me`; the export holds the settings, the inbox and the devices**
-    (§3.9). kastlan's two fields leave `/auth/me`, `PATCH /auth/me` and its admin row.
-11. **ui-kit lifts keksdose's notification cards now; the inbox list waits** (Marcel).
+    (§3.9). App B's two fields leave `/auth/me`, `PATCH /auth/me` and its admin row.
+11. **ui-kit lifts App A's notification cards now; the inbox list waits** (Marcel).
     ui-kit takes the types card, quiet hours with the zone picker, "this device" with its
-    hook, and the device list, with the four couplings keksdose's review found: a home
-    for the inbox's type ids, the `PUSH_SUBSCRIPTION_CHANGED` event, keksdose's anchor
+    hook, and the device list, with the four couplings App A's review found: a home
+    for the inbox's type ids, the `PUSH_SUBSCRIPTION_CHANGED` event, App A's anchor
     ids, and group headings in the app's words (§4.2). The inbox list and bell stay
-    keksdose's until a second app keeps an inbox (§7). **kastlan's push comes later, as a
+    App A's until a second app keeps an inbox (§7). **App B's push comes later, as a
     step of its own** (Marcel): its service worker is generated, so push needs a worker
-    of kastlan's own that redoes the offline caching, which is more than wiring the
-    kit's parts. Meanwhile kastlan fixes its poller (§5.2).
+    of App B's own that redoes the offline caching, which is more than wiring the
+    kit's parts. Meanwhile App B fixes its poller (§5.2).
 
 **Round 0.38 note (settled 2026-10-14).** Public feedback adds two types that more than
 one app declares, so their ids (server-kit `FEEDBACK_ANSWERED`, `FEEDBACK_COMMENT`) and
@@ -324,13 +311,13 @@ reports that became public. Details: [feedback-harmonization.md](feedback-harmon
 @dataclass(frozen=True, slots=True)
 class NotificationType:
     id: str                    # "support_chat"
-    app: bool | None           # None: the app has no "in the app" channel (KS); else its default
+    app: bool | None           # None: the app has no "in the app" channel (App C); else its default
     email: bool | None = None  # None: offers no e-mail; else the e-mail default
     quiet: bool = True         # quiet hours hold its push (§2.4); False for person-sent
 ```
 
 An app builds its registry once (`NotificationTypes(...)`, which refuses a bad or doubled
-id and a type with neither channel) and may narrow it per account. kastlan's two types are
+id and a type with neither channel) and may narrow it per account. App B's two types are
 received by an account that is staff in any of its companies (roles are per company), and
 at delivery the role is checked again in the event's company; a tenant receives neither,
 and a `PATCH` naming one is a 422. The card's words, groups and order are the app's
@@ -355,11 +342,11 @@ catalogue (§4.2).
 
 - `types` in every app: every type the account can receive, in the registry's order.
   `email` is `null` where the type offers none, and `app` is `null` in an app with no
-  `app` channel (KS: `{"feedback_answered": {"app": null, "email": true}}`). An unset
+  `app` channel (App C: `{"feedback_answered": {"app": null, "email": true}}`). An unset
   switch reads as its default.
 - `quiet_hours_start`, `quiet_hours_end` (`^([01]\d|2[0-3]):[0-5]\d$`) and `timezone`
   where the app has push; `digest_cadence` where it has a digest type. An app adds its own
-  knobs beside them (keksdose's `low_balance_threshold`).
+  knobs beside them (App A's `low_balance_threshold`).
 - **Amended in round 0.46:** a type's switches gain `push` (§10.2), and the zone leaves
   this resource for the account's `device_timezone` (§10.3, amended 2026-10-20: a
   `timezone` here is ignored by server-kit 0.16–0.17 and refused from 0.18).
@@ -374,7 +361,7 @@ catalogue (§4.2).
 1. **Omitted keeps:** a type left out of `types`, a switch left out of a type, a field
    left out.
 2. **Null resets:** a type's `null` puts both its switches back to their defaults; a
-   switch's `null`, that one (keksdose's `defaults=`, §6.1); `quiet_hours_*` and
+   switch's `null`, that one (App A's `defaults=`, §6.1); `quiet_hours_*` and
    `timezone` `null` clear.
 3. **Null refused (422 `not_nullable`):** `types` itself, `digest_cadence`.
 4. **422:** an unknown field, an unknown type id or one this account doesn't receive
@@ -383,8 +370,8 @@ catalogue (§4.2).
 5. **The answer is the whole resource**, as `GET`.
 
 A demo account is refused (403), as every notification card but the inbox is hidden for
-it (settings §4.1). In keksdose that refusal is new: its two PUTs serve a demo today
-(§5.1). The storage is the app's. keksdose's rows (one per touched type) fit: an unset
+it (settings §4.1). In App A that refusal is new: its two PUTs serve a demo today
+(§5.1). The storage is the app's. App A's rows (one per touched type) fit: an unset
 switch is a missing row or a null column.
 
 ### 3.3 Delivery
@@ -393,8 +380,8 @@ For one recipient of one type, in this order:
 
 1. **Nobody inactive, nobody who acted:** a deactivated account (a deletion request
    deactivates at once, user-admin §2.1), a demo, the event's own author or actor
-   (keksdose's live #342; KS: an admin who answers their own report, a granter in their
-   own team): nothing. The writer passes the actor, so this holds for every writer (KS's
+   (App A's live #342; App C: an admin who answers their own report, a granter in their
+   own team): nothing. The writer passes the actor, so this holds for every writer (App C's
    loop passes its first admin, §5.3).
 2. **`app` on:** an inbox row where the app keeps an inbox, then a push to each device,
    unless the type is `quiet` and the account is inside its quiet hours (§2.4).
@@ -402,11 +389,11 @@ For one recipient of one type, in this order:
    the card says so (§2.8).
 4. Both off: nothing, not even an inbox row.
 
-**An event for a group** (KS's grant to a team) is one delivery per member, minus the
+**An event for a group** (App C's grant to a team) is one delivery per member, minus the
 actor, each under the member's own switches. The words are in the recipient's locale
 (settings §6.2), written by the server; an admin's announcement goes as written. A mail
 never carries sealed content (§3.6). The test push skips 2's switches and quiet hours.
-**Service notices** (§2.8) skip the type's switch and keep 1: keksdose's deadline on a
+**Service notices** (§2.8) skip the type's switch and keep 1: App A's deadline on a
 guest's budget is a push and an inbox row whatever `share_events` says.
 
 ### 3.4 Quiet hours, the zone, the digest
@@ -415,7 +402,7 @@ guest's budget is a push and an inbox row whatever `share_events` says.
   start = end.
 - **The zone:** `timezone` or the app's fallback (`Europe/Zurich`); a stored name that no
   longer resolves counts as unset, so it is the fallback too, never UTC and never "no
-  quiet hours". All three images are `python:3.14-slim`, and kastlan and KS build
+  quiet hours". All three images are `python:3.14-slim`, and App B and App C build
   `ZoneInfo("Europe/Zurich")` at import, so the zone database is there.
 - **The digest** (§2.5): the period key is the ISO week (`2026-W42`, the ISO year) or the
   month (`2026-10`) of the local date. It is due while `sent` is not this key and the
@@ -441,14 +428,14 @@ guest's budget is a push and an inbox row whatever `share_events` says.
 - **The payload:** `{title, body, tag, data: {url, type}}`. `type` is new, so the page
   can refresh its inbox and pick an icon; every payload carries it, the test pushes and
   an admin's included (`"test"` for a test). It sits one level under the service
-  worker's own message type (keksdose nests the payload as `{type: "PUSH_RECEIVED", data}`),
+  worker's own message type (App A nests the payload as `{type: "PUSH_RECEIVED", data}`),
   so nothing collides. `url` is a path in the app (`/…`, never `//` or a scheme), opened
   by the service worker on the app's origin. A `tag` per event: a repeat of the same
   event replaces it (`digest:2026-W42`), and distinct events don't (`support:<uuid>`).
   The encoded payload stays under 3 KB (Web Push allows about 4 KB); the body is cut
   with "…" to fit.
-- The service worker shows nothing while a window of the app is focused (keksdose
-  `sw.ts:252-254`); the app's own worker, not the kit's.
+- The service worker shows nothing while a window of the app is focused (as App A's
+  does); the app's own worker, not the kit's.
 
 ### 3.6 Notification mail and one-click unsubscribe
 
@@ -459,9 +446,8 @@ List-Unsubscribe: <https://<app>/api/v1/notifications/unsubscribe/<token>>
 List-Unsubscribe-Post: List-Unsubscribe=One-Click
 ```
 
-Through Resend they are the request's `headers` object; over SMTP (kastlan) two headers on
-the message. Nothing in either transport is in the way (kastlan `email.py:81-87`,
-:102-108).
+Through Resend they are the request's `headers` object; over SMTP (App B) two headers on
+the message. Nothing in either transport is in the way.
 
 **The token:**
 
@@ -499,21 +485,21 @@ them back on: Settings → Notifications.
 
 **The mail:**
 - **No sealed content** (§2.8): it names who did it, the kind of thing, the group's name,
-  a count where there is one, and the link; never a title, a body or an outcome. KS: "Ana
+  a count where there is one, and the link; never a title, a body or an outcome. App C: "Ana
   shared a project with you" or "with Team Alpha", "Ana added you to Team Alpha", "Your
-  report has an answer"; kastlan: "3 invoices of <company> became overdue on 13.10." (the
+  report has an answer"; App B: "3 invoices of <company> became overdue on 13.10." (the
   event's count, amended in round 0.37, §9.2 decision 8). The person reads the rest in
   the app, signed in.
 - Sent under `kind=<type id>` (the `Mailer`'s word, server-kit `mail`). An app whose own
-  `send` takes a narrower kind widens it to the registry's ids (KS's `send(…, kind:
+  `send` takes a narrower kind widens it to the registry's ids (App C's `send(…, kind:
   MailKind)`, whose ten kinds are account and billing mail).
 - The app's words per language, with the footer line: why it came and the link. An app
-  on `render_mail` gets the line from it (§4.1); kastlan, whose mail is plain text with no
+  on `render_mail` gets the line from it (§4.1); App B, whose mail is plain text with no
   `render_mail`, writes the line itself.
 
 ### 3.7 The inbox (an app that keeps one)
 
-keksdose's, unchanged: one row per recipient per delivered notification
+App A's, unchanged: one row per recipient per delivered notification
 (`notification_type`, `title`, `body`, `url`, `push_sent`, `created_at`, `read_at`), kept
 90 days. `GET /notifications/inbox?limit&offset` → `{items: [{id, notification_type,
 title, body, url, created_at, read_at}], unread_count}` (the badge counts every unread
@@ -531,7 +517,7 @@ Settings §6.5 gains:
 | Inbox | `GET /notifications/inbox`, `POST /notifications/inbox/read`, `DELETE /notifications/inbox` |
 | Unsubscribe (no account) | `POST /notifications/unsubscribe/{token}`, `POST /notifications/unsubscribe/{token}/all` |
 
-kastlan's `GET /notifications/poll` stays while its poller does (§5.2). keksdose's
+App B's `GET /notifications/poll` stays while its poller does (§5.2). App A's
 `/push/*` aliases stay, out of the schema, until no request uses them (§2.9, §5.1).
 
 ### 3.9 `/auth/me` and the export
@@ -540,8 +526,8 @@ kastlan's `GET /notifications/poll` stays while its poller does (§5.2). keksdos
 - **The export**, every app with notifications: `data.notifications = {settings: <the
   GET answer>, inbox: [{type, title, body, created_at, read_at}], push_devices: [{browser,
   created_at, last_delivered_at}]}`. Never an endpoint or its keys, nor an unsubscribe
-  token (`NEVER_EXPORT`). keksdose's `preferences` folds into `settings.types` and
-  `push_registrations` becomes `push_devices`; kastlan's `account.notifications` moves
+  token (`NEVER_EXPORT`). App A's `preferences` folds into `settings.types` and
+  `push_registrations` becomes `push_devices`; App B's `account.notifications` moves
   there.
 
 ## 4. What the kits ship, what stays app-side
@@ -551,7 +537,7 @@ kastlan's `GET /notifications/poll` stays while its poller does (§5.2). keksdos
 **Layer 1: pure.** No database, no routes, no network, no new dependency (`zoneinfo`,
 `hmac` and `pydantic` are there already). The app keeps its tables, its routes, its
 triggers and its sending (`pywebpush`, blocking, off the event loop). The source is
-keksdose, cited `file:line` in the docstrings. A package
+App A, cited `file:line` in the docstrings. A package
 `src/eifi1_server_kit/notifications/`, every name re-exported from its `__init__`:
 
 - **`registry.py`**
@@ -561,7 +547,7 @@ keksdose, cited `file:line` in the docstrings. A package
   - `NotificationTypes(*types)`: the registry, in order; `ValueError` on a doubled id.
     `iter`, `len`, `in`, `[id]` (`KeyError`), `.ids`, and `.receivable(keep:
     Callable[[NotificationType], bool]) -> NotificationTypes`: the account's narrowing, in
-    the same order (kastlan: staff in any company).
+    the same order (App B: staff in any company).
 - **`resource.py`** (§3.2)
   - `TypeSwitches` (`app: bool | None`, `email: bool | None`): one type in the `GET`.
   - `TypeSwitchesPatch` (`app: bool | None = None`, `email: bool | None = None`,
@@ -578,7 +564,7 @@ keksdose, cited `file:line` in the docstrings. A package
     validation error (422). Mixins `QuietHoursUpdate` (`QUIET_HOURS_PATTERN` on both
     times; `timezone` at most 64 characters and known to `zoneinfo`) and `DigestUpdate`
     (`digest_cadence: DigestCadence | None`). An app subclasses for its own knobs
-    (keksdose's `low_balance_threshold`) and sets `registry`.
+    (App A's `low_balance_threshold`) and sets `registry`.
   - `SETTINGS_NOT_NULLABLE = ("types", "digest_cadence")` and `SETTINGS_SKIP = ("types",)`,
     for `settings.apply_patch` (below), which writes every other field.
   - `resolve_switches(types, stored: Mapping[str, StoredSwitches]) -> dict[str,
@@ -594,7 +580,7 @@ keksdose, cited `file:line` in the docstrings. A package
   - `plan_delivery(type, switches: TypeSwitches, *, active: bool, is_actor: bool,
     quiet_now: bool, email_verified: bool, keeps_inbox: bool, service: bool = False) ->
     Delivery`. `active` false (deactivated, a demo) or `is_actor`: nothing. `service`
-    skips the switch (keksdose's guest deadline). `quiet_now` drops only the push, and
+    skips the switch (App A's guest deadline). `quiet_now` drops only the push, and
     only for a `quiet` type. No `email` without `email_verified`.
 - **`timing.py`** (§3.4)
   - `QUIET_HOURS_PATTERN`, `DEFAULT_ZONE = "Europe/Zurich"`, `DigestCadence =
@@ -611,8 +597,8 @@ keksdose, cited `file:line` in the docstrings. A package
   - `PushSubscriptionKeys`, `PushSubscriptionIn` (`endpoint`, `keys`, `user_agent` at most
     400), `PushUnregisterIn` (`endpoint`), `PushKeyResponse` (`key`), `PushTestResponse`
     (`sent`), `PushDeviceResponse` (`id: UUID | int`, `endpoint`, `user_agent`,
-    `created_at`, `last_success_at`, `failure_count`): keksdose's
-    `domain/schemas/push.py:11-35`, :128-137.
+    `created_at`, `last_success_at`, `failure_count`): App A's
+    push schemas.
   - `PushData` (`url`: a path in the app, `/…`, never `//` or a scheme; `type`) and
     `PushPayload` (`title`, `body`, `tag`, `data`) with `.encode(limit=PUSH_PAYLOAD_LIMIT)
     -> bytes`: JSON, the body cut with "…" until it fits, `ValueError` if an empty body
@@ -670,7 +656,7 @@ halves.
 A folder `src/notifications/`, exported from the main barrel under
 `── notifications ──`. **Each setting is a card**, a kit `Card` at the settings scale with
 its title from the labels, as `SessionsSetting` is: it spreads its other props on the
-card, so **`id` is the app's anchor** (keksdose keeps `settings-notifications-card` and
+card, so **`id` is the app's anchor** (App A keeps `settings-notifications-card` and
 `settings-devices-card`, §5.1). A failed request is said under the card, in the app's
 words if `describeError` has them; nothing toasts. Every part takes `labels`.
 
@@ -695,8 +681,8 @@ interface PushDeviceItem<Id extends string | number = string> {
 }
 ```
 
-`NotificationTypeEntry<Id>` is where an app types its ids: keksdose's inbox icon map moves
-from the card's `PrefKey` to keksdose's own id list beside the types' words (§5.1).
+`NotificationTypeEntry<Id>` is where an app types its ids: App A's inbox icon map moves
+from the card's `PrefKey` to App A's own id list beside the types' words (§5.1).
 
 **`NotificationTypesSetting<Id>`** (`notification-types-setting.tsx`):
 - `types: readonly NotificationTypeEntry<Id>[]`: the app's words, in its order.
@@ -705,19 +691,19 @@ from the card's `PrefKey` to keksdose's own id list beside the types' words (§5
   switch per call (`{types: {digest: {app: true}}}`), or `{digest_cadence}`. The switch
   shows its new state while the call runs and goes back if it rejects.
 - `groups?: readonly NotificationTypeGroup<Id>[]`: headings in the app's words
-  (keksdose's three); without them, one list.
+  (App A's three); without them, one list.
 - `digest?: {type: Id; cadence: DigestCadence}`: the cadence `Select` under that type
   while its switch is on.
-- `renderExtra?: (id: Id) => ReactNode`: under a type while it is on (keksdose's threshold
+- `renderExtra?: (id: Id) => ReactNode`: under a type while it is on (App A's threshold
   `MoneyField`).
 - `emailUnverified?: boolean`: every e-mail switch carries `emailUnverified` under it.
 - `disabled?`, `describeError?(error)`, `labels?`.
 - It draws the types the server answered, in the order of `groups`, else of `types`. A
-  type the app names that the server didn't answer is not drawn (kastlan's tenant). **In
+  type the app names that the server didn't answer is not drawn (App B's tenant). **In
   development**, a type the server answered with no entry in `types`, or in no group when
-  `groups` is given, throws (keksdose's `_EVERY_TYPE_IS_GROUPED`, now at run time).
+  `groups` is given, throws (App A's `_EVERY_TYPE_IS_GROUPED`, now at run time).
 - A row: a `Switch` (label, description) for `app`, and "By e-mail" under it where
-  `email` isn't `null`. Where `app` is `null` (KS), the e-mail switch is the row's, with
+  `email` isn't `null`. Where `app` is `null` (App C), the e-mail switch is the row's, with
   the type's label and description. No types: `typesEmpty`.
 
 **`QuietHoursSetting`** (`quiet-hours-setting.tsx`), as of ui-kit 0.47 (§10.3, amended
@@ -746,8 +732,8 @@ the card's `timezone` prop, `NotificationSettingsPatch.timezone` and the labels
 anywhere. `deviceTimeZone()` lives in `device-zone-report.ts` beside
 `useDeviceZoneReport`, which reports this device's zone to the account (§10.3).
 
-**`usePushDevice(options) → PushDevice`** (`use-push-device.ts`), keksdose's
-`shared/push/use-push.ts`:
+**`usePushDevice(options) → PushDevice`** (`use-push-device.ts`), App A's
+push hook:
 - Options: `pushKey(): Promise<string>` (`GET /notifications/push-key`, `""` = off);
   `register(subscription: PushSubscriptionInput): Promise<unknown>` (`POST
   /notifications/devices`, `{endpoint, keys: {p256dh, auth}, user_agent}`);
@@ -777,14 +763,14 @@ anywhere. `deviceTimeZone()` lives in `device-zone-report.ts` beside
 - **`PUSH_SUBSCRIPTION_CHANGED`** (`"eifi1:push-subscription-changed"`) and
   `notifyPushSubscriptionChanged()`: fired by every enable and disable and by
   `PushDevicesSetting`'s removal of this device; every mounted hook re-reads its state on
-  it, so an app's own card on the same hook (keksdose's check-up) stays in step.
+  it, so an app's own card on the same hook (App A's check-up) stays in step.
 - Also exports `pushSupported()`, `PushDeviceError` (`code: "no_service_worker" |
   "push_timeout"`), and the types `PushDevice`, `UsePushDeviceOptions`,
   `PushSubscriptionInput`.
 
 **`PushDeviceSetting`** (`push-device-setting.tsx`): `{push: PushDevice; appName: string;
-describeError?(error, action: "enable" | "disable" | "test"); labels?}`. keksdose's
-states in its order (`notifications-card.tsx:333-402`): unsupported; iOS outside the
+describeError?(error, action: "enable" | "disable" | "test"); labels?}`. App A's
+states in its order: unsupported; iOS outside the
 installed app; not set up on this server; blocked; then on or off, with `otherAccount`
 when `foreignSubscription`. Buttons: "Turn on notifications", or "Send a test" and "Turn
 off". Turning on while the permission is `"default"` opens the explainer first (a `Modal`:
@@ -798,8 +784,8 @@ labels?}`. A row: `describeUserAgent(user_agent)` or "Unknown device"; "This dev
 `currentEndpoint`'s row; "Added …" and "Last delivery …" or "No delivery yet"; the
 failures in the warning tone when `failure_count > 0`; "Remove" behind a confirm in the
 danger tone. Removing this device also unsubscribes the browser and fires
-`PUSH_SUBSCRIPTION_CHANGED` (keksdose `push-devices-card.tsx:83-97`). Exports
-`describeUserAgent(ua: string | null): string | null` (keksdose :19-45).
+`PUSH_SUBSCRIPTION_CHANGED` (as App A's devices card did). Exports
+`describeUserAgent(ua: string | null): string | null` (from the same card).
 
 **`UnsubscribePanel`** (`unsubscribe-panel.tsx`), the body of the app's signed-out
 `/unsubscribe` page, not a card: `{token: string; appName: string; typeLabel?: string;
@@ -831,7 +817,7 @@ alone); `UiKitLabels.notifications`; the namespace in de-CH, es, fr, hu, it and 
 - `regions`, for the zone's name in `quietZone`: `Africa` "Africa", `America` "Americas",
   `Antarctica` "Antarctica", `Arctic` "Arctic", `Asia` "Asia", `Atlantic` "Atlantic",
   `Australia` "Australia", `Europe` "Europe", `Indian` "Indian Ocean", `Pacific`
-  "Pacific" (keksdose's ten).
+  "Pacific" (App A's ten).
 - this device: `pushTitle` "Push notifications"; `pushDescription` "Notifications on this
   device, also while the app is closed."; `unsupported` "This browser doesn’t support push
   notifications."; `iosInstall(app)` "On iPhone or iPad, add {app} to your Home Screen
@@ -871,7 +857,7 @@ alone); `UiKitLabels.notifications`; the namespace in de-CH, es, fr, hu, it and 
 - every card: `failed` "That didn’t work. Please try again."
 
 **Tests** (`src/notifications/__tests__/`): the types card (the server's order and groups,
-e-mail only where offered, KS's e-mail-only rows, one PATCH body per switch, the cadence
+e-mail only where offered, App C's e-mail-only rows, one PATCH body per switch, the cadence
 and `renderExtra` only while on, `emailUnverified`, both development throws, a type the
 server didn't answer left out, a rejected save put back); quiet hours (half set, never a
 zone sent, a time alone and `null` for a cleared one, the zone named read-only from
@@ -885,14 +871,14 @@ languages (the catalogue tests).
 
 **Showcase:** a page "Notifications" in the App chrome group
 (`showcase/src/sections/notifications.tsx`, a family file: no new `*-0NN-demo.tsx`, the
-showcase's ratchet; `routes.tsx`): keksdose's nine types
-in three groups with the threshold and the digest; KS's three e-mail-only types with an
+showcase's ratchet; `routes.tsx`): App A's nine types
+in three groups with the threshold and the digest; App C's three e-mail-only types with an
 unverified address; quiet hours with the account's zone named; the push card's states
 from a switcher over a fake `PushDevice`; the device list; the panel's states. App
 chrome holds ten pages at most, so "Links" moves to Foundations beside "Localisation"
 (both are set once on the provider; the slug is unchanged).
 
-**Not in the kit:** the inbox list and bell, keksdose's check-up card, the service
+**Not in the kit:** the inbox list and bell, App A's check-up card, the service
 worker, an app's words for its types. Size: L.
 
 ### 4.3 App-side
@@ -905,16 +891,16 @@ passing its actor; the tables and migrations (the switches, the settings row wit
 
 ## 5. Per app
 
-**Round 0.38 (feedback §9.11, §9.16):** keksdose declares `feedback_answered` and
+**Round 0.38 (feedback §9.11, §9.16):** App A declares `feedback_answered` and
 `feedback_comment` on `app` (inbox + push), and its jobs runner sends `feedback_answered`
-for the loop's replies (`notified_at IS NULL`). kastlan declares `feedback_answered` by
+for the loop's replies (`notified_at IS NULL`). App B declares `feedback_answered` by
 e-mail only (`app=None`: its poller carries company counts, not a person's event) and no
-`feedback_comment` while its public parts are off. Kurvenschmiede moves
+`feedback_comment` while its public parts are off. App C moves
 `feedback_answered` from "the status crosses into an answered one" to "a reply" and adds
-`feedback_comment`, both by e-mail. keksdose and Kurvenschmiede send the
+`feedback_comment`, both by e-mail. App A and App C send the
 `feedback_published` notice once.
 
-### 5.1 keksdose (canon: mostly names)
+### 5.1 App A (canon: mostly names)
 
 1. **The registry** from `NOTIFICATION_TYPE_DEFAULTS`: the same nine and defaults as
    `app`; `quiet` false for `share_events`, `announcements` and `support_chat`; no type
@@ -922,57 +908,55 @@ e-mail only (`app=None`: its poller carries company counts, not a person's event
 2. **`/notifications/*`** (§3.8), with `PATCH /notifications/settings` replacing the two
    PUTs. **The `/push/*` aliases** (decision 9): a rename (`public-key` → `push-key`,
    `subscribe` → `POST devices`, `unsubscribe` → `devices/unregister`, `subscriptions` →
-   `devices`; `push_router.py:49-110`), and a shim for the two GET/PUT pairs that turns
-   the old bodies (`/preferences` `{type: bool}`, :133/:142; `/settings`, :161/:172) into
+   `devices`), and a shim for the two GET/PUT pairs that turns
+   the old bodies (`/preferences` `{type: bool}`; `/settings`) into
    the new resource and answers the old shape. Mounted with `include_in_schema=False`, so
-   the OpenAPI schema and `openapi-schema.d.ts` list each route once; dropped when the
+   the OpenAPI schema and the frontend's generated schema types list each route once; dropped when the
    `http.route` metric shows no `/push/*` hits. The backend tests that call `/push/*`
-   (`test_push_*.py`, `test_admin_users.py:342-353`, `test_account_deletion.py:163`,
-   `test_uncovered_routes.py:102-119`) move to the new paths, and one test keeps each
-   alias. Nothing else calls `/push/*`: the frontend goes through `shared/api/endpoints.ts`
-   (:446-487), and the admin's pushes are `/admin/push-test` and `/admin/push-broadcast`.
+   (the push tests, the admin-user, account-deletion and uncovered-route tests) move to
+   the new paths, and one test keeps each
+   alias. Nothing else calls `/push/*`: the frontend goes through its API endpoints module,
+   and the admin's pushes are `/admin/push-test` and `/admin/push-broadcast`.
 3. **A demo's `PATCH /notifications/settings` is a 403**: new, since the PUTs serve one
-   today (`push_router.py:142`, :172).
+   today.
 4. **The zone** through the kit's `resolve_zone`, so a null or unresolvable zone is
    `Europe/Zurich`, at the three places that fall back to UTC
-   (`notification_preferences_service.py:169`/:174, `push_notifications.py:1097`/:1102,
-   the column comment at `push_subscription.py:187`). Before the deploy, count the rows it
+   (quiet hours, the digest, and the column comment on the settings row). Before the deploy, count the rows it
    moves: `SELECT count(*) FROM notification_settings WHERE timezone IS NULL AND
    quiet_hours_start IS NOT NULL`.
 5. **The digest:** `digest_sent` on `notification_settings` and the kit's `digest_due`;
    the marker set in the transaction that writes the inbox row; the tag `digest:<period
-   key>` (was `digest:<local date>`, `push_notifications.py:1116`).
-6. **The payload's `data.type`:** in `PushPayload` (`sw.ts:220`), in `_deliver_to_user`
-   (`push_notifications.py:399`), and in the test pushes (`push_router.py:222`;
-   `admin_router.py:380`, :425). `use-sw-messages.ts` may then refresh the support keys
+   key>` (was `digest:<local date>`).
+6. **The payload's `data.type`:** in the worker's `PushPayload`, in `_deliver_to_user`,
+   and in the test pushes (the push router's and the admin's two). The
+   service-worker message hook may then refresh the support keys
    only for `support_chat`.
 7. **The VAPID subject:** its default from `reply_to_address()`
-   (`infrastructure/email.py:44-50`) instead of `admin@` (`settings.py:247`);
-   `_VAPID_SUBJECT` in `deploy/gcp/cloudbuild.yaml:205` becomes
-   `mailto:support@keksdose.app` (passed to the API and every job, :438, :505, :548, :904,
-   :949); `backend/.env.example:139`.
+   instead of `admin@`;
+   `_VAPID_SUBJECT` in its Cloud Build config becomes
+   `mailto:` its support address (passed to the API and every job); the backend's env
+   example too.
 8. **The cards** (decision 11): `PushDeviceSetting` on `usePushDevice`,
-   `NotificationTypesSetting` (groups from `PREF_GROUPS` with keksdose's three headings;
+   `NotificationTypesSetting` (groups from `PREF_GROUPS` with App A's three headings;
    `renderExtra` for the threshold; `digest`), `QuietHoursSetting` with `inbox`, and
    `PushDevicesSetting` replace the notifications card and the devices card.
    - **Anchors:** the types card keeps `id="settings-notifications-card"` and the devices
-     card `id="settings-devices-card"`, so the tours (`feature-tours.tsx:466-500`) are
+     card `id="settings-devices-card"`, so the tours are
      unchanged; the push card and the quiet-hours card get anchors of their own, and
-     `settings-index.ts:168-174` points `quiet_hours` and a new push entry at them.
+     the settings search index points `quiet_hours` and a new push entry at them.
    - **The type ids:** `PREF_DEFAULTS` and `PrefKey` go; the inbox's icon map
-     (`notification-inbox.tsx:25`, :42, :137) is typed on keksdose's own id list beside
+     is typed on App A's own id list beside
      the types' words (`NotificationTypeEntry<NotificationTypeId>`).
-   - **The check-up card** stays keksdose's and moves to `usePushDevice` and the kit's
-     `PUSH_SUBSCRIPTION_CHANGED` (`push-checkup-card.tsx:18`, :174); `shared/push/use-push.ts`
+   - **The check-up card** stays App A's and moves to `usePushDevice` and the kit's
+     `PUSH_SUBSCRIPTION_CHANGED`; its own push hook
      goes. The inbox stays.
-9. **The export's keys** (§3.9); the stale "MISSING ROW = ENABLED" docstring
-   (`push_subscription.py:93`).
+9. **The export's keys** (§3.9); the stale "MISSING ROW = ENABLED" docstring.
 
-### 5.2 kastlan
+### 5.2 App B
 
 1. **Types:** `invoices_overdue` (`app` and e-mail) and `dunnings_pending` (`app` only: a
    to-do the staff made). Both off by default (§2.1). Received by an account that is
-   staff in any of its companies (roles are per company, `dependencies.py:369`); at
+   staff in any of its companies (roles are per company); at
    delivery the role is checked in the event's company, so a person who is staff in one
    company and a tenant in another hears only about the first. A person on staff in two
    companies gets one mail per company.
@@ -981,41 +965,41 @@ e-mail only (`app=None`: its poller carries company counts, not a person's event
    `email_notifications` carries nothing: it defaulted to on and nothing ever read it, so
    carrying it would turn the overdue mail on for all staff. Both columns leave `users`,
    `MeResponse`, the admin `UserResponse`, `ProfileSettings`, the mock and the export;
-   `test_profile_locale.py:66`, :85, :87 take another field as their sample.
-4. **The poller, until push** (kastlan's fixes in its adoption): each card is a type,
+   its profile-locale tests take another field as their sample.
+4. **The poller, until push** (App B's fixes in its adoption): each card is a type,
    shown only with its `app` switch on, and shown again only when its count changed, with
    a `tag` per type so it replaces the earlier card; its words are in the user's language.
    The counts are a state, not events, so the client stops sending `since` and the route
    stops taking it. The catalogue entry and the poller gate on staff, not on the demo
-   alone (`settings-catalogue.tsx:83`), so a tenant polls nothing.
+   alone, so a tenant polls nothing.
 5. **Push, later, as a step of its own** (decision 11): `injectManifest` and a service
-   worker of kastlan's own that redoes the generated worker's offline caching
-   (`vite.config.ts:28-67`) and adds the push handlers; VAPID; the kit's device parts.
+   worker of App B's own that redoes the generated worker's offline caching
+   and adds the push handlers; VAPID; the kit's device parts.
    Then the poller and `GET /notifications/poll` go. No new contract.
 6. **The overdue mail** (amended in round 0.37, §9.2 decision 8): its events are read from
    the state, not from the run. An event is a company's invoices that became overdue on
    one day: those still `OVERDUE`, not deleted, whose due date + 1 is that day. It is
    owed while that day is at most 3 days back; a failed send is tried again at the next
    scheduled run, and a marker per recipient keeps a sent one from going twice (§9.4).
-   `mark_overdue` stays one UPDATE with no `RETURNING` (`invoice_service.py:46-59`). The
+   `mark_overdue` stays one UPDATE with no `RETURNING`. The
    `invoices-overdue` job is a mark step and a mail step; the run at start
-   (`jobs.py:112-113`) runs the mark step only. The mail names the company, the event's
+   runs the mark step only. The mail names the company, the event's
    count and its day ("3 invoices of <company> became overdue on 13.10."), and the link:
    no tenant, no amount. The steps are §9.6.
-7. **Mail plumbing:** the two headers on both transports (Resend's JSON gains `headers`,
-   `email.py:81-87`; SMTP sets them on the message, :102-108); the footer line written by
-   kastlan itself (no `render_mail`); the unsubscribe routes, the `/unsubscribe` page in
+7. **Mail plumbing:** the two headers on both transports (Resend's JSON gains `headers`;
+   SMTP sets them on the message); the footer line written by
+   App B itself (no `render_mail`); the unsubscribe routes, the `/unsubscribe` page in
    the public paths, the words in four languages.
 8. `NotificationTypesSetting` replaces the two switches, with `emailUnverified` from the
    account's `email_verified`; its catalogue entry.
 
-### 5.3 Kurvenschmiede
+### 5.3 App C
 
 1. **Types, e-mail only** (`app=None`; no push, no worker, no manifest):
    `feedback_answered` (on: it answers the person's own report), `share_granted` (off),
    `team_added` (off). Round 0.37 adds `work_transferred` (off) and an account notice to
    an active former owner (§9.3).
-2. **`feedback_answered`**, in `feedback_service.save` (:381), which takes the actor
+2. **`feedback_answered`**, in `feedback_service.save`, which takes the actor
    (`save(session, row, *, actor)`) and compares the stored status with the new one:
    - **fires** when the status crosses from one the author may still edit (OPEN, READY,
      IN_PROGRESS: the kit's `AUTHOR_EDITABLE_STATUSES`) to an answered one (the kit's
@@ -1024,35 +1008,35 @@ e-mail only (`app=None`: its poller carries company counts, not a person's event
      answered), on a rework (the other way), or for a crash report;
    - **skipped** when the author is gone (null) or deactivated, or is the actor.
 
-   Both writers go through it with an actor: the admin's PATCH (`update`, :322-368) and
-   the loop's `--resolve` (`feedback_loop.py:176-222`), which passes the first admin, as
-   its `--file` does (:236). **With the kit's feedback service** (server-services,
-   server-kit 0.9), KS's repository `apply(row, changes, *, actor)` flushes through this
+   Both writers go through it with an actor: the admin's PATCH (`update`) and
+   the loop's `--resolve`, which passes the first admin, as
+   its `--file` does. **With the kit's feedback service** (server-services,
+   server-kit 0.9), App C's repository `apply(row, changes, *, actor)` flushes through this
    same `save` with the actor, so the kit's PATCH fires it too.
 
    **The loop refuses `--resolve` while the mail backend is `console` and the database is
    not local**, naming the setting: otherwise the answer's mail prints on the machine
    that ran it and reaches nobody.
-3. **`share_granted`:** on `grant` to an existing account (`share_service.py:159`, a new
-   grant only), to the grantee; on `grant_team` (:128), to every member of the team but
+3. **`share_granted`:** on `grant` to an existing account (a new
+   grant only), to the grantee; on `grant_team`, to every member of the team but
    the granter, each under their own switches. No mail when a grant only changes the
-   role (`"updated"`, :118, :149), nor when `materialise` (:387) turns a pending share
+   role (`"updated"`), nor when `materialise` turns a pending share
    into a grant at sign-up.
-4. **`team_added`:** when `team_service.add` puts an existing account in a team
-   (:338-348). No mail on a role change (:335), for an invitation (it has its own mail),
+4. **`team_added`:** when `team_service.add` puts an existing account in a team.
+   No mail on a role change, for an invitation (it has its own mail),
    or when an invitation is accepted.
-5. **The mail** names the actor, the kind of work in KS's page words (a curve, a gear, a
-   project …; not `access.KINDS`' nouns, `access.py:104-109`: amended in round 0.37,
+5. **The mail** names the actor, the kind of work in App C's page words (a curve, a gear, a
+   project …; not `access.KINDS`' nouns: amended in round 0.37,
    §9.3), the team and the link: never a title, a body or an outcome (decision 8).
    `feedback_answered` says "Your report has an answer" and links the report.
-6. **`send`** (`infrastructure/email.py:182`) widens its `kind` from `MailKind` (ten kinds,
-   :92) to `MailKind | <a registry id>`, so the log lines and the `Idempotency-Key` name
+6. **`send`** widens its `kind` from `MailKind` (ten kinds)
+   to `MailKind | <a registry id>`, so the log lines and the `Idempotency-Key` name
    the type.
 7. Storage, `GET/PATCH /notifications/settings` (`types` only), the unsubscribe routes and
    page, the mails in seven languages.
-8. **Wiring:** the demo's refusal list (the route walk in `test_demo.py`) gains
+8. **Wiring:** the demo's refusal list (the route walk in its demo test) gains
    `PATCH /notifications/settings`, and the unsubscribe POSTs are public (no account);
-   `PUBLIC_PATHS` (`frontend/src/shared/lib/public-paths.ts:36`) gains `/unsubscribe`;
+   `PUBLIC_PATHS` gains `/unsubscribe`;
    the mail language test renders each new mail in seven languages; a test sends the
    one-click POST on a cold start, with no cookie and no page that woke the server.
 9. **The card:** the `notifications` group with `NotificationTypesSetting`, which makes
@@ -1074,58 +1058,58 @@ Every question the draft asked was answered on 2026-10-13. The answers are folde
 - The kit's inbox list and bell, once a second app keeps an inbox.
 - `pushsubscriptionchange`: re-registering a rotated subscription from the worker (today
   the old endpoint 410s and the person enables again).
-- kastlan's push (§5.2.5); any app's SMS or native push.
+- App B's push (§5.2.5); any app's SMS or native push.
 - Open check at the build: the DKIM signature on a received notification mail covers
   both `List-Unsubscribe` headers (Gmail, "Show original"), as RFC 8058 requires.
 
-Two items that stood here were settled in round 0.37, §9: KS's admin transfer of a
+Two items that stood here were settled in round 0.37, §9: App C's admin transfer of a
 person's work as a type (§9.3), and a retry for a notification mail that failed to send
 (§9.4).
 
 ## 8. Settled after the reviews (2026-10-13)
 
-keksdose (at `c90d068e`), kastlan (at `f2b9574`) and Kurvenschmiede (at `c687637`)
+App A (at `c90d068e`), App B (at `f2b9574`) and App C (at `c687637`)
 reviewed the draft on 2026-10-13, and Marcel settled the open decisions and the
 questions the reviews raised the same day ("As recommended"). Where each point went:
 - **Marcel:** two switches per type, no matrix → decision 3; the zone with the
   notification settings, null = `Europe/Zurich`, never on the account → decision 6; the
   unsubscribe key derived from each app's secret → decision 8, §3.6; the push parts
-  lifted now, with the four couplings → decision 11, §4.2; kastlan's push later, as its
+  lifted now, with the four couplings → decision 11, §4.2; App B's push later, as its
   own step, and the poller fixed meanwhile → decision 11, §5.2; announcements ignore
   quiet hours → decision 4; no sealed content in mail → decision 8, §3.6; the unverified
-  address's line → decision 8, §4.2; KS's admin transfer not a type → §7; keksdose's
+  address's line → decision 8, §4.2; App C's admin transfer not a type → §7; App A's
   aliases with a body shim, out of the schema, dropped on no hits → decision 9, §5.1;
-  KS's hook in `save` with the actor, the kit's service flushing through it → §5.3.
-- **keksdose:** kk 1 (a rename, not a prefix: the shim, `include_in_schema=False`, "one
-  release" too short) → decision 9, §5.1; kk 2 (Zurich moves only null-zone rows with
-  quiet hours; the three places) → decision 6, §5.1; kk 3 (the marker on the inbox row;
-  the tag the period key) → decision 5, §3.4, §3.5; kk 4 (announcements keep) → decision
-  4; kk 5 (the inbox's `PrefKey`, `PUSH_SUBSCRIPTION_CHANGED`, the anchor ids, the group
-  headings) → §1, §4.2, §5.1; kk 6 (`data.type` collides with nothing; the test pushes
+  App C's hook in `save` with the actor, the kit's service flushing through it → §5.3.
+- **App A:** 1 (a rename, not a prefix: the shim, `include_in_schema=False`, "one
+  release" too short) → decision 9, §5.1; 2 (Zurich moves only null-zone rows with
+  quiet hours; the three places) → decision 6, §5.1; 3 (the marker on the inbox row;
+  the tag the period key) → decision 5, §3.4, §3.5; 4 (announcements keep) → decision
+  4; 5 (the inbox's `PrefKey`, `PUSH_SUBSCRIPTION_CHANGED`, the anchor ids, the group
+  headings) → §1, §4.2, §5.1; 6 (`data.type` collides with nothing; the test pushes
   too) → §3.5, §5.1; the guest deadline is a push and an inbox row, not mail → §1,
   decision 8, §3.3; an unresolvable zone is UTC today, and the contract's fallback wins →
   §1, decision 4, §3.4; the demo's PUTs are not refused today → §1, §3.2, §5.1; the VAPID
-  subject in `cloudbuild.yaml` and from `reply_to_address()` → §1, decision 7, §5.1; the
+  subject in its Cloud Build config and from `reply_to_address()` → §1, decision 7, §5.1; the
   eight sends and the other cites check out → §1.
-- **kastlan:** the poller (`since` dropped, English cards, no tag; a tenant's 403 every
+- **App B:** the poller (`since` dropped, English cards, no tag; a tenant's 403 every
   30 s) → §1, §5.2; (a) both fields leave `/auth/me`, and the test sample → §5.2; (b)
   nothing carried over, and "the card says so" is a code comment → §1, §5.2; (c) push is
   its own step → decision 11, §5.2; Q1 (`RETURNING company_id`, the run at start, no
   retry) → §1, §5.2, §7; Q3 (staff in any membership, the role checked at delivery) →
   §3.1, §5.2; Q4 (the headers on both transports, the footer its own) → §1, §3.6, §5.2.
-- **Kurvenschmiede:** KS 1.1 (the hook in `save`, both writers with an actor, the loop's
-  `console` mail) → §1, §5.3; KS 1.2 (a team grant's fan-out, no mail on a role change or
-  `materialise`, the transfer) → §3.3, §5.3, §7; KS 1.3 (almost nobody verified) →
-  decision 8, §4.2, §5.3; KS 1.4 (sealed content) → decision 8, §3.6, §5.3; KS 1.5 (ten
-  kinds; `send(kind)` widens) → §1, §3.6, §5.3; KS 1.6 (the team cite :338-348; a role
-  change and an accepted invitation stay silent) → §1, §5.3; KS 1.7 (the wiring) → §5.3;
-  KS §6 (`feedback_answered` on, with its rule; `share_granted` and `team_added` off;
+- **App C:** 1.1 (the hook in `save`, both writers with an actor, the loop's
+  `console` mail) → §1, §5.3; 1.2 (a team grant's fan-out, no mail on a role change or
+  `materialise`, the transfer) → §3.3, §5.3, §7; 1.3 (almost nobody verified) →
+  decision 8, §4.2, §5.3; 1.4 (sealed content) → decision 8, §3.6, §5.3; 1.5 (ten
+  kinds; `send(kind)` widens) → §1, §3.6, §5.3; 1.6 (the team cite; a role
+  change and an accepted invitation stay silent) → §1, §5.3; 1.7 (the wiring) → §5.3;
+  its §6 (`feedback_answered` on, with its rule; `share_granted` and `team_added` off;
   e-mail only; no zone) → decision 1, decision 6, §5.3.
 
 ## 9. Round 0.37 amendment (settled 2026-10-14)
 
 Two items of §7, taken up for round 0.37 at Marcel's go (2026-10-13: "Sounds good,
-continue"): Kurvenschmiede's admin transfer of a person's work as a notification type
+continue"): App C's admin transfer of a person's work as a notification type
 (§9.3), and a retry for a notification mail that failed to send (§9.4). **Settled
 2026-10-14** (Marcel: "Do 0.37 as recommended"), built for server-kit 0.10.0 and ui-kit
 0.37.0. The three apps reviewed the draft on 2026-10-13; §9.7 says where each point
@@ -1135,76 +1119,74 @@ words of §9.3).
 
 ### 9.1 Where each one stands
 
-Drafted at kk `c90d068e` (`feat/kit-0.34`), ka `8a7eb0b` (`feat/kit-0.36`, no
-notification code yet), KS `bcadab6` (`refactor/plan-2026-10`, no notification code) and
-server-kit `41dbc85` (0.9.0); reviewed at kk `c90d068e`, ka `0e8bd2c` and KS `bcadab6`.
-Each app has since built its 0.36 adoption, and the cites below are re-read there: kk
-`c2feb89d` and ka `ef43021` (both `feat/kit-0.36`), KS `c15b693`
-(`refactor/plan-2026-10`). Paths as in §1; KS's tests under `backend/tests/`.
+Drafted at App A `c90d068e` (`feat/kit-0.34`), App B `8a7eb0b` (`feat/kit-0.36`, no
+notification code yet), App C `bcadab6` (`refactor/plan-2026-10`, no notification code) and
+server-kit `41dbc85` (0.9.0); reviewed at App A `c90d068e`, App B `0e8bd2c` and App C `bcadab6`.
+Each app has since built its 0.36 adoption, and the cites below are re-read there: App A
+`c2feb89d` and App B `ef43021` (both `feat/kit-0.36`), App C `c15b693`
+(`refactor/plan-2026-10`).
 
-**The transfer (KS):**
-- `admin_service.transfer` (`domain/services/admin_service.py:435-476`), from
-  `POST /admin/users/{id}/transfer` (`adapters/api/admin_router.py:319-339`, an admin
+**The transfer (App C):**
+- `admin_service.transfer`, from
+  `POST /admin/users/{id}/transfer` (an admin
   only): every row the source owns moves to the recipient, in the request's transaction,
-  and the answer is `moved`, a count per kind. The kinds are `WORK`'s six (:80-87):
+  and the answer is `moved`, a count per kind. The kinds are `WORK`'s six:
   projects, setpoint sessions, gears, transmissions, hysteresis sets, kinematics
-  mappings. Reports stay with their author (`REPORTS`, :89-95).
+  mappings. Reports stay with their author (`REPORTS`).
 - Refused onto the source itself, onto an inactive account and onto a customer
-  (:459-475; the customer case went with the role, KS migration 0060, 2026-11-12);
+  (the customer case went with the role, App C's migration 0060, 2026-11-12);
   confirmed by the source's typed address. The source may be active or
   deactivated (the docstring's case: "a colleague left").
 - The grants on the moved rows stay, now granted by the recipient; a grant the recipient
-  held on a moved row goes (`share_service.follow_transfer`, `share_service.py:419-438`).
+  held on a moved row goes (`share_service.follow_transfer`).
   `updated_at` is written back as it was, so the moved rows don't rise to the top of the
-  recipient's lists (`admin_service.py:451-453`).
-- One audit row, `transfer`, with `{to_user_id, moved}` (:508-510).
-- `transfer_rows` (:479-511) also serves the erasure's hand-over, where the erasing admin
-  is both actor and recipient (`erasure_service.py:384-385`).
-- No other state change an admin makes to an account mails the person: `set_role`
-  (:261), `set_active` (:323) and `require_password_change` (:378) write an audit row and
-  nothing else. The admin's `send_mail` (:409) does mail: it sends the verification or
+  recipient's lists.
+- One audit row, `transfer`, with `{to_user_id, moved}`.
+- `transfer_rows` also serves the erasure's hand-over, where the erasing admin
+  is both actor and recipient.
+- No other state change an admin makes to an account mails the person: `set_role`,
+  `set_active` and `require_password_change` write an audit row and
+  nothing else. The admin's `send_mail` does mail: it sends the verification or
   the password reset again, which is that action's whole point.
-- The UI calls it "Hand on work" (`frontend/src/shared/i18n/locales/en.json:1654`). The
-  page names of the six kinds are the navigation's (`en.json:8`, :12-15, :21): Projects,
-  Curves, Gears, Transmissions, Hystereses, Kinematics. KS's mail words hold
-  `share_granted`'s singular nouns in those page words (`_KINDS`,
-  `domain/services/notification_service.py:372-433`), and no plural forms.
-- **A background task runs before KS's request session commits.** FastAPI 0.141.1 closes
+- The UI calls it "Hand on work". The
+  page names of the six kinds are the navigation's: Projects,
+  Curves, Gears, Transmissions, Hystereses, Kinematics. App C's mail words hold
+  `share_granted`'s singular nouns in those page words (`_KINDS`), and no plural forms.
+- **A background task runs before App C's request session commits.** FastAPI 0.141.1 closes
   the request's exit stack after `await response(...)` (`fastapi/routing.py:140-147`),
   Starlette 1.6.0 runs the background tasks inside `response(...)`
-  (`starlette/responses.py:169-170`), and `get_db_session` commits in that later exit
-  (`infrastructure/database.py:108-124`). So the password reset's route commits itself
-  before it adds the task (`adapters/api/auth_router.py:549-552`, held by
-  `tests/api/test_password_reset.py:145-163`), and KS's three types arm their mails on
-  the session with an `after_commit` listener (`email.send_after_commit`,
-  `infrastructure/email.py:216-264`, from `notification_service.py:176-187`).
+  (`starlette/responses.py:169-170`), and `get_db_session` commits in that later exit.
+  So the password reset's route commits itself
+  before it adds the task (held by its password-reset test), and App C's three types arm their mails on
+  the session with an `after_commit` listener (`email.send_after_commit`, from the
+  notification service).
 
 **A failed send today:**
 
-| | keksdose | kastlan | Kurvenschmiede |
+| | App A | App B | App C |
 |---|---|---|---|
-| Transport | the kit's `ResendClient`: one retry on a transport error, a 429 or a 5xx, both tries under one random `Idempotency-Key` (server-kit `mail.py:468-472`, :519; `infrastructure/email.py:12-19`) | its own Resend POST, no retry, no `Idempotency-Key` (`infrastructure/email.py:79-103`); SMTP (:106-130) | the kit's `ResendClient` (`infrastructure/email.py:162-193`) |
-| Account mail | best effort, never raises; the person asks again (`email.py:17-19`) | the same (`email.py:17-18`) | the same; an invitation answers `sent` to the admin (`admin_router.py:449`) |
-| Billing notices (a job) | marker on success, committed per row; a failed mail is "owed again next run" while due (`domain/services/billing_notice_service.py:17-20`, :227-232) | one marker per company, set when **one** admin got it (`domain/services/billing_notices.py:73-85`) | marker on success, the row claimed `FOR UPDATE SKIP LOCKED` (`billing_notice_service.py:492-510`) |
-| Push | a push is never retried; `push_sent` on the inbox row records a success (`_deliver_to_user`, `push_notifications.py:367-409`); a failed device counts toward the reap (`push_service.py:281-313`), which the daily job runs (`reap_dead_subscriptions`, :206-232) | none | none |
+| Transport | the kit's `ResendClient`: one retry on a transport error, a 429 or a 5xx, both tries under one random `Idempotency-Key` (server-kit `mail.py:468-472`, :519) | its own Resend POST, no retry, no `Idempotency-Key`; SMTP | the kit's `ResendClient` |
+| Account mail | best effort, never raises; the person asks again | the same | the same; an invitation answers `sent` to the admin |
+| Billing notices (a job) | marker on success, committed per row; a failed mail is "owed again next run" while due | one marker per company, set when **one** admin got it | marker on success, the row claimed `FOR UPDATE SKIP LOCKED` |
+| Push | a push is never retried; `push_sent` on the inbox row records a success (`_deliver_to_user`); a failed device counts toward the reap, which the daily job runs (`reap_dead_subscriptions`) | none | none |
 
 - **The precedent is billing §14.7:** the job reads what is owed from the state, sends,
   sets the marker only when the send answered True, and commits per row; the window
   (`NOTICE_LATE_LIMIT`, 3 days, server-kit `billing/notices.py:92`) bounds the retries.
   The digest copies it (§3.4, `DIGEST_LATE_DAYS`).
-- **kastlan's overdue mail, as round 0.36 settled it (§5.2.6), had no state to read
-  back.** `mark_overdue` is one UPDATE across companies
-  (`domain/services/invoice_service.py:46-59`), and the mail went for "the invoices that
+- **App B's overdue mail, as round 0.36 settled it (§5.2.6), had no state to read
+  back.** `mark_overdue` is one UPDATE across companies,
+  and the mail went for "the invoices that
   run marked": the event lived only inside that run, so a failed send had nothing to be
-  retried from. The run at every start (`infrastructure/jobs.py:112-113`) marks too, and
-  on a Cloud Run that scales to zero a start before the 00:10 run (:106) marks the day's
-  invoices first. kastlan's 0.36 adoption holds the mail for this section: the switch,
+  retried from. The run at every start marks too, and
+  on a Cloud Run that scales to zero a start before the 00:10 run marks the day's
+  invoices first. App B's 0.36 adoption holds the mail for this section: the switch,
   the headers, the token, the routes and the `/unsubscribe` page are built, and no
   overdue mail goes yet.
-- kastlan's job routes answer 500 on a failure, which Cloud Scheduler retries
-  (`adapters/api/ops_router.py:6-9`). A send never raises, so a failed mail fails no route.
+- App B's job routes answer 500 on a failure, which Cloud Scheduler retries.
+  A send never raises, so a failed mail fails no route.
 - An invoice past its due date stays `OVERDUE` after a partial payment, and one entered
-  past its due date is `OVERDUE` from the start (`domain/services/invoice_logic.py:36-65`).
+  past its due date is `OVERDUE` from the start.
 
 ### 9.2 Decisions
 
@@ -1212,7 +1194,7 @@ Each app has since built its 0.36 adoption, and the cites below are re-read ther
 draft is the rule below, with the reviews' corrections; Marcel's calls on the four open
 questions (N1–N4) are named where they fall.
 
-1. **`work_transferred` is a Kurvenschmiede type, e-mail only, off by default** (Marcel,
+1. **`work_transferred` is a App C type, e-mail only, off by default** (Marcel,
    N1). By §2.1 a type is on only when it fires only in answer to the person's own act. A
    transfer to you is an admin's act, and the server holds no request of yours, so even
    a transfer you asked an admin for doesn't count: it is `share_granted`'s case. **To
@@ -1230,12 +1212,12 @@ questions (N1–N4) are named where they fall.
 3. **The mail names the actor, the former owner and the kinds of work: never a title,
    never a count** (Marcel, N2: the former owner named). The former owner's name is what
    tells the recipient what arrived: the moved rows keep their `updated_at` and sit among
-   the recipient's own. Names are not sealed in KS (§1); titles are. Each name is in the
-   recipient's order of names (server-kit `full_name`). The kinds are KS's page names
+   the recipient's own. Names are not sealed in App C (§1); titles are. Each name is in the
+   recipient's order of names (server-kit `full_name`). The kinds are App C's page names
    (projects, curves, gears, transmissions, hystereses, kinematics), not `WORK`'s ids;
    `share_granted`'s singular nouns are the same page words, not `access.KINDS`' (§9.3).
    No count: a count per kind needs six nouns with plural forms in seven languages, which
-   KS's mail words don't have, and the lists show the numbers; "gears (12)" is a count no
+   App C's mail words don't have, and the lists show the numbers; "gears (12)" is a count no
    language inflects. The notice to the former owner carries no title and no count
    either.
 4. **The hook is `admin_service.transfer`, not `transfer_rows`, and the mails go after
@@ -1244,34 +1226,34 @@ questions (N1–N4) are named where they fall.
    mail a request sends goes after the commit, which the route makes itself where the
    session commits at request end:** a background task runs before that commit (§9.1).
    Three ways:
-   - (i) the route `await session.commit()` before `background.add_task` (KS's password
+   - (i) the route `await session.commit()` before `background.add_task` (App C's password
      reset);
    - (ii) a function-scoped session (`Depends(…, scope="function")`), which closes before
      the answer goes;
    - (iii) an `after_commit` listener armed where the change is made, which sends at the
-     commit and drops the mail on a rollback (KS's `email.send_after_commit`; keksdose's
+     commit and drops the mail on a rollback (App C's `email.send_after_commit`; App A's
      object purge, `budgets_service._purge_objects_after_commit`).
 
    Behind the kit's feedback router there is no route body, so `feedback_answered` takes
-   (ii) or (iii). KS arms all its notification mails with (iii), the transfer's two too
+   (ii) or (iii). App C arms all its notification mails with (iii), the transfer's two too
    (§9.3).
 5. **A notification mail a job sends is owed until it went, for 3 days; one a request
    sends is tried once** (Marcel, N4: the split stands).
    - A job's event happens with nobody watching, and the mail may be the only word of it
-     (kastlan's overdue invoices). It is owed per recipient per event from the event's
+     (App B's overdue invoices). It is owed per recipient per event from the event's
      day until `MAIL_LATE_DAYS` = 3 days after: billing's and the digest's grace.
    - A request's mail goes once, with the transport's own retry, and a failure is logged.
      Its event is in the app for the recipient to see (the shared project in their list,
      the answer on their report); a retry would need a stored outbox and a job in every
      app, for a nudge.
-   - Push is not retried either: a failed push still has its inbox row (keksdose's
+   - Push is not retried either: a failed push still has its inbox row (App A's
      `push_sent`).
 6. **The marker: per recipient, type and event, written only when the send answered
    True.** The event key is the app's: stable, with no personal data and no sealed
-   content (kastlan: `<company_id>:<due date + 1>`). **No stored count of tries:** a job
+   content (App B: `<company_id>:<due date + 1>`). **No stored count of tries:** a job
    tries once per scheduled run and never at the app's start, so the window holds it to
    four tries. A failed try writes nothing. Markers are kept 30 days, so an operator can
-   tell whether a person was sent a mail (the logs never name the recipient). kastlan's
+   tell whether a person was sent a mail (the logs never name the recipient). App B's
    billing marker (one per company) stays: it is billing's.
 7. **Idempotency: one `Idempotency-Key` per recipient, event and day**,
    `<type>:<event>:<user_id>:<YYYY-MM-DD>`. Two runs on one day (Cloud Scheduler's retry
@@ -1279,7 +1261,7 @@ questions (N1–N4) are named where they fall.
    first. The next day's try is a new key, so a count that changed in between is no
    conflict at Resend. What is left: a mail Resend took but whose answer was lost twice
    may go again the next day. The marker is written with `ON CONFLICT DO NOTHING`.
-8. **kastlan's overdue mail reads its events from the state, not from the run.** An event
+8. **App B's overdue mail reads its events from the state, not from the run.** An event
    is a company's invoices that became overdue on one day: the invoices still `OVERDUE`,
    not deleted, whose due date + 1 is that day. It is owed while that day is at most 3
    days back. **The mail's count is the event's**, not the company's total: "3 invoices
@@ -1293,71 +1275,71 @@ questions (N1–N4) are named where they fall.
    §5.2.6 is amended so.
 9. **In an app with no inbox, the digest's marker is written when the send answered
    True**, not when the mail is handed to the mailer, so a digest by mail follows
-   decision 6. No app has one; keksdose's marker stays on its inbox row. §3.4 is amended
+   decision 6. No app has one; App A's marker stays on its inbox row. §3.4 is amended
    so.
 
-### 9.3 `work_transferred` and the former owner's notice (Kurvenschmiede)
+### 9.3 `work_transferred` and the former owner's notice (App C)
 
 ```python
 NotificationType("work_transferred", app=None, email=False, quiet=False)  # after team_added
 ```
 
 `quiet` is moot without push; `False` marks it person-sent, as `share_granted`. It goes
-into KS's registry after `team_added` (`domain/models/notification.py:44-48`).
+into App C's registry after `team_added`.
 
 **When:** in `admin_service.transfer`, once `transfer_rows` has answered `moved`, and only
 when a count is above 0:
-- **The type's mail, to the recipient**, through KS's plan (`plan_delivery(…,
+- **The type's mail, to the recipient**, through App C's plan (`plan_delivery(…,
   is_actor=recipient.id == actor.id, keeps_inbox=False)`): nothing when the recipient is
   the actor, or when the plan says so (the switch off, which is the default, or the
   address unconfirmed).
 - **The notice, to the former owner**, only when the source account is active and a
   person (`is_active`, `is_person`) and is not the actor. It has no switch, so no plan:
   §3.3 step 1 holds for it, as for every service notice, and it goes to the address as
-  KS's other account mail does, confirmed or not.
+  App C's other account mail does, confirmed or not.
 - Never from the erasure's hand-over (it calls `transfer_rows`), never to a grantee.
 
 Both are rendered in the request and armed with `email.send_after_commit` (decision 4's
-way (iii)), as KS's three types are: the request's commit sends them, after the answer,
+way (iii)), as App C's three types are: the request's commit sends them, after the answer,
 and a rollback drops them. The type's mail goes under `kind="work_transferred"`, the
 notice under `AccountNoticeKind.WORK_TRANSFERRED_NOTICE` (`"work_transferred_notice"`),
-which KS's `MailKind` takes as it is (`infrastructure/email.py:106`). Where a route sends
+which App C's `MailKind` takes as it is. Where a route sends
 after its own commit instead (way (i)), the rendered mail is an `Outgoing` that `deliver`
-sends, and both live in `infrastructure/email.py` beside `send`, not in
-`password_reset_service.py:202-242` where they are today.
+sends, and both live in its mail module beside `send`, not in
+the password reset service where they are today.
 
-**The words** (KS's, in seven languages; English here). Both mails link
-`app_link("/dashboard")`, the start page of a signed-in person
-(`frontend/src/shared/lib/nav-items.ts:14`), not `app_link()`, which is the landing.
+**The words** (App C's, in seven languages; English here). Both mails link
+`app_link("/dashboard")`, the start page of a signed-in person,
+not `app_link()`, which is the landing.
 - The card: "Work handed on to you"; description "When an administrator hands someone's
   work on to you."
 - The type's mail, a `MailText` through `render_mail(…, unsubscribe=…)`:
-  - subject: "Work handed on to you in Kurvenschmiede"
+  - subject: "Work handed on to you in App C"
   - intro: "Hello {name},"
   - body: "{actor} has handed {owner}'s work on to you: {kinds}. It is yours now. Whoever
     it was shared with keeps their access, and the shares are now yours."
-  - cta: "Open Kurvenschmiede"
+  - cta: "Open App C"
   - outro: "Questions about it go to {actor}."
   - then the footer line with the unsubscribe link (§3.6), naming the type "work handed
     on to you".
 - The notice to the former owner, a `MailText` through `render_mail(…)` with no
   `unsubscribe`:
-  - subject: "Your work in Kurvenschmiede was handed on"
+  - subject: "Your work in App C was handed on"
   - intro: "Hello {name},"
   - body: "{actor} has handed your work on to {recipient}: {kinds}. It is theirs now.
     Whoever it was shared with keeps their access."
-  - cta: "Open Kurvenschmiede"
+  - cta: "Open App C"
   - outro: "Questions about it go to {actor}."
   - no footer line: an account notice has no switch to turn off (§2.8).
-- `{kinds}`: KS's page names of the kinds that moved, plural, in `WORK`'s order, joined
+- `{kinds}`: App C's page names of the kinds that moved, plural, in `WORK`'s order, joined
   by the language's separator (", "; zh "、"): "projects, curves, gears". Six page names
-  and a separator per language, new in KS's mail words. `share_granted`'s singular nouns
+  and a separator per language, new in App C's mail words. `share_granted`'s singular nouns
   are the same page words ("a curve", "a hysteresis"; `_KINDS`,
-  `notification_service.py:372-433`, as KS's 0.36 adoption built them), not
-  `access.KINDS`' nouns ("Setpoint session", "Hysteresis set"; `access.py:104-109`).
+  as App C's 0.36 adoption built them), not
+  `access.KINDS`' nouns ("Setpoint session", "Hysteresis set").
 - `{actor}`, `{owner}` and `{recipient}`: each name in the **reader's** order of names
-  (server-kit `full_name(first, last, reader.locale)`, as KS's `_name_of`,
-  `notification_service.py:333-336`), not `display_name`, which is the named account's
+  (server-kit `full_name(first, last, reader.locale)`, as App C's `_name_of`),
+  not `display_name`, which is the named account's
   own order. An empty name reads "An administrator" for the actor and "a colleague" for
   the others.
 - Never a title, a count or an address (decision 3).
@@ -1376,12 +1358,12 @@ sends, and both live in `infrastructure/email.py` beside `send`, not in
    with the type and the event, never the address; nothing written; tried again at the
    next scheduled run while due.
 5. Only the scheduled run sends. A run at the app's start does the job's other work and
-   sends no mail (kastlan: the start runs the mark step only, §9.6).
+   sends no mail (App B: the start runs the mark step only, §9.6).
 6. The same job deletes markers older than `MAIL_MARKER_RETENTION` (30 days).
 
 A request's mail is tried once, after the commit, and a failure logged (decisions 4, 5).
 
-**What the app stores** (kastlan, the one app whose job sends notification mail):
+**What the app stores** (App B, the one app whose job sends notification mail):
 
 ```sql
 notification_mail_sent (
@@ -1404,7 +1386,7 @@ bypass.
   - `MAIL_LATE_DAYS = 3`; `MAIL_MARKER_RETENTION = timedelta(days=30)`;
     `MAIL_EVENT_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9:._-]{0,63}$"`.
   - `mail_event(*parts: str | int | date) -> str`: the parts joined with `:`, a date as
-    ISO; `ValueError` outside the pattern or for an empty part. kastlan:
+    ISO; `ValueError` outside the pattern or for an empty part. App B:
     `mail_event(company_id, day)` → `"42:2026-10-13"`.
   - `MailMarker(user_id: int | str, type_id: str, event: str)`, frozen; `ValueError` for a
     type id outside `TYPE_ID_PATTERN`, an event outside the pattern, or a string user id
@@ -1421,7 +1403,7 @@ bypass.
     both tries instead of the random `{kind}-{uuid}`; `ConsoleMailer` ignores it.
   - A third account notice (decision 2): `AccountNoticeKind.WORK_TRANSFERRED_NOTICE =
     "work_transferred_notice"`, to an active former owner when an admin hands their work
-    on (§9.3; KS only today). The words stay KS's.
+    on (§9.3; App C only today). The words stay App C's.
 - `timing`'s docstring as decision 9; the README's `notifications` section gains "a
   failed send", and `mail`'s the third notice; CHANGELOG.
 - Tests, at 100 %: the window's edges (day 0, day 3, day 4, a future day, `sent`); the
@@ -1429,8 +1411,8 @@ bypass.
   space; Resend's request with the field and without it; the third notice's value.
 - Also in 0.10, from the apps' 0.36 adoptions (not §9 decisions): `notifications.
   should_reap(failure_count, *, limit=PUSH_MAX_FAILURES)`, decision 7's "10 in a row" as
-  one call (keksdose); `settings.apply_patch(None, …)` when every sent field is skipped
-  (kastlan).
+  one call (App A); `settings.apply_patch(None, …)` when every sent field is skipped
+  (App B).
 
 The exported names: `MAIL_LATE_DAYS`, `MAIL_MARKER_RETENTION`, `MAIL_EVENT_PATTERN`,
 `MailMarker`, `mail_due`, `mail_event`, `should_reap` (from `notifications`);
@@ -1438,7 +1420,7 @@ The exported names: `MAIL_LATE_DAYS`, `MAIL_MARKER_RETENTION`, `MAIL_EVENT_PATTE
 `mail`). Size: S.
 
 **ui-kit 0.37:** nothing in `src/`. `work_transferred` is one app's type, so its words
-stay KS's (§2.1). The showcase's KS sample gains it as a fourth row, off
+stay App C's (§2.1). The showcase's App C sample gains it as a fourth row, off
 (`showcase/src/sections/notifications.tsx:206-225`). The notice has no switch, so no
 card. Size: XS.
 
@@ -1458,17 +1440,16 @@ card. Size: XS.
 
 ### 9.6 Per app
 
-**Kurvenschmiede** (on its 0.36 adoption, §5.3):
-1. The registry gains `work_transferred` after `team_added`, off
-   (`domain/models/notification.py:44-48`).
-2. The hook in `transfer` (§9.3): the type's mail through KS's plan (`_tell`,
-   `notification_service.py:176-187`) and the notice to an active former owner, both
-   armed with `send_after_commit` (`infrastructure/email.py:216-236`). No route change:
-   `transfer_work` (`admin_router.py:319-339`) commits at request end, and the listener
-   sends then. KS's three types already send so, the loop's `--resolve` at its own
-   commit (`feedback_loop.py:364-365`).
+**App C** (on its 0.36 adoption, §5.3):
+1. The registry gains `work_transferred` after `team_added`, off.
+2. The hook in `transfer` (§9.3): the type's mail through App C's plan (`_tell`)
+   and the notice to an active former owner, both
+   armed with `send_after_commit`. No route change:
+   `transfer_work` commits at request end, and the listener
+   sends then. App C's three types already send so, the loop's `--resolve` at its own
+   commit.
 3. The words: the card's in the frontend catalogue; the type's name for the footer
-   (`_TYPE_NAMES`, `notification_service.py:470-507`); the two `MailText`s in seven
+   (`_TYPE_NAMES`); the two `MailText`s in seven
    languages, with the six plural page names and the separator; the mail-language test
    renders both in each. `share_granted`'s nouns are the page words already (`_KINDS`).
 4. Tests: no mail when nothing moved, to an admin who takes the work, from the erasure,
@@ -1478,11 +1459,11 @@ card. Size: XS.
    to an admin who hands on their own work, or from the erasure. Neither mail carries a
    title or a count, and the notice carries no unsubscribe.
 
-**kastlan** (on its 0.36 adoption, §5.2, which holds the overdue mail for this section):
+**App B** (on its 0.36 adoption, §5.2, which holds the overdue mail for this section):
 1. §5.2.6 as decision 8 amends it: `mark_overdue` unchanged. The `invoices-overdue` job
-   (`infrastructure/jobs.py:55-62`) splits into a mark step and a mail step,
+   splits into a mark step and a mail step,
    `send_overdue_mail(session, today)`. The route and the local scheduler run both; the
-   start runs the mark step only (`STARTUP_JOBS`, `jobs.py:112-113`). No new job and no
+   start runs the mark step only (`STARTUP_JOBS`). No new job and no
    new scheduler entry.
 2. Each run: the events of the last 3 days, by company and day (the invoices still
    `OVERDUE`, not deleted, whose due date + 1 is that day), each keyed
@@ -1491,23 +1472,23 @@ card. Size: XS.
    send, never the company's total: "3 invoices of <company> became overdue on 13.10."
 3. The marker table (§9.4) and its migration, with no RLS policy; the job reads and
    writes it with the bypass, as every job does.
-4. kastlan's own `send_email(…, idempotency_key=None)` (`infrastructure/email.py:54`): the
-   `Idempotency-Key` request header on its Resend POST (:79-103), nothing over SMTP
-   (:106-130). The mail stays on kastlan's transport, not the kit's `ResendClient`.
+4. App B's own `send_email(…, idempotency_key=None)`: the
+   `Idempotency-Key` request header on its Resend POST, nothing over SMTP.
+   The mail stays on App B's transport, not the kit's `ResendClient`.
 5. Tests: a failed send goes at the next run and a sent one doesn't; two runs on one day
    send once; four days late, nothing; a start run sends nothing; an invoice entered
    after its due date, its event day outside the window: nothing; a switch off, an
    unconfirmed address, a tenant: nothing; staff in two companies: one mail each; the
    count is the event's; markers past 30 days go.
 
-**keksdose:** nothing. It sends no notification mail: every type, the digest included,
-goes to its inbox and push through `_deliver_to_user` (`push_notifications.py:367-409`),
+**App A:** nothing. It sends no notification mail: every type, the digest included,
+goes to its inbox and push through `_deliver_to_user`,
 and push is not retried (decision 5). `MailMessage.idempotency_key` defaults to `None`,
-so its `send_email` (`infrastructure/email.py:62`) keeps the kit's random key.
+so its `send_email` keeps the kit's random key.
 
 ### 9.7 Reviews and decisions
 
-keksdose (at `c90d068e`), kastlan (at `0e8bd2c`) and Kurvenschmiede (at `bcadab6`)
+App A (at `c90d068e`), App B (at `0e8bd2c`) and App C (at `bcadab6`)
 reviewed the draft on 2026-10-13, and Marcel took its open questions on 2026-10-14 ("Do
 0.37 as recommended"). Where each point went:
 - **Marcel:** N1 `work_transferred` off by default, to revisit when billing is on →
@@ -1515,34 +1496,34 @@ reviewed the draft on 2026-10-13, and Marcel took its open questions on 2026-10-
   §9.3; N3 an active former owner told by an account notice, server-kit's third
   `AccountNoticeKind` → decision 2, §9.3, §9.5; N4 a job's mail owed 3 days and retried,
   a request's tried once → decision 5.
-- **Kurvenschmiede:** A1 (a background task runs before the request's commit; the three
+- **App C:** A1 (a background task runs before the request's commit; the three
   ways; no route body behind the kit's router) → §9.1, decision 4, §9.3, §9.6; A2
   (`{kinds}` are the page names, and `share_granted`'s nouns too) → decision 3, §9.3,
   §5.3; A3 ("the work in their lists" dropped as a reason) → decision 5; A4 (`Outgoing`
-  and `deliver` in `infrastructure/email.py`; "no other state change", since `send_mail`
+  and `deliver` in its mail module; "no other state change", since `send_mail`
   mails) → §9.1, §9.3; (a) off → decision 1; (b) the former owner named → decision 3; (c)
   no counts → decision 3; (d) an active former owner told → decision 2, §9.3; (e) the
-  link `/dashboard` → §9.3; (f) not as drafted (A1); decision 5's split right for KS →
+  link `/dashboard` → §9.3; (f) not as drafted (A1); decision 5's split right for App C →
   decision 5.
-- **kastlan:** (a) decision 8 and the event key `<company_id>:<due date + 1>` → decisions
+- **App B:** (a) decision 8 and the event key `<company_id>:<due date + 1>` → decisions
   6, 8; the count is the event's, with its day → decision 8, §3.6, §5.2.6, §9.6; an
   invoice entered after its due date sends nothing → decision 8, §9.6; (b) one job, a
   mark step and a mail step, the start marking only → decision 8, §5.2.6, §9.6; (c) no
   RLS on the marker → §9.4, §9.6; (d) its own `send_email(…, idempotency_key=)` → §9.6;
-  the split right for kastlan → decision 5.
-- **keksdose:** (a) nothing to build → §9.6; (b) decision 9 doesn't reach it → decision
-  9; the cites (`email.py:17-19`, `_deliver_to_user`, the reap in `push_service.py`) →
+  the split right for App B → decision 5.
+- **App A:** (a) nothing to build → §9.6; (b) decision 9 doesn't reach it → decision
+  9; the cites (its account mail, `_deliver_to_user`, the reap in its push service) →
   §9.1.
 
 The cites were re-read at settling, after each app's 0.36 adoption (§9.1).
 
 ## 10. Round 0.46: the inbox and bell, switches per channel and device, the zone on the account, a queue — SETTLED (round 0.46)
 
-**Settled 2026-10-19** (Marcel, after the keksdose, kastlan and Kurvenschmiede reviews in
-audits/round-047/reviews.md "Notifications §", and his decisions in the KS session). Each
+**Settled 2026-10-19** (Marcel, after the App A, App B and App C reviews in
+audits/round-047/reviews.md "Notifications §", and his decisions in App C's session). Each
 part below ends with a **Settled** block that overrides its proposal where they differ;
-the reviews' corrections are folded into "Today", re-checked at ka `feat/kit-0.45`
-26a2eaa, kk `feat/feedback-loop-80-424-434` 23c18e71 and KS `feat/kit-0.45` 2b2bdab.
+the reviews' corrections are folded into "Today", re-checked at App B `feat/kit-0.45`
+26a2eaa, App A `feat/feedback-loop-80-424-434` 23c18e71 and App C `feat/kit-0.45` 2b2bdab.
 §10.6 amends the push rotation route; §10.7 records the reviews and the settle. Built for
 **ui-kit 0.46 / server-kit 0.16**.
 
@@ -1550,60 +1531,52 @@ As drafted: Marcel, 2026-10-19 (audits/round-047/brief-047.md,
 "Scope extension"): "Notifications: ALL". The four items §7 left for later, taken up
 together: (a) the kit's inbox list and top-bar bell; (b) a switch per channel (in the app,
 push, e-mail) and per device; (c) the time zone on the account, which **reverses decision
-6** (and Marcel's KS decision of 2026-10-12 that an account keeps no zone); (d) a queue
+6** (and Marcel's App C decision of 2026-10-12 that an account keeps no zone); (d) a queue
 that holds a push through quiet hours and sends it after, and bundles several mails into
 one. Feedback's admin alerts (feedback §11) are the first new type to use (a)–(d). §1–§9
 stand until this is settled; each part says what it amends.
 
-Read at kk `2cb460c1` (`feat/feedback-loop-80-424-434`), ka `26a2eaa` (`feat/kit-0.45`),
-KS `2b2bdab` (`feat/kit-0.45`), server-kit `a264f7f` (0.16.0), ui-kit `d9b8779`. Paths as
-in §1 (kk `backend/keksdose/`, ka `kastlan/`, KS `backend/kurvenschmiede/`, and
-`frontend/src/` in each); SK = `src/eifi1_server_kit/`.
+Read at App A `2cb460c1` (`feat/feedback-loop-80-424-434`), App B `26a2eaa` (`feat/kit-0.45`),
+App C `2b2bdab` (`feat/kit-0.45`), server-kit `a264f7f` (0.16.0), ui-kit `d9b8779`. SK =
+`src/eifi1_server_kit/`.
 
 ### 10.1 (a) The inbox list and the bell
 
 **Today.**
-- **keksdose** is the only app with an inbox, and **it has no bell in the bar any more**:
-  the inbox moved into Settings (kk feedback #140/#141). The bar is search · theme ·
-  feedback · tours · sync · dev · account (`app/top-bar.tsx:83-169`, order comment
-  :88-90). The unread count is a danger dot on the account avatar
-  (`app/account-menu.tsx:365-378`, from `useInboxUnreadCount()` on the always-mounted
-  trigger, :335-341) and a count chip ("99+") on the menu's Notifications row (:146-171).
-  - The list (`features/auth/notification-inbox.tsx:67-179`): an icon per type
-    (`TYPE_ICONS` :44-56, `Bell` fallback :141), absolute dates (`formatDateTime`,
-    :78-80), mark one read on click or middle-click (:84-86, :153-170), mark all
-    (:99-108), clear behind `useConfirm` (:109-127), `EmptyState` inline (:133-134), a
-    scrolling box capped at `min(24rem,70vh)` with no paging (the API's 50, :132). It is
-    the first card of `/settings/notifications` (`settings-page.tsx:168-200`); on a
+- **App A** is the only app with an inbox, and **it has no bell in the bar any more**:
+  the inbox moved into Settings (App A feedback #140/#141). The bar is search · theme ·
+  feedback · tours · sync · dev · account. The unread count is a danger dot on the account
+  avatar (from `useInboxUnreadCount()` on the always-mounted
+  trigger) and a count chip ("99+") on the menu's Notifications row.
+  - The list: an icon per type
+    (`TYPE_ICONS`, `Bell` fallback), absolute dates (`formatDateTime`),
+    mark one read on click or middle-click, mark all,
+    clear behind `useConfirm`, `EmptyState` inline, a
+    scrolling box capped at `min(24rem,70vh)` with no paging (the API's 50). It is
+    the first card of `/settings/notifications`; on a
     phone it is the same page.
-  - Data (`shared/push/use-inbox.ts`): keys `["push-inbox", …]` (:24-30); the badge
-    reads `limit:1` every 60 s (:34-44); the list polls 60 s while mounted (:47-55);
-    mark-read and clear are optimistic (:70-95, :97-117); the service worker's
-    `PUSH_RECEIVED` / `PUSH_NAVIGATE` invalidate the inbox (`app/use-sw-messages.ts:50-59`,
-    :68-70).
-  - Server: `GET /notifications/inbox` (limit 50, 1–200), `POST …/read`, `DELETE`
-    (`adapters/api/notifications_router.py:171-199`); `notification_log`
-    (`domain/models/push_subscription.py:152-174`); the unread count over all pages and the
-    90-day prune (`domain/services/notification_log_service.py:56-81`, :108-114; run by
-    `infrastructure/scheduler.py:225-251`).
-- **kastlan** has no inbox and no bell. Its `app` channel is a browser poller: every 30 s
+  - Data (its inbox hook): keys `["push-inbox", …]`; the badge
+    reads `limit:1` every 60 s; the list polls 60 s while mounted;
+    mark-read and clear are optimistic; the service worker's
+    `PUSH_RECEIVED` / `PUSH_NAVIGATE` invalidate the inbox.
+  - Server: `GET /notifications/inbox` (limit 50, 1–200), `POST …/read`, `DELETE`;
+    `notification_log`; the unread count over all pages and the
+    90-day prune (run by its scheduler).
+- **App B** has no inbox and no bell. Its `app` channel is a browser poller: every 30 s
   `GET /notifications/poll` (staff), which counts live rows for the acting company and
-  answers a card per type with its `app` switch on (`adapters/api/notification_router.py:14-28`,
-  `domain/services/notification_service.py:42-67`); the client shows a card again only
-  when a count changed, tag `kastlan:<type>` (`shared/hooks/use-notifications.ts:52-90`;
-  wired `app/app-layout.tsx:69-72`). Only `invoices_overdue` has a job and an event key
-  (`overdue_mail.py:91`, :151-170); `dunnings_pending` is a live count of CREATED
-  dunnings (`notification_service.py:49`), with no job and no event. The stored `app=true`
-  rows came from `users.browser_notifications` (`alembic/versions/a24ed3308f70`), so
-  they opted into desktop alerts, and the poller is kastlan's only OS-level alert.
-- **Kurvenschmiede** has e-mail only; no inbox, push or bell
-  (`domain/models/notification.py:1-35`; `notification_service.py:49-50`).
+  answers a card per type with its `app` switch on; the client shows a card again only
+  when a count changed, a tag per type (the app's name, a colon, the type). Only
+  `invoices_overdue` has a job and an event key; `dunnings_pending` is a live count of CREATED
+  dunnings, with no job and no event. The stored `app=true`
+  rows came from `users.browser_notifications` (migration `a24ed3308f70`), so
+  they opted into desktop alerts, and the poller is App B's only OS-level alert.
+- **App C** has e-mail only; no inbox, push or bell.
 - **The kit:** `inbox.py` holds the wire shapes (`InboxItem`, `InboxResponse`,
   `InboxMarkRead`, `INBOX_RETENTION`, SK `notifications/inbox.py:25-62`); `TopBarActions`
   has no slot for a bell (`src/shell/top-bar-actions.tsx:38-51`; top-bar §2.1).
 
 **Proposal.**
-1. **ui-kit lifts keksdose's list as `NotificationInbox`**, and adds a
+1. **ui-kit lifts App A's list as `NotificationInbox`**, and adds a
    **`NotificationBell`** for the bar. **Rec:** props only, no data layer, as the other
    cards (§4.2): `items`, `unreadCount`, `loading`, `onMarkRead(ids | null)`, `onClear()`,
    `onOpen(item)` (marks it read, then the app routes to `item.url`), `icon(type)` (the
@@ -1618,89 +1591,84 @@ in §1 (kk `backend/keksdose/`, ka `kastlan/`, KS `backend/kurvenschmiede/`, and
    the person's own items end in the bell and the avatar, as most apps place them.
    top-bar §2.1 gains it. Shown to every signed-in account in an app that keeps an
    inbox, the demo included (settings §4.1 shows the demo its inbox).
-3. **One badge per signal.** **Rec:** the bell replaces keksdose's avatar dot; the
-   menu's Notifications row keeps its link but drops its count. Open: keksdose moved the
+3. **One badge per signal.** **Rec:** the bell replaces App A's avatar dot; the
+   menu's Notifications row keeps its link but drops its count. Open: App A moved the
    inbox out of the bar in #140/#141. The review says why, and whether a bell brings back
    what that change removed.
-4. **Refresh:** the app polls as keksdose does (badge 60 s, `limit:1`) and invalidates
+4. **Refresh:** the app polls as App A does (badge 60 s, `limit:1`) and invalidates
    on its worker's push message. The kit exports `INBOX_BADGE_INTERVAL = 60_000` and
    nothing else.
 5. **server-kit, layer 2 (new):** `InboxStore` (a port: `add`, `page(user, limit,
    offset) -> (items, unread)`, `mark_read(user, ids | None) -> int`, `clear(user)`,
    `prune(before)`) and `inbox_router(store, deps)` with §3.7's three routes, so a second
-   app keeps an inbox without writing them. keksdose may keep its own routes (same wire).
-6. **Who keeps an inbox. Rec:** keksdose (as today) and **kastlan**. kastlan's two staff
+   app keeps an inbox without writing them. App A may keep its own routes (same wire).
+6. **Who keeps an inbox. Rec:** App A (as today) and **App B**. App B's two staff
    types become inbox rows written by the daily job, one per company event
    (`invoices_overdue` already has the event key, §9.4). The poller then goes, and its
-   `app` switch means "in the app" as it does in keksdose. **KS: no inbox**: its five
+   `app` switch means "in the app" as it does in App A. **App C: no inbox**: its five
    types are e-mail, and an inbox for them alone adds a table and a bell with little
-   in it. This is a review question for KS.
+   in it. This is a review question for App C.
 
 **Split and size** (as drafted). ui-kit **M** (`NotificationInbox`, `NotificationBell`, the slot, the
 labels in seven languages, showcase). server-kit **S** (`InboxStore`, `inbox_router`,
-tests). kk **S** (swap its list for the kit's, bell in, avatar dot out). ka **M** (table,
-store, the job's rows, bell, poller out). KS none.
+tests). App A **S** (swap its list for the kit's, bell in, avatar dot out). App B **M** (table,
+store, the job's rows, bell, poller out). App C none.
 
 **Settled (2026-10-19).**
-- **Its errors name the action (0.46.1, keksdose N4):** `describeError(error, action)`, `action`
+- **Its errors name the action (0.46.1, App A N4):** `describeError(error, action)`, `action`
   `"read" | "readAll" | "clear"`; a one-argument callback still fits.
 - **The list as proposed (1, 4, 5).** `NotificationInbox` formats through the `formatDate`
-  it is given: the app's own, which keeps the device's zone in keksdose (as today), and
-  `icon(type)` falls back to `Bell` (kk's `TYPE_ICONS`). A row may carry a `company` label
+  it is given: the app's own, which keeps the device's zone in App A (as today), and
+  `icon(type)` falls back to `Bell` (App A's `TYPE_ICONS`). A row may carry a `company` label
   (below).
 - **The bell is optional per app (2, 3 amended).** The kit ships `NotificationBell` and the
-  `notifications` slot before `account`; an app leaves the slot empty. **keksdose keeps
+  `notifications` slot before `account`; an app leaves the slot empty. **App A keeps
   its avatar dot and the menu row's count** (#140/#141 decluttered the action row) and
   takes only `NotificationInbox`. "One badge per signal" holds: an app shows the bell or
   the avatar dot, never both.
-- **Who keeps an inbox (6 amended).** keksdose as today. **kastlan: an inbox for
+- **Who keeps an inbox (6 amended).** App A as today. **App B: an inbox for
   `invoices_overdue` only**: the 00:10 job writes one row per (user, type, event), with
   the mail's `event.key`, in **a loop of its own**, not the one that mails
-  (`overdue_mail.py:151-170`; kastlan build review 2, S10): that loop's `_recipients`
-  (:95-116) keep only the e-mail switch and `email_verified`, skip events already mailed and
+  (App B build review 2, S10): that loop's `_recipients`
+  keep only the e-mail switch and `email_verified`, skip events already mailed and
   `continue` on a failed send, so an app-on, mail-off person (the inbox's own case) would get
   no row and a failed mail would drop it. The inbox's recipients: the app switch on, active,
   non-demo, staff in the event's company; (user, type, event) is the table's unique key. The
-  row carries a plain `company_id` column (not `CompanyMixin`, from which kastlan builds
+  row carries a plain `company_id` column (not `CompanyMixin`, from which App B builds
   RLS), **account-scoped with no RLS** like `notification_mail_sent`
-  (`domain/models/notification.py:38-39`, which has no `company_id`); the list holds every company's rows, each
+  (which has no `company_id`); the list holds every company's rows, each
   naming its company, and opening one in another company switches the acting company
   first. `dunnings_pending` gets no row: it stays a live count on the poller. **The
-  poller stays** as kastlan's OS-level alert until its push step, and goes then.
-  **Amended 2026-10-20 (kastlan's 0.46 adoption, N9; accepted):** the poller keeps its
+  poller stays** as App B's OS-level alert until its push step, and goes then.
+  **Amended 2026-10-20 (App B's 0.46 adoption, N9; accepted):** the poller keeps its
   live counts, `invoices_overdue` included, and is not fed from the inbox rows. The poller
   is the desktop alert (for those who switched "in the app" on) and clears itself when the
   invoices are settled; the inbox lists events (days). An unread-inbox count on the poller
   would announce days, not invoices. Both read the same `app` switch; opening a row
-  switches to its `company_id` (server-kit 0.17.0 `InboxItem.company_id`). kastlan shows
-  the inbox in the bell (it has no avatar dot). **KS: no inbox**; it takes the list the day
+  switches to its `company_id` (server-kit 0.17.0 `InboxItem.company_id`). App B shows
+  the inbox in the bell (it has no avatar dot). **App C: no inbox**; it takes the list the day
   it has an in-app type worth a row.
 
 ### 10.2 (b) A switch per channel and per device
 
 **Today.**
-- **keksdose:** one `enabled` per type and account (`NotificationPreference`,
-  `domain/models/push_subscription.py:103-119`; migration
-  `alembic/versions/20260729_0035_notification_preferences.py:42-53`), gating inbox
+- **App A:** one `enabled` per type and account (`NotificationPreference`), gating inbox
   **and** push together (decision 2). The registry has `app=` defaults and `quiet=`, no
-  e-mail (`push_subscription.py:34`, :39-70). The device rows (`push_subscriptions`,
-  :73-100) hold no switch.
-- **kastlan:** `(app, email)` per type and account (`notification_type_settings`,
-  `domain/models/notification.py:12-28`; `alembic/versions/a24ed3308f70_notification_type_settings.py:29-58`);
+  e-mail. The device rows (`push_subscriptions`) hold no switch.
+- **App B:** `(app, email)` per type and account (`notification_type_settings`);
   `app` gates the poller. No push.
-- **Kurvenschmiede:** `email` per type (`notification_preferences`,
-  `domain/models/notification.py:67-76`).
+- **App C:** `email` per type (`notification_preferences`).
 - **The kit:** `NotificationType(id, app, email, quiet)` (SK `notifications/registry.py:41-60`),
   `TypeSwitches(app, email)` (`resource.py:76-83`), `plan_delivery` (`delivery.py:53-62`)
   sends the push wherever `app` is on.
 
 **Proposal.**
-1. **Three channels with a switch each: `app` (in the app: the inbox, kastlan's poller
+1. **Three channels with a switch each: `app` (in the app: the inbox, App B's poller
    until 10.1), `push`, `email`.** This amends decisions 2 and 3. `TypeSwitches` and
    `TypeSwitchesPatch` gain `push: bool | None`, which is `null` where the app or the type
-   has no push (kastlan, KS). `NotificationType` gains `push: bool | None`, the type's
+   has no push (App B, App C). `NotificationType` gains `push: bool | None`, the type's
    push default; a registry built with `push=None` on a type that has `app` set gets the
-   `app` default (so keksdose's types keep their behaviour).
+   `app` default (so App A's types keep their behaviour).
 2. **Push no longer needs the inbox. Rec: independent.** Push on with in-app off sends
    the push with no inbox row. The person asked for that; the payload carries its own
    `url`. `plan_delivery` returns `push = switches.push and not (quiet and quiet_now)`.
@@ -1713,92 +1681,89 @@ store, the job's rows, bell, poller out). KS none.
    404). Ids the registry dropped are ignored when read and removed on the next write.
    The inbox and e-mail are per account, not per device.
 4. **Migration.**
-   - keksdose: each stored `enabled` becomes `app = push = enabled`. A missing row stays
+   - App A: each stored `enabled` becomes `app = push = enabled`. A missing row stays
      missing, so both channels keep the default. The `/push/*` aliases' body shim
      (decision 9) writes both too.
-   - **Rec:** while an old bundle can still send `{app}` alone, keksdose's PATCH treats
+   - **Rec:** while an old bundle can still send `{app}` alone, App A's PATCH treats
      `app` without `push` as both: a server-kit knob `couple_push_to_app=True`. It goes
      with the aliases, once no `/push/*` request arrives (§5.1).
-   - kastlan, KS: nothing stored moves (`push` is `null`).
+   - App B, App C: nothing stored moves (`push` is `null`).
    - `muted_types` starts empty everywhere.
 5. **The card:** a type's row shows its label and description, then a switch per channel
    the type offers. On a wide screen these are three narrow columns headed "In the app" /
    "Push" / "E-mail"; on a phone they stack under the label. A row with one channel keeps
-   today's single switch (KS). In the device list, each row gains "Types on this device"
+   today's single switch (App C). In the device list, each row gains "Types on this device"
    (a disclosure listing the types with push on, each a switch, all on by default).
    `emailUnverified` and the digest cadence stay as they are.
 
 **Split and size** (as drafted). server-kit **S–M** (the field, the resource, `apply_switches_patch`,
 `plan_delivery`, `device_receives(muted, type_id)`, a `PushDeviceUpdate` model, tests).
-ui-kit **M** (the types card's columns, the device disclosure, labels). kk **M** (the
-column, the migration, the device column, routes, the shim knob). ka **XS** (answers
-`push: null`). KS **XS** (the same).
+ui-kit **M** (the types card's columns, the device disclosure, labels). App A **M** (the
+column, the migration, the device column, routes, the shim knob). App B **XS** (answers
+`push: null`). App C **XS** (the same).
 
 **Settled (2026-10-19).**
 - **Three channels and per-device `muted_types`, as proposed (1–5)**; push independent of
   the inbox (Open 1), mutes per device (Open 2).
 - **An app-level "no push" (1 amended).** Rule 1's "push=None takes the app default"
-  would turn kastlan's types (`app=False`, `notification_types.py:22-24`) into
+  would turn App B's types (`app=False`) into
   `push: false`. So `NotificationTypes(..., push_channel=False)` declares an app with no
   push: every type's `push` is **`null` (not offered)**, never `false`, and a PATCH that
-  sends `push` gets a 422. kastlan and KS declare it; kastlan's
-  `StoredSwitches(app, email)` (`notification_settings_service.py:52`, :71) takes the
-  defaulted `push`, and the unset-row delete (:75-77) holds.
-- **`data.inbox: false` (2 amended).** keksdose's worker skips the OS notification while a
-  window has focus, on the assumption that the inbox holds it (`sw.ts:253-256`). With push
+  sends `push` gets a 422. App B and App C declare it; App B's
+  `StoredSwitches(app, email)` takes the
+  defaulted `push`, and the unset-row delete holds.
+- **`data.inbox: false` (2 amended).** App A's worker skips the OS notification while a
+  window has focus, on the assumption that the inbox holds it. With push
   on and in-app off that showed nothing. server-kit's `PushData` gains `inbox: bool`
   (true by default), `false` when no inbox row was written, and the worker shows the
   notification then even when focused.
 - **The receivable filter on read and PATCH.** A resource answers and accepts only the
-  types the account can receive (`TYPES.receivable(...)`). KS's `settings_of` answers
-  every type to everybody (`notification_service.py:124-127`); with `feedback_received`
+  types the account can receive (`TYPES.receivable(...)`). App C's `settings_of` answers
+  every type to everybody; with `feedback_received`
   (an ADMIN's type) it adds the filter to the read and to the PATCH's validation, as
-  kastlan's resource does.
-- **E-mail as a channel in keksdose (its first notification mail, feedback §11):**
-  `send_email` gains a `headers` parameter (`infrastructure/email.py:62`) for
+  App B's resource does.
+- **E-mail as a channel in App A (its first notification mail, feedback §11):**
+  `send_email` gains a `headers` parameter for
   `List-Unsubscribe`; the unsubscribe routes and the `/unsubscribe` page (§3.6) come in
-  the same round; the verified-address gate reads `User.email_verified` (`user.py:210`).
+  the same round; the verified-address gate reads `User.email_verified`.
   The token's key is a secret of its own, not derived from `jwt_secret`, so rotating the
-  JWT secret does not void the "never-expiring" links (kastlan's derives from it,
-  `notification_mail.py:42`; it may move later).
-- **The mail-kind guard covers enum kinds.** keksdose's guard (`tests/unit/test_metrics.py:1057-1069`)
+  JWT secret does not void the "never-expiring" links (App B's derives from it;
+  it may move later).
+- **The mail-kind guard covers enum kinds.** App A's guard (in its metrics tests)
   reads string literals only, so kinds passed as `str(enum)` (the billing kinds,
   `feedback_published`) and notification mails keyed by type id slip past
-  observability §5.6. kk fixes its guard to resolve enum kinds and type ids.
+  observability §5.6. App A fixes its guard to resolve enum kinds and type ids.
 
 ### 10.3 (c) The time zone on the account (amended 2026-10-20, Marcel: automatic only)
 
 **Today.**
-- **keksdose:** the zone is on `notification_settings.timezone`
-  (`domain/models/push_subscription.py:181-208`). It is used for quiet hours
-  (`notification_preferences_service.py:187-200`, through `resolve_zone`, which falls
-  back to Zurich) and the digest (`push_notifications.py:1092-1119`). **Billing mails
-  read it but fall back to UTC, not Zurich** (`billing_notice_service.py:183-188`), so
+- **App A:** the zone is on `notification_settings.timezone`. It is used for quiet hours
+  (through `resolve_zone`, which falls
+  back to Zurich) and the digest. **Billing mails
+  read it but fall back to UTC, not Zurich**, so
   they disagree with `resolve_zone`. Days written by the server
-  (`domain/server_text.py:130-145` `format_day`) go into a push body
-  (`push_notifications.py:291-303`) and into mails (`account_deletion_service.py:137`;
-  `billing_notice_service.py:57`, :80, :109, :139; `feedback_publish_notice_service.py:40`,
-  which takes "today" in UTC, :124). The scheduled-due sweep has a known UTC/local wart
-  (`push_notifications.py:938-960`). `users` has no zone (`domain/models/user.py`). The
+  (`format_day`) go into a push body
+  and into mails (the account deletion mail, the billing notices, and the feedback publish
+  notice, which takes "today" in UTC). The scheduled-due sweep has a known UTC/local wart.
+  `users` has no zone. The
   date format is device-only, and its comment that "no server-rendered date exists yet"
-  is stale (`shared/state/date-format-store.ts:11-16`).
-- **kastlan:** no zone on the account or the company (`domain/models/auth.py:24-60`).
-  Zurich only for the billing notice's day (`billing_notices.py:36`, :72). Every other
+  is stale.
+- **App B:** no zone on the account or the company.
+  Zurich only for the billing notice's day. Every other
   "today" is the server's `date.today()`, which is UTC on Cloud Run
-  (`infrastructure/jobs.py:77`, :99, :115; `overdue_mail.py:149`;
-  `invoice_logic.py:39`, :61, and more). Mail dates are always `%d.%m.%Y`
-  (`formatting.py:29-35`, used in `overdue_mail.py:135`).
-- **Kurvenschmiede:** no zone, by Marcel's decision of 2026-10-12
-  (`billing_notice_service.py:21-24`). Its one server-written day is the billing notice's,
-  in Zurich (:390-420). Notification mails carry no dates (`notification_service.py:27-33`).
-  The frontend formats in the browser's zone (e.g. `features/settings/account-cards.tsx:67`).
+  (the jobs, the overdue mail, the invoice logic, and more). Mail dates are always `%d.%m.%Y`
+  (in the overdue mail too).
+- **App C:** no zone, by Marcel's decision of 2026-10-12.
+  Its one server-written day is the billing notice's,
+  in Zurich. Notification mails carry no dates.
+  The frontend formats in the browser's zone (e.g. its account cards).
 - **The kit:** `DEFAULT_ZONE`, `resolve_zone` (SK `notifications/timing.py:48`, :77). The
   quiet-hours card sends the device's zone with the first time entered
   (`src/notifications/quiet-hours-setting.tsx:109-115`). `formatDate` takes a `timeZone`
   (`src/lib/format.ts:185-188`), but no app passes one. `ProfileUpdate` already carries
   account-wide display choices (`text_size`, `contrast`, SK `auth/schemas.py:296-330`).
 
-**Proposal** (reverses decision 6 and KS's 2026-10-12 decision):
+**Proposal** (reverses decision 6 and App C's 2026-10-12 decision):
 1. **Two fields on the account:**
    - `timezone`: the person's pick, an IANA name; `null` means "Automatic".
    - `device_timezone`: the zone a device last reported.
@@ -1815,12 +1780,12 @@ column, the migration, the device column, routes, the shim knob). ka **XS** (ans
      move with someone who travels.
 3. **What uses the effective zone:** quiet hours, the digest day, every date or time the
    server writes for one person (push bodies, notification and account mail, billing
-   notices to a person), and "today" for a person's own reminders (kk's scheduled-due
+   notices to a person), and "today" for a person's own reminders (App A's scheduled-due
    sweep).
-   - **Not:** documents of a company or group (kastlan's letters, invoices and PDFs keep
+   - **Not:** documents of a company or group (App B's letters, invoices and PDFs keep
      the app's zone) and the jobs' run times (UTC crons).
-   - kastlan's UTC `date.today()` is a separate bug. **Rec:** an app-zone `today()` in
-     each job, listed for kastlan's review, not part of this item.
+   - App B's UTC `date.today()` is a separate bug. **Rec:** an app-zone `today()` in
+     each job, listed for App B's review, not part of this item.
 4. **On screen. Rec:** dates use the picked `timezone` when there is one, else the
    device's (as today). The provider gains `timeZone?`, and `formatDate` uses it when the
    call gives none.
@@ -1836,12 +1801,12 @@ column, the migration, the device column, routes, the shim knob). ka **XS** (ans
      `is_known_zone`) and `device_timezone`; a PATCH null on the latter is refused.
    - The export's `account` gains both.
    - The notification settings resource keeps `timezone` for one release as an alias,
-     reading and writing the account's (keksdose's old bundles). It goes with the `/push/*`
+     reading and writing the account's (App A's old bundles). It goes with the `/push/*`
      aliases.
-7. **Migration.** keksdose copies `notification_settings.timezone` to `users.timezone`.
+7. **Migration.** App A copies `notification_settings.timezone` to `users.timezone`.
    That stored zone was a person's pick, or the device's at the first quiet-hours entry;
    both are treated as picked. Then the column is dropped. Its billing notices use the
-   effective zone, which ends their UTC fallback. kastlan and KS start with `null` /
+   effective zone, which ends their UTC fallback. App B and App C start with `null` /
    `null`, and the first app start fills `device_timezone`.
 
 **Split and size** (as drafted).
@@ -1857,49 +1822,44 @@ column, the migration, the device column, routes, the shim knob). ka **XS** (ans
   - The provider's `timeZone`.
   - The quiet-hours card change.
   - Labels.
-- kk **M** (the migration, the billing fallback, every `format_day` caller given the
+- App A **M** (the migration, the billing fallback, every `format_day` caller given the
   recipient's zone).
-- ka **S–M** (the columns, the overdue mail's day in the recipient's zone).
-- KS **S** (the columns, the card, the billing day per recipient).
+- App B **S–M** (the columns, the overdue mail's day in the recipient's zone).
+- App C **S** (the columns, the card, the billing day per recipient).
 
-**Settled (2026-10-19): the zone on the account, reversing decision 6** (and KS's
+**Settled (2026-10-19): the zone on the account, reversing decision 6** (and App C's
 2026-10-12 decision), as proposed in 1, 2, 5, 6 and 7, with these changes:
 - **The effective zone** is the pick (`timezone`), else the **last** device's
   (`device_timezone`), else `Europe/Zurich`; a name that no longer resolves counts as
-  unset. keksdose's objection (quiet hours and the digest day flip with whichever device
+  unset. App A's objection (quiet hours and the digest day flip with whichever device
   was used last: a wrong OS zone, a VPN) was heard and overruled: a pick pins it, and the
   card shows the zone in use.
 - **The report** goes only when the device's zone differs from the stored one, so a bench
   PC in Zurich never PATCHes on a sign-in. **A demo's device zone is ignored**:
   `useDeviceZoneReport` skips a demo, and the server ignores `device_timezone` (and
-  `timezone`) from one, as KS ignores a demo's locale and appearance
-  (`adapters/api/auth_router.py:249-262`).
+  `timezone`) from one, as App C ignores a demo's locale and appearance.
 - **What reads it (3 amended).** The overdue mail has nothing to convert: `event.day` is a
-  date (`due_date + 1`, `overdue_mail.py:91`) and an overdue invoice is a company fact in
+  date (`due_date + 1`) and an overdue invoice is a company fact in
   the app's zone. Company documents and billing notices to a company stay in the app's
-  zone. KS's billing notice reads the recipient's effective zone (every KS reader today
+  zone. App C's billing notice reads the recipient's effective zone (every App C reader today
   prints the same day).
 - **Each app routes its UTC "today" writers through the resolver** (`effective_zone` for
   a person's, `local_today(app zone)` for a company's):
-  - keksdose: the billing mails' UTC fallback (`billing_notice_service.py:181-188`, its
-    "like the digest" comment stale), the deletion mail and push
-    (`account_deletion_service.py:268`, :274), the feedback notice
-    (`feedback_publish_notice_service.py:124`) and the scheduled-due sweep
-    (`push_notifications.py:938-960`).
-  - kastlan: an app-zone `today()` (Europe/Zurich) over the **request** paths, not only
-    the jobs. `utc_now` is naive UTC (`domain/services/clock.py:15-17`), the image sets no
-    TZ (`deploy/Dockerfile.backend:20`), and there are 50 `date.today()` sites. The jobs
-    run at 00:10/03:00/03:30 UTC (`infrastructure/jobs.py:119-125`), when UTC's date is
+  - App A: the billing mails' UTC fallback (its
+    "like the digest" comment stale), the deletion mail and push, the feedback notice
+    and the scheduled-due sweep.
+  - App B: an app-zone `today()` (Europe/Zurich) over the **request** paths, not only
+    the jobs. `utc_now` is naive UTC, the image sets no
+    TZ, and there are 50 `date.today()` sites. The jobs
+    run at 00:10/03:00/03:30 UTC, when UTC's date is
     Zurich's; the bug is in requests after 22:00 (summer) / 23:00 (winter) UTC: an
-    invoice's status (`invoice_logic.py:39`, :61), dunning dates
-    (`dunning_repository.py:86-87`), journal entries (`journal_entry_service.py:474`,
-    :494, :518), report defaults and the PDFs' `generated_date` (`accounting_router.py:373`,
-    :384, :459), deposits (`deposit_service.py:143`, :150).
-  - KS: the billing notice's day per recipient.
+    invoice's status, dunning dates, journal entries, report defaults and the PDFs'
+    `generated_date`, deposits.
+  - App C: the billing notice's day per recipient.
 - **On screen (4, Open 5) per app.** The provider's `timeZone?` is optional and applies to
-  timestamps only; bare dates are never shifted (they render in UTC on purpose, kk
-  `shared/components/ui.tsx:58-80`). keksdose passes none (timestamps follow the device);
-  kastlan and KS may.
+  timestamps only; bare dates are never shifted (they render in UTC on purpose in
+  App A). App A passes none (timestamps follow the device);
+  App B and App C may.
 
 **Amended 2026-10-20, Marcel: automatic only.** This overrides the Settled block above
 where they differ (points 1, 4, 5, 6 and 7 of the proposal):
@@ -1909,7 +1869,7 @@ where they differ (points 1, 4, 5, 6 and 7 of the proposal):
   "Automatic" switch and no picker: `effective_zone(device_timezone, fallback=DEFAULT_ZONE)`.
 - **Screens keep showing device time** (unchanged): no app passes the provider's
   `timeZone` for this; it stays in the kit for an app that ever needs it.
-- **keksdose moves too** (its decision-6 zone on `notification_settings` is superseded,
+- **App A moves too** (its decision-6 zone on `notification_settings` is superseded,
   and with it build review 2's B3 "keep decision 6" row): it adds `users.device_timezone`,
   seeds it from `notification_settings.timezone` where set (a start value only; the next
   app start reports the device's), drops that column, reports the device zone
@@ -1918,11 +1878,11 @@ where they differ (points 1, 4, 5, 6 and 7 of the proposal):
 - **server-kit 0.16:** `UserResponse.device_timezone`, `ProfileUpdate.device_timezone`,
   `RegisterRequest.device_timezone`, `PROFILE_ZONE_FIELDS == ("device_timezone",)`; the
   settings resource carries no zone (no alias). A `timezone` on `PATCH /auth/me`,
-  `PATCH /notifications/settings` or keksdose's `/push/settings` shim (a stale 0.45 bundle
+  `PATCH /notifications/settings` or App A's `/push/settings` shim (a stale 0.45 bundle
   still sends one, and the PWA keeps old bundles for days) is **ignored in 0.16 and 0.17** (dropped,
   never written) and **refused from 0.18** as an unknown field (422). The export's
   `account` gains `device_timezone` only.
-- **The report is per account** (build review 3, KS S1): `useDeviceZoneReport`'s
+- **The report is per account** (build review 3, App C S1): `useDeviceZoneReport`'s
   once-per-start guard is cleared when `stored` goes `undefined` (signed out) and keyed by
   the optional `account` (the user id), so a second person signed in on a shared PC in the
   same start is reported too. `report` puts the answer in the session's user (`setUser`).
@@ -1934,31 +1894,27 @@ where they differ (points 1, 4, 5, 6 and 7 of the proposal):
   `TimeZoneSelect` / `timeZoneOptions`, the labels `deviceZone` / `useDeviceZone`, the
   card's `timezone` prop and `NotificationSettingsPatch.timezone` are deprecated (0.46;
   removed in 0.47).
-- keksdose's objection (the zone flips with whichever device was used last: a wrong OS
+- App A's objection (the zone flips with whichever device was used last: a wrong OS
   zone, a VPN) stands as a known cost: the quiet-hours card shows the zone in use.
 
 ### 10.4 (d) A queue: hold a push through quiet hours, bundle mails
 
 **Today.**
-- **keksdose** drops a held push: the inbox row is written, then `_deliver_to_user`
-  returns before the push (`push_notifications.py:379-386`, :396-399).
-  - Jobs are one-shot Cloud Run Jobs (`jobs.py:1-35`, :106-151) on UTC crons
-    (`infrastructure/job_registry.py:57-65`, :174-355). Notifications run daily at 06:00
-    (:193-199); the most frequent job runs every 15 min (product metrics).
-  - There is no token route: the scheduler calls the Run API (`deploy/gcp/cloudbuild.yaml:515-554`).
-  - Markers already serve as small outboxes: `feedback_replies.notified_at`
-    (`domain/models/feedback.py:129-152`, with `feedback_events.py:48-77`, :108-125),
-    `digest_sent`, the `notified_*` ledgers (`push_subscription.py:124-252`) and
+- **App A** drops a held push: the inbox row is written, then `_deliver_to_user`
+  returns before the push.
+  - Jobs are one-shot Cloud Run Jobs on UTC crons. Notifications run daily at 06:00;
+    the most frequent job runs every 15 min (product metrics).
+  - There is no token route: the scheduler calls the Run API.
+  - Markers already serve as small outboxes: `feedback_replies.notified_at`,
+    `digest_sent`, the `notified_*` ledgers and
     `price_pool_outbox`.
-- **kastlan:** Cloud Scheduler calls `POST /api/v1/ops/jobs/{name}` with `X-Jobs-Token`
-  (`adapters/api/ops_router.py:35-47`). Locally APScheduler runs the jobs
-  (`infrastructure/jobs.py:149-164`, `JOBS` :119-125). The mail retry markers live in
-  `notification_mail_sent` (`domain/models/notification.py:31-48`;
-  read at `overdue_mail.py:119-125`, written at :164-168). There is no queue table.
-- **Kurvenschmiede:** one token route, `POST /ops/billing-notices`
-  (`adapters/api/ops_router.py:1-55`, "nothing else on a schedule"), with one Cloud
-  Scheduler job (`deploy/gcp/README.md:279-339`). Mail waits on the session and goes
-  after the commit (`infrastructure/email.py:212-264`). No queue.
+- **App B:** Cloud Scheduler calls `POST /api/v1/ops/jobs/{name}` with `X-Jobs-Token`.
+  Locally APScheduler runs the jobs (`JOBS`). The mail retry markers live in
+  `notification_mail_sent`, read and written by the overdue mail. There is no queue table.
+- **App C:** one token route, `POST /ops/billing-notices`
+  ("nothing else on a schedule"), with one Cloud
+  Scheduler job. Mail waits on the session and goes
+  after the commit. No queue.
 - **The kit:** `require_jobs_token` (SK `jobs.py:77`), the mail markers and
   `mail_due` (`notifications/retry.py:38-138`), `MailMessage.idempotency_key`.
 
@@ -1992,9 +1948,9 @@ where they differ (points 1, 4, 5, 6 and 7 of the proposal):
 4. **The jobs route.** server-kit `notifications_jobs_router(service, require_jobs_token)`
    → `POST /ops/notifications/flush` → `{sent, dropped, left}`. **Rec: every 15 min** in
    all three apps.
-   - kastlan: a new `JOBS` entry and Scheduler job.
-   - KS: its second token route and Scheduler job.
-   - keksdose: a Cloud Run Job `keksdose-notifications-flush` calling the same service
+   - App B: a new `JOBS` entry and Scheduler job.
+   - App C: its second token route and Scheduler job.
+   - App A: a Cloud Run Job for the flush calling the same service
      (its pattern; no token route).
    - So a held push lands at most 15 min after the window ends.
 5. **Idempotency.** Enqueuing is a write in the event's own transaction, so a rollback
@@ -2012,7 +1968,7 @@ where they differ (points 1, 4, 5, 6 and 7 of the proposal):
    (`MAIL_LATE_DAYS`). Rows cascade with the account and are erased with it. They are not
    in the export: they are deliveries, not the person's data.
 7. **Not queued:** a request's ordinary mail (decision 5), the digest (it has its marker),
-   service notices, the test push, kastlan's overdue mail (its markers, §9.4, stay as
+   service notices, the test push, App B's overdue mail (its markers, §9.4, stay as
    they are).
 
 **Split and size** (as drafted).
@@ -2020,52 +1976,52 @@ where they differ (points 1, 4, 5, 6 and 7 of the proposal):
   models; layer 2 `NotificationQueue`, `QueueService` (`hold_push`, `queue_mail`,
   `flush`), the jobs router, `testing` fakes.
 - ui-kit **XS** (`quietDescription` says a held push "arrives when quiet hours end").
-- kk **M** (table, the job, `_deliver_to_user` holds instead of dropping).
-- ka **S–M** (table, route entry, Scheduler job; push only after its push step).
-- KS **S–M** (table, route, Scheduler job, its bundled types).
+- App A **M** (table, the job, `_deliver_to_user` holds instead of dropping).
+- App B **S–M** (table, route entry, Scheduler job; push only after its push step).
+- App C **S–M** (table, route, Scheduler job, its bundled types).
 
 **Settled (2026-10-19): the queue is opt-in per app** (Open 7 amended; 1–3, 5–7 as
 proposed, held pushes collapsed per type, Open 6).
 - **An app turns the queue on with its first queued type** and then runs **one
   15-minute tick job**, which calls the kit's `notifications_tick(service, now)` (flush,
   then purge) and the app's own small outboxes. No app runs a flush for an empty queue.
-  - **keksdose** (in 0.46: the held pushes of `quiet` types, and feedback §11's crash
+  - **App A** (in 0.46: the held pushes of `quiet` types, and feedback §11's crash
     mails): its existing 15-minute product-metrics Cloud Run Job, renamed the tick, runs
     the flush and `send_queued_replies` too (today that waits for the daily 06:00 job,
-    `scheduler.py:248`, so a loop reply waits up to 24 h; now 15 min). No new Cloud Run
+    so a loop reply waits up to 24 h; now 15 min). No new Cloud Run
     Job or trigger; one `max_age` and alert for both concerns.
-  - **kastlan:** `notifications-flush` in `JOBS` behind the existing `/ops/jobs/{name}`
-    (`require_jobs_token`, `ops_router.py:39`): one auth path and one `{job, done}`
+  - **App B:** `notifications-flush` in `JOBS` behind the existing `/ops/jobs/{name}`
+    (`require_jobs_token`): one auth path and one `{job, done}`
     shape, no second router. It needs an interval trigger beside the daily
     `CronTrigger`s locally and a sixth Cloud Scheduler job. Added with its first queued
     type, not before: in 0.46 it has none (overdue mail excluded, no push, feedback
     crashes in-app only).
-  - **Kurvenschmiede skips it** (Marcel, KS session): no queue table, no
+  - **App C skips it** (Marcel, App C's session): no queue table, no
     `/ops/notifications/flush` route, no Scheduler job. Its mails go after their commit as
-    today (`infrastructure/email.py:212-264`), `feedback_received` included.
+    today, `feedback_received` included.
 - **`NotificationType.bundle` is ignored where no flush runs**: such an app sends each
   mail after its commit. So the kit's `notifications_jobs_router` is optional (an app
   calls the tick from its own job path), and nothing in layer 1 assumes a queue.
-- **Any job that sends mail carries the mail settings.** keksdose's
-  `keksdose-notifications` job ran the `console` mailer (no mail env,
-  `deploy/gcp/cloudbuild.yaml`), which logs the recipient and body and answers "sent": on
+- **Any job that sends mail carries the mail settings.** App A's
+  notifications job ran the `console` mailer (no mail env in its Cloud Build config),
+  which logs the recipient and body and answers "sent": on
   2026-10-16 two feedback-published notices were logged instead of sent and marked told.
-  Fixed at kk 23c18e71 (the job's mail env; `send_email` refuses `console` when
-  `KEKSDOSE_METRICS_ENVIRONMENT=prod`). The tick job takes the same env.
+  Fixed at App A 23c18e71 (the job's mail env; `send_email` refuses `console` when
+  its metrics environment is `prod`). The tick job takes the same env.
 
 ### 10.5 For the reviews (as asked; answered in §10.7)
 
-- **keksdose:**
+- **App A:**
   - (a) The bell back in the bar after #140/#141, and the avatar dot gone?
   - (b) Push independent of the inbox, and the `couple_push_to_app` shim's end.
   - (c) Copying the zone to `users`, and the billing fallback.
   - (d) A 15-min Cloud Run Job, or the flush folded into an existing frequent job.
-- **kastlan:**
+- **App B:**
   - (a) An inbox written by the jobs, with the poller retired.
   - (c) The effective zone in the overdue mail, and the app-zone `today()` as a separate
     fix.
   - (d) The flush route and its Scheduler job.
-- **Kurvenschmiede:**
+- **App C:**
   - (a) No inbox: agree?
   - (c) The reversal of 2026-10-12, and the billing day per recipient.
   - (d) A second token route.
@@ -2079,7 +2035,7 @@ proposed, held pushes collapsed per type, Open 6).
 6. Held pushes collapsed into one per type (rec).
 7. A 15-min flush in every app (rec), against the cost of a Cloud Run wake every 15 min.
 
-Sizes in total: server-kit **L**, ui-kit **M–L**, kk **M–L**, ka **M**, KS **S–M**.
+Sizes in total: server-kit **L**, ui-kit **M–L**, App A **M–L**, App B **M**, App C **S–M**.
 
 ### 10.6 Amendment: `POST /notifications/devices/replace` (server-kit 0.16.0, settled 2026-10-19)
 
@@ -2092,8 +2048,8 @@ endpoint and a wrong `auth` get the same 404), and add these rules, which the ki
 docstring and the adopt row take:
 1. **A signed-out or closed account keeps no pushes.** The replace has no session, so a
    device's worker could rotate its subscription forever. The app **deletes the account's
-   push rows on "sign out everywhere", on deactivation (kastlan's deletion request
-   deactivates, `account_service.py:191-192`) and on erasure**, and the route **refuses
+   push rows on "sign out everywhere", on deactivation (App B's deletion request
+   deactivates) and on erasure**, and the route **refuses
    an inactive or a demo account** with the same 404 (and deletes the row).
    **An explicit sign-out releases this device's push** (ui-kit 0.52; Marcel, 2026-10-31,
    on the refactor audit's FLW-2). Without it the device kept showing the signed-out
@@ -2106,18 +2062,18 @@ docstring and the adopt row take:
    device with no push answers `false`. A session that merely
    expires or is refused does not release (there is no token to tell the server with).
    The cost, accepted: whoever signs back in on that device turns push on again.
-   keksdose (the one app with push) calls it in `logOut`.
-2. **No RLS on device rows.** A device row is account-scoped (kastlan: no RLS, like
-   `notification_type_settings`, `domain/models/notification.py:18-19`; the role is
+   App A (the one app with push) calls it in `logOut`.
+2. **No RLS on device rows.** A device row is account-scoped (App B: no RLS, like
+   `notification_type_settings`; the role is
    checked per company at send time). A `company_id` row under forced RLS would answer
-   404 on a sessionless route. keksdose's `push_subscriptions` is FORCE RLS, so its route
-   runs the lookup and the update under `bypass_rls_for` (`infrastructure/tenancy.py:130`)
+   404 on a sessionless route. App A's `push_subscriptions` is FORCE RLS, so its route
+   runs the lookup and the update under `bypass_rls_for`
    with an explicit endpoint filter, plus its per-instance limiter. No other
    unauthenticated route takes the bypass.
 3. **The proof before the 409.** The route checks `push_auth_matches` on the old row
    first; only a proven device may learn that the new endpoint is "taken by another
    account" (no enumeration).
-4. **The reaper's race.** A 404/410 deletes a device at once (kk `push_service.py:294-298`),
+4. **The reaper's race.** A 404/410 deletes a device at once (in App A),
    so a push sent between the browser's rotation and the worker's replace makes the
    replace 404, and push goes off silently. The reaper **marks the row gone**
    (`gone_at`) and stops sending to it; a replace may still claim a gone row for **7
@@ -2135,66 +2091,66 @@ docstring and the adopt row take:
 
 ### 10.7 Reviews and settle (2026-10-19)
 
-**Marcel's answers** (2026-10-19, in this session and the KS session)
+**Marcel's answers** (2026-10-19, in this session and App C's session)
 1. **Queue (Open 7):** opt-in per app; an app turns it on with its first queued type and
-   runs one 15-minute tick (keksdose as its Cloud Run Job, kastlan in `/ops/jobs`); KS
+   runs one 15-minute tick (App A as its Cloud Run Job, App B in `/ops/jobs`); App C
    skips it (no queue table, no flush route, no Scheduler job; mails after commit as
    today); `NotificationType.bundle` is ignored where no flush runs → §10.4 Settled.
-2. **Bell (Open 3):** optional per app; keksdose keeps its avatar dot; kastlan an inbox
-   for `invoices_overdue` only, `company_id` without RLS, the poller stays until push; KS
+2. **Bell (Open 3):** optional per app; App A keeps its avatar dot; App B an inbox
+   for `invoices_overdue` only, `company_id` without RLS, the poller stays until push; App C
    no inbox → §10.1 Settled.
 3. **Time zone (Open 4, 5):** on the account, reversing decision 6 as already decided:
    the pick, else the last device's zone, reported only when it differs; a demo's device
    zone ignored; Zurich fallback; each app routes its UTC "today" writers through the
-   resolver (kastlan: requests after 22/23 UTC); on-screen zone per app → §10.3 Settled.
+   resolver (App B: requests after 22/23 UTC); on-screen zone per app → §10.3 Settled.
 4. **Switches (Open 1, 2):** per channel (app, push, email) and per-device `muted_types`;
-   an app-level "no push" so kastlan's push is `null` (not offered), not `false`;
-   keksdose's `data.inbox: false` push flag; the mail-kind guard for enum kinds → §10.2
+   an app-level "no push" so App B's push is `null` (not offered), not `false`;
+   App A's `data.inbox: false` push flag; the mail-kind guard for enum kinds → §10.2
    Settled.
 5. **Held pushes (Open 6):** one per type, as proposed → §10.4.
 6. **The push rotation route:** the review's rules → §10.6.
 7. **Time zone, amended 2026-10-20 (Marcel): automatic only.** No pick and no picker in
    any app: the account's zone is the device last used (reported when it differs, a
-   demo's ignored), else Zurich; screens keep device time; keksdose moves too, its
+   demo's ignored), else Zurich; screens keep device time; App A moves too, its
    `notification_settings` zone superseded → §10.3 "Amended 2026-10-20".
 8. **Feedback alert mails, confirmed 2026-10-20 (Marcel):** a new report and a rework are
-   mailed at once in every app, keksdose included; a crash is mailed only inside the
-   bundle where an app runs the queue (keksdose). Build review 2's kk B4 ("bundle
+   mailed at once in every app, App A included; a crash is mailed only inside the
+   bundle where an app runs the queue (App A). Build review 2's App A B4 ("bundle
    everything") was not his call → feedback §11 Settled 3 stands.
 
-**Where each review point went** (each re-checked at ka 26a2eaa / kk 23c18e71 / KS 2b2bdab)
+**Where each review point went** (each re-checked at App B 26a2eaa / App A 23c18e71 / App C 2b2bdab)
 
 | Review | Point | Where |
 |---|---|---|
-| kk (a) | the kit's list matches kk's; paging (`offset`, `notifications_router.py:174`) | §10.1 Settled |
-| kk (a) S | inbox times in the device's zone, not the account's | §10.1, §10.3 Settled (on screen per app) |
-| kk (a) N | `icon(type)` falls back to `Bell` | §10.1 Settled |
-| kk (a) Marcel | keep the avatar dot; the bell optional | §10.1 Settled |
-| kk (b) | migration `app = push = enabled`, missing rows missing; the `/push/preferences` shim (`push_router.py:77`) writes both | §10.2 proposal 4 (stands) |
-| kk (b) S | push swallowed while focused (`sw.ts:253-256`, the review's :252-254): `data.inbox: false` | §10.2 Settled |
-| kk (b) S/N | e-mail channel: `send_email` headers, unsubscribe route and page, a key not from `jwt_secret`, `User.email_verified` | §10.2 Settled; feedback §11 |
-| kk (b) S | the mail-kind guard misses enum kinds | §10.2 Settled |
-| kk (c) | four UTC writers through `resolve_zone`; billing fallback's comment stale | §10.3 Settled |
-| kk (c) Marcel | keep decision 6, zone later on `users` | **overruled** by Marcel's settle: the zone on the account now, §10.3 Settled |
-| kk build 2 B3, S2, S3 | keep the zone on `notification_settings`; the 0.47 removal forces the move; `/auth/me` gains zone fields | **superseded** 2026-10-20 (automatic only): kk moves to `users.device_timezone`, no pick field anywhere, §10.3 Amended |
-| kk (c) | Open 5 no for kk: bare dates UTC on purpose, timestamps device | §10.3 Settled (per app) |
-| kk (d) | held push dropped today; the reply outbox daily; one 15-min tick (product metrics renamed) with `send_queued_replies` | §10.4 Settled |
-| kk (d) B | `keksdose-notifications` on the console mailer (live, 2026-10-16); fixed at kk 23c18e71 | §10.4 Settled; feedback §11.2 rule 7 |
-| kk push | sound; bypass under FORCE RLS; the reaper's race; a worker-safe subpath; Chrome's `no_previous` | §10.6 2, 4, 5, 7 |
-| ka | cites: `fmt_date_de` at `overdue_mail.py:135` (not :108); markers read :119-125, written :164-168 | §10.3, §10.4 Today |
-| ka | `dunnings_pending` is a live count, no job or event | §10.1 Today, Settled |
-| ka | the overdue mail's day: nothing to convert | §10.3 Settled |
-| ka (a) | inbox for `invoices_overdue` only, rows in the mailing loop, `company_id` without RLS, a click switches company; what breaks (the poll tests, `endpoints.notifications.poll`, app-layout.tsx:69-72, settings-page.tsx:312-354) | §10.1 Settled; build plan |
-| ka (a) S | `app` was desktop alerts: keep the poller until push, fed from the inbox | §10.1 Settled |
-| ka N9 (0.46 adoption) | the poller keeps its live `invoices_overdue` count, not fed from the inbox | §10.1 Settled, amended 2026-10-20 |
-| ka (b) | rule 1 makes kastlan's push `false`: an app-level "no push", 422 on `{push}` | §10.2 Settled |
-| ka (c) | two columns plus `/auth/me`; billing stays Zurich; the request-path UTC bug, an app-zone `today()` | §10.3 Settled |
-| ka (d) | no second router; `JOBS` entry, interval trigger, sixth Scheduler job; only with the first queued type | §10.4 Settled |
-| ka S | `email.py:127` logs Resend's body, :153-154 the SMTP exception (both can hold the address) | feedback §11.2 rule 7 |
-| ka push S | sign-out-everywhere, deactivation, erasure delete push rows; refuse inactive and demo | §10.6 1 |
-| ka push S | RLS breaks the sessionless route; no bypass on unauthenticated routes | §10.6 2 |
-| ka push N | proof before the 409; replay closed; a leaked row's threat; never log the body | §10.6 3, 6 |
-| KS (a) | no inbox: agree | §10.1 Settled |
-| KS (b) | `push: null` fine; the receivable filter on read and PATCH for `feedback_received` | §10.2 Settled |
-| KS (c) | the reversal accepted; billing day per recipient; skip a demo's report; report only when it differs | §10.3 Settled |
-| KS (d) | opt-in queue, `bundle` ignored without a flush; KS stays on after-commit mail | §10.4 Settled |
+| App A (a) | the kit's list matches App A's; paging (`offset`) | §10.1 Settled |
+| App A (a) S | inbox times in the device's zone, not the account's | §10.1, §10.3 Settled (on screen per app) |
+| App A (a) N | `icon(type)` falls back to `Bell` | §10.1 Settled |
+| App A (a) Marcel | keep the avatar dot; the bell optional | §10.1 Settled |
+| App A (b) | migration `app = push = enabled`, missing rows missing; the `/push/preferences` shim writes both | §10.2 proposal 4 (stands) |
+| App A (b) S | push swallowed while focused: `data.inbox: false` | §10.2 Settled |
+| App A (b) S/N | e-mail channel: `send_email` headers, unsubscribe route and page, a key not from `jwt_secret`, `User.email_verified` | §10.2 Settled; feedback §11 |
+| App A (b) S | the mail-kind guard misses enum kinds | §10.2 Settled |
+| App A (c) | four UTC writers through `resolve_zone`; billing fallback's comment stale | §10.3 Settled |
+| App A (c) Marcel | keep decision 6, zone later on `users` | **overruled** by Marcel's settle: the zone on the account now, §10.3 Settled |
+| App A build 2 B3, S2, S3 | keep the zone on `notification_settings`; the 0.47 removal forces the move; `/auth/me` gains zone fields | **superseded** 2026-10-20 (automatic only): App A moves to `users.device_timezone`, no pick field anywhere, §10.3 Amended |
+| App A (c) | Open 5 no for App A: bare dates UTC on purpose, timestamps device | §10.3 Settled (per app) |
+| App A (d) | held push dropped today; the reply outbox daily; one 15-min tick (product metrics renamed) with `send_queued_replies` | §10.4 Settled |
+| App A (d) B | its notifications job on the console mailer (live, 2026-10-16); fixed at App A 23c18e71 | §10.4 Settled; feedback §11.2 rule 7 |
+| App A push | sound; bypass under FORCE RLS; the reaper's race; a worker-safe subpath; Chrome's `no_previous` | §10.6 2, 4, 5, 7 |
+| App B | cites: `fmt_date_de` in the overdue mail; where the markers are read and written | §10.3, §10.4 Today |
+| App B | `dunnings_pending` is a live count, no job or event | §10.1 Today, Settled |
+| App B | the overdue mail's day: nothing to convert | §10.3 Settled |
+| App B (a) | inbox for `invoices_overdue` only, rows in the mailing loop, `company_id` without RLS, a click switches company; what breaks (the poll tests, `endpoints.notifications.poll`, the app layout, the settings page) | §10.1 Settled; build plan |
+| App B (a) S | `app` was desktop alerts: keep the poller until push, fed from the inbox | §10.1 Settled |
+| App B N9 (0.46 adoption) | the poller keeps its live `invoices_overdue` count, not fed from the inbox | §10.1 Settled, amended 2026-10-20 |
+| App B (b) | rule 1 makes App B's push `false`: an app-level "no push", 422 on `{push}` | §10.2 Settled |
+| App B (c) | two columns plus `/auth/me`; billing stays Zurich; the request-path UTC bug, an app-zone `today()` | §10.3 Settled |
+| App B (d) | no second router; `JOBS` entry, interval trigger, sixth Scheduler job; only with the first queued type | §10.4 Settled |
+| App B S | its mail module logs Resend's body and the SMTP exception (both can hold the address) | feedback §11.2 rule 7 |
+| App B push S | sign-out-everywhere, deactivation, erasure delete push rows; refuse inactive and demo | §10.6 1 |
+| App B push S | RLS breaks the sessionless route; no bypass on unauthenticated routes | §10.6 2 |
+| App B push N | proof before the 409; replay closed; a leaked row's threat; never log the body | §10.6 3, 6 |
+| App C (a) | no inbox: agree | §10.1 Settled |
+| App C (b) | `push: null` fine; the receivable filter on read and PATCH for `feedback_received` | §10.2 Settled |
+| App C (c) | the reversal accepted; billing day per recipient; skip a demo's report; report only when it differs | §10.3 Settled |
+| App C (d) | opt-in queue, `bundle` ignored without a flush; App C stays on after-commit mail | §10.4 Settled |

@@ -3,14 +3,14 @@
 ## Status — ALL WAVES DONE in 0.34 (2026-10-13)
 
 Every finding below is built and committed on `feat/0.34.0`; the apps' side is in
-`docs/archive/adopt/adopt-0.34.md`. Left on purpose: items each wave named as open (e.g. MOD-10's alias
+[docs/archive/adopt/adopt-0.34.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/adopt/adopt-0.34.md). Left on purpose: items each wave named as open (e.g. MOD-10's alias
 entries kept, 0.35's removals of what 0.34 deprecates).
 
 **0.35 (2026-10-13), built on `feat/0.35.0`:** every 0.34 deprecation removed (API-1, API-4,
 API-6a/b/c/d/f, the `align` aliases), and the open ends: the overlays' own `onKeyDown` under the
 Escape stack's top-layer rule (after DUP-1), refs on the components phase C1 left (StatTile,
 the banners, PlanLimitNotice, Modal/DialogFrame, Tooltip, CopyButton, FieldStrip),
-`useKitLabelOverrides` as a deep partial (API-6a's follow-up). `docs/archive/adopt/adopt-0.35.md` has the
+`useKitLabelOverrides` as a deep partial (API-6a's follow-up). [docs/archive/adopt/adopt-0.35.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/adopt/adopt-0.35.md) has the
 apps' side. ~~Still open: `gen-styling-inventory.mjs` keeps its own `@theme` parser beside
 `src/eslint/role-utilities.ts`.~~ Resolved by DUP-13 (2026-10-30 audit): the script imports
 `themeBlocks`/`parseThemeInline` from there (refactor audit 2026-11-22, DOC-6).
@@ -70,7 +70,7 @@ Decision 1 below asks whether they should.
     - axe in the showcase (DOC-10);
     - `ALTERNATIVE_PRESETS` (API-6c);
     - the `@eifi1/ui-kit/testing` stubs (TST-10);
-    - `#64748b` in chart.tsx, and kastlan's redefined `dark` variant (DOC, "earlier audits").
+    - `#64748b` in chart.tsx, and App B's redefined `dark` variant (DOC, "earlier audits").
 - **Checked and clean** (details in each report's last section):
   - no runtime import cycles, and no dead modules beyond `floating-stack`'s pair;
   - no `any` written in public types, and no declared prop leaks onto the DOM;
@@ -125,7 +125,7 @@ failing-first.
 - **BUG-1 (sev 4).** Pressing Escape in an open picker list inside a Modal, DialogFrame or
   FullBleedDialog closes the whole dialog and loses the form. PROVEN twice, by BUG and by
   DUP.
-  - Live: kastlan's lease dialog (EntityCombobox ×15 files), keksdose's product-merge
+  - Live: App B's lease dialog (EntityCombobox ×15 files), App A's product-merge
     modal, and AmountInput's currency chip.
   - Fix: the panel key handlers (ComboboxPanel, DropdownSearchHeader, Combobox,
     InlineEntityCombobox) take Escape themselves, with `preventDefault` + `stopPropagation`,
@@ -135,7 +135,7 @@ failing-first.
   local day. All three apps' feedback inboxes misfile rows from 00:00 to 02:00. Fix:
   `toLocalIso` in `rowMatches` and `dateColumn`.
 - **BUG-3 (sev 3).** `useAuthedSrc` returns a revoked object URL as "ready". Reopening a
-  photo in Lightbox shows the error state: kastlan's offline handover photos, keksdose's
+  photo in Lightbox shows the error state: App B's offline handover photos, App A's
   invoice pages.
 - **BUG-4 (sev 3).** The focus trap counts `tabindex="-1"` buttons as tab stops, so Tab
   escapes the DatePicker and MonthPicker popovers and the phone picker sheet. Fix: filter
@@ -144,9 +144,9 @@ failing-first.
   `aria-modal`, but no focus move, no Escape and no name. Fix: render it on `Modal` +
   `DialogFrame`.
 - **BUG-6 (sev 2, XS).** In German, "0.500" reads as five hundred in every number and amount
-  field (keksdose). Fix: the thousands rule needs a leading digit 1–9.
+  field (App A). Fix: the thousands rule needs a leading digit 1–9.
 - **BUG-11 (sev 2, XS).** `roundToCurrency(0.1+0.2−0.3)` gives NaN, and AmountInput blanks
-  "0.0000001" or a 22-digit amount on blur. keksdose's FX row can show "NaN". Fix: one
+  "0.0000001" or a 22-digit amount on blur. App A's FX row can show "NaN". Fix: one
   `roundHalfAway`, and never −0.
 - **BUG-14 (sev 1, XS).** An empty, paged table says "1–0 / 0".
 - **BUG-13 (sev 1, XS).** Five modules use `useEffectEvent`, which needs React 19.2, but the
@@ -163,12 +163,12 @@ failing-first.
   MoneyField, NumberInput, NumberField, IntegerField, the Rhf number twins, WizardStepper
   and the top-bar menus.
   - Fix: accept `aria-label` on all sixteen and deprecate `ariaLabel` (removed in 0.35).
-  - Then 0.34's adoption note has one rule for all twenty components (kk 24, ka 23, KS 1
+  - Then 0.34's adoption note has one rule for all twenty components (App A 24, App B 23, App C 1
     sites), not four now and sixteen later.
 
 ### The release itself
 
-- **TST-5.** `npm run release` now runs the sweep, which borrows keksdose's playwright-core
+- **TST-5.** `npm run release` now runs the sweep, which borrows App A's playwright-core
   1.63; that expects Chromium 1243, and 1234 is installed.
   - Add `playwright-core` `~1.63.0` as a devDependency.
   - Document the browser install.
@@ -176,7 +176,7 @@ failing-first.
 - **TST-7 = DOC-5.** Regenerate the README export inventory (14 exports missing), and put its
   `--check` into `check:build`.
 - **DOC-2, user-admin part.** §4's action list and column table lack the six 0.34 words and
-  the group columns that kastlan and Kurvenschmiede implement from this round. That is
+  the group columns that App B and App C implement from this round. That is
   about 5 lines.
 - **DOC-3, Lemon Squeezy part.** The showcase's billing blurb names Lemon Squeezy (15
   places); fix it at the server-kit 0.8 sync.
@@ -239,7 +239,7 @@ removes a class of drift.
   fields and missing in 7 more.
   - Missing in: CountrySelect, CurrencySelect, OneTimeCodeInput, Slider, SwatchPicker,
     IconPicker and every Rhf twin.
-  - Live in Kurvenschmiede's controller panel (6 sites).
+  - Live in App C's controller panel (6 sites).
   - Fix: every field resolves `hint` through `useFieldHint` / `useFieldMessages`, and the
     034 test becomes a real sweep.
 - **DUP-8.** One exported `useFieldError` and `FIELD_ERROR_CLASS`; `useComboboxFieldError`
@@ -273,7 +273,7 @@ removes a class of drift.
   - RhfSelect and RhfCheckbox drop the lock today.
   - RhfMoneyField and MoneyField share one `useMoneyDraft`.
   - Add a type test.
-- **K5 follow-up (keksdose run 78).** 0.34 fixed the half-strength focus line at fractional
+- **K5 follow-up (App A run 78).** 0.34 fixed the half-strength focus line at fractional
   device-pixel ratios (125 %) on DatePicker's stepper only. Every single field's focus has the
   same problem: `FIELD_BASE` draws a 1 px `focus:border-brand` with a ring colour but no ring
   width, and `FIELD_DISPLAY`'s bottom line does the same. `FIELD_INVALID` already pairs the
@@ -308,8 +308,8 @@ removes a class of drift.
   It regroups by folder, and `/data-table` gains its two missing types.
 - **MOD-1.** Lazy-load the feedback dialog inside `useFeedbackSubmit`, and move the feedback
   vocabulary out of `feedback-inbox`.
-  - That is 11 KB gzip off every app's entry chunk: 3 % of keksdose's and kastlan's first
-    load, 6 % of Kurvenschmiede's.
+  - That is 11 KB gzip off every app's entry chunk: 3 % of App A's and App B's first
+    load, 6 % of App C's.
   - Optionally the command palette too (5.5 KB).
   - App tests move to `findBy` after opening.
 - **MOD-8.** Move four modules into their layer: account cards to `account/`, `useFilePicker`
@@ -344,7 +344,7 @@ removes a class of drift.
 ## Wave 5 — styling, i18n, docs, showcase, test hygiene (0.35+)
 
 - **DOC-6 (PROVEN).** Thousands formatting differs between the catalogues: 5 counts print
-  raw in all six translations, and 11 in English. Kurvenschmiede shows "1234 Punkte".
+  raw in all six translations, and 11 in English. App C shows "1234 Punkte".
   - Fix: `n(…)` on those 41 lines, plus a parity test over all seven catalogues.
 - **BUG-8 (PROVEN).** The colour deriver solves contrast before rounding to hex, so shipped
   presets hold sub-AA pairs, including the Contrast preset's 2.998 : 1.
@@ -438,7 +438,7 @@ removes a class of drift.
 | TST-2 | 3 | efficiency | XS | PROVEN | 1 | pre-push re-checks tag pushes |
 | TST-3 | 3 | efficiency | M | CONFIRMED | 1 | DTS build at 5.2 GB |
 | TST-4 | 2 | tests | XS | PROVEN | 1 | coverage floors 20 pp low |
-| TST-5 | 2 | risk | S | PROVEN | 0 | sweep borrows keksdose's playwright |
+| TST-5 | 2 | risk | S | PROVEN | 0 | sweep borrows App A's playwright |
 | TST-6 | 2 | efficiency | S | PLAUSIBLE | 5 | sweep serial; CI is free |
 | TST-7 | 2 | docs | XS | PROVEN | 0 | = DOC-5 |
 | TST-8 | 2 | efficiency | S | PROVEN | 5 | showcase tests preload all sections |
@@ -491,7 +491,7 @@ were reworded (`git filter-branch --msg-filter`; no tree changed). That gave eve
 | `67c1bfa` | `f7f37ea` | feat(admin): PlanChangeConfirm's usage takes planColumn's shape, so it… |
 | `d6212d6` | `0b34633` | refactor: the kit's own markup on the role utilities; the role-class b… |
 | `e88f3d4` | `91c64c4` | docs: what round 0.34 changed in the contracts and in CONTRIBUTING |
-| `c013290` | `eebdb30` | docs: docs/archive/adopt/adopt-0.34.md, the apps' list for ui-kit 0.34 and server-kit 0.8 |
+| `c013290` | `eebdb30` | docs: [docs/archive/adopt/adopt-0.34.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/adopt/adopt-0.34.md), the apps' list for ui-kit 0.34 and server-kit 0.8 |
 | `efbd207` | `6eb9da4` | docs: the 2026-10 refactor plan, from a six-area audit of feat/0.34.0 |
 | `557bce2` | `a200e06` | fix: a strip's label clears its group's border; the stepper's focus li… |
 | `a580384` | `56e1256` | docs(refactor-plan): Marcel's decisions; the K5 follow-up for every fi… |
@@ -501,5 +501,5 @@ were reworded (`git filter-branch --msg-filter`; no tree changed). That gave eve
 | `6574ed9` | `4a096a8` | fix: Escape closes only a picker's list in a dialog; tabbable traps; t… |
 | `5e5ea3f` | `2d37551` | fix: one lock-reason frame with its line on phones; aria-label on 16 m… |
 | `12071e8` | `566bbff` | build: check:build fails on a stale README export inventory; the barre… |
-| `79c6c3a` | `bfe6297` | docs: adopt-0.34 gains Wave 0 and keksdose's run 78; the refactor plan… |
+| `79c6c3a` | `bfe6297` | docs: adopt-0.34 gains Wave 0 and App A's run 78; the refactor plan… |
 | `c26deaa` | `4426662` | fix(showcase): the series-chart and user-admin page blurbs in all seve… |

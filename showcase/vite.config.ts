@@ -21,13 +21,13 @@ import { SHOWCASE_ALIAS } from "./alias.ts";
  *
  *   4170  @eifi1/ui-kit showcase   <- this, `npm run dev:showcase`
  *   4171  @eifi1/ui-kit showcase   <- `npm run preview:showcase` (the built page)
- *   4173  keksdose  frontend        (backend 8000)
- *   4175  Kurvenschmiede frontend   (backend 8001)
- *   5173  kastlan   frontend        (Vite's default — no explicit port set there)
+ *   4173  App A's frontend   (backend 8000)
+ *   4175  App C's frontend   (backend 8001)
+ *   5173  App B's frontend   (Vite's default — no explicit port set there)
  *
  * The showcase sits at the BASE of the band because it is not one of the apps: it is
- * the thing they all derive from. 4172/4174/4176 are left free for kastlan to take an
- * explicit port and for property-management when it adopts the kit.
+ * the thing they all derive from. 4172/4174/4176 are left free for App B to take an
+ * explicit port and for App D when it adopts the kit.
  *
  * `strictPort` on purpose. Without it Vite silently walks to the next free port, so a
  * colliding run prints a URL that is not the one written down here or in the README —

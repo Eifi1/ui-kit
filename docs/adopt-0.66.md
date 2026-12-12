@@ -6,30 +6,30 @@ honours the scroll), and every wave of the refactor audit of 2026-11-22 ("Alles 
 found no live defect; most of what it fixed is the keyboard focus falling to `<body>`.
 
 **0.66.1** fixes one regression of 0.66.0; no change needed. FieldSuggestion's Clear on an
-`InlineEntityCombobox` (keksdose's category and account pickers) left the old label showing, and the blur
-chose it again, so Clear did not clear. Take 0.66.1 rather than 0.66.0 (keksdose's full check found it).
+`InlineEntityCombobox` (App A's category and account pickers) left the old label showing, and the blur
+chose it again, so Clear did not clear. Take 0.66.1 rather than 0.66.0 (App A's full check found it).
 
-**0.66.2** extends DataTable `headGroups` (keksdose #536, Marcel: "Last 7 days, always"): a path with no
+**0.66.2** extends DataTable `headGroups` (App A #536, Marcel: "Last 7 days, always"): a path with no
 rows is also drawn BETWEEN booked days, when a later path has rows. Paths after the last one with rows are
 still not drawn. Nothing changes for a list of head days only.
 
 **0.66.3** makes the phone's number pad (AmountInput, NumberInput) behave like a keyboard, fixes the phone
-screenshot, and adds `TopBarSignIn`; only Kurvenschmiede has something to change (its sign-in button).
-keksdose live #541: the pad covered the DialogFrame that held the field — field, label and actions. Now the
+screenshot, and adds `TopBarSignIn`; only App C has something to change (its sign-in button).
+App A live #541: the pad covered the DialogFrame that held the field — field, label and actions. Now the
 pad publishes its height as `--kit-numpad-inset` on `<html>` while it is open. `Modal`/`DialogFrame`,
 `FullBleedDialog` and the phone `FloatingPanel` sheet end above it, the page gets that much room under its
-last row, and the focused field is scrolled into what is left. keksdose live #544: leaving the app with the pad
+last row, and the focused field is scrolled into what is left. App A live #544: leaving the app with the pad
 open and coming back showed the system keyboard over it. Now the pad is put away when the page is hidden: the
 field blurs, which commits what was typed (leaving the window already did) and closes the pad, so nothing is
 focused on return. A page whose own inner scroller ends under the pad pads that scroller by
 `var(--kit-numpad-inset, 0px)` itself (`undeclaredCssVariables` accepts it in that form, as it does
 `--app-nav-h`); no app is known to have one. And the in-app screenshot on a phone
-shows the screen again when the page is scrolled down (keksdose live #540/#546/#547): it came back blank, the
+shows the screen again when the page is scrolled down (App A live #540/#546/#547): it came back blank, the
 bottom nav alone, a regression of 0.65.2's scroll fix (the kit's `#root` is one screen high and the page
 overflows it; the crop measured `#root` alone). The screenshot is also painted on the page's colour: `#root`
 paints no background, so the strips between the cards were transparent in the file. New, for the top bar's
 `signIn` slot: **`TopBarSignIn`** (`href` or `onClick`, `label`) shows its words where they fit and the
-sign-in icon, named by them, where they do not. Kurvenschmiede in Hungarian at 360 px and Extra large: a text
+sign-in icon, named by them, where they do not. App C in Hungarian at 360 px and Extra large: a text
 "Bejelentkezés" reached 385 px and every page scrolled sideways. The room is measured, as TopBarNav's is, so
 "Sign in" keeps its words where "Bejelentkezés" cannot.
 
@@ -41,15 +41,15 @@ before ":" (DOC-5). Move the page's `updated` date in the French text.
 ## Must change (breaking)
 
 - **`TransferUnavailable` loses `"customer"`, and `TransferOwnershipLabels.customer` is gone** (deprecated in
-  0.65). No app passes them (searched in keksdose, Kurvenschmiede and Staunlabor).
+  0.65). No app passes them (searched in App A, App C and Staunlabor).
 - **`AccountsClient` / `createAccountsClient` default the user type to `AccountMe`** (was `AccountUser`,
   API-5(d)), the type `/auth/me` answers with. Type-only. Code that reads the user gains fields; code that
   typed it as `AccountUser` on purpose writes `createAccountsClient<AccountUser>(…)`. Staunlabor
   (`shared/api/accounts.ts`) takes the new default without an edit unless its typecheck says otherwise.
 - **`createQueryPersistence`'s `persistMutations` now defaults to `false`** (FLW-3). Pass `true` to keep
   paused writes across a reload. The credential hooks never persist, whatever the setting, and the scrub list
-  gains `password`, `current_password`, `new_password`. Kurvenschmiede already passes `false`; Staunlabor
-  persists nothing; keksdose does not call `createQueryPersistence` (its own `PersistQueryClientProvider`
+  gains `password`, `current_password`, `new_password`. App C already passes `false`; Staunlabor
+  persists nothing; App A does not call `createQueryPersistence` (its own `PersistQueryClientProvider`
   options), so nothing changes there; its mutations never pause (`offlineFirst`, no retry), offline writes go
   through its Dexie outbox, and it sets `shouldDehydrateMutation: () => false` as hardening (checked
   2026-11-22).
@@ -80,7 +80,7 @@ before ":" (DOC-5). Move the page's `updated` date in the French text.
   they fit, the sign-in icon with the words as its name and tooltip where they do not (measured; a nav folds
   first). `href` (a link through the provider's router link, or `renderLink`) or `onClick`.
 - **DataTable `headGroups`** — groups drawn with no rows at the head of the list: the days between the newest
-  booked one and today, each day band with its `action` "+" (keksdose live #536); from 0.66.2 also the days
+  booked one and today, each day band with its `action` "+" (App A live #536); from 0.66.2 also the days
   between booked ones. Paths through `groupBy`'s
   levels (`[period, day]`), from today back to the newest booked day, which has rows and anchors the rest: they go
   before it, inside its period (a new month gets its own band), so an "Upcoming" block above stays above. Unlike a
@@ -121,50 +121,49 @@ before ":" (DOC-5). Move the page's `updated` date in the French text.
 - The screenshot crops to the screen's width on a phone whose layout viewport is wider.
 - The npm README lost a stale second copy of 426 lines.
 - 0.66.3: the phone's number pad no longer covers the field it types into, nor the dialog that holds it
-  (keksdose live #541), and no system keyboard comes up over it after the app returns from the background
+  (App A live #541), and no system keyboard comes up over it after the app returns from the background
   (live #544). See the 0.66.3 paragraph at the top.
 - 0.66.3: a phone screenshot of a page scrolled down shows the screen, not a blank page with the bottom nav
-  (keksdose live #540/#546/#547), and every screenshot is painted on the page's colour, not transparency.
+  (App A live #540/#546/#547), and every screenshot is painted on the page's colour, not transparency.
 - 0.66.4: `TopBarSignIn` without room shows a person in a circle, not an arrow into a door. No icon is universal
   for "sign in"; a person is what a header's account spot commonly shows, and what the spot shows once signed in.
 - 0.66.4: an external `TextLink` draws no space after its ↗ mark, so the punctuation that follows sits close
   ("anyplot.ai ↗." instead of "anyplot.ai ↗ ."; Staunlabor's imprint). The name is unchanged.
 - The privacy page's `standardEntries.recentData(1)` says one hour in the singular (en, de, fr, it, es: it
-  said "1 hours"). No app passes 1 (Kurvenschmiede passes 24), so no page's text changes and no `updated`
+  said "1 hours"). No app passes 1 (App C passes 24), so no page's text changes and no `updated`
   date moves.
 
 ## What an app does
 
-**keksdose:**
+**App A:**
 - Feedback page's `update` (contract §13.6): `mutationKey: ["feedback", "update"]`; refetch in `onSettled`
   only when `queryClient.isMutating({ mutationKey }) <= 1`; no error toast when `isFeedbackBulkPatch(patch)`.
-- `budget-sort-bar.tsx:31`: `onPick` → `onChange`.
-- Optional: `attach-receipt-button.tsx` → `<AttachButton multiple maxFiles={MAX_SCAN_PAGES} … />`;
-  `invoice-upload.tsx` → `FileDropzone {...attachDropzoneProps(o)}` with `<AttachButton {...o} layout="inline" />`
-  in `renderBody`; `support-attachments.tsx` → `picker="sheet" sources={["photos", "files"]}`.
+- The budget's sort bar: `onPick` → `onChange`.
+- Optional: the receipt attach button → `<AttachButton multiple maxFiles={MAX_SCAN_PAGES} … />`;
+  the invoice upload → `FileDropzone {...attachDropzoneProps(o)}` with `<AttachButton {...o} layout="inline" />`
+  in `renderBody`; the support attachments → `picker="sheet" sources={["photos", "files"]}`.
 - Optional: `aria-labelledby={headingId}` on DataTable instead of the labelled-section wrappers.
-- Optional: drop `shared/lib/uuid.ts`, `shared/ledger/dates.ts`, `register-periods.ts`'s week helpers for the
+- Optional: drop its own uuid helper, its ledger date helpers and the register periods' week helpers for the
   kit's.
 - Load the kit catalogues lazily (MOD-2: −56 kB gzip on the entry chunk): `loadUiKitLabels` /
-  `peekUiKitLabels`, as Kurvenschmiede and Staunlabor do (5 files).
-- Tests the kit now holds (FS-7): delete `data-table-sort.test.ts`, `date-picker-step.test.tsx`,
-  `swipeable-row.test.tsx`, `calculator.test.tsx`, `mini-calendar.test.tsx`, `modal.test.tsx`,
-  `dropdown.test.tsx`, `multi-select.test.tsx` and `number-input.test.tsx` from
-  `frontend/src/shared/components/__tests__/`.
+  `peekUiKitLabels`, as App C and Staunlabor do (5 files).
+- Tests the kit now holds (FS-7): delete its shared components' tests of the DataTable sort, the date picker's step,
+  the swipeable row, the calculator, the mini calendar, the modal, the dropdown, the multi-select and the number
+  input.
 - #536 (the last 7 days, always; 0.66.2): `headGroups={unfiltered && !search ? [...lastSevenDays(todayIso),
   ...(olderBooked ? [olderBooked] : [])].map((d) => [periodKeyOf(d, unit, todayIso), d]) : undefined}` on the
   register's DataTable, with the day level's `empty: () => null`. `lastSevenDays` is today and the six days
   before. `olderBooked` is the newest LOADED booked day older than them: it lets the kit draw the days between,
   since the rows reach past them. Without it (not loaded yet), the days after the last booked one in the week
   wait for the next load.
-- Persistence: nothing (see "Must change"); `shouldDehydrateMutation: () => false` is in (keksdose FS-13,
+- Persistence: nothing (see "Must change"); `shouldDehydrateMutation: () => false` is in (App A FS-13,
   2026-11-23).
 
-**Kurvenschmiede:**
-- The same feedback `update` guard as keksdose.
-- 0.66.3: `signIn={<TopBarSignIn href="/login" label={t("auth.sign_in")} />}` in `app/top-bar.tsx` instead of
+**App C:**
+- The same feedback `update` guard as App A.
+- 0.66.3: `signIn={<TopBarSignIn href="/login" label={t("auth.sign_in")} />}` in its top bar instead of
   the `Button` — in hu at 360 px Extra large the bar no longer pushes every page sideways.
-- Open from 2026-10-30: `toFixed` prints "." in de/fr (shortcut-dialog.tsx:679, :832, :1009).
+- Open from 2026-10-30: `toFixed` prints "." in de/fr (three places in the shortcut dialog).
 
 **Staunlabor:**
 - `TopBar nav={<TopBarNav items={…} renderLink={…} />}` (or PublicHeader `nav`), and `StatStrip` on the

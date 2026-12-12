@@ -9,8 +9,8 @@ Tailwind's own theme.
 
 ## Must change (breaking)
 
-**What 0.72 deprecated is gone**, as `adopt-0.72.md` announced. Searched on 2026-12-11 in keksdose,
-Kurvenschmiede, Staunlabor and kastlan, every local branch and `origin`: none imports one.
+**What 0.72 deprecated is gone**, as `adopt-0.72.md` announced. Searched on 2026-12-11 in App A,
+App C, Staunlabor and App B, every local branch and `origin`: none imports one.
 
 - The entries `@eifi1/ui-kit/data-table` and `@eifi1/ui-kit/search` (`data-table` and `search` in the
   `exports` map): import the same names from `@eifi1/ui-kit`.
@@ -37,21 +37,21 @@ A selector counts too: `closest(".uppercase")`, `closest("div.rounded-lg")` and
 `[class*='rounded-lg']` find nothing on 0.73. Found in the apps on 2026-12-11, and on 2026-12-12 with the
 selectors (the first search took only the matchers):
 
-- **keksdose** `frontend/src/shared/components/__tests__/date-field-format.test.tsx:108` expects
+- **App A**'s date-field format test expects
   `focus:ring-brand` on DateField's parts: it becomes `focus:ring-focus-ink`.
-- **keksdose** `frontend/src/features/admin/__tests__/support-panel-filters.test.tsx:37–38` holds that a
+- **App A**'s support-panel filters test holds that a
   filter chip is not in capitals by `not.toMatch(/uppercase/)`. It stays green, but a chip with `caps` would
   pass it too: match `/\b(uppercase|caps)\b/`.
-- **keksdose** `frontend/src/features/reports/__tests__/spending-tab.test.tsx:86, 300, 319` finds a chart's
+- **App A**'s spending-tab test (three lookups) finds a chart's
   card (the kit's `Card` under `ChartCard`) by `closest("div[class*='rounded-lg']")`, and
-  `frontend/src/features/tour/__tests__/tours-page.test.tsx:336, 338, 356, 474` finds a tour's card
+  its tours-page test (four lookups) finds a tour's card
   (`TourCatalogue`'s `Card`) by `closest("div.rounded-lg")`. Both fail on 0.73: the card is
   `rounded-surface`. Finding the card by its role or its text instead keeps the test off the next rename.
-- **Kurvenschmiede** `frontend/src/shared/ui/widget.test.tsx:12` holds that StatTile's label `ω₀` is not in
+- **App C**'s widget test holds that StatTile's label `ω₀` is not in
   capitals by `closest(".uppercase")` being null. It stays green, but a label in `caps` would pass it too:
   `closest(".uppercase, .caps")`.
 
-Staunlabor and kastlan read none of these. An app's own `className` on a kit component still wins: `cn`
+Staunlabor and App B read none of these. An app's own `className` on a kit component still wins: `cn`
 merges `rounded-none` over `rounded-control` as it did over `rounded-md`.
 
 ## New (opt-in)

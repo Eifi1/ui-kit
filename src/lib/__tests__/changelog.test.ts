@@ -471,7 +471,7 @@ describe("the kit's CHANGELOG.md", () => {
     });
     const hand = release(releases, "0.6.0");
     expect(hand.date).toBe("2026-09-24");
-    expect(hand.body).toMatch(/^The inputs keksdose, kastlan and lenkbank still hand-rolled after adopting 0\.5/);
+    expect(hand.body).toMatch(/^The inputs App A, App B and App C still hand-rolled after adopting 0\.5/);
     expect(hand.sections.map((s) => s.key)).toEqual(["added", "fixed", "changed"]);
   });
 });

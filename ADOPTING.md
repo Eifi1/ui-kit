@@ -49,9 +49,9 @@ primitives with the shared ones. Keep this app's domain-specific pieces local.
    `@source` is required — Tailwind ignores `node_modules`, so without it the class
    names `@eifi1/ui-kit`'s components use won't be generated and every component
    renders unstyled with no error anywhere. **The path is relative to the CSS file
-   it is written in**, and a path that points at nothing fails silently — keksdose
-   and Kurvenschmiede (`../../node_modules/…` from `src/app.css`) and kastlan
-   (`../node_modules/…`) each count from their own file. Verify with
+   it is written in**, and a path that points at nothing fails silently — one app
+   counts `../../node_modules/…` from `src/app.css`, another `../node_modules/…`, each
+   from its own file. Verify with
    `npm run build && grep -c 'pointer-events-auto' dist/assets/*.css` — `0` means the
    scan missed.
    `@source not` keeps the scan to the built `.js`: the `.d.ts` files' JSDoc and the
@@ -121,7 +121,7 @@ primitives with the shared ones. Keep this app's domain-specific pieces local.
    than copying it; a component's own `labels` prop still wins for one call site.
    Import one catalogue statically at most (the first-paint fallback); every other
    language comes through `loadUiKitLabels`, read with `peekUiKitLabels`. Each static
-   catalogue is in every reader's entry chunk: three of them cost keksdose 56 KB gzip.
+   catalogue is in every reader's entry chunk: three of them cost one app 56 KB gzip.
    README → i18n has the language registry and the precedence.
 
 6. **Replace local primitives.** Swap your own `Button`/`Input`/`Select`/`Card`/
@@ -178,7 +178,7 @@ primitives with the shared ones. Keep this app's domain-specific pieces local.
      outside the `<form>`. jsdom doesn't follow that attribute on a click, so in a test
      submit the form itself:
      `fireEvent.submit(screen.getByRole("dialog").querySelector("form")!)`. A real
-     browser needs nothing (Kurvenschmiede's 0.30 adoption).
+     browser needs nothing (an app's 0.30 adoption).
    - **The setup file imports the barrel late.** A setup file's static imports run
      before a test file registers its `vi.mock(...)` calls, and `@eifi1/ui-kit` imports
      recharts: a static `import … from "@eifi1/ui-kit"` at the top of `test/setup.ts`
@@ -186,7 +186,7 @@ primitives with the shared ones. Keep this app's domain-specific pieces local.
      `ResponsiveContainer`) no longer reaches the kit's charts. Work that needs the kit
      before every test, such as loading its catalogues for the app's languages, goes in a
      `beforeAll` with the kit imported there; by then the test file's mocks are in, and
-     the import is the same, mocked module (keksdose, 0.68):
+     the import is the same, mocked module (an app's 0.68 adoption):
      ```ts
      beforeAll(async () => {
        const [{ loadUiKitLabels }, { languages }] = await Promise.all([
@@ -203,8 +203,7 @@ primitives with the shared ones. Keep this app's domain-specific pieces local.
 ## Every later bump
 
 Read that release's `docs/adopt-0.NN.md` (the CHANGELOG points to it; once every active consumer
-has adopted a release its note moves to `docs/archive/adopt/`, and `docs/README.md` lists
-every one), and **restart the Vite dev server after `npm install`**: Vite pre-bundles dependencies into `node_modules/.vite/deps`
+has adopted a release its note is deleted, and the git history keeps it), and **restart the Vite dev server after `npm install`**: Vite pre-bundles dependencies into `node_modules/.vite/deps`
 and keeps serving that copy while it runs, so an open dev server goes on running the OLD kit
 with no error. If a change still does not show, start it once with `vite --force` (or delete
 `node_modules/.vite`). Tests and `vite build` are not affected.

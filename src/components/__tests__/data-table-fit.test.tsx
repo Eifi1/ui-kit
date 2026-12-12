@@ -21,7 +21,7 @@ import {
  * scroller is too narrow, lowest first, and come back in reverse; the Columns panel counts
  * what is drawn and marks those "hidden for width". jsdom lays nothing out, so the widths
  * below are a model of the auto layout (a `grow` column takes what the others leave);
- * headless Chromium checked the pixels (docs/archive/adopt/adopt-0.48.md).
+ * headless Chromium checked the pixels (https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/adopt/adopt-0.48.md).
  */
 
 interface Row {

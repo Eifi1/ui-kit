@@ -12,7 +12,7 @@ import { axeViolations } from "../../test/axe";
  * end slot, sticky under the header and stacked — and a "load more" footer in place of
  * the pager, observed (auto-load) and a button for the keyboard. jsdom lays nothing out,
  * so this pins the wiring and the measured offsets; headless Chromium checked the pixels
- * (docs/archive/adopt/adopt-0.48.md).
+ * (https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/adopt/adopt-0.48.md).
  */
 
 interface Tx {

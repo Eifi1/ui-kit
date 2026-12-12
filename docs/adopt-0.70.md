@@ -23,7 +23,7 @@ have them.
   toolbar, `100vh` is the height with the toolbar hidden, so the sidebar ran past the shell (which is `h-dvh`) and
   the collapse toggle at its bottom sat under the toolbar. Desktop browsers have no difference between the two.
 
-- **The collapsed sidebar's links have a name (Kurvenschmiede).** Icon-only, an entry's link held a glyph and no text,
+- **The collapsed sidebar's links have a name (App C).** Icon-only, an entry's link held a glyph and no text,
   and its tooltip was not tied to it, so a screen reader announced "link" and nothing more; the entry's label (with its
   `count`, "Exhibits (42)") is now its `aria-label` while collapsed. A test that finds a collapsed entry by role and
   name now finds it.
@@ -95,5 +95,5 @@ An entry without a query and without `isActive` is matched exactly as before (re
   `isActive` above; "Themen" `to: "/topics"` with its 13 topics as `items` (`to: "/exhibits?topic=…"`, `count`);
   "Zufälliges Exponat" as a `footerItems` entry; `stickyTop: "var(--site-header-h, 3.5rem)"`; the collapse key on
   the privacy page. Language and light / dark go in the drawer's `children` on a phone.
-- **Kurvenschmiede, keksdose, kastlan:** nothing to change. They use AppShell, which draws its sidebar through
+- **App C, App A, App B:** nothing to change. They use AppShell, which draws its sidebar through
   SideNav now and behaves as before; `count`, `isActive` and a query in `to` are there if a nav wants them.

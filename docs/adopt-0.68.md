@@ -22,7 +22,7 @@ Nothing is removed or renamed.
 
 ## New
 
-### Formulas, motion and drawings (Kurvenschmiede, Staunlabor)
+### Formulas, motion and drawings (App C, Staunlabor)
 
 - In the barrel: **`useFrameLoop(running, (dt, now) => …)`** (dt in seconds, at most 0.05; the newest callback
   without restarting the loop), **`RunPauseButton`** (`running`, `onRunningChange`, `iconOnly`) and
@@ -40,39 +40,39 @@ Nothing is removed or renamed.
   `texNumber(v, d, loc)` becomes `texNumber(v, { digits: d, locale: loc })` (5 files); move
   `import "katex/dist/katex.min.css"` into a module the formula pages load; drop the catalogue keys
   `experiments.play.run/pause/restart` and `experiments.equation.symbols`.
-- Kurvenschmiede: delete `shared/ui/tex.tsx` and its test; the new `texNumber` options in
-  `features/dynamics/{solutions,overview-page,lesson-first-order,lesson-laplace,lesson-valve}`; the CSS
-  import moves out of `tex.tsx`; `dynamics/chain-animation.tsx` takes `useFrameLoop` and
-  `<RunPauseButton iconOnly>`, `corner/corner-motion.tsx` `<RunPauseButton iconOnly>`;
-  `dynamics/pole-plane.tsx` `svgPoint`, and `ref={holdTouch}` on the pole instead of `touch-none` on the SVG.
+- App C: delete its own `Tex` and its test; the new `texNumber` options in
+  its dynamics solutions, overview and three lessons; the CSS
+  import moves out of its `Tex` module; the chain animation takes `useFrameLoop` and
+  `<RunPauseButton iconOnly>`, the corner motion `<RunPauseButton iconOnly>`;
+  the pole plane `svgPoint`, and `ref={holdTouch}` on the pole instead of `touch-none` on the SVG.
 
-### keksdose's general parts
+### App A's general parts
 
 - **`downloadCsv(filename, rows, locale?)`**, **`toCsv`**, **`csvDialect`** — a CSV Excel opens as a table
-  (byte-order mark, the reader's separator and decimal mark, formulas neutralised). keksdose: delete
-  `download-csv.ts`.
+  (byte-order mark, the reader's separator and decimal mark, formulas neutralised). App A: delete
+  its own CSV download.
 - **`createDateFormatStore(key)`** → `useDateFormat` (`preference`, `setPreference`) and
   `useDateFormatter(language)`; joins the device reset as an appearance setting and reads the old field `pref`.
-  keksdose: `createDateFormatStore("keksdose-date-format")`, `s.pref` → `s.preference`, `setPref` →
-  `setPreference` at its ten readers; its own `device-settings.ts` entry goes.
+  App A: `createDateFormatStore("app-a-date-format")`, `s.pref` → `s.preference`, `setPref` →
+  `setPreference` at its ten readers; its own device-settings entry goes.
 - **`createPresentationModeStore(key, { initial })`** → `usePresentationMode` (`on`, `setOn`, `toggle`) and
   `applyPersistedPresentationMode()`; the `.demo-mode [data-private]` blur ships in `tokens.css`. Not part of
-  the device reset. keksdose: `main.tsx` calls `applyPersistedPresentationMode()`, five readers move from
-  `privacyMode` to `on`, the `privacyMode` fields leave ui-prefs and the blur rule leaves `app.css`.
+  the device reset. App A: its entry module calls `applyPersistedPresentationMode()`, five readers move from
+  `privacyMode` to `on`, the `privacyMode` fields leave ui-prefs and the blur rule leaves its stylesheet.
 - **`useRememberedSearchParams(storageKey, { exclude, storage })`** and **`forgetRememberedSearchParams`** — a
-  page looks the way it was left. keksdose: same keys, so nothing a device remembered moves.
+  page looks the way it was left. App A: same keys, so nothing a device remembered moves.
 - **`useLeaveGuard({ active, dirty, … })`**, **`useUnsavedGuard`**, **`useDirtyReport`**,
   **`warnBeforeUnload`** (namespace `leaveGuard`) — Back, a mouse's side button, a reload or a closed tab asks
   before unsaved edits go; under a non-data router too. It asks with the browser's `confirm`, because by the
-  time `popstate` fires the Back has happened and "keep editing" needs its answer in the same task. keksdose:
+  time `popstate` fires the Back has happened and "keep editing" needs its answer in the same task. App A:
   delete the three hook files; both pages call `useLeaveGuard({ …, param, openKey: expandedId, onLeave,
   onStay })`.
 - **`createUndoJournal({ maxDepth, maxAgeMs, epoch, currentScope, toastId })`** and **`useUndoRedo`**
-  (namespace `undoJournal`). keksdose: `shared/undo` shrinks to one `createUndoJournal({ epoch: sessionEpoch,
-  currentScope: getActiveBudgetId })`. The kit's German "Redo" is "Wiederholen"; keksdose keeps
+  (namespace `undoJournal`). App A: its undo module shrinks to one `createUndoJournal({ epoch: sessionEpoch,
+  currentScope: getActiveBudgetId })`. The kit's German "Redo" is "Wiederholen"; App A keeps
   "Wiederherstellen" through the provider's `toast.redo`.
 - **`WhatsNewDialog`** (controlled, no storage; namespace `whatsNew`), **`whatsNewNeedsReleases`**,
-  **`compareVersions`**, **`releasesSince`**. One change from keksdose: ticking "don't show again" leaves the
+  **`compareVersions`**, **`releasesSince`**. One change from App A: ticking "don't show again" leaves the
   open dialog open until it is dismissed.
 
 ### The i18n bootstrap (all four apps)
@@ -91,20 +91,20 @@ Nothing is removed or renamed.
 - Staunlabor: `kit-labels.ts` and `use-locale.ts` go; `languages.ts` is one `createAppLanguages` call;
   `index.ts` the bootstrap (`bundled: deCH`, `load` over its glob, `kitLabels: uiKitLabelsDeCh()`);
   `changeLanguage(code, { remember })` keeps its signature. Its catalogues gain the plural fill they lacked.
-- Kurvenschmiede: `kit-labels.ts`, `use-locale.ts` and most of `index.ts` go (the loader maps and the parts
+- App C: its kit-labels and use-locale modules and most of its i18n index go (the loader maps and the parts
   plugin stay, its page parts go in through `parts`); `changeLanguage(code, { remember, i18n })`,
   `followAccount(locale, { i18n })` (in the shell `useFollowAccount`, "The account wired into the shell"),
-  `withWords` keeps its name, `use-choose-language.ts` becomes
+  `withWords` keeps its name, its choose-language hook becomes
   `usePickLanguage`. If the translation review's namespace order matters, keep its 12-line loader.
-- keksdose: the LanguageDetector and `i18next-browser-languagedetector` go, as do `kitLabelsFor` and its
+- App A: the LanguageDetector and `i18next-browser-languagedetector` go, as do `kitLabelsFor` and its
   static de-CH/fr/it kit imports (~25 kB each in the entry chunk), the device-language store and pick context,
   `languageCodeFor` and the language's device-setting registration; English gets the kit's English catalogue
-  ("12,345", was "12345"). Its flag script reads `country` from `languages.ts` by regex: keep that list, or
+  ("12,345", was "12345"). Its flag script reads `country` from its languages module by regex: keep that list, or
   move to `flagSubset`.
-- kastlan (after the pause): `switch-language.ts`, most of `language-storage.ts` and `config.ts`; the
+- App B (after the pause): its switch-language module, most of its language storage and its i18n config; the
   bootstrap on its HTTP backend (no `load`), `legacyKeys: ["i18nextLng"]`.
 
-### Client hooks for server-kit 0.34's routes (Kurvenschmiede, keksdose, kastlan)
+### Client hooks for server-kit 0.34's routes (App C, App A, App B)
 
 The client half of server-kit 0.34's layer-2 routes, in `@eifi1/ui-kit/accounts` beside the teams': TanStack
 Query hooks on the accounts client's `http` (the bearer, the refresh) and its session (signed in, demo), each
@@ -113,12 +113,12 @@ loads none. Their keys join `accountQueryKeys` under the apps' own spellings.
 
 - **The landing's session.** In the barrel: **`landingSessionOf({ token, user })`** → `"none" | "demo" |
   "user"` — no token is `"none"`, a demo's (`isDemoSession`) `"demo"`, any other `"user"`, a token whose user is
-  not written yet an account (keksdose's order); for an app on its own store, `useAuth((s) =>
+  not written yet an account (App A's order); for an app on its own store, `useAuth((s) =>
   landingSessionOf(s))`. In `/accounts`: **`useLandingSession()`**, the same over the client's session; the new
   hooks gate on it.
 - **Billing** (`billing_router`, `billing_admin_router`): **`accountBillingApi(http, paths?)`** — status,
   overview, plans, checkout (exactly plan/interval/currency: the route forbids extras), previewSwitch,
-  switchPlan, portal(target), cancel, resume; `admin.plans` and `admin.changePlan`, where kastlan passes its
+  switchPlan, portal(target), cancel, resume; `admin.plans` and `admin.changePlan`, where App B passes its
   `/platform` prefix and `/companies/{id}/plan`. **`useBillingSwitch`** → `{ enabled, pending, standing }`;
   **`useBillingOverview({ enabled, waiting })`**; **`useBillingPlans`**; **`useBillingActions`** (checkout and
   switch note the departure under `storageKey`, the switch then sets `?checkout=done`; cancel and resume read the
@@ -134,49 +134,49 @@ loads none. Their keys join `accountQueryKeys` under the apps' own spellings.
   (`["notifications", "settings"]`, all three apps').
 - **Legal changes** (`legal.router`): **`accountLegalApi`** (changes; `admin.standing`, `admin.send`);
   **`useLegalChanges({ enabled })`** — public, an hour fresh, kept across accounts; **`useAdminLegalChanges`**
-  and **`useLegalChangeSend`**, keksdose's loop: batch after batch until `stopped` is not `"batch"`, each batch's
+  and **`useLegalChangeSend`**, App A's loop: batch after batch until `stopped` is not `"batch"`, each batch's
   counts written into the row, the list read again at the end. Keys `legalChanges` (`["legal", "changes"]`,
-  keksdose's), `adminLegalChanges`.
+  App A's), `adminLegalChanges`.
 - **Demo** (`demo_session_router`): **`useDemoStart({ locale, home })`** → `DemoStart`'s `start` (`POST
   /auth/demo-session {locale}`) and `onStarted` (`client.storeSession`, then `home` with replace).
 - **Tours** (`tour_progress_router`): **`accountTourProgress(http, { storageKey, accountKey?, migrate?, adopt?
   })`** → `{ account, optionsFor(user), forget(user) }`, one stable options object per key;
   **`useAccountTourProgress(tours)`** for the session's user. A demo's marks get a key of their own, dropped at
-  its end (Kurvenschmiede's; kastlan put them on the device's record, so the next visitor inherited them).
+  its end (App C's; App B put them on the device's record, so the next visitor inherited them).
 
 Where the apps differed, the choice: billing's status is not asked for a demo (a demo pays nothing and is
-refused every other route); 5 minutes fresh (kastlan's, whose answer carries the standing; keksdose and
-Kurvenschmiede 10); a failed or offline first answer retries and counts as "maybe" while pending or paused
-(Kurvenschmiede's: a link into the Subscription group keeps its place, a transient failure does not hide a
+refused every other route); 5 minutes fresh (App B's, whose answer carries the standing; App A and
+App C 10); a failed or offline first answer retries and counts as "maybe" while pending or paused
+(App C's: a link into the Subscription group keeps its place, a transient failure does not hide a
 payment-failed banner); who reads the overview is the app's rule (`enabled` on every hook, gating the status
-too — kastlan's tenant is refused it); the overview 60 s fresh, the plans 10 minutes, `waiting` polls every 3 s
-(kastlan's in-app cancel).
+too — App B's tenant is refused it); the overview 60 s fresh, the plans 10 minutes, `waiting` polls every 3 s
+(App B's in-app cancel).
 
-- Kurvenschmiede: delete `features/billing/use-billing.ts` (keep `isPayer` as the `enabled` rule:
+- App C: delete its billing hooks (keep `isPayer` as the `enabled` rule:
   `useBillingOverview({ enabled: isPayer(user) })`; `useBillingMaybe` is `useBillingSwitch().pending ||
-  enabled`), `checkout-return.ts` (→ `useBillingCheckoutReturn({ storageKey: STORAGE.billingCheckout, enabled
+  enabled`), its checkout return (→ `useBillingCheckoutReturn({ storageKey: STORAGE.billingCheckout, enabled
   })`), `billingApi`, `notificationsApi`, `legalApi`, `toursApi`, `authApi.startDemo` and `adminApi.plans` /
-  `changePlan` in `endpoints.ts` with their `queryKeys.billing*`, `adminPlans` and `notificationSettings`;
-  `types/billing.ts`' `BillingStatusResponse`, `BillingPlanOut`, `CheckoutAnswer` (→ `AccountBillingStatus`,
-  `AccountBillingPlan`, `AccountProviderPage`). The mutations in `subscription-settings.tsx` become
+  `changePlan` in its endpoints with their `queryKeys.billing*`, `adminPlans` and `notificationSettings`;
+  its billing types' `BillingStatusResponse`, `BillingPlanOut`, `CheckoutAnswer` (→ `AccountBillingStatus`,
+  `AccountBillingPlan`, `AccountProviderPage`). The mutations in its subscription settings become
   `useBillingActions` and `useBillingPortal`; `NotificationsCard` reads `useNotificationSettings` /
-  `useUpdateNotificationSettings`; `unsubscribe-page.tsx` spreads `useUnsubscribe()`; `legal-changes.tsx` is
+  `useUpdateNotificationSettings`; its unsubscribe page spreads `useUnsubscribe()`; its legal changes are
   `useLegalChanges({ enabled: signedIn })` (its key moves from `["legal-changes"]` to `["legal", "changes"]`);
-  `demo-pages.tsx` spreads `useDemoStart({ locale: language, home: "/dashboard" })`; `app-tours.ts`' `ACCOUNT`,
+  its demo pages spread `useDemoStart({ locale: language, home: "/dashboard" })`; its app tours' `ACCOUNT`,
   `VISITOR`, `byKey` and `tourProgressOptions` become ``accountTourProgress(accounts.http, { storageKey:
-  `${STORAGE.tourProgress}visitor`, accountKey: tourProgressKey })``, and `session-end.ts` calls
-  `tours.forget(user)`; `landing/access.ts`' `useLandingSession` goes (import it from `/accounts`).
-- keksdose: on its own auth store, so no `AccountsProvider` yet. Now: `use-landing-session.ts`' body becomes
+  `${STORAGE.tourProgress}visitor`, accountKey: tourProgressKey })``, and its session end calls
+  `tours.forget(user)`; the landing's own `useLandingSession` goes (import it from `/accounts`).
+- App A: on its own auth store, so no `AccountsProvider` yet. Now: its landing-session hook's body becomes
   `useAuth((s) => landingSessionOf(s))`; the api factories (`accountBillingApi(api)`, `accountNotificationsApi`,
   `accountLegalApi`: its axios fits `AccountsHttp`) and the keys. At its account-layer round the hooks
-  (`use-billing.ts`, `checkout-return.ts`, `useProviderPortal`; `usePlanName` stays, its words), and
-  `legal-changes-panel.tsx`'s send loop is `useLegalChangeSend`; then `use-landing-session.ts` goes.
-- kastlan (paused), at its unpause: `hooks/use-billing.ts` and `api.ts` with `{ admin: "/platform", planPath }`
-  and payer `current_company_id`; `use-notification-settings.ts`, the unsubscribe page, `tour-progress.ts` (`{
+  (its billing hooks, its checkout return, `useProviderPortal`; `usePlanName` stays, its words), and
+  its legal-changes panel's send loop is `useLegalChangeSend`; then the landing-session hook goes.
+- App B (paused), at its unpause: its billing hooks and API with `{ admin: "/platform", planPath }`
+  and payer `current_company_id`; its notification-settings hook, the unsubscribe page, its tour progress (`{
   storageKey: DEVICE_KEY, migrate: fromIdList, adopt: { storageKey: DEVICE_KEY, discard: true } }`) and the demo
   page; `useLandingSession` from `/accounts` (its `useRestoredSession` has nothing to restore there).
 
-### The account wired into the shell (Kurvenschmiede, keksdose, kastlan)
+### The account wired into the shell (App C, App A, App B)
 
 What each app wrote between its session and the kit's account-dependent parts — `CompleteNameDialog`,
 `useDeviceZoneReport`, `useAccountAppearance`, the language's pick and follow — a few lines over its own store and
@@ -205,38 +205,38 @@ applying a language is `/i18next`'s and neither entry reaches the other's option
   value={a.textSize} onChange={a.pickTextSize} />`, and the same for `AccountMenuTextSize`.
 
 The appearance and language cards stay the apps': the wiring above is shared by all three, the layouts are not
-(Kurvenschmiede: text size and contrast as two sections beside a theme and a language section; keksdose: one
-section with the feature set and the date format besides; kastlan: one section with the theme and the language).
+(App C: text size and contrast as two sections beside a theme and a language section; App A: one
+section with the feature set and the date format besides; App B: one section with the theme and the language).
 
-- Kurvenschmiede: delete `app/complete-name-gate.tsx`, `shared/state/name-deferred.ts` (and `forgetTheAccount`'s
-  forget line), `app/device-zone-report.tsx` and `app/use-session-user.ts`, with their tests; the layout mounts
+- App C: delete its complete-name gate, its name-deferred state (and `forgetTheAccount`'s
+  forget line), its device-zone report and its session-user hook, with their tests; the layout mounts
   `<AccountCompleteNamePrompt storageKey={STORAGE.nameDeferred} />` and calls `useAccountZoneReport()` and
-  `useFollowAccount(useAccountLocale())`. `use-choose-language.ts` becomes `usePickLanguage(
+  `useFollowAccount(useAccountLocale())`. Its choose-language hook becomes `usePickLanguage(
   useAccountLanguageSave())` (its `.catch(() => {})` stays where a switcher must not reject);
-  `settings-page.tsx`'s `AppearanceCards` takes `useAccountAppearancePicks({ textSize: useTextSizeStore,
+  the settings page's `AppearanceCards` takes `useAccountAppearancePicks({ textSize: useTextSizeStore,
   contrast: useContrastStore })` and its `notSaved` toast goes. The zustand record under `nameDeferred` reads as
   none, so a tab that said "Later" before the update is asked once more.
-- keksdose: now, `AccountLanguageProvider`'s apply effect becomes `useFollowAccount(token && user ? user.locale :
+- App A: now, `AccountLanguageProvider`'s apply effect becomes `useFollowAccount(token && user ? user.locale :
   undefined)` (with the bootstrap, which takes its pick context). At its account-layer round:
-  `complete-name-prompt.tsx` and the auth store's `nameDeferred` / `deferNameCompletion` (and
-  `use-login-success.ts`' reset) → `AccountCompleteNamePrompt`; the zone half of `account-language.tsx` →
-  `useAccountZoneReport`; `use-appearance-picks.ts` → `useAccountAppearancePicks` (the settings card and the
+  its complete-name prompt and the auth store's `nameDeferred` / `deferNameCompletion` (and
+  its login-success hook's reset) → `AccountCompleteNamePrompt`; the zone half of its account-language module →
+  `useAccountZoneReport`; its appearance-picks hook → `useAccountAppearancePicks` (the settings card and the
   account menu drop their `catch`); `useLanguagePick` → `usePickLanguage(useAccountLanguageSave())`. "Later"
   then holds per tab, not per device: a second tab asks once more.
-- kastlan (paused), at its unpause: `features/auth/components/complete-name-prompt.tsx` (its "Later" held per
-  page load), `app-layout.tsx`'s `useDeviceZoneReport`, the settings page's `AppearanceGroup` wiring and its
+- App B (paused), at its unpause: its complete-name prompt (its "Later" held per
+  page load), its app layout's `useDeviceZoneReport`, the settings page's `AppearanceGroup` wiring and its
   language switch.
 
-### `flagSubset({ inlineLimit })` (Kurvenschmiede)
+### `flagSubset({ inlineLimit })` (App C)
 
 A flag larger than `inlineLimit` bytes is named by its file and Vite emits it as an asset of its own, fetched
-only when it is drawn; the rest stay inline. Kurvenschmiede's eight language flags were 112 kB (26.6 kB gzip)
+only when it is drawn; the rest stay inline. App C's eight language flags were 112 kB (26.6 kB gzip)
 of render-blocking CSS inlined (`es.svg` 81 kB); on a Vite 8 build the sheet with `inlineLimit: 4096` is
 1.8 kB. Default unchanged.
 
 ## 0.68.1
 
-The gaps the apps found adopting 0.68.0 (Kurvenschmiede's and Staunlabor's reports). Nothing is removed or renamed;
+The gaps the apps found adopting 0.68.0 (App C's and Staunlabor's reports). Nothing is removed or renamed;
 two new exports, `splitPowerOfTen` (barrel) and `configureMockApi` (`/testing`). Legal wording: none.
 
 **Must change:** only an app that builds an `AppLanguages` or an `I18nextBootstrap` by hand — a test double in place
@@ -270,7 +270,7 @@ Behaviour changes an app's tests may see:
   pass the provider's billing words. Behaviour change: a kit account part that said "did not work" for a billing
   refusal (a manager's team add that server-kit's `billing_gate` refused) now says billing's sentence.
 - **`flagSubset` writes an inlined flag as Vite writes an SVG** — the markup URL-encoded, not base64. Measured on the
-  generated sheet (gzip −9): Kurvenschmiede's eight language flags at `inlineLimit: 4096` 1,670 → 1,076 B; the same
+  generated sheet (gzip −9): App C's eight language flags at `inlineLimit: 4096` 1,670 → 1,076 B; the same
   eight all inline 26,459 → 16,475 B; the currency sheet 47,539 → 37,378 B. `inlineLimit: 0` is documented: every
   flag a file, Vite's `build.assetsInlineLimit` decides. Behaviour change: the bytes of an inlined flag (a snapshot
   of the sheet moves).
@@ -294,7 +294,7 @@ Behaviour changes an app's tests may see:
   client back, which it does not for a client `mockApi` patched directly.
 - No default for the bootstrap's `kitLabels` (Staunlabor asked): compiling the fallback's kit catalogue in needs the
   app's own static import — the bootstrap would have to bundle all seven, or `de-CH` into every app's entry
-  (keksdose's too) — and a default fetched at start would only add a request for every other reader. The line is
+  (App A's too) — and a default fetched at start would only add a request for every other reader. The line is
   `kitLabels: uiKitLabelsDeCh()`, which formats as `de-CH` already.
 - `fast-xml-parser` 5.12.1 in the kit's lock (GHSA-7cfw-w2rf-f3jc, dev only, under commit-and-tag-version).
 - The showcase's Server kit pages document server-kit 0.34: its 22 new modules on the existing ten pages (Feedback's
@@ -302,22 +302,22 @@ Behaviour changes an app's tests may see:
 
 What each app changes — each item removes a local workaround; none is required:
 
-- Kurvenschmiede:
-  - `shared/i18n/index.ts`: delete its own `loadBundle`; pass `order: (code) => (code === FALLBACK_LOCALE ?
+- App C:
+  - its i18n index: delete its own `loadBundle`; pass `order: (code) => (code === FALLBACK_LOCALE ?
     deCHOrder : FETCHED[code]?.().then((core) => core.order))` to `createI18nextBootstrap` and export `loadBundle`
-    from `i18nStart` under the same name (the translations page imports it as before; `catalogue-loading.test.ts`'s
+    from `i18nStart` under the same name (the translations page imports it as before; its catalogue-loading test's
     `loadBundle("pt")` still rejects naming "pt").
-  - `shared/api/client.ts`: `kitLabels()` becomes `languages.kitLabels(i18n.language) ?? DEFAULT_UI_KIT_LABELS`
-    (`languages` from `shared/i18n/languages.ts`, no import cycle); `peekUiKitLabels` and `FALLBACK_LOCALE` go
+  - its API client: `kitLabels()` becomes `languages.kitLabels(i18n.language) ?? DEFAULT_UI_KIT_LABELS`
+    (`languages` from its languages module, no import cycle); `peekUiKitLabels` and `FALLBACK_LOCALE` go
     from its imports.
   - `appRefusal` (a kit part's `appCode`) drops `billingRefusalText(coded, billingWords())`: the kit's parts word
     billing's codes after it. It keeps `ownBillingRefusal` first (`billing_read_only`, `plan_limit` with its
     figure). `describeAccountRefusal` passes `billing: billingWords()` beside its `appCode`, or billing's codes stay
     unworded there (it calls `describeAccountFailure` itself).
-  - `vite.config.ts`: `inlineLimit: 0` stays as it is, now the documented form; its comment's 0.8 kB of gzip no
+  - its Vite config: `inlineLimit: 0` stays as it is, now the documented form; its comment's 0.8 kB of gzip no
     longer holds — the kit inlines a flag in Vite's own encoding, so 0 and 4096 now come out alike.
   - The chain animation and the corner's sweep keep their own `labels`; nothing to change. The formula pages
-    already import KaTeX's sheet (`lesson-frame.tsx`).
+    already import KaTeX's sheet (its lesson frame).
 - Staunlabor:
   - `shared/ui/slider-field.tsx` drops its `formatValue` (formatQuantity / formatNumber at `digits`): the kit's
     spoken value is that now, and the comment's "where the kit trims to 2 mm" goes.
@@ -331,11 +331,11 @@ What each app changes — each item removes a local workaround; none is required
     KaTeX's sheet.
   - `shared/i18n/i18n.test.ts`' `expect(await loadBundle("pt")).toEqual(de)` becomes `await
     expect(loadBundle("pt")).rejects.toThrow(/"pt"/)`.
-- keksdose: `shared/api/error.ts`' `peekUiKitLabels(i18n.resolvedLanguage ?? …)` can be `languages.kitLabels(…)`
+- App A: its API error module's `peekUiKitLabels(i18n.resolvedLanguage ?? …)` can be `languages.kitLabels(…)`
   once its languages are `createAppLanguages`'. The kit's account parts word billing's codes for it. Its lock still
   has `fast-xml-parser` 5.12.0 (the same advisory, under its commit-and-tag-version): `npm update fast-xml-parser
   --package-lock-only`.
-- kastlan (paused): nothing now.
+- App B (paused): nothing now.
 
 ## 0.68.2
 
@@ -343,10 +343,10 @@ What each app changes — each item removes a local workaround; none is required
 without `GIT_WORK_TREE` makes `git rev-parse --show-toplevel` answer the directory it is asked in; a pre-push that
 ran the check from a subdirectory of a worktree (`frontend/`) read no `.versionrc`. The top level is now first
 discovered with `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE` unset, as the commit check does — server-kit 0.34.2
-fixes the same in `dependency_check`, found on Kurvenschmiede's release push. Nothing to change; an app that unsets
+fixes the same in `dependency_check`, found on App C's release push. Nothing to change; an app that unsets
 the three variables in its hook can drop that. Legal wording: none.
 
-The landing's `Hero`, `FeatureRow` and `CtaBand` titles break a word wider than their column. Kurvenschmiede's de-CH
+The landing's `Hero`, `FeatureRow` and `CtaBand` titles break a word wider than their column. App C's de-CH
 hero ("Sollwertkurven für den Prüfstand …") ran 11 px past a 360 px phone at Extra large: one German word at
 `text-4xl` is wider than the column, and nothing let it break. The titles now carry `overflow-wrap: anywhere`: only a
 word that fits no line is broken, so every title that fitted before looks as it did. No automatic hyphenation, which
@@ -355,16 +355,16 @@ hyphens (U+00AD, `\u00AD` in a locale string) where it may break: "Soll\u00ADwer
 Legal wording: none.
 
 `ShareCard`/`ShareDialog`'s invite row: the role choice is a labelled field beside the address field, level with it
-at every text size. Kurvenschmiede measured the bare toggle at 46 px beside the 42 px field at Normal, and 22 px
+at every text size. App C measured the bare toggle at 46 px beside the 42 px field at Normal, and 22 px
 higher and 10 px taller than it at Large. The toggle now wears `ToggleGroup`'s field chrome, so `labels.role` (default
 "Role") shows as its label as well as naming it; it is the word the group was already announced by. And a labelled
 `ToggleGroup` is at least a field's height at Large and Extra large (47 / 56 px). It reached that only where a
 stretched row pulled it up, so one in a row aligned to the top was 17 px short. At Normal it is also at least as wide as a
 string label where it sizes itself: the label is drawn over it, and a group narrower than its words cut them
-(Kurvenschmiede's French "Ce que la personne peut faire" over two roles). Nothing to change; check that your
+(App C's French "Ce que la personne peut faire" over two roles). Nothing to change; check that your
 `labels.role` reads as a field label. Legal wording: none.
 
-A field in a row that something else makes taller keeps its own height. Kurvenschmiede's corner page has `Titel`, a
+A field in a row that something else makes taller keeps its own height. App C's corner page has `Titel`, a
 labelled `ToggleGroup` and a number field with a hint in one row. At Large the hint made the row taller, and the other
 two grew with it: an Input's label rose 50 px above its frame and the frame grew to 67 px, and the toggle's frame came
 out lower and taller than its neighbours. Two causes, both fixed. The label-above box of every labelled field at
@@ -374,7 +374,7 @@ a number field's calculator, a clear ×) stay in the field's row, centred on the
 stretches to its row (`h-full`/`flex-1` are gone): its height is a field's by arithmetic, 42 px at Normal and at least
 2px + 2.25rem at Large. Nothing to change; a row that set `items-start` only to stop that stretch can drop it.
 
-Two layouts leaned on that stretch and show it now (Kurvenschmiede's run over 70 pages). A control centred in a
+Two layouts leaned on that stretch and show it now (App C's run over 70 pages). A control centred in a
 row beside a labelled field, such as a checkbox, was level with the field's middle only while the field grew with the
 row. At Large it now sits below that middle. Align the pair at the end (`items-end`) and centre the control in a box a
 field tall (`min-h-[42px] large:min-h-[calc(2.25rem+2px)]`). Two fields side by side whose labels wrap to a different

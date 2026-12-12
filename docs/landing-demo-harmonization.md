@@ -4,9 +4,9 @@ Led from ui-kit at Marcel's request (2026-10-07). It shipped in ui-kit **0.31** 
 server-kit **0.5**, together with the settings round (`docs/settings-harmonization.md`).
 
 It is built from a read-only audit of the three apps (2026-10-07; kept outside the repo),
-Kurvenschmiede's and kastlan's proposals, and kastlan's demo backend (local,
-`feat/demo-backend`). **kk** = keksdose, **ka** = kastlan, **KS** = Kurvenschmiede.
-keksdose is the reference for the landing page and the demo. kastlan's backend settles
+App C's and App B's proposals, and App B's demo backend (local,
+`feat/demo-backend`).
+App A is the reference for the landing page and the demo. App B's backend settles
 the gate's order and the read-only recipe.
 
 It amends the legal round (`docs/legal-harmonization.md`) on robots and the sitemap
@@ -18,7 +18,7 @@ It amends the legal round (`docs/legal-harmonization.md`) on robots and the site
 The body says what the build does as of ui-kit 0.34.0 and server-kit 0.8.0; the reviews
 and later rounds that amended a section are folded into it, and the table names them. The
 snapshot of the three apps, the per-repo to-dos, the order and the reviews' list as
-written are in [archive/landing-demo-history.md](archive/landing-demo-history.md).
+written are in [archive/landing-demo-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/landing-demo-history.md).
 
 | § | Section | Shipped in | Amended by |
 |---|---|---|---|
@@ -35,21 +35,21 @@ written are in [archive/landing-demo-history.md](archive/landing-demo-history.md
 
 ## 1. Where each one stands
 
-Moved to [archive/landing-demo-history.md](archive/landing-demo-history.md): the three
+Moved to [archive/landing-demo-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/landing-demo-history.md): the three
 apps' landing pages, SEO and demos before the 0.31 round, and what the kits had then.
 
 ## 2. Decisions (Marcel, 2026-10-07)
 
-1. **Every app gets a public landing page at `/`**, keksdose's way.
-   - kastlan gets one (it had none).
-   - Kurvenschmiede's `/` becomes the landing, and its dashboard moves (§3.1).
+1. **Every app gets a public landing page at `/`**, App A's way.
+   - App B gets one (it had none).
+   - App C's `/` becomes the landing, and its dashboard moves (§3.1).
 2. **"Request access" is a mail to `support@<domain>`**, answered with an invitation.
    There is no request form or table. All three apps are invitation-only, so this is the
    primary call to action everywhere.
 3. **Two demo models:**
-   - **R, read-only shared:** keksdose and kastlan. One pre-filled shared dataset that a
+   - **R, read-only shared:** App A and App B. One pre-filled shared dataset that a
      throwaway demo user can look at but not change.
-   - **S, read plus own sandbox:** Kurvenschmiede. The demo user reads system-owned worked
+   - **S, read plus own sandbox:** App C. The demo user reads system-owned worked
      examples and may create or copy work of its own, which is deleted with the demo
      account.
 4. **A demo user who is later invited starts fresh.** Nothing carries over from the demo.
@@ -58,8 +58,8 @@ apps' landing pages, SEO and demos before the 0.31 round, and what the kits had 
 
 Settled by the kit in the draft, and kept by the reviews:
 
-6. **A disabled demo answers 404** (`demo_disabled`), as kastlan has it: it is "not
-   there", not "forbidden". **The switch is off by default** in server-kit; keksdose sets
+6. **A disabled demo answers 404** (`demo_disabled`), as App B has it: it is "not
+   there", not "forbidden". **The switch is off by default** in server-kit; App A sets
    it on in its environment.
 7. **A new demo may start after one ends**, within the per-IP limit.
 8. **Seeding never runs on the request path.** A deploy step or a one-off job fills the
@@ -68,10 +68,10 @@ Settled by the kit in the draft, and kept by the reviews:
    enrolment, email or password change, deletion and the account export are all refused
    (§6.4). The app's own data exports stay allowed.
 10. **"Demo" means the demo session and the shared demo data it shows**, never the
-    blur toggle: keksdose renames that (its old "demo mode") to "Presentation mode".
-    keksdose's "Load demo data" and "Preview demo" for signed-in users keep their
+    blur toggle: App A renames that (its old "demo mode") to "Presentation mode".
+    App A's "Load demo data" and "Preview demo" for signed-in users keep their
     names.
-11. **Landing colours come from the kit's tokens** (`--brand` and so on). keksdose's
+11. **Landing colours come from the kit's tokens** (`--brand` and so on). App A's
     teal may shift slightly where it was hard-coded.
 
 ## 3. Routes
@@ -89,9 +89,9 @@ Settled by the kit in the draft, and kept by the reviews:
 | `/login`, `/register`, the app's invitation pages | a demo session | **shown**, not redirected (§5.6). A real session is redirected (`RedirectIfAuthed`) |
 
 **The app's home after the move:**
-- keksdose: `/budget` (unchanged).
-- kastlan: `/dashboard` (unchanged).
-- **Kurvenschmiede:** the dashboard moves from `/` to **`/dashboard`**. Its public tools
+- App A: `/budget` (unchanged).
+- App B: `/dashboard` (unchanged).
+- **App C:** the dashboard moves from `/` to **`/dashboard`**. Its public tools
   (`/control`, `/steering`) stay public and keep their nav entries. A signed-out
   visitor at `/` sees the landing, which links the public tools from their feature rows
   ("Open — no account needed"), not from the header.
@@ -99,16 +99,16 @@ Settled by the kit in the draft, and kept by the reviews:
 While the app is still restoring a session, `RootEntry` takes `session="loading"` and
 shows its `loading` (default: the kit's `LoadingState`) instead of guessing (0.31.1).
 
-### 3.2 Resume (keksdose's `RootEntry` and last-visited page)
+### 3.2 Resume (App A's `RootEntry` and last-visited page)
 
 - The last visited page is kept on the device (`<app>.lastVisitedPage`). It is written
   on every route change except the excluded paths: `/`, `/welcome`, the auth pages,
   `/demo*`, legal pages (`DEFAULT_LAST_VISITED_EXCLUDES`), the 404, plus the app's own
-  through `exclude` (keksdose `/banks/callback`, `/join`, `/share-target`). The 404 has
+  through `exclude` (App A `/banks/callback`, `/join`, `/share-target`). The 404 has
   no path of its own: `useLastVisitedPage` runs inside the signed-in layout and never
   sees it.
-- The invitation pages are each app's own: keksdose `/register?invite=<token>` and
-  `/join?token=<token>`; kastlan and KS as built in the sign-in round.
+- The invitation pages are each app's own: App A `/register?invite=<token>` and
+  `/join?token=<token>`; App B and App C as built in the sign-in round.
 - `?next=` is honoured only for a safe same-origin path (`safeNextPath`).
 - The PWA's `start_url` is `/`, so opening the installed app resumes too.
 
@@ -116,7 +116,7 @@ shows its `loading` (default: the kit's `LoadingState`) instead of guessing (0.3
 
 ### 4.1 Structure
 
-One page, top to bottom (keksdose's):
+One page, top to bottom (App A's):
 
 1. **`PublicHeader`**: the brand (logo and name), `LanguageMenu`, `ThemeToggle`, and the
    actions for the visitor's state:
@@ -127,7 +127,7 @@ One page, top to bottom (keksdose's):
    | a demo session | "Continue the demo" (secondary), **"Request access"** (primary) |
    | a real session | **"Open app"** (primary) → the resume target |
 
-   The same header serves the auth pages, the legal pages and the 404, as in keksdose.
+   The same header serves the auth pages, the legal pages and the 404, as in App A.
 2. **`Hero`**: an optional badge ("Beta"), the `h1`, a subtitle, the action pair
    (**"Request access"** and **"Try the demo"**; "Open app" for a session), a trust line,
    and a visual. An app without a demo passes `demoHref={null}`, and "Try the demo" is
@@ -141,8 +141,8 @@ One page, top to bottom (keksdose's):
 
 - **Visuals are decorative** (`aria-hidden`): mock UI drawn with kit tokens, never
   screenshots with real data. **Amounts in a mock use the demo data's currency**, so the
-  landing matches what "Try the demo" opens (keksdose: EUR). The JSON-LD's price is the
-  product's (keksdose: CHF), and its `@type` is the app's choice (keksdose writes
+  landing matches what "Try the demo" opens (App A: EUR). The JSON-LD's price is the
+  product's (App A: CHF), and its `@type` is the app's choice (App A writes
   `WebApplication`).
 - **Words:** the kit owns the generic ones (Sign in, Request access, Try the demo, Open
   app, Continue the demo, Beta). The marketing copy is the app's, in every language it
@@ -152,7 +152,7 @@ One page, top to bottom (keksdose's):
 ### 4.2 "Request access" (§2.2)
 
 - A `mailto:support@<domain>` link with a subject in the visitor's language ("Access to
-  <App>") and a short body template ("Name:", "Company:" for kastlan, "What would you
+  <App>") and a short body template ("Name:", "Company:" for App B, "What would you
   use it for:").
 - Mail routing to Marcel is live on all three domains (0.30).
 - **When an app opens registration later**, the same slot becomes "Get started" →
@@ -163,7 +163,7 @@ One page, top to bottom (keksdose's):
 
 ### 4.3 SEO, robots and the sitemap
 
-- **The landing calls `usePageSeo`** (lifted from keksdose, same API):
+- **The landing calls `usePageSeo`** (lifted from App A, same API):
   - `canonicalPath: "/"` on both `/` and `/welcome`;
   - the title, the description, and the JSON-LD (the app writes it, `@type` included,
     §4.1).
@@ -186,15 +186,15 @@ One page, top to bottom (keksdose's):
     `/api/`;
   - never the noindex pages: a crawler must fetch them to see the noindex.
 - **sitemap.xml** lists only the indexable public pages:
-  - keksdose `/`;
-  - kastlan `/`: its landing made `/` indexable, so it serves a sitemap after all
+  - App A `/`;
+  - App B `/`: its landing made `/` indexable, so it serves a sitemap after all
     (legal §3.2);
-  - Kurvenschmiede `/`, `/control`, `/steering`.
+  - App C `/`, `/control`, `/steering`.
 
 ### 4.4 Other public pages: `PublicPage` (ui-kit 0.51)
 
-(Marcel, 2026-10-26.) A public page that is neither the landing nor a legal page — keksdose's
-regional price snapshot at `/prices`, the next public page in Kurvenschmiede — is drawn in
+(Marcel, 2026-10-26.) A public page that is neither the landing nor a legal page — App A's
+regional price snapshot at `/prices`, the next public page in App C — is drawn in
 the kit's `PublicPage`: the same frame `LegalPage` has (the app's public header, a column,
 the public footer), without the legal parts.
 - **Header:** the app's `PublicHeader`, the one the landing shows. **Footer:** `PublicFooter`
@@ -207,7 +207,7 @@ the public footer), without the legal parts.
   (`usePageSeo`, §4.3) for a page to be found, `"noindex"` for one to keep out (a 404, a link
   sent to someone), `null` only for a preview inside another page. A page to be found also
   goes into the sitemap and its copy into the SEO test (§4.3).
-- **A link to it** from the landing goes into a feature row's `description` (keksdose: the
+- **A link to it** from the landing goes into a feature row's `description` (App A: the
   "understand" row), not into the trust strip or the footer's legal row, whose links are
   announced as the legal ones.
 - **The footer's own row** (ui-kit 0.55): an app's other public pages — a changelog, a
@@ -220,7 +220,7 @@ the public footer), without the legal parts.
 ### 5.1 Starting it
 
 `POST /auth/demo-session {locale?}` → **201** `TokenResponse`, with `refresh_token: null`
-and **`expires_at`**. The checks run in this order (kastlan's):
+and **`expires_at`**. The checks run in this order (App B's):
 
 | # | Check | Answer |
 |---|---|---|
@@ -238,7 +238,7 @@ and **`expires_at`**. The checks run in this order (kastlan's):
 - **The cap counts live users only**, so a user the reap can't delete doesn't hold a
   place for ever.
 - **"Ready" means the demo data exists in any version**, not only the current one, so a
-  deploy that changes the seed (or keksdose's monthly restatement) never answers 503
+  deploy that changes the seed (or App A's monthly restatement) never answers 503
   in between.
 - **The user:**
   - email `demo+<32 hex>@demo.<domain>`. The `demo.` subdomain has no MX and no routing
@@ -250,13 +250,13 @@ and **`expires_at`**. The checks run in this order (kastlan's):
     get the complete-your-name prompt. On `UserResponse` that is an override of
     `name_completion_exempt()` returning `is_demo`;
   - the locale from the body (canonical, §6.2 of the settings contract).
-- **Model R:** keksdose gives a viewer share on the system demo budget; kastlan makes
-  the user an ADMIN of the shared demo company. **Model S:** KS makes a MEMBER with
+- **Model R:** App A gives a viewer share on the system demo budget; App B makes
+  the user an ADMIN of the shared demo company. **Model S:** App C makes a MEMBER with
   viewer grants on the worked examples (§5.4).
 
 ### 5.2 The page `/demo` (the kit's `DemoStart`)
 
-- It starts the demo **once**, StrictMode included (keksdose's ref guard), and shows "Starting
+- It starts the demo **once**, StrictMode included (App A's ref guard), and shows "Starting
   the demo…". The kit's `ServerWakeNotice` covers a cold start (watch
   `/auth/demo-session`).
 - **On 201:** it stores the session and replaces to the app's home.
@@ -282,10 +282,10 @@ and **`expires_at`**. The checks run in this order (kastlan's):
   - The risk stays small: a demo user can't write (model R) or can only write its own
     throwaway sandbox (model S), and can't add any way in (§6.4).
   - There is no `demo_session_token_minutes` setting.
-- **The client keeps the demo session across a reload.** kastlan holds its access token
+- **The client keeps the demo session across a reload.** App B holds its access token
   in memory and rehydrates from the refresh token, so a demo would be lost on every
   reload. It stores the demo's access token (and only the demo's) under a key of its
-  own (`kastlan.demoSession = {access_token, expires_at}`), read when there is no
+  own (`<app>.demoSession = {access_token, expires_at}`), read when there is no
   refresh token. Its 401 → refresh path skips a demo.
 - **The 24-hour token ships only together with the refusals of §6.4**, in the same app
   release. Without them a demo token can create API tokens, register passkeys, enable
@@ -305,9 +305,9 @@ and **`expires_at`**. The checks run in this order (kastlan's):
 - **Model R:** the kit's `WriteLockProvider locked` with the reason "Not possible in
   the demo." Every control that writes already opts in with `commit`. A refused write
   (`demo_read_only`) shows no toast; the lock already explains it.
-- **Model S (KS):**
+- **Model S (App C):**
   - the worked examples are owned by a **system account** and reach the demo user
-    through viewer grants (a "Demo" team, KS's choice). They are filled by a deploy step
+    through viewer grants (a "Demo" team, App C's choice). They are filled by a deploy step
     or job, never per request;
   - the demo user creates and copies its own work ("Copy to my account" included). It
     owns those rows, which cascade when the user is deleted;
@@ -318,7 +318,7 @@ and **`expires_at`**. The checks run in this order (kastlan's):
     grant per worked example, made once by the convergence step. "Copy to my account"
     works through it, because it is a read grant;
   - "ready" means: the system account exists and the team holds its grants.
-- **keksdose:** its `PreviewBanner` skips a demo user, who gets `DemoBanner` instead; it
+- **App A:** its `PreviewBanner` skips a demo user, who gets `DemoBanner` instead; it
   stays for a **real** user previewing the demo budget. A demo user is **pinned to
   viewer**, whatever `demo_editable` says: an editor's rows block the reap (§5.7).
   `enter_preview` grants demo users viewer, and the admin's "editable" switch skips
@@ -328,7 +328,7 @@ and **`expires_at`**. The checks run in this order (kastlan's):
 
 - At `expires_at`, or on **a 401 from an authenticated request while the session is a
   demo**, the client clears the session and replaces to **`/demo/ended`**, never to
-  `/login`. **The signed-out sign-in steps are excluded** (0.31.1, keksdose): a demo may
+  `/login`. **The signed-out sign-in steps are excluded** (0.31.1, App A): a demo may
   open `/login` (§5.6), and a wrong password there answers `401 invalid_credentials`,
   which must not end the demo.
   - With the kit's session refresh (auth §11, ui-kit 0.34) this is built in:
@@ -360,14 +360,14 @@ and **`expires_at`**. The checks run in this order (kastlan's):
   ends.
 - **How:** first delete or detach every row that would block the user's deletion, then
   delete the users. Each app lists its rows:
-  - keksdose: shares and comments. Pinning demo users to viewer (§5.4) keeps the
+  - App A: shares and comments. Pinning demo users to viewer (§5.4) keeps the
     list short; the reap test must create every row a demo user still can;
-  - kastlan: sessions and audit rows (a sign-out is logged), feedback and contact links
+  - App B: sessions and audit rows (a sign-out is logged), feedback and contact links
     set to null;
-  - KS: one `DELETE` (the sandbox cascades).
+  - App C: one `DELETE` (the sandbox cascades).
 - **When:** on every demo start (§5.1 step 3) in every app, and **also** in a scheduled
-  job where the app has a job runner (keksdose's `demo_cleanup`). kastlan and
-  Kurvenschmiede have none (Kurvenschmiede's deletion went to `operator` mode on
+  job where the app has a job runner (App A's `demo_cleanup`). App B and
+  App C have none (App C's deletion went to `operator` mode on
   2026-10-07), so they reap on start only. Reaping on start keeps the live cap honest when the job is
   late. **A start reaps at most the 20 oldest**; the job, or the next starts, take the
   rest.
@@ -379,7 +379,7 @@ and **`expires_at`**. The checks run in this order (kastlan's):
 
 ## 6. The backend
 
-### 6.1 Settings (server-kit `DemoSettings`; keksdose's names)
+### 6.1 Settings (server-kit `DemoSettings`; App A's names)
 
 | Setting | Default |
 |---|---|
@@ -389,7 +389,7 @@ and **`expires_at`**. The checks run in this order (kastlan's):
 | `demo_session_rate_max` | 5 (0 or less turns the per-IP window off) |
 | `demo_session_rate_window_seconds` | 3600 |
 
-plus the app's own (kastlan `demo_company_slug`). There is no
+plus the app's own (App B `demo_company_slug`). There is no
 `demo_session_token_minutes` (§5.3).
 
 ### 6.2 The codes
@@ -407,15 +407,15 @@ All are answered as `{detail, code}` (auth §5, `install_contract_error_handlers
 
 The kit knows them (`DemoErrorCode`, read by `authErrorCode` / `isAuthError`).
 
-### 6.3 Model R: read-only in two layers (kastlan's recipe)
+### 6.3 Model R: read-only in two layers (App B's recipe)
 
 1. **At the auth dependency:** for a demo user, every method other than GET, HEAD and
-   OPTIONS is a 403 `demo_read_only`, except **the app's allow-list**: kastlan
-   `POST /api/v1/auth/logout`; keksdose `POST /api/v1/assistant/ask` and
+   OPTIONS is a 403 `demo_read_only`, except **the app's allow-list**: App B
+   `POST /api/v1/auth/logout`; App A `POST /api/v1/assistant/ask` and
    `DELETE /api/v1/assistant/threads/{id}` (the per-demo assistant budget of §6.4; it has
    no logout route). An app that answers a demo's crash report with 202 `stored: false`
    instead of using the kit's crash reporter `suppress` also lists
-   `POST /api/v1/feedback/crash` (keksdose). The entries are the **full request path**,
+   `POST /api/v1/feedback/crash` (App A). The entries are the **full request path**,
    prefix included, since that is what `demo_write_allowed(method, path, allow=…)`
    matches. It makes the decision, with an empty default; the app's `get_current_user`
    calls it.
@@ -426,7 +426,7 @@ The kit knows them (`DemoErrorCode`, read by `authErrorCode` / `isAuthError`).
 
 A test sends every plain GET route as a demo user and expects no 5xx.
 
-keksdose's RLS and viewer share are its database layer. It adds layer 1, so a write the
+App A's RLS and viewer share are its database layer. It adds layer 1, so a write the
 role check misses is still refused.
 
 ### 6.4 Never for a demo user (both models)
@@ -441,33 +441,33 @@ each of them.
 - **Ways in and out:** passkeys, API tokens, 2FA, E2EE enrolment, email or password
   change, account deletion, **the account export** (`GET /auth/me/export`). The app's
   own data exports stay allowed: they are reads of sample data and part of trying the
-  product (KS's curve exports, keksdose's `/export/*`);
+  product (App C's curve exports, App A's `/export/*`);
 - **The account's language:** not refused, but never written. The client keeps a
   demo's pick on the device (settings §6.2);
 - **Outside contact:** feedback and its attachments (a crash report answers 202
   `stored: false`), support and chat, push subscriptions;
 - **Uploads** of any kind (model S included);
-- **Billed AI:** refused, unless the app sets its own per-demo budget (keksdose's
+- **Billed AI:** refused, unless the app sets its own per-demo budget (App A's
   assistant, 5 a day, 200 a day across all demos);
 - **Expensive reads** (rendering, large exports): a per-demo budget through the kit's
-  limiter keyed by user id, or refused. kastlan renders its PDFs with LaTeX on GET
+  limiter keyed by user id, or refused. App B renders its PDFs with LaTeX on GET
   (about a second of CPU each) and gives a demo 20 an hour;
 - **Roles and money:** the reviewer role, billing, invitations, sharing and teams;
 - **Model R:** creating top-level containers (a budget, a company);
-- **Admin actions on a demo user** (keksdose's mail, plan, password change).
+- **Admin actions on a demo user** (App A's mail, plan, password change).
 
 ### 6.5 Hidden from lists and counts
 
 - Demo users are left out of every user list, the admin roster included. An admin may
-  show them with a filter (keksdose's `include_demo`, with a "Demo" chip).
+  show them with a filter (App A's `include_demo`, with a "Demo" chip).
 - They are left out of user, login and product metrics, out of support recipients, and
-  out of KS's transfer recipients. The 0.30 admin actions refuse a demo target.
-- **The crash reporter suppresses a demo session** (`suppress: isDemoSession`). kastlan's
+  out of App C's transfer recipients. The 0.30 admin actions refuse a demo target.
+- **The crash reporter suppresses a demo session** (`suppress: isDemoSession`). App B's
   would otherwise get a 403 on every crash POST.
 
 ### 6.6 Analytics
 
-Where an app has page analytics (keksdose's Plausible proxy, on in production), a demo
+Where an app has page analytics (App A's Plausible proxy, on in production), a demo
 session sends **no page views**: the client sets Plausible's `plausible_ignore` in
 localStorage for the demo's lifetime. The backend sends one "Demo started" event at
 the mint. Landing views before the demo count as usual.
@@ -488,7 +488,7 @@ the mint. Landing views before the demo count as usual.
 - `SignInForm access`: its "Create an account" link becomes "Request access" (§4.2).
 
 **SEO:**
-- `usePageSeo({canonicalPath, title?, description?, jsonLd?})`, keksdose's verbatim;
+- `usePageSeo({canonicalPath, title?, description?, jsonLd?})`, App A's verbatim;
 - `seoCopyProblems({title, description, brand}, {maxTitle: 60, maxDescription: 155})` and
   `metaContent(html, selector)`, for the app's test.
 
@@ -537,24 +537,24 @@ In `auth`:
 
 ### 7.3 App-side
 
-- The demo data and its seeder, never on a request (§2.8): keksdose's demo budget (out
+- The demo data and its seeder, never on a request (§2.8): App A's demo budget (out
   of `enter_preview` **and** out of a signed-in user's `POST /budgets/preview`; its
   `demo_cleanup` job reaps, then converges, and Cloud Build runs it once after each
-  deploy), kastlan's `demo_company`, KS's worked examples in its migrate job after
+  deploy), App B's `demo_company`, App C's worked examples in its migrate job after
   `alembic upgrade head`.
-- The access mechanics: keksdose's RLS and shares, kastlan's company ADMIN and read-only
-  transaction, KS's grants and sandbox.
+- The access mechanics: App A's RLS and shares, App B's company ADMIN and read-only
+  transaction, App C's grants and sandbox.
 - The refusals at each route (§6.4), the reap's row list, the job wiring.
 - The landing copy, the visuals, the JSON-LD, robots, the sitemap, Caddy headers.
 
 ## 8. Per repo
 
-Moved to [archive/landing-demo-history.md](archive/landing-demo-history.md): the 0.31
+Moved to [archive/landing-demo-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/landing-demo-history.md): the 0.31
 round's per-repo to-dos for the three apps, all adopted.
 
 ## 9. Order
 
-Moved to [archive/landing-demo-history.md](archive/landing-demo-history.md): the order the
+Moved to [archive/landing-demo-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/landing-demo-history.md): the order the
 0.31 round shipped in (the kits first, then each app).
 
 ## 10. Settled after the reviews (2026-10-07)
@@ -562,7 +562,7 @@ Moved to [archive/landing-demo-history.md](archive/landing-demo-history.md): the
 The reviews' items keep their numbers, which the code cites. An item that amended a
 section above is folded into it and points there; an item that is a rule of its own
 stands here. The reviews' wording is in
-[archive/landing-demo-history.md](archive/landing-demo-history.md).
+[archive/landing-demo-history.md](https://github.com/Eifi1/ui-kit/blob/525612e4baa0daf8dc975dca2ac6a9b90bb804ac/docs/archive/landing-demo-history.md).
 
 1. **24 hours for the account and the token**, only together with the refusals → §5.3.
 2. **The gate** (readiness, the live cap, the IP from the right, 20 reaped per start)
@@ -572,9 +572,9 @@ stands here. The reviews' wording is in
 5. **GET routes on the never-list refuse explicitly; app data exports stay allowed;
    expensive reads get a budget** → §6.4.
 6. **A demo's language pick stays on the device** → §6.4.
-7. **KS's "Demo" team is a hidden system team** → §5.4.
+7. **App C's "Demo" team is a hidden system team** → §5.4.
 8. **robots: `Disallow: /demo$` and `/demo?`** → §4.3.
-9. **The seeder** → §7.3; keksdose's scheduler time → archive.
+9. **The seeder** → §7.3; App A's scheduler time → archive.
 10. **Wording** → §2 (decision 10), §3.2, §4.1, §4.2.
 11. **Analytics** → §6.6.
 12. **The public tools, from the feature rows only** → §3.1.
