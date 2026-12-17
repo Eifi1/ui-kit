@@ -21,6 +21,18 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 (commit-and-tag-version); write the entry in the commit, not here.
 
 
+## [0.73.1](https://github.com/Eifi1/ui-kit/compare/v0.73.0...v0.73.1) (2026-12-17)
+
+### Added
+
+* **copyable-value:** a value and the button that copies it, on one line ([8bd9f7b](https://github.com/Eifi1/ui-kit/commit/8bd9f7b7a378ed7ef9a186a327adc0dd98018c72))
+* **select:** groupInValue names the chosen option's group in the closed field ([5fb20c8](https://github.com/Eifi1/ui-kit/commit/5fb20c88b77cb23778757cf148e7982c0f7c42bd))
+
+### Fixed
+
+* **copyable-value:** from Large up the button goes under the value, not past the page ([2483f22](https://github.com/Eifi1/ui-kit/commit/2483f22d79d881af8bc267722ff15e7c2995649c))
+* **tabs:** an empty tab's dashed frame holds its label ([426467f](https://github.com/Eifi1/ui-kit/commit/426467fefe3aadbf67a97ef67b262599860cd85a))
+
 ## [0.73.0](https://github.com/Eifi1/ui-kit/compare/v0.72.1...v0.73.0) (2026-12-11)
 
 ### ⚠ BREAKING CHANGES
