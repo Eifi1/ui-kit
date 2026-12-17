@@ -1,6 +1,7 @@
-import { useId } from "react";
-import type { KeyboardEvent, MouseEvent, ReactNode, Ref, SelectHTMLAttributes } from "react";
+import { useId, useLayoutEffect, useMemo, useRef } from "react";
+import type { ChangeEvent, KeyboardEvent, MouseEvent, ReactNode, Ref, SelectHTMLAttributes } from "react";
 import { cn } from "../lib/cn";
+import { mergeRefs } from "../lib/refs";
 import type { CommitScope } from "./write-lock";
 import {
   EndHintRow,
@@ -89,9 +90,62 @@ export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement
    * {@link CommitScope} since 0.33.
    */
   commit?: CommitScope;
+  /**
+   * Show the chosen option's GROUP in the closed field too (0.73.1): "Speed · Mean in mm/s"
+   * for the `<option>` "Mean in mm/s" under `<optgroup label="Speed">`. For a list whose
+   * options repeat across its groups ("Mean", "Maximum" under every quantity), where the
+   * closed field alone could not say which one is chosen. The open list is the browser's
+   * own and stays as it is: a heading per group, the options without it.
+   *
+   * The two are joined with " · ", the kit's separator for the parts of one name, which
+   * reads the same in every language; the words are the caller's `label`s. An option in no
+   * group shows alone. The joined text is drawn over the select, whose own text turns
+   * transparent beneath it and is still what assistive tech reads (the drawn copy is
+   * `aria-hidden`), and it ends in an ellipsis where the field is too narrow. Under forced
+   * colours the select's own text shows instead, without the group.
+   *
+   * Read from the DOM after each render and each change, so the options may come from
+   * components of the caller's. A value set from outside WITHOUT a render (a form's reset,
+   * `select.value = …`) shows from the next one. Not with a list box (`multiple`, a `size`
+   * above 1), which shows its rows' groups already. A {@link SelectWidthFloor} sizing the
+   * field takes the joined texts.
+   */
+  groupInValue?: boolean;
   /** The `<select>`. A React 19 ref prop since 0.34 — see {@link InputProps.ref}. */
   ref?: Ref<HTMLSelectElement>;
 }
+
+/** Between a group and its option in `groupInValue`'s closed field. */
+const GROUP_VALUE_SEPARATOR = " · ";
+
+/** `groupInValue`'s text: the selected option's group, the separator and the option's
+ *  label; the option alone outside a group; nothing with no option selected. */
+function groupedValueText(select: HTMLSelectElement): string {
+  const option = select.options[select.selectedIndex];
+  if (!option) return "";
+  const group = option.parentElement instanceof HTMLOptGroupElement ? option.parentElement.label.trim() : "";
+  return group ? `${group}${GROUP_VALUE_SEPARATOR}${option.label}` : option.label;
+}
+
+/**
+ * `groupInValue`'s select: its own text transparent under the drawn value — the disabled
+ * look's too. The options and group headings get the colours they inherited from it back,
+ * for a browser that draws the open list in the page's colours (Chromium and Firefox on
+ * Windows and Linux): transparent, the list was empty. A disabled option is muted
+ * explicitly, as the inherited colour would cover a browser's own grey.
+ */
+const GROUP_VALUE_SELECT =
+  "text-transparent disabled:text-transparent [&_optgroup]:text-primary [&_option]:text-primary [&_option:disabled]:text-muted";
+
+/**
+ * `groupInValue`'s drawn value, over the select in its own box: the select's padding and
+ * type (the classes are the select's, given in the same order), none of its paint, a line
+ * centred as the select centres its own. Hidden under forced colours, where the browser
+ * paints the select's text whatever its colour, and the two would stand on top of each
+ * other.
+ */
+const GROUP_VALUE_OVERLAY =
+  "pointer-events-none absolute inset-0 flex items-center border-transparent bg-transparent shadow-none ring-0 forced-colors:hidden";
 
 /** Keys a locked select still answers: leaving it, and dismissing its tooltip. Every
  *  other key would open the list or step the value. */
@@ -117,6 +171,7 @@ export function Select(props: SelectProps) {
     disabledReason,
     disabledReasonDisplay,
     commit,
+    groupInValue,
     onMouseDown,
     onKeyDown,
     onChange,
@@ -170,6 +225,26 @@ export function Select(props: SelectProps) {
   // browser sizes the box by), and the box keeps no bottom padding: exactly `size`
   // whole rows, at any width.
   const dress = listBox ? "overflow-y-auto [&_option]:py-1" : SELECT_MENU_DRESS;
+  // `groupInValue`: the select's text, drawn again with the option's group in front.
+  const withGroup = Boolean(groupInValue) && !listBox;
+  const selectRef = useRef<HTMLSelectElement | null>(null);
+  const valueRef = useRef<HTMLSpanElement | null>(null);
+  const setSelect = useMemo(() => mergeRefs(selectRef, ref), [ref]);
+  // After every render: a controlled value, new options, a new group label.
+  useLayoutEffect(() => {
+    if (withGroup && selectRef.current && valueRef.current) {
+      valueRef.current.textContent = groupedValueText(selectRef.current);
+    }
+  });
+  // After a change: an uncontrolled select does not render again. A microtask, so a
+  // controlled select that refused the change is read once React has put its value back.
+  const changed = (e: ChangeEvent<HTMLSelectElement>) => {
+    const select = e.currentTarget;
+    queueMicrotask(() => {
+      if (valueRef.current) valueRef.current.textContent = groupedValueText(select);
+    });
+    onChange?.(e);
+  };
   // Locked: focusable, but nothing opens the list or moves the value, and nothing is
   // reported. The no-op `onChange` keeps a controlled select's value where React put
   // it (and keeps React from warning about a `value` with no handler).
@@ -183,12 +258,41 @@ export function Select(props: SelectProps) {
         },
         onChange: () => {},
       }
-    : { onMouseDown, onKeyDown, onChange };
+    : { onMouseDown, onKeyDown, onChange: withGroup ? changed : onChange };
   // A field a lock can reach sits in the reason's frame (LockFrame), its outermost box
   // locked or not — so `className` (a width, a grid cell) is the frame's whenever there is
   // one, and a lock does not move it (refactor audit 2026-12-08, FLD-2). `block` so a
   // full-width field stays full width inside it.
   const boxClass = lock.framed ? undefined : className;
+  // The drawn value (`groupInValue`) in the select's own classes — `labelled` adds the
+  // floating label's strip — and colour: muted when the select is disabled (its `peer`) or
+  // locked.
+  const groupedValue = (labelled: boolean) =>
+    withGroup ? (
+      <span
+        aria-hidden
+        className={cn(
+          FIELD_BASE,
+          labelled && FIELD_FLOATING_PAD,
+          dress,
+          small && SELECT_SM,
+          selectClassName,
+          GROUP_VALUE_OVERLAY,
+          locked ? "text-muted" : "peer-disabled:text-muted",
+        )}
+      >
+        {/* One line at every size, cut with an ellipsis: a select cannot wrap, its own text
+            is cut by its box at Large as at Normal, and this copy of it stands in that box.
+            The list it opens shows the option whole, under its group's heading. A decided
+            exception to group 4's "nothing cut at Large" (truncate-large-034.test.tsx). */}
+        <span
+          ref={valueRef}
+          data-select-value=""
+          data-truncate-ok=""
+          className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
+        />
+      </span>
+    ) : null;
   const withReason = (box: ReactNode) => (
     <LockFrame lock={lock} display={disabledReasonDisplay} className={className}>
       {box}
@@ -197,7 +301,7 @@ export function Select(props: SelectProps) {
   if (label === undefined) {
     const select = (
       <select
-        ref={ref}
+        ref={setSelect}
         // `id` is destructured out of the props to feed `fieldId`, and this branch
         // never put it back — so an UNLABELLED Select swallowed it and the
         // consumer's own `<label for="…">` pointed at nothing. The control stayed
@@ -223,6 +327,7 @@ export function Select(props: SelectProps) {
           locked && FIELD_LOCKED,
           selectClassName,
           isInvalid && FIELD_INVALID,
+          withGroup && ["peer", GROUP_VALUE_SELECT],
         )}
       >
         {children}
@@ -241,6 +346,7 @@ export function Select(props: SelectProps) {
           <EndHintRow hint={hint} className={boxClass}>
             <div className={cn(FIELD_BOX, hint === undefined && boxClass)}>
               {select}
+              {groupedValue(false)}
               {chevron}
             </div>
           </EndHintRow>,
@@ -253,7 +359,7 @@ export function Select(props: SelectProps) {
       {withReason(
         <FloatingField className={boxClass} htmlFor={fieldId} label={label} staticLabel hint={hint}>
           <select
-            ref={ref}
+            ref={setSelect}
             id={fieldId}
             size={nativeSize}
             {...rest}
@@ -272,10 +378,12 @@ export function Select(props: SelectProps) {
               locked && FIELD_LOCKED,
               selectClassName,
               isInvalid && FIELD_INVALID,
+              withGroup && GROUP_VALUE_SELECT,
             )}
           >
             {children}
           </select>
+          {groupedValue(true)}
           {chevron}
         </FloatingField>,
       )}

@@ -182,6 +182,9 @@ const TRUNCATE_OK = new Map([
   // AlertBanner clampMobile: one line on a phone with the rest behind More (0.48, keksdose
   // dev #611; the release's truncation sweep flagged it otherwise).
   ["components/alert-banner.tsx", 1],
+  // Select's `groupInValue` value (0.73.1): a copy of the select's own one-line text, in its
+  // box; a select cannot wrap, and the list it opens shows the option whole. aria-hidden.
+  ["components/select.tsx", 1],
 ]);
 
 describe("data-truncate-ok", () => {

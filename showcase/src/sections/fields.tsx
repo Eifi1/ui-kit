@@ -483,6 +483,8 @@ export function Fields() {
         </p>
       </Example>
 
+      <SelectGroupInValue />
+
       <Example
         label="FieldHint — the “?” on the label line"
         hint="a button, not a bare glyph: hover alone puts the explanation out of reach of a keyboard and of every touch device"
@@ -860,6 +862,70 @@ export function Fields() {
  * The class constants a consumer composes its own field from. Public API with no
  * rendering of its own, so it lives with the other helpers, not among the fields.
  */
+/** `groupInValue` (0.73.1): the closed field names the option's group as well. */
+function SelectGroupInValue() {
+  const [quantity, setQuantity] = useState("speed-mean");
+  const options = (
+    <>
+      <optgroup label="Speed">
+        <option value="speed-mean">Mean in mm/s</option>
+        <option value="speed-max">Maximum in mm/s</option>
+      </optgroup>
+      <optgroup label="Force">
+        <option value="force-mean">Mean in N</option>
+        <option value="force-max">Maximum in N</option>
+      </optgroup>
+      <option value="none">No quantity</option>
+    </>
+  );
+  return (
+    <Example
+      label="Select — groupInValue"
+      hint="the closed field names the chosen option's group; the open list is the browser's, a heading per group"
+    >
+      <Stage>
+        <Select
+          className="w-72 max-w-full"
+          label="Quantity"
+          groupInValue
+          value={quantity}
+          onChange={(e) => setQuantity(e.target.value)}
+        >
+          {options}
+        </Select>
+        <Select
+          className="w-56 max-w-full"
+          aria-label="Quantity (unlabelled)"
+          groupInValue
+          value={quantity}
+          onChange={(e) => setQuantity(e.target.value)}
+        >
+          {options}
+        </Select>
+        <Select
+          size="sm"
+          aria-label="Quantity (small)"
+          groupInValue
+          value={quantity}
+          onChange={(e) => setQuantity(e.target.value)}
+        >
+          {options}
+        </Select>
+        <Select className="w-72 max-w-full" label="Quantity (disabled)" groupInValue disabled value={quantity}>
+          {options}
+        </Select>
+      </Stage>
+      <Note>
+        &ldquo;Mean in mm/s&rdquo; and &ldquo;Mean in N&rdquo; alone do not say which quantity is chosen; with{" "}
+        <code className="font-mono">groupInValue</code> the closed field reads &ldquo;Speed · Mean in mm/s&rdquo;. The
+        words are the <code className="font-mono">optgroup</code>&apos;s and the option&apos;s, joined by the kit&apos;s
+        &ldquo; · &rdquo;, so they read the same in any language. Assistive tech still reads the select&apos;s own
+        value; the joined text is drawn over it and ends in an ellipsis where the field is narrow.
+      </Note>
+    </Example>
+  );
+}
+
 export function FieldClassConstants() {
   return (
     <>
