@@ -144,6 +144,22 @@ describe("CopyableValue", () => {
     });
   });
 
+  describe("from Large up", () => {
+    it("lets the button go under the value, a cut value keeping ten characters beside it first", () => {
+      const { container } = render(<CopyableValue value={SHA} overflow="middle" name="SHA-256" />);
+      expect(container.firstElementChild!.className).toContain("large:flex-wrap");
+      const code = container.querySelector("code")!.className;
+      expect(code).toContain("large:basis-[10ch]");
+      expect(code).toContain("large:grow");
+    });
+
+    it("keeps the pair together in running text, which moves it to the next line whole", () => {
+      const { container } = render(<CopyableValue value="run-0042" size="inline" overflow="end" />);
+      expect(container.firstElementChild!.className).not.toContain("large:flex-wrap");
+      expect(container.querySelector("code")!.className).not.toContain("large:basis");
+    });
+  });
+
   describe("size and face", () => {
     it("sm: the 14px type and the same 28px button", () => {
       const { container } = render(<CopyableValue value="x" size="sm" />);

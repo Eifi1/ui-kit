@@ -425,7 +425,7 @@ function CopyableValues() {
               <CopyableValue value={SIGN_IN_LINK} copyLabel="Copy the sign-in link" size="sm" />
             </DescriptionItem>
           </DescriptionList>
-          <div className="flex max-w-xs items-center justify-between gap-3 border-y border-subtle py-2 text-sm">
+          <div className="flex max-w-xs items-center justify-between gap-x-3 gap-y-1 border-y border-subtle py-2 text-sm large:flex-wrap">
             <span className="text-secondary">run-0042.parquet</span>
             <CopyableValue value={SHA256} overflow="middle" endChars={4} name="SHA-256" />
           </div>

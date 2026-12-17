@@ -52,7 +52,9 @@ export interface CopyableValueProps extends Omit<HTMLAttributes<HTMLSpanElement>
    *   line apart — in running text, for a short value (an ID); a long one is set solid
    *   there (`leading-none`) and belongs on a line of its own, at `"sm"`.
    *
-   * A wrapped value's button stands on its FIRST line, not the middle of the lines.
+   * A wrapped value's button stands on its FIRST line, not the middle of the lines. From
+   * Large up, where the button wears its words, it goes under the value when the two do not
+   * fit side by side (a cut value keeps ten characters beside it first).
    */
   size?: CopyableValueSize;
   /** What the value IS, for the button's name: `"SHA-256"` names it "Copy SHA-256" ("SHA-256
@@ -166,8 +168,11 @@ export function CopyableValue({
         cut ? "items-center" : "items-baseline",
         // From Large up the button wears its words (IconButton's rule), as wide as a third of
         // a phone: a long wrapped value beside it was a column of a few letters (a link in 10
-        // lines at 390 px). There the button goes under such a value; a short one keeps it.
-        !cut && "large:flex-wrap",
+        // lines at 390 px), and a cut one with the button pushed the page 63–93 px wide at
+        // Extra large (the size sweep). There the button goes under the value when the two do
+        // not fit side by side; a cut value keeps ten characters beside it before it does
+        // (its basis, below). Not in running text, where the pair moves to the next line whole.
+        size !== "inline" && "large:flex-wrap",
         // The type on the box, so that line is the value's.
         VALUE_TYPE[size],
         // In running text: a box no taller than the type, so the line keeps its height (a
@@ -182,7 +187,9 @@ export function CopyableValue({
         // A value one tap away (its button): cut on purpose, so not a TRUNCATED finding
         // of the size sweep at Large. See `overflow`.
         data-truncate-ok={cut ? "" : undefined}
-        className={cn("min-w-0", VALUE_FIT[fit])}
+        // A cut value's basis from Large up: what it keeps beside the button before the button
+        // goes under it (`large:flex-wrap` above); it still grows to the room there is.
+        className={cn("min-w-0", VALUE_FIT[fit], cut && size !== "inline" && "large:grow large:basis-[10ch]")}
         // Cut in the middle, never narrower than its end and room for the ellipsis: the end is
         // the part that must stay. At 390 px and Large, beside the button's words, the value
         // shrank to 4 px and its end stood outside it, over the button; with one `ch` to
