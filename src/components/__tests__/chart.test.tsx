@@ -446,6 +446,20 @@ describe("a planned part (0.73.2): stacks read as a total, a hatched swatch, emp
     expect(rows(container)).toEqual(["Inflow 900", "  booked 900", "Net —"]);
   });
 
+  it("keeps a lone layer under its total, so the sum says what it is made of", () => {
+    const { container } = render(
+      <ChartContainer id="lone" config={PLANNED}>
+        <ChartTooltipContent
+          active
+          stacks={STACKS}
+          omitEmpty={["income", "incomePlanned"]}
+          payload={[{ dataKey: "income" }, { dataKey: "incomePlanned", value: 750 }]}
+        />
+      </ChartContainer>,
+    );
+    expect(rows(container)).toEqual(["Inflow 750", "  planned 750"]);
+  });
+
   it("drops a stack whose every layer is empty and left out — its total would be a lone dash", () => {
     const { container } = render(
       <ChartContainer id="none" config={PLANNED}>

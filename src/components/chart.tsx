@@ -482,6 +482,9 @@ export function ChartTooltipContent({
         const values = layers.flatMap((j) => tooltipValue(list[j].value) ?? []);
         const total = values.length ? values.reduce((sum, value) => sum + value, 0) : undefined;
         // A stack none of whose layers has a value, and all of them left out so: no total.
+        // One with a single layer left keeps it under the total, though the two say the same
+        // sum: the layer's name says what the sum is (a month of only planned money reads
+        // "planned"), and the stack keeps one shape from month to month.
         if (!(total === undefined && layers.every(skipped)))
           out.push(totalRow(member.stack, `${keys[i]}-total`, total, inRow));
       }
