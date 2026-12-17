@@ -155,6 +155,71 @@ function Stacks() {
   );
 }
 
+/** The months again, the last one still running: what is booked so far, and the rows dated
+ *  after today as its planned part. Only that month has one. */
+const RUNNING_MONTH = MONTHS.map((m, i) =>
+  i === MONTHS.length - 1
+    ? { period: m.period, income: 2400, incomePlanned: 750, expense: -1900, expensePlanned: -660 }
+    : { period: m.period, income: m.income, expense: m.expense },
+);
+
+const PLANNED_SERIES: SeriesChartSeries[] = [
+  { key: "income", label: "Income", layerLabel: "booked", type: "bar", stack: "in", color: "var(--money-income)" },
+  {
+    key: "incomePlanned",
+    label: "Income, planned",
+    layerLabel: "planned",
+    type: "bar",
+    stack: "in",
+    color: "var(--money-income)",
+    pattern: "hatched",
+    tooltipOmitsEmpty: true,
+  },
+  { key: "expense", label: "Expenses", layerLabel: "booked", type: "bar", stack: "out", color: "var(--money-expense)" },
+  {
+    key: "expensePlanned",
+    label: "Expenses, planned",
+    layerLabel: "planned",
+    type: "bar",
+    stack: "out",
+    color: "var(--money-expense)",
+    pattern: "hatched",
+    tooltipOmitsEmpty: true,
+  },
+];
+
+function PlannedParts() {
+  return (
+    <Example
+      label="A planned part — hatched, and read with its bar"
+      hint="pattern: 'hatched' on the planned layer; stackLabels names each stack, layerLabel each layer; tooltipOmitsEmpty"
+    >
+      <LegendedSeriesChart
+        rows={RUNNING_MONTH}
+        x={{ type: "category", key: "period", format: (_, tick) => monthLabel(tick.value) }}
+        axes={MONEY_AXIS}
+        series={PLANNED_SERIES}
+        stackLabels={{ in: "Income", out: "Expenses" }}
+        valueFormat={(v) => EUR.format(v)}
+        height="h-60"
+      />
+      <div className="mt-3">
+        <Note>
+          September is still running: its bars stand on what is booked, and the rows dated after today stack on top as
+          the planned part, in the same colour, hatched — the stripes tell it apart in grey and in print too, where a
+          paler fill of the same hue does not. The legend&apos;s swatch is hatched as the bar is.
+        </Note>
+        <Note>
+          Point at September: the tooltip gives each stack&apos;s total, the height of its bar, with the booked and the
+          planned part under it. The other months have no planned part, and with{" "}
+          <code className="font-mono">tooltipOmitsEmpty</code> they show no &ldquo;planned —&rdquo; row. A keyboard stop
+          on a planned bar says &ldquo;Income: €3,150, of which planned: €750&rdquo;.
+        </Note>
+      </div>
+    </Example>
+  );
+}
+
 /** A price sampled when somebody shopped — irregular days, which is what a time axis is for. */
 const PRICES = [
   ["2026-01-08", 1.29],
@@ -597,6 +662,7 @@ export function SeriesChartMarks() {
       </Note>
       <GroupedBars />
       <Stacks />
+      <PlannedParts />
       <TimeAxis />
       <CategoryTicks />
       <ZoomAxesDemo />

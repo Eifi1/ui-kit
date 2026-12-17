@@ -814,6 +814,7 @@ export function germanLabels(numberLocale: string): UiKitLabels {
       points: "Diagrammwerte",
       // Kurvenschmiede's de-CH `common.chart_name` (0.55), as every catalogue takes its own.
       nameFromAxes: (ordinates, abscissa) => (abscissa ? `${ordinates} über ${abscissa}` : ordinates),
+      stackPart: (total, part) => `${total}, davon ${part}`,
     },
     pieChart: {
       slices: "Diagrammsegmente",

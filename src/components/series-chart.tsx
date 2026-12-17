@@ -38,7 +38,7 @@
 // of every drawn series — never by stride, which aliases a fast tone into a slow wave.
 // A zoom thins the window on show, so it draws more detail, not the same rows larger.
 // The rule is `series-chart-thin.ts`.
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { ComponentProps, KeyboardEvent, ReactNode, RefObject } from "react";
 import {
   Area,
@@ -56,7 +56,8 @@ import {
   useXAxisScale,
   type BarShapeProps,
 } from "recharts";
-import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "./chart";
+import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig, type ChartTooltipStack } from "./chart";
+import { hatchPattern, type ChartFillPattern } from "./chart-pattern";
 import { useFigureDescription } from "./chart-figure";
 import { rovingTarget } from "../lib/direction";
 import {
@@ -218,6 +219,28 @@ export interface SeriesChartSeries<TRow extends object = object> {
    * areas ignore it.
    */
   minBarLength?: number;
+  /**
+   * A bar's or an area's fill in a pattern: `"hatched"`, diagonal stripes in the series'
+   * colour over a faint tint of it, outlined — for a part that is planned, projected or
+   * estimated rather than booked. Stacked on the booked part (the same `stack`), it reads
+   * as the rest of the same bar. The legend's swatch and the tooltip's draw the stripes
+   * too. A line ignores it (its pattern is `dash`).
+   */
+  pattern?: ChartFillPattern;
+  /**
+   * The series' name inside a NAMED stack ({@link SeriesChartProps.stackLabels}): "planned",
+   * under the stack's "Inflow". The tooltip lists it under the stack's total, and a
+   * keyboard stop on its bar says "Inflow: 1,200, of which planned: 300". Default: `label`,
+   * which the legend keeps using either way.
+   */
+  layerLabel?: ReactNode;
+  /**
+   * Left out of the tooltip where it has no value, instead of a row with "—": a planned
+   * part most bars do not have. Off by default, because a measurement's gap is news; the
+   * keyboard stops skip a bar with no value anyway. The readout row (`tooltip.placement`)
+   * keeps the cell, so it holds one height.
+   */
+  tooltipOmitsEmpty?: boolean;
 }
 
 /** `grid="strong"`: the grid at `--border-strong` 30 %. `!` because ChartContainer's own
@@ -227,6 +250,11 @@ const STRONG_GRID = "[&_.recharts-cartesian-grid_line]:!stroke-strong/30";
 
 /** What a series draws. See {@link SeriesChartSeries.type}. */
 export type SeriesChartType = "line" | "bar" | "area";
+
+/** A bar or an area drawn hatched: a line has no fill to pattern. */
+function hatched(entry: SeriesChartSeries): boolean {
+  return entry.pattern === "hatched" && (entry.type === "bar" || entry.type === "area");
+}
 
 /** One point of a series, as a `dot` function is handed it. `TRow` is the chart's row
  *  type (0.53); without one, `row` is a {@link SeriesChartRow}, as before. */
@@ -772,6 +800,16 @@ export interface SeriesChartProps<TRow extends object = object> {
    * Staunlabor's explainer charts drew it through `className` with an `!important`.
    */
   grid?: "faint" | "strong";
+  /**
+   * Names for stacks, by their `stack` id: a named stack reads as ONE figure. The tooltip
+   * shows its total under this name and its layers under that, indented, each by its
+   * `layerLabel` ("Inflow 1,200" over "booked 900" and "planned 300"); a keyboard stop on
+   * one of its bars says the total and that layer ("Inflow: 1,200, of which planned: 300",
+   * `labels.stackPart`). An unnamed stack lists each layer with its own value, as before
+   * — right for a breakdown whose layers are what is read (spending by category), wrong
+   * for a bar split into a booked and a planned part, where the layer alone reads low.
+   */
+  stackLabels?: Readonly<Record<string, ReactNode>>;
   /** The shortest bar drawn, in px, for every bar series that does not set its own
    *  {@link SeriesChartSeries.minBarLength}. Drawing only: domain, tooltip and names
    *  keep the real value. Default: none — a zero draws nothing. */
@@ -884,6 +922,7 @@ export function seriesLegendEntries<TRow extends object>(
       label: withUnit(entry.label, undrawn.get(entry.axis ?? DEFAULT_Y_AXIS)),
       color: entry.color ?? paletteFor(index),
       ...(line && dash !== 0 ? { marker: "stroke" as const, dash } : {}),
+      ...(!line && entry.pattern ? { pattern: entry.pattern } : {}),
     };
   });
 }
@@ -1246,12 +1285,17 @@ function SeriesPlot({
   axisBudget = "auto",
   onAxisBudget,
   maxRows,
+  stackLabels,
   "aria-label": ariaLabel,
   description,
 }: PlotProps) {
   const labels = useKitLabels("seriesChart", DEFAULT_SERIES_CHART_LABELS, labelsProp);
   const locale = useKitLocale(localeProp);
   const number = useDefaultFormat(localeProp);
+  // A hatched series' `<pattern>` id: unique in the document (two charts on a page each
+  // have their own), and a plain name, as `url(#…)` reads one — `useId`'s «r1» is not.
+  const patternBase = `hatch-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const patternId = (key: string) => `${patternBase}-${key}`;
   // The text size (docs/text-size-harmonization.md §3.2, §4, §10.10): the axis bands, the
   // tick spacing and the labels drawn in px grow with it — the tick text is `text-xs` and
   // grows by itself — and the axes aim at three ticks instead of five from Large up.
@@ -1393,6 +1437,7 @@ function SeriesPlot({
       {
         label: withUnit(entry.label, lostUnit.get(entry.axis ?? DEFAULT_Y_AXIS)),
         color: entry.color ?? paletteFor(index),
+        ...(entry.type !== undefined && entry.type !== "line" && entry.pattern ? { pattern: entry.pattern } : {}),
       },
     ]),
   );
@@ -1554,13 +1599,32 @@ function SeriesPlot({
   // slot with any value. Only what is inside the window on show. Named on demand: past
   // ALL_STOPS_UP_TO only five are drawn, and naming is a date and a number format each.
   const stops: PointStop[] = [];
+  // The stack a series' bar or area is a layer of, when that stack is named
+  // (`stackLabels`): read as one figure, its total and its layers.
+  const namedStack = (entry: SeriesChartSeries) =>
+    entry.type !== undefined && entry.type !== "line" && entry.stack !== undefined && stackLabels?.[entry.stack] != null
+      ? entry.stack
+      : undefined;
   {
     const valueText = valueFormat ?? number;
-    const nameOf = (entry: SeriesChartSeries) =>
-      typeof entry.label === "string" || typeof entry.label === "number" ? String(entry.label) : entry.key;
-    const cellText = (entry: SeriesChartSeries, value: number) => {
-      const name = nameOf(entry);
-      return name ? `${name}: ${valueText(value)}` : valueText(value);
+    const textOf = (label: ReactNode, fallback: string) =>
+      typeof label === "string" || typeof label === "number" ? String(label) : fallback;
+    const nameOf = (entry: SeriesChartSeries) => textOf(entry.label, entry.key);
+    const said = (name: string, value: number) => (name ? `${name}: ${valueText(value)}` : valueText(value));
+    const cellText = (entry: SeriesChartSeries, value: number) => said(nameOf(entry), value);
+    // A layer of a named stack says the stack's total, then itself by its name in it:
+    // "Inflow: 1,200, of which planned: 300". The total is the layers this row has a value
+    // for, among the series drawn — what the bar's height shows.
+    const layerText = (entry: SeriesChartSeries, value: number, index: number) => {
+      const stack = namedStack(entry);
+      if (stack === undefined) return cellText(entry, value);
+      const total = series
+        .filter((other) => namedStack(other) === stack)
+        .reduce((sum, other) => sum + (finite(rows[index]?.[other.key]) ?? 0), 0);
+      return labels.stackPart(
+        said(textOf(stackLabels?.[stack], stack), total),
+        said(textOf(entry.layerLabel ?? entry.label, entry.key), value),
+      );
     };
     const bars = series.filter((entry) => entry.type === "bar");
     const [low, high] = fittedX ?? [-Infinity, Infinity];
@@ -1579,7 +1643,7 @@ function SeriesPlot({
         .filter((cell): cell is { entry: SeriesChartSeries; value: number } => cell.value !== undefined);
       if (bars.length) {
         for (const { entry, value } of valued) {
-          stops.push({ index, key: entry.key, from, to, name: () => `${where()} — ${cellText(entry, value)}` });
+          stops.push({ index, key: entry.key, from, to, name: () => `${where()} — ${layerText(entry, value, index)}` });
         }
       } else if (valued.length) {
         stops.push({
@@ -1591,6 +1655,16 @@ function SeriesPlot({
       }
     });
   }
+
+  // The tooltip's named stacks — each one's layers, bottom up — and the series it leaves
+  // out where they have no value.
+  const tooltipStacks: ChartTooltipStack[] = Object.entries(stackLabels ?? {}).flatMap(([stack, label]) => {
+    const members = series
+      .filter((entry) => namedStack(entry) === stack)
+      .map((entry) => ({ key: entry.key, label: entry.layerLabel ?? entry.label }));
+    return members.length ? [{ label, members }] : [];
+  });
+  const omitEmpty = series.filter((entry) => entry.tooltipOmitsEmpty).map((entry) => entry.key);
 
   const dotFor = (entry: SeriesChartSeries) => {
     const want = entry.dot;
@@ -1772,6 +1846,7 @@ function SeriesPlot({
                   idleLabel={x.title || undefined}
                   labelFormatter={(value) => xLabel(Number(value))}
                   valueFormatter={valueFormat ?? number}
+                  stacks={tooltipStacks}
                 />
               }
             />
@@ -1792,9 +1867,17 @@ function SeriesPlot({
                 labelFormatter={(value) => xLabel(Number(value))}
                 valueFormatter={valueFormat ?? number}
                 boundaryRef={tooltip?.boundary}
+                stacks={tooltipStacks}
+                omitEmpty={omitEmpty}
               />
             }
           />
+        )}
+        {/* The hatched series' patterns. In the chart's own SVG, so `var(--color-…)` resolves. */}
+        {series.some(hatched) && (
+          <defs>
+            {series.filter(hatched).map((entry) => hatchPattern(patternId(entry.key), `var(--color-${entry.key})`))}
+          </defs>
         )}
         {series.map((entry) => {
           const type = entry.type ?? "line";
@@ -1819,9 +1902,11 @@ function SeriesPlot({
                 yAxisId={yAxisId}
                 dataKey={entry.key}
                 stackId={entry.stack}
-                fill={color}
+                fill={hatched(entry) ? `url(#${patternId(entry.key)})` : color}
                 fillOpacity={entry.fillOpacity}
-                {...(edge ? { stroke: edge, strokeWidth: 1 } : {})}
+                // A hatched bar is outlined in its colour, so its extent reads past the
+                // stripes; under More contrast the edge's shade wins, as on a flat one.
+                {...(edge ? { stroke: edge, strokeWidth: 1 } : hatched(entry) ? { stroke: color, strokeWidth: 1 } : {})}
                 radius={entry.stack === undefined ? BAR_RADIUS : 0}
                 // Outlined while its stop has keyboard focus (`StopRect`).
                 shape={(bar: BarShapeProps) => <StopRect {...bar} keys={keys} stops={stops} seriesKey={entry.key} />}
@@ -1862,8 +1947,9 @@ function SeriesPlot({
                 stroke={edge ?? color}
                 strokeWidth={width}
                 strokeDasharray={dash}
-                fill={color}
-                fillOpacity={entry.fillOpacity ?? (entry.stack !== undefined ? 0.55 : 0.2)}
+                fill={hatched(entry) ? `url(#${patternId(entry.key)})` : color}
+                // A hatched area's pattern carries its own tint: drawn whole by default.
+                fillOpacity={entry.fillOpacity ?? (hatched(entry) ? 1 : entry.stack !== undefined ? 0.55 : 0.2)}
                 dot={dotFor(entry)}
                 {...(entry.activeDot !== undefined ? { activeDot: entry.activeDot } : {})}
                 connectNulls={connectNulls}

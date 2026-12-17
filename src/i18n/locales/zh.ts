@@ -770,6 +770,7 @@ export function uiKitLabelsZh(numberLocale = "zh-CN"): UiKitLabels {
       legend: "数据系列",
       points: "图表数值",
       nameFromAxes: (ordinates, abscissa) => (abscissa ? `${ordinates} 随 ${abscissa} 的变化` : ordinates),
+      stackPart: (total, part) => `${total}，其中${part}`,
     },
     pieChart: {
       slices: "图表扇区",

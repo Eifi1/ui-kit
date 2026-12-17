@@ -15,10 +15,14 @@ import { cn } from "../lib/cn";
 import { isRtl } from "../lib/direction";
 import { useFigureDescription } from "./chart-figure";
 import { TYPOGRAPHIC_MINUS } from "../lib/minus";
+import { swatchFill, type ChartFillPattern } from "./chart-pattern";
 
 export interface ChartSeriesConfig {
   label: ReactNode;
   color: string;
+  /** Drawn in a pattern rather than flat (`SeriesChartSeries.pattern`): the legend's and
+   *  the tooltip's swatch draw it too, so the key shows the fill the plot does. */
+  pattern?: ChartFillPattern;
 }
 
 export type ChartConfig = Record<string, ChartSeriesConfig>;
@@ -263,6 +267,32 @@ export interface ChartTooltipContentProps {
   idleKeys?: readonly string[];
   /** Readout only: the heading while nothing is active. Default "—". */
   idleLabel?: ReactNode;
+  /**
+   * Stacks read as one figure: a row for each stack's TOTAL, named by its `label`, and its
+   * layers under it, indented, each by its own name — "Inflow 1,200" over "booked 900" and
+   * "planned 300". Without it a stacked layer shows its own value alone, which under a bar
+   * as tall as the sum reads too low. The total sums the layers on show (a legend's
+   * switched-off one is not drawn, so it is not counted); with none of them valued, it is
+   * the series' absence ("—", or `formatValue(undefined)`). The readout lists the total
+   * and then each layer as "Inflow · planned", in one grid.
+   */
+  stacks?: readonly ChartTooltipStack[];
+  /**
+   * The series left out of the floating tooltip where they have no value, rather than
+   * shown with "—": a planned part that most bars do not have. The default keeps the row,
+   * which is right for a measurement — its gap is news there. The readout keeps every cell
+   * (its row holds one height whatever is pointed at).
+   */
+  omitEmpty?: readonly string[];
+}
+
+/** One stack the tooltip reads as a total and its layers: {@link ChartTooltipContentProps.stacks}. */
+export interface ChartTooltipStack {
+  /** The stack's name, for its total's row: "Inflow". */
+  label: ReactNode;
+  /** Its layers: each a series key and the name it goes by under the total ("planned");
+   *  default the series' own label. In the order the payload lists them. */
+  members: readonly { key: string; label?: ReactNode }[];
 }
 
 export function ChartTooltipContent({
@@ -280,6 +310,8 @@ export function ChartTooltipContent({
   variant = "floating",
   idleKeys,
   idleLabel,
+  stacks,
+  omitEmpty,
 }: ChartTooltipContentProps) {
   const config = useChart();
   const tipRef = useRef<HTMLDivElement>(null);
@@ -358,14 +390,47 @@ export function ChartTooltipContent({
       setNudge(next);
     }
   }, [visible, x, payload, label, flip, settled]);
-  // One series' line — the floating box stacks them; the readout lays them in a grid,
-  // where a long name is cut rather than wrapped so every cell stays one line high.
-  const tooltipRow = (item: TooltipPayloadItem, i: number, inRow: boolean) => {
-    // Bars/lines/areas identify a series by dataKey; pies/treemaps key off
-    // `name` (the nameKey value). Prefer whichever the config knows.
+  // Which config entry a payload item is. Bars/lines/areas identify a series by dataKey;
+  // pies/treemaps key off `name` (the nameKey value). Prefer whichever the config knows.
+  const keyOf = (item: TooltipPayloadItem, i: number) => {
     const dk = item.dataKey != null ? String(item.dataKey) : undefined;
     const nm = item.name != null ? String(item.name) : undefined;
-    const cfgKey = dk && config[dk] ? dk : nm && config[nm] ? nm : (dk ?? nm ?? String(i));
+    return dk && config[dk] ? dk : nm && config[nm] ? nm : (dk ?? nm ?? String(i));
+  };
+  const valueText = (raw: number | undefined, inRow: boolean): ReactNode => {
+    // An idle readout cell has asked nothing yet, so there is no absence for
+    // `formatValue` to word — it is the bare mark.
+    if (inRow && !shown) return NO_VALUE;
+    if (formatValue) return formatValue(raw);
+    if (raw == null) return NO_VALUE;
+    // The bare number's minus is U+2212, as every kit figure's (0.49, KIT-1).
+    return valueFormatter ? valueFormatter(raw) : String(raw).replace(/-/g, TYPOGRAPHIC_MINUS);
+  };
+  const valueCell = (text: ReactNode) => (
+    <span
+      data-private
+      // Isolated, so an RTL page does not turn "-26.6" into "26.6-": a figure has no
+      // strong direction of its own, and one formatted with an RTL mark keeps it.
+      dir="auto"
+      className="ms-auto shrink-0 whitespace-nowrap font-mono font-medium tabular-nums text-primary"
+    >
+      {text}
+    </span>
+  );
+  // A readout cell is capped so a wide row does not push its value a column away from its
+  // name.
+  const rowClass = (inRow: boolean) => cn("flex items-center", inRow ? "min-w-0 max-w-[12rem] gap-1.5" : "gap-2");
+  const nameClass = (inRow: boolean) => (inRow ? "truncate" : "break-words");
+  // One series' line — the floating box stacks them; the readout lays them in a grid,
+  // where a long name is cut rather than wrapped so every cell stays one line high. A
+  // stack's layer goes by its name in the stack (`as.name`), under its total (`nested`).
+  const tooltipRow = (
+    item: TooltipPayloadItem,
+    i: number,
+    inRow: boolean,
+    as?: { name: ReactNode; nested: boolean },
+  ) => {
+    const cfgKey = keyOf(item, i);
     const series = config[cfgKey];
     const fill = typeof item.payload?.fill === "string" ? item.payload.fill : undefined;
     // The data point's own `fill` before recharts' `item.color`: a treemap tile,
@@ -373,39 +438,74 @@ export function ChartTooltipContent({
     // while `item.color` is the series-wide one — every tile's swatch came out
     // `--chart-1` whatever colour the tile was.
     const color = paintedColor(cfgKey, series) ?? fill ?? item.color ?? "var(--text-muted)";
-    const name = series?.label ?? nm ?? cfgKey;
-    const raw = tooltipValue(item.value);
-    let text: ReactNode;
-    // An idle readout cell has asked nothing yet, so there is no absence for
-    // `formatValue` to word — it is the bare mark.
-    if (inRow && !shown) text = NO_VALUE;
-    else if (formatValue) text = formatValue(raw);
-    else if (raw == null) text = NO_VALUE;
-    // The bare number's minus is U+2212, as every kit figure's (0.49, KIT-1).
-    else text = valueFormatter ? valueFormatter(raw) : String(raw).replace(/-/g, TYPOGRAPHIC_MINUS);
+    const name = as?.name ?? series?.label ?? (item.name != null ? String(item.name) : cfgKey);
     return (
-      <div
-        key={`${cfgKey}-${i}`}
-        // A readout cell is capped so a wide row does not push its value a column away
-        // from its name.
-        className={cn("flex items-center", inRow ? "min-w-0 max-w-[12rem] gap-1.5" : "gap-2")}
-      >
+      <div key={`${cfgKey}-${i}`} className={cn(rowClass(inRow), as?.nested && "ps-3")}>
         <span
           className={cn("shrink-0 rounded-[2px]", indicator === "dot" ? "h-2.5 w-2.5 rounded-full" : "h-2.5 w-1")}
-          style={{ backgroundColor: color }}
+          // A hatched series' swatch is hatched, and outlined so its few stripes still
+          // read as a mark of its own.
+          style={{
+            ...swatchFill(color, series?.pattern),
+            ...(series?.pattern ? { boxShadow: `inset 0 0 0 1px ${color}` } : {}),
+          }}
         />
-        <span className={cn("min-w-0 text-muted", inRow ? "truncate" : "break-words")}>{name}</span>
-        <span
-          data-private
-          // Isolated, so an RTL page does not turn "-26.6" into "26.6-": a figure has no
-          // strong direction of its own, and one formatted with an RTL mark keeps it.
-          dir="auto"
-          className="ms-auto shrink-0 whitespace-nowrap font-mono font-medium tabular-nums text-primary"
-        >
-          {text}
-        </span>
+        <span className={cn("min-w-0 text-muted", nameClass(inRow))}>{name}</span>
+        {valueCell(valueText(tooltipValue(item.value), inRow))}
       </div>
     );
+  };
+  // A stack's total: its name and the sum, no swatch — the layers under it carry those.
+  const totalRow = (stack: ChartTooltipStack, key: string, total: number | undefined, inRow: boolean) => (
+    <div key={key} data-stack-total="" className={rowClass(inRow)}>
+      <span className={cn("min-w-0 text-secondary", nameClass(inRow))}>{stack.label}</span>
+      {valueCell(valueText(total, inRow))}
+    </div>
+  );
+  const stackOf = new Map<string, { stack: ChartTooltipStack; name?: ReactNode }>();
+  for (const stack of stacks ?? []) {
+    for (const member of stack.members) stackOf.set(member.key, { stack, name: member.label });
+  }
+  const omitted = new Set(omitEmpty);
+  // The rows in the payload's order: a stack's total where its first layer stands, the
+  // layers under it; a series in `omitEmpty` with no value here left out (floating only).
+  const listed = (list: readonly TooltipPayloadItem[], inRow: boolean): ReactNode[] => {
+    const keys = list.map(keyOf);
+    const skipped = (j: number) => !inRow && omitted.has(keys[j]) && tooltipValue(list[j].value) === undefined;
+    const opened = new Set<ChartTooltipStack>();
+    const out: ReactNode[] = [];
+    list.forEach((item, i) => {
+      const member = stackOf.get(keys[i]);
+      if (member && !opened.has(member.stack)) {
+        opened.add(member.stack);
+        const layers = keys.flatMap((key, j) => (stackOf.get(key)?.stack === member.stack ? [j] : []));
+        const values = layers.flatMap((j) => tooltipValue(list[j].value) ?? []);
+        const total = values.length ? values.reduce((sum, value) => sum + value, 0) : undefined;
+        // A stack none of whose layers has a value, and all of them left out so: no total.
+        if (!(total === undefined && layers.every(skipped)))
+          out.push(totalRow(member.stack, `${keys[i]}-total`, total, inRow));
+      }
+      if (skipped(i)) return;
+      if (!member) {
+        out.push(tooltipRow(item, i, inRow));
+        return;
+      }
+      const name = member.name ?? config[keys[i]]?.label ?? keys[i];
+      out.push(
+        tooltipRow(item, i, inRow, {
+          // The readout's cells stand side by side, not under their total: each says its stack.
+          name: inRow ? (
+            <>
+              {member.stack.label} · {name}
+            </>
+          ) : (
+            name
+          ),
+          nested: !inRow,
+        }),
+      );
+    });
+    return out;
   };
 
   if (readout) {
@@ -425,9 +525,7 @@ export function ChartTooltipContent({
               : label
             : (idleLabel ?? NO_VALUE)}
         </div>
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-x-4 gap-y-1">
-          {rows.map((item, i) => tooltipRow(item, i, true))}
-        </div>
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-x-4 gap-y-1">{listed(rows, true)}</div>
       </div>
     );
   }
@@ -456,7 +554,7 @@ export function ChartTooltipContent({
       {!hideLabel && label != null && (
         <div className="mb-1.5 font-medium text-primary">{labelFormatter ? labelFormatter(label) : label}</div>
       )}
-      <div className="grid gap-1.5">{items.map((item, i) => tooltipRow(item, i, false))}</div>
+      <div className="grid gap-1.5">{listed(items, false)}</div>
     </div>
   );
 }
@@ -516,7 +614,12 @@ export function ChartLegendContent({ payload, onItemClick, hiddenKeys, activeKey
           <span
             aria-hidden
             className={cn("h-2.5 w-2.5 shrink-0 rounded-[3px]", dimmed && "opacity-40")}
-            style={{ backgroundColor: color } as CSSProperties}
+            style={
+              {
+                ...swatchFill(color, series?.pattern),
+                ...(series?.pattern ? { boxShadow: `inset 0 0 0 1px ${color}` } : {}),
+              } as CSSProperties
+            }
           />
         );
         // A legend with no `onItemClick` is a KEY, not a control — and that is every

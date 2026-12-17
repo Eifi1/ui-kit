@@ -97,6 +97,23 @@ describe("ToggleLegend", () => {
     expect(button("Z").querySelector("line")!.hasAttribute("opacity")).toBe(false);
   });
 
+  it("hatches a patterned entry's square as its bars are, and keeps the stripes when it is off", () => {
+    const entries: LegendEntry[] = [
+      { key: "booked", label: "Booked", color: "var(--chart-1)" },
+      { key: "planned", label: "Planned", color: "var(--chart-1)", pattern: "hatched" },
+    ];
+    const { rerender } = render(<ToggleLegend entries={entries} hidden={new Set()} onToggle={() => {}} />);
+    const swatch = () => button("Planned").querySelector("span[aria-hidden]") as HTMLElement;
+    expect(swatch().style.backgroundImage).toContain("repeating-linear-gradient");
+    expect(swatch().style.backgroundImage).toContain("var(--chart-1)");
+    expect(swatch().style.backgroundColor).toBe("transparent");
+    expect((button("Booked").querySelector("span[aria-hidden]") as HTMLElement).style.backgroundImage).toBe("");
+    // Off, it fades as a flat one does; the stripes are its shape, as the outline is.
+    rerender(<ToggleLegend entries={entries} hidden={new Set(["planned"])} onToggle={() => {}} />);
+    expect(swatch()).toHaveClass("opacity-35");
+    expect(swatch().style.backgroundImage).toContain("repeating-linear-gradient");
+  });
+
   it("draws a stroke entry in the chart's own dash pattern", () => {
     render(<ToggleLegend entries={ENTRIES} hidden={new Set()} onToggle={() => {}} />);
     const line = button("Z").querySelector("line")!;

@@ -811,6 +811,7 @@ export function uiKitLabelsFr(numberLocale = "fr-FR"): UiKitLabels {
       legend: "Séries",
       points: "Valeurs du graphique",
       nameFromAxes: (ordinates, abscissa) => (abscissa ? `${ordinates} en fonction de ${abscissa}` : ordinates),
+      stackPart: (total, part) => `${total}, dont ${part}`,
     },
     pieChart: {
       slices: "Secteurs du graphique",

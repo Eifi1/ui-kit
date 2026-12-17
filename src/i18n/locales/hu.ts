@@ -793,6 +793,7 @@ export function uiKitLabelsHu(numberLocale = "hu-HU"): UiKitLabels {
       legend: "Adatsorok",
       points: "Diagramértékek",
       nameFromAxes: (ordinates, abscissa) => (abscissa ? `${ordinates}, ${abscissa} függvényében` : ordinates),
+      stackPart: (total, part) => `${total}, ebből ${part}`,
     },
     pieChart: {
       slices: "Diagramszeletek",

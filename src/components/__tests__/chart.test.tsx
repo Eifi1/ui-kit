@@ -389,6 +389,126 @@ describe("the key shows the colour the series is painted with", () => {
   });
 });
 
+describe("a planned part (0.73.2): stacks read as a total, a hatched swatch, empty rows left out", () => {
+  const PLANNED: ChartConfig = {
+    income: { label: "Income", color: "#00ff00" },
+    incomePlanned: { label: "Income, planned", color: "#00ff00", pattern: "hatched" },
+    net: { label: "Net", color: "#0000ff" },
+  };
+  const STACKS = [
+    {
+      label: "Inflow",
+      members: [
+        { key: "income", label: "booked" },
+        { key: "incomePlanned", label: "planned" },
+      ],
+    },
+  ];
+  /** The floating box's rows: each one's name and value, a nested one marked "  ". */
+  const rows = (container: HTMLElement) =>
+    [...container.querySelectorAll(".grid > div")].map((row) => {
+      const [name, value] = [...row.querySelectorAll(":scope > span")]
+        .filter((s) => s.textContent)
+        .map((s) => s.textContent);
+      return `${row.className.includes("ps-3") ? "  " : ""}${name} ${value}`;
+    });
+
+  it("gives a named stack's total, then its layers under it by their names in it", () => {
+    const { container } = render(
+      <ChartContainer id="stk" config={PLANNED}>
+        <ChartTooltipContent
+          active
+          stacks={STACKS}
+          payload={[
+            { dataKey: "income", value: 900 },
+            { dataKey: "incomePlanned", value: 300 },
+            { dataKey: "net", value: -50 },
+          ]}
+        />
+      </ChartContainer>,
+    );
+    expect(rows(container)).toEqual(["Inflow 1200", "  booked 900", "  planned 300", "Net −50"]);
+    // The total has no swatch of its own: its layers carry the colours.
+    expect(container.querySelector("[data-stack-total] span[style]")).toBeNull();
+  });
+
+  it("leaves a series in omitEmpty out where it has no value, and keeps the row of one that is not", () => {
+    const { container } = render(
+      <ChartContainer id="omit" config={PLANNED}>
+        <ChartTooltipContent
+          active
+          stacks={STACKS}
+          omitEmpty={["incomePlanned"]}
+          payload={[{ dataKey: "income", value: 900 }, { dataKey: "incomePlanned" }, { dataKey: "net" }]}
+        />
+      </ChartContainer>,
+    );
+    expect(rows(container)).toEqual(["Inflow 900", "  booked 900", "Net —"]);
+  });
+
+  it("drops a stack whose every layer is empty and left out — its total would be a lone dash", () => {
+    const { container } = render(
+      <ChartContainer id="none" config={PLANNED}>
+        <ChartTooltipContent
+          active
+          stacks={STACKS}
+          omitEmpty={["income", "incomePlanned"]}
+          payload={[{ dataKey: "income" }, { dataKey: "incomePlanned" }, { dataKey: "net", value: 5 }]}
+        />
+      </ChartContainer>,
+    );
+    expect(rows(container)).toEqual(["Net 5"]);
+  });
+
+  it("lists a stack in the readout as its total and each layer named with its stack, every cell kept", () => {
+    const { container } = render(
+      <ChartContainer id="ro" config={PLANNED}>
+        <ChartTooltipContent
+          active
+          variant="readout"
+          stacks={STACKS}
+          omitEmpty={["incomePlanned"]}
+          payload={[{ dataKey: "income", value: 900 }, { dataKey: "incomePlanned" }]}
+        />
+      </ChartContainer>,
+    );
+    expect(rows(container)).toEqual(["Inflow 900", "Inflow · booked 900", "Inflow · planned —"]);
+  });
+
+  it("hatches a patterned series' swatch, in the tooltip and in the legend", () => {
+    render(
+      <ChartContainer id="hatch" config={PLANNED}>
+        <ChartTooltipContent
+          active
+          payload={[
+            { dataKey: "income", value: 900 },
+            { dataKey: "incomePlanned", value: 300 },
+          ]}
+        />
+        <ChartLegendContent payload={[{ dataKey: "income" }, { dataKey: "incomePlanned" }]} />
+      </ChartContainer>,
+    );
+    // The tooltip's name is a span beside the swatch; a key's entry holds its swatch itself.
+    const swatches = (text: string) =>
+      screen
+        .getAllByText(text)
+        .map(
+          (label) =>
+            (label.querySelector<HTMLElement>(":scope > span[style]") ??
+              label.parentElement!.querySelector<HTMLElement>(":scope > span[style]"))!.style,
+        );
+    for (const style of swatches("Income, planned")) {
+      expect(style.backgroundImage).toContain("repeating-linear-gradient");
+      expect(style.backgroundColor).toBe("");
+      expect(style.boxShadow).toContain("inset");
+    }
+    for (const style of swatches("Income")) {
+      expect(style.backgroundImage).toBe("");
+      expect(style.backgroundColor).toBe("rgb(0, 255, 0)");
+    }
+  });
+});
+
 describe("ChartTooltip — the missing-value path runs by default", () => {
   it("keeps null values (recharts' filterNull defaults to true), and a caller can opt back", () => {
     // Under recharts' default the em dash documented on ChartTooltipContent never ran:

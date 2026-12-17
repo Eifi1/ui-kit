@@ -9,6 +9,7 @@ import { cn } from "../lib/cn";
 import { FOCUS_RING } from "./focus-ring";
 import { useKitLabels, type LabelOverride } from "../i18n/kit-labels";
 import { DEFAULT_SERIES_CHART_LABELS, type SeriesChartLabels } from "./series-chart-labels";
+import { hatchedBackground, type ChartFillPattern } from "./chart-pattern";
 
 /**
  * The strokes a reader can tell apart, in the order they are handed out.
@@ -97,6 +98,9 @@ export interface LegendEntry {
    *  draws dashed. Or the same custom `stroke-dasharray` string the series draws with
    *  (keksdose's `"4 3"`). */
   dash?: number | string;
+  /** A swatch's fill in a pattern, as the series' bars or area are drawn
+   *  (`SeriesChartSeries.pattern`): `"hatched"`, the stripes of a planned part. */
+  pattern?: ChartFillPattern;
   /**
    * A mark of the caller's own, drawn in place of {@link marker} — for a key whose
    * mark is not a colour at all (a fading bar for "open-ended", a hairline for
@@ -396,7 +400,9 @@ function LegendMark({ entry, off }: { entry: LegendEntry; off: boolean }) {
       aria-hidden
       className={cn("h-2.5 w-2.5 shrink-0 rounded-[3px]", fade)}
       style={{
-        backgroundColor: off ? "transparent" : entry.color,
+        backgroundColor: off || entry.pattern ? "transparent" : entry.color,
+        // A hatched one keeps its stripes when hidden: they are its shape, as the outline is.
+        ...(entry.pattern === "hatched" ? { backgroundImage: hatchedBackground(entry.color) } : {}),
         boxShadow: `inset 0 0 0 1.5px ${entry.color}`,
       }}
     />

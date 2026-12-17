@@ -803,6 +803,7 @@ export function uiKitLabelsIt(numberLocale = "it-IT"): UiKitLabels {
       legend: "Serie",
       points: "Valori del grafico",
       nameFromAxes: (ordinates, abscissa) => (abscissa ? `${ordinates} in funzione di ${abscissa}` : ordinates),
+      stackPart: (total, part) => `${total}, di cui ${part}`,
     },
     pieChart: {
       slices: "Settori del grafico",

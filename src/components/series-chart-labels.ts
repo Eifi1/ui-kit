@@ -41,6 +41,13 @@ export interface SeriesChartLabels {
    * named by its ordinates alone.
    */
   nameFromAxes: (ordinates: string, abscissa?: string) => string;
+  /**
+   * What a keyboard stop on a layer of a NAMED stack says after its place (`stackLabels`,
+   * 0.73.2): the stack's total and the layer, each already "name: value" — `total` is
+   * "Inflow: 1,200", `part` "planned: 300" — so the bar's height and its own share are
+   * both heard: "Inflow: 1,200, of which planned: 300".
+   */
+  stackPart: (total: string, part: string) => string;
 }
 
 export const DEFAULT_SERIES_CHART_LABELS: SeriesChartLabels = {
@@ -55,4 +62,5 @@ export const DEFAULT_SERIES_CHART_LABELS: SeriesChartLabels = {
   points: "Chart values",
   // Kurvenschmiede's `common.chart_name`, "{{y}} over {{x}}", as the catalogues take theirs.
   nameFromAxes: (ordinates, abscissa) => (abscissa ? `${ordinates} over ${abscissa}` : ordinates),
+  stackPart: (total, part) => `${total}, of which ${part}`,
 };
