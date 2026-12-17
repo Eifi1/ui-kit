@@ -106,6 +106,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "Input — native picker types and inputClassName",
     "Select — unlabelled, labelled, invalid, disabled",
     "Select — size, and selectClassName",
+    "Select — groupInValue",
     "FieldHint — the “?” on the label line",
     "HelpPopover — paragraph-long help behind “?”",
     "help beside hint — the fact as the caption, the help behind the one “?”",
@@ -437,6 +438,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "ToggleGroup — allowEmpty",
     "Tabs — controlled, with badges and a routed tab",
     "Tabs — overflowCue",
+    "Tabs — empty",
     "Tabs — orientation=\"vertical\"",
     "Tabs that add and remove",
     "Delete on the open tab only",
@@ -995,6 +997,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
   ],
   "clipboard-timing": [
     "CopyButton — icon and label, and a copy that fails",
+    "CopyableValue — a value and its copy button",
     "useCopyToClipboard / copyToClipboard",
     "useDebounce(value, ms)",
     "useDebounce(value, ms, { key })",

@@ -15,7 +15,7 @@ import {
   Pagination,
   ToggleGroup,
   BooleanMark,
-  CopyButton,
+  CopyableValue,
   SearchField,
   booleanColumn,
   useConfirm,
@@ -1476,7 +1476,7 @@ function RtlTable() {
  * state with `filterHref` links and the filter builders (the "data-table-server" page).
  */
 
-/* ── Tenants: rowActions, toolbar, empty, BooleanMark, CopyButton ──────────── */
+/* ── Tenants: rowActions, toolbar, empty, BooleanMark, CopyableValue ────────── */
 
 interface Tenant {
   id: string;
@@ -1509,12 +1509,10 @@ const TENANT_COLUMNS: DataTableColumn<Tenant>[] = [
     key: "email",
     header: "Email",
     cell: (r) => (
-      <span className="inline-flex items-center gap-1">
-        <span className="truncate">{r.email}</span>
-        {/* No `tooltipPortal`: left unset, the Tooltip notices the table's data-clips
-            scroller and portals itself, so the bubble is not cut off at the edge. */}
-        <CopyButton text={r.email} label={`Copy ${r.email}`} size="2xs" stopPropagation />
-      </span>
+      // An email wraps rather than being cut (`overflow` stays "wrap"). The button's tooltip
+      // needs no `tooltipPortal`: left unset, it notices the table's data-clips scroller and
+      // portals itself, so the bubble is not cut off at the edge.
+      <CopyableValue value={r.email} mono={false} size="inline" copyLabel={`Copy ${r.email}`} stopPropagation />
     ),
     className: "whitespace-nowrap",
   },
@@ -1577,7 +1575,7 @@ function DataTableActionsDemo() {
       label="rowActions, toolbar and the empty label"
       hint={
         <>
-          {code("rowActions")} · {code("toolbar")} · {code("booleanColumn")} · a {code("CopyButton")} in a cell
+          {code("rowActions")} · {code("toolbar")} · {code("booleanColumn")} · a {code("CopyableValue")} in a cell
         </>
       }
     >

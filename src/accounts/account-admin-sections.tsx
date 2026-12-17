@@ -35,7 +35,7 @@ import type { UserRowActionList } from "../admin/user-roster";
 import { AlertBanner } from "../components/alert-banner";
 import { Button } from "../components/button";
 import type { RoleVocabulary } from "../components/account-chips";
-import { CopyButton } from "../components/copy-button";
+import { CopyableValue } from "../components/copyable-value";
 import { DataTable } from "../components/data-table";
 import type { DataTableColumn } from "../components/data-table";
 import { DialogFrame } from "../components/dialog-frame";
@@ -706,8 +706,7 @@ export function AccountUserRosterSection<R extends string = string, Row extends 
         <AlertBanner variant="inline" tone="info" onDismiss={() => setMailLink(null)}>
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <span>{labels.mailLink(mailLink.email)}</span>
-            <code className="min-w-0 break-all text-xs">{mailLink.link}</code>
-            <CopyButton text={mailLink.link} />
+            <CopyableValue value={mailLink.link} />
           </div>
         </AlertBanner>
       )}

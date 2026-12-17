@@ -12,6 +12,7 @@ import { AlertBanner } from "../components/alert-banner";
 import { Chip } from "../components/chip";
 import type { ChipTone } from "../components/chip";
 import { CopyButton } from "../components/copy-button";
+import { CopyableValue } from "../components/copyable-value";
 import { LanguageSelect } from "../components/language-select";
 import { SectionLabel, Caption } from "../components/text";
 import { RowActions } from "../components/row-actions";
@@ -399,8 +400,7 @@ export function InvitationsPanel<R extends string = string>({
         <AlertBanner tone="info" size="sm" onDismiss={() => setLooseLink(null)}>
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <span data-private>{labels.linkReady(looseLink.email)}</span>
-            <code className="min-w-0 break-all text-xs">{looseLink.link}</code>
-            <CopyButton size="xs" text={looseLink.link} label={labels.copyLink} />
+            <CopyableValue value={looseLink.link} copyLabel={labels.copyLink} />
           </div>
         </AlertBanner>
       )}

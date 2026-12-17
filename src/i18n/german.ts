@@ -839,6 +839,7 @@ export function germanLabels(numberLocale: string): UiKitLabels {
     },
     copyButton: {
       copy: "Kopieren",
+      copyNamed: (name) => `${name} kopieren`,
       copied: "Kopiert",
       failed: "Kopieren fehlgeschlagen",
       copiedAnnouncement: "In die Zwischenablage kopiert",

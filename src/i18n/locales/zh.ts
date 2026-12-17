@@ -795,6 +795,7 @@ export function uiKitLabelsZh(numberLocale = "zh-CN"): UiKitLabels {
     },
     copyButton: {
       copy: "复制",
+      copyNamed: (name) => `复制 ${name}`,
       copied: "已复制",
       failed: "复制失败",
       copiedAnnouncement: "已复制到剪贴板",

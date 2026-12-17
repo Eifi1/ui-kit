@@ -820,6 +820,7 @@ export function uiKitLabelsHu(numberLocale = "hu-HU"): UiKitLabels {
     },
     copyButton: {
       copy: "Másolás",
+      copyNamed: (name) => `${name} másolása`,
       copied: "Másolva",
       failed: "A másolás nem sikerült",
       copiedAnnouncement: "Vágólapra másolva",

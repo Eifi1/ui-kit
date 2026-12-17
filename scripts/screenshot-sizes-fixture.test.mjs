@@ -15,7 +15,9 @@
  * box of 60 % of the viewport, not the one of 40 %, the sticky column or the dialog. At
  * Normal, neither of those runs. At every variant, Normal too, exactly one OFF-CENTRE
  * finding: the chevron a stretched box sank 20 px, not the centred one or the one under
- * `data-off-centre-ok`. Report-only, the run exits 0; `--gate-truncation` makes it 3.
+ * `data-off-centre-ok`; and exactly one SPILLED finding: the frame its label runs out of
+ * (the empty tab before 0.73.1), not the one that holds it or the one under
+ * `data-spill-ok`. Report-only, the run exits 0; `--gate-truncation` makes it 3.
  * Exits 1 on a failed expectation.
  *
  * The browser is the sweep's (`npx playwright-core install chromium-headless-shell`, once);
@@ -65,6 +67,14 @@ for (const block of blocks) {
   const truncated = block.match(/^ {4}TRUNCATED .*$/gm) ?? [];
   const pinned = block.match(/^ {4}PINNED .*$/gm) ?? [];
   const offCentre = block.match(/^ {4}OFF-CENTRE .*$/gm) ?? [];
+  const spilled = block.match(/^ {4}SPILLED .*$/gm) ?? [];
+  expect(spilled.length === 1, `${name}: one SPILLED, got ${spilled.length}`);
+  expect(
+    /\[fixture-spilled\] «A frame its label runs out of» fixture \+[5-7]px past its \d+px frame <span\.frame>: "Time series"/.test(
+      spilled[0] ?? "",
+    ),
+    `${name}: the short frame, named by slot and heading`,
+  );
   expect(offCentre.length === 1, `${name}: one OFF-CENTRE, got ${offCentre.length}`);
   expect(
     /\[fixture-sunk\] «A chevron a stretched box sank» chevron \+20px from <select>'s middle \(box 80px, control 40px\)/.test(
@@ -93,17 +103,20 @@ expect(report.code === 0, `report-only exits 0, got ${report.code}`);
 expect(/TRUNCATED: 3 in 3 runs \(report-only\)/.test(report.out), "the TRUNCATED total");
 expect(/PINNED: 3 in 3 runs \(report-only\)/.test(report.out), "the PINNED total");
 expect(/OFF-CENTRE: 4 in 4 runs \(report-only\)/.test(report.out), "the OFF-CENTRE total");
+expect(/SPILLED: 4 in 4 runs \(report-only\)/.test(report.out), "the SPILLED total");
 
 const gated = sweep("--gate-truncation");
 expect(gated.code === 3, `--gate-truncation exits 3, got ${gated.code}`);
-const off = sweep("--gate-truncation", "--no-truncation", "--no-pinned", "--no-off-centre");
+const off = sweep("--gate-truncation", "--no-truncation", "--no-pinned", "--no-off-centre", "--no-spilled");
 expect(off.code === 0, `every check off exits 0, got ${off.code}`);
-// The OFF-CENTRE check alone still gates: it runs at Normal too.
-const centre = sweep("--gate-truncation", "--no-truncation", "--no-pinned");
+// The OFF-CENTRE and SPILLED checks each still gate alone: they run at Normal too.
+const centre = sweep("--gate-truncation", "--no-truncation", "--no-pinned", "--no-spilled");
 expect(centre.code === 3, `OFF-CENTRE alone gated exits 3, got ${centre.code}`);
+const spill = sweep("--gate-truncation", "--no-truncation", "--no-pinned", "--no-off-centre");
+expect(spill.code === 3, `SPILLED alone gated exits 3, got ${spill.code}`);
 
 if (failures.length) {
   console.error(`✖ ${failures.length} failed:\n  ${failures.join("\n  ")}\n\n${report.out}`);
   process.exit(1);
 }
-console.log("✓ the size sweep's TRUNCATED, PINNED and OFF-CENTRE checks hold on their fixture");
+console.log("✓ the size sweep's TRUNCATED, PINNED, OFF-CENTRE and SPILLED checks hold on their fixture");

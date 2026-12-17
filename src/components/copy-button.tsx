@@ -17,6 +17,9 @@ import { DEFAULT_COPY_BUTTON_LABELS } from "./copy-button-labels";
  *  are the sentences a screen reader hears, since the button's focus never moves. */
 export interface CopyButtonLabels {
   copy: string;
+  /** The name of a button that copies one named thing: "Copy SHA-256" ({@link CopyableValue}'s
+   *  `name`, 0.73.1). `name` is the caller's word for the value, in the app's language. */
+  copyNamed: (name: string) => string;
   copied: string;
   failed: string;
   copiedAnnouncement: string;

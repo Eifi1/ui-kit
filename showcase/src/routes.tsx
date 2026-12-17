@@ -1280,7 +1280,7 @@ export const GROUPS: ShowcaseGroup[] = [
         blurb:
           "The largest component in the kit, whole: sorting, filtering, selection and expansion, controlled from outside, short and unpaginated, filling a pane, and right-to-left.",
         icon: Table,
-        components: ["DataTable", "BooleanMark", "booleanColumn", "CopyButton", "FillHeight"],
+        components: ["DataTable", "BooleanMark", "booleanColumn", "CopyableValue", "FillHeight"],
         Body: () => (
           <>
             <DataTableDemo />
@@ -2143,7 +2143,14 @@ export const GROUPS: ShowcaseGroup[] = [
         blurb:
           "Copying that says whether it worked, and waiting until the typing stops: the copy button and its hook, and the debounced value and callback.",
         icon: ClipboardCopy,
-        components: ["CopyButton", "useCopyToClipboard", "copyToClipboard", "useDebounce", "useDebouncedCallback"],
+        components: [
+          "CopyButton",
+          "CopyableValue",
+          "useCopyToClipboard",
+          "copyToClipboard",
+          "useDebounce",
+          "useDebouncedCallback",
+        ],
         Body: ClipboardTiming,
       },
       {

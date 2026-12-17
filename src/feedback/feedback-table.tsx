@@ -8,7 +8,7 @@ import { useKitLabels, useKitLink, type LabelOverride } from "../i18n/kit-labels
 import type { KitLinkProps } from "../i18n/kit-labels";
 import type { PathPattern } from "../landing/routing";
 import { Chip } from "../components/chip";
-import { CopyButton } from "../components/copy-button";
+import { CopyableValue } from "../components/copyable-value";
 import { Tooltip } from "../components/tooltip";
 import { FloatingAction, FloatingActionGroup } from "../components/floating-panel";
 import type { FloatingCorner } from "../components/floating-panel";
@@ -427,10 +427,16 @@ function FeedbackPageLinkCell({
 function FeedbackPageText({ path, url }: { path: string; url: string }) {
   const { copyUrl } = useFeedbackDetailLabels();
   return (
-    <span className="inline-flex min-w-0 max-w-full items-center gap-1 text-secondary" data-feedback-page-unlinked="">
-      <code className="min-w-0 truncate text-xs">{path}</code>
-      <CopyButton size="xs" className="shrink-0" text={url} label={copyUrl} stopPropagation />
-    </span>
+    <CopyableValue
+      value={url}
+      overflow="end"
+      copyLabel={copyUrl}
+      stopPropagation
+      className="text-secondary"
+      data-feedback-page-unlinked=""
+    >
+      {path}
+    </CopyableValue>
   );
 }
 

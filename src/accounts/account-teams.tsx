@@ -11,7 +11,7 @@ import { AlertBanner } from "../components/alert-banner";
 import { Button } from "../components/button";
 import { Card } from "../components/card";
 import { Chip } from "../components/chip";
-import { CopyButton } from "../components/copy-button";
+import { CopyableValue } from "../components/copyable-value";
 import { DataTable } from "../components/data-table";
 import type { DataTableColumn } from "../components/data-table";
 import { DialogFrame } from "../components/dialog-frame";
@@ -145,8 +145,7 @@ function HandOnBanner({ handOn, onDismiss }: { handOn: HandOn | null; onDismiss:
     <AlertBanner variant="inline" tone="info" onDismiss={onDismiss}>
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         <span>{invitations.linkReady(handOn.email)}</span>
-        <code className="min-w-0 break-all text-xs">{handOn.link}</code>
-        <CopyButton text={handOn.link} />
+        <CopyableValue value={handOn.link} copyLabel={invitations.copyLink} />
       </div>
     </AlertBanner>
   );

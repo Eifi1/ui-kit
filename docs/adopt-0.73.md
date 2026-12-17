@@ -81,3 +81,46 @@ merges `rounded-none` over `rounded-control` as it did over `rounded-md`.
 
 `check:tokens` has a third ratchet, at 0: no component in `src/` spells a corner, shadow or capital by its
 Tailwind step. It is the kit's own guard; an app's code is not held to it.
+
+## 0.73.1
+
+An empty tab's frame holds its label again, a grouped Select can name the chosen option's group when closed, and
+a value with its copy button is one part. All three were asked for by an app. Nothing is removed or renamed.
+Legal wording: none.
+
+**Must change:** nothing — unless an app writes a whole `UiKitLabels` catalogue of its own (not one of the seven
+the kit ships): `copyButton` has a new key, `copyNamed: (name) => string` ("Copy SHA-256", "SHA-256 kopieren"), and
+tsc names it. A partial `labels` override needs nothing.
+
+Fixed (no change needed):
+
+- **`Tabs` with `empty: true`**: the dashed frame stood 2 px wider than its label instead of 14, and the label ran
+  5 px past its right edge — open or not, at every size. The frame's cap now adds back the room its margins take.
+
+New (opt-in):
+
+- **`Select` `groupInValue`**: the closed field reads "Speed · Mean in mm/s" for the option "Mean in mm/s" under
+  `<optgroup label="Speed">`. The open list is the browser's own and stays as it is. The words are the app's
+  `label`s, joined by " · ". Works through `RhfSelect`, which passes its props on. Assistive tech still reads the
+  option alone; under forced colours the field shows the option alone.
+- **`CopyableValue`**: a value and the `CopyButton` that copies it, on one line. `overflow`: `"wrap"` (default,
+  whole), `"end"` or `"middle"` ("fe5b201f8a7c…a3c9", as wide as the room; `endChars`, default 6) — a cut value
+  is its own tooltip and is copied whole; cut only a machine value, never a name or an email. `mono` (default
+  `true`), `size` `"xs"` (default: a table row, a banner) / `"sm"` (a description list) / `"inline"` (running
+  text), `name="SHA-256"` names the button "Copy SHA-256", `copyLabel` names it whole, `stopPropagation` for a
+  clickable row. A value and a copy button an app sets side by side by hand can become one.
+
+Behaviour change an app's tests may see — the kit's own value-and-copy pairs are `CopyableValue`s now:
+
+- **The invitation link banners** (the admin's invitations panel, a team's hand-on banner) and **the account
+  admin's mail-link banner**: the button is 28 px (two of them were 32 px), and the link breaks where the line
+  ends rather than at any character. The team banner's button is named "Copy invitation link" (it was "Copy"),
+  as the invitations panel's already was; a test that finds it by `{ name: "Copy" }` there finds that name now.
+- **The feedback table's one-shot page** (a URL column without a link): unchanged name "Copy URL" and
+  `data-feedback-page-unlinked`; the path's ellipsis is now allowed at Large (the size sweep's
+  `data-truncate-ok`: the URL is one tap away).
+
+For the kit's own work: the size sweep has a fourth check, **SPILLED** — a `data-frame` box whose content runs
+past it (the empty tab's frame) — gated with the others, and every check now waits for the page's lazy section
+before it measures (under four renderers at once, one variant of four had been measured before the section was
+there). `vite` is 8.3.8 in the lock (GHSA-p4f5-76q4-ffq7, the dev server; vite is not in the package).

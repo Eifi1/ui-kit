@@ -6,6 +6,7 @@ import type { CopyButtonLabels } from "./copy-button";
 
 export const DEFAULT_COPY_BUTTON_LABELS: CopyButtonLabels = {
   copy: "Copy",
+  copyNamed: (name) => `Copy ${name}`,
   copied: "Copied",
   failed: "Couldn’t copy",
   copiedAnnouncement: "Copied to clipboard",
