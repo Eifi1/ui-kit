@@ -37,6 +37,12 @@
  *    them: three fixes in two days and two patch releases (0.68.2, 0.69), each found by
  *    eye, the last a chevron 9 px low at Normal. jsdom can only pin the classes
  *    (FIELD_BOX, LABEL_ABOVE_BOX). A deliberate case sits under `data-off-centre-ok`.
+ *  - **SPILLED** (`measureSpilled`, 0.73.1): a kit frame (`data-frame`: a border drawn
+ *    round what it holds, an empty tab's dashed outline) whose content runs past it
+ *    sideways. Not an overflow — nothing scrolls, the words just stand across the line —
+ *    and not a truncation, nothing is cut. The empty tab's frame was held to its label's
+ *    width + 2 px, and the label ran 5 px past it, at every size. A deliberate case sits
+ *    under `data-spill-ok`.
  *
  * Usage:
  *   npm run check:sweep      the release gate (0.34): the fixture test below, then the
@@ -64,8 +70,9 @@
  *   --truncation / --no-truncation   the TRUNCATED check (on by default)
  *   --pinned / --no-pinned           the PINNED check (on by default)
  *   --off-centre / --no-off-centre   the OFF-CENTRE check (on by default)
- *   --gate-truncation  exit 3 on a TRUNCATED, PINNED or OFF-CENTRE finding — the release
- *                      gate since 0.34 (OFF-CENTRE since 0.72), through
+ *   --spilled / --no-spilled         the SPILLED check (on by default)
+ *   --gate-truncation  exit 3 on a TRUNCATED, PINNED, OFF-CENTRE or SPILLED finding — the
+ *                      release gate since 0.34 (OFF-CENTRE since 0.72, SPILLED 0.73.1), through
  *                      `npm run check:sweep`
  *   --serial           the variants one after another, as before: one renderer instead
  *                      of four, for a machine short of memory
@@ -95,7 +102,7 @@
  *                    without it being set
  *
  * Exits 1 when any page overflows, so it can gate a release run; 3 with
- * `--gate-truncation` and a TRUNCATED, PINNED or OFF-CENTRE finding (an overflow still
+ * `--gate-truncation` and a TRUNCATED, PINNED, OFF-CENTRE or SPILLED finding (an overflow still
  * answers 1); 2 when the script itself fails.
  */
 /* global document, getComputedStyle, window, Node -- the measures run in the page, not in Node. */
@@ -397,6 +404,34 @@ function measureOffCentre() {
   return findings;
 }
 
+/**
+ * Runs in the page, at every size: each kit frame (`[data-frame]`) whose content reaches
+ * more than 1 px past its padding box sideways (0.73.1). `scrollWidth` is the content's
+ * reach with the end padding, on a box that does not scroll too; `clientWidth` the padding
+ * box. Skips what `measureTruncation` skips and `[data-spill-ok]` subtrees. Each finding is
+ * marked `data-spill-offender=n`.
+ */
+function measureSpilled() {
+  const { invisible, offstage, placeOf, tagOf } = window.__sizeSweep;
+  const findings = [];
+  for (const frame of document.body.querySelectorAll("[data-frame]")) {
+    if (invisible(frame) || offstage(frame)) continue;
+    if (frame.closest(".sr-only, .sr-only-fixed, [data-spill-ok]")) continue;
+    const spill = frame.scrollWidth - frame.clientWidth;
+    if (spill <= 1) continue;
+    frame.setAttribute("data-spill-offender", String(findings.length));
+    findings.push({
+      ...placeOf(frame),
+      frame: frame.getAttribute("data-frame"),
+      spill,
+      width: Math.round(frame.getBoundingClientRect().width),
+      box: tagOf(frame),
+      text: (frame.textContent ?? "").replace(/\s+/g, " ").trim(),
+    });
+  }
+  return findings;
+}
+
 /** A finding's line under its page. */
 function findingLine(label, f, detail) {
   const where = [f.slot && `[${f.slot}]`, f.heading && `«${f.heading}»`].filter(Boolean).join(" ");
@@ -437,6 +472,7 @@ async function main() {
   const checkTruncation = on("truncation");
   const checkPinned = on("pinned");
   const checkOffCentre = on("off-centre");
+  const checkSpilled = on("spilled");
   const gate = flag("gate-truncation");
   mkdirSync(out, { recursive: true });
 
@@ -473,17 +509,25 @@ async function main() {
           if (error?.name !== "TimeoutError") throw error;
           await page.waitForTimeout(1500);
         }
-        // The lazy section, its fonts and the first effects.
+        // The lazy section: its chunk is in after `networkidle`, but under four renderers at
+        // once its first render was not always (0.73.1: the SPILLED frames on the chips page
+        // were measured in one variant of four, in all four run serially). Until the page's
+        // Suspense fallback is gone; a page without one (the fixture) passes at once.
+        await page.waitForSelector("[data-page-loading]", { state: "detached", timeout: 15_000 }).catch(() => {});
+        // Its fonts and the first effects.
         await page.waitForTimeout(600);
         const applied = await page.evaluate(() => document.documentElement.dataset.textSize ?? "normal");
         const result = await page.evaluate(measure);
         // At Large and Extra large only: Normal keeps its ellipses (§10.17).
         const large = variant.size !== "normal";
-        if ((large && (checkTruncation || checkPinned)) || checkOffCentre) await page.evaluate(installSweepHelpers);
+        if ((large && (checkTruncation || checkPinned)) || checkOffCentre || checkSpilled)
+          await page.evaluate(installSweepHelpers);
         const truncated = large && checkTruncation ? await page.evaluate(measureTruncation) : [];
         const pinned = large && checkPinned ? await page.evaluate(measurePinned) : [];
         // At every size: cf1c5eda's chevron sank at Normal.
         const offCentre = checkOffCentre ? await page.evaluate(measureOffCentre) : [];
+        // At every size: the empty tab's frame was short at Normal too.
+        const spilled = checkSpilled ? await page.evaluate(measureSpilled) : [];
         const overflows = result.document > 0 || result.main > 0;
         let shot;
         let full;
@@ -491,6 +535,7 @@ async function main() {
         let truncatedShot;
         let pinnedShot;
         let offCentreShot;
+        let spilledShot;
         // The first marked box of a kind, scrolled to and shot.
         const shoot = async (selector, suffix) => {
           const first = page.locator(selector);
@@ -511,6 +556,7 @@ async function main() {
           if (truncated.length) truncatedShot = await shoot('[data-truncation-offender="0"]', "truncated");
           if (pinned.length) pinnedShot = await shoot('[data-pinned-offender="0"]', "pinned");
           if (offCentre.length) offCentreShot = await shoot('[data-off-centre-offender="0"]', "off-centre");
+          if (spilled.length) spilledShot = await shoot('[data-spill-offender="0"]', "spilled");
         }
         perVariant[index].push({
           name,
@@ -520,18 +566,21 @@ async function main() {
           truncated,
           pinned,
           offCentre,
+          spilled,
           shot,
           full,
           offender,
           truncatedShot,
           pinnedShot,
           offCentreShot,
+          spilledShot,
         });
         const verdict = [
           overflows && `OVERFLOW document +${result.document}px, main +${result.main}px`,
           truncated.length && `${truncated.length} truncated`,
           pinned.length && `${pinned.length} pinned`,
           offCentre.length && `${offCentre.length} off-centre`,
+          spilled.length && `${spilled.length} spilled`,
         ]
           .filter(Boolean)
           .join(", ");
@@ -548,6 +597,8 @@ async function main() {
               `${f.part} ${f.offset > 0 ? "+" : ""}${f.offset}px from ${f.control}'s middle (box ${f.height}px, control ${f.controlHeight}px)`,
             ),
           );
+        for (const f of spilled)
+          log(findingLine("SPILLED", f, `${f.frame} +${f.spill}px past its ${f.width}px frame ${f.box}: "${f.text}"`));
       }
     } finally {
       await context.close();
@@ -575,6 +626,7 @@ async function main() {
   const cut = findings.filter((f) => f.truncated.length > 0);
   const tall = findings.filter((f) => f.pinned.length > 0);
   const sunk = findings.filter((f) => f.offCentre.length > 0);
+  const spilt = findings.filter((f) => f.spilled.length > 0);
   const count = (list, key) => list.reduce((sum, f) => sum + f[key].length, 0);
   console.log(
     `\n${findings.length} page × size runs${screens ? `, screenshots in ${out}` : ""}; ${bad.length} overflow.`,
@@ -594,7 +646,11 @@ async function main() {
     for (const f of sunk)
       console.log(`  ${f.name}: ${f.offCentre.length}${f.offCentreShot ? ` — ${f.offCentreShot}` : ""}`);
   }
-  process.exitCode = bad.length ? 1 : gate && (cut.length || tall.length || sunk.length) ? 3 : 0;
+  if (checkSpilled) {
+    console.log(`SPILLED: ${count(spilt, "spilled")} in ${spilt.length} runs${gate ? "" : " (report-only)"}.`);
+    for (const f of spilt) console.log(`  ${f.name}: ${f.spilled.length}${f.spilledShot ? ` — ${f.spilledShot}` : ""}`);
+  }
+  process.exitCode = bad.length ? 1 : gate && (cut.length || tall.length || sunk.length || spilt.length) ? 3 : 0;
 }
 
 main().catch((error) => {

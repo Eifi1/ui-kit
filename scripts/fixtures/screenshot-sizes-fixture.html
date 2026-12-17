@@ -10,8 +10,8 @@
       run by scripts/screenshot-sizes-fixture.test.mjs. At Large and Extra large it must
       give exactly one TRUNCATED finding (the ellipsis that cuts) and exactly one PINNED one
       (the sticky box of 60 % of the viewport); at every size, Normal too, exactly one
-      OFF-CENTRE one (the chevron a stretched box sank). Every other box here is a case the
-      checks must leave alone.
+      OFF-CENTRE one (the chevron a stretched box sank) and exactly one SPILLED one (the frame
+      its label runs out of). Every other box here is a case the checks must leave alone.
     -->
     <script>
       // The showcase's `?text-size=`, read before the first paint.
@@ -50,6 +50,24 @@
         height: 16px;
         transform: translateY(-50%);
         pointer-events: none;
+      }
+      /* An empty tab's frame — Tabs' TAB_EMPTY_CLASSES, reduced to what the SPILLED check
+         reads: the frame reaches 6 px into the tab's padding each side and gives the room
+         back inside, so the tab sizes to the label + 2 px (the frame's margin box). */
+      .tab {
+        padding: 8px 12px;
+        font: inherit;
+        white-space: nowrap;
+      }
+      /* `border-box`, as under Tailwind's preflight: a cap on the content box alone left
+         the frame room for its padding, and the short frame did not show. */
+      .frame {
+        box-sizing: border-box;
+        display: inline-flex;
+        min-width: 0;
+        margin: 0 -6px;
+        padding: 0 6px;
+        border: 1px dashed;
       }
       .sr-only {
         position: absolute;
@@ -126,6 +144,28 @@
             <option>One</option>
           </select>
           <svg class="chevron" data-field-part="chevron" aria-hidden="true"></svg>
+        </div>
+      </section>
+      <section data-slot="fixture-spilled">
+        <h3>A frame its label runs out of</h3>
+        <!-- The empty tab before 0.73.1: max-width 100 % holds the frame's border box to the
+             tab's content width, its own margin box, 12 px short of label and padding. -->
+        <button class="tab"><span class="frame" data-frame="fixture" style="max-width: 100%">Time series</span></button>
+      </section>
+      <section data-slot="fixture-framed">
+        <h3>A frame that holds its label</h3>
+        <!-- 0.73.1: the cap adds back what the margins take. -->
+        <button class="tab">
+          <span class="frame" data-frame="fixture" style="max-width: calc(100% + 12px)">Time series</span>
+        </button>
+      </section>
+      <section data-slot="fixture-spill-ok">
+        <h3>A deliberate one</h3>
+        <!-- Cut short on purpose: the subtree is skipped. -->
+        <div data-spill-ok>
+          <button class="tab">
+            <span class="frame" data-frame="fixture" style="max-width: 100%">Time series</span>
+          </button>
         </div>
       </section>
       <!-- A dialog covers the screen by design: left out. -->

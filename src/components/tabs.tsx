@@ -227,7 +227,16 @@ const TAB_INACTIVE_CLASSES = "border-transparent text-muted hover:text-secondary
 // The add/remove chrome. The × reserves its gutter on every removable tab (see
 // `onRemove`).
 const TAB_REMOVABLE_CLASSES = "pe-8";
-const TAB_EMPTY_CLASSES = "-mx-1.5 rounded border border-dashed border-strong px-1.5";
+// The dashed frame of an `empty` tab reaches into the tab's padding (`-mx-1.5`) and gives
+// the label that room back inside (`px-1.5`), so the label stays where a filled tab's
+// stands. Its cap is 100 % PLUS the two margins: the tab sizes to the frame's margin box
+// (label + 2 px), and the inner span's `max-w-full` held the border box to that same
+// width — the frame stood 2 px wider than its label instead of 14, and the label ran
+// 5 px past its right edge (0.73.1, an app's chart tabs at 1340 px). With the margins
+// added back, the cap is the frame's natural width, and still the tab's content edge
+// when a long detail clamps the tab to its strip. A side-nav row's span is `flex-1`, so
+// the cap is its width there too.
+const TAB_EMPTY_CLASSES = "-mx-1.5 max-w-[calc(100%+0.75rem)] rounded border border-dashed border-strong px-1.5";
 const TAB_ADD_CLASSES = `inline-flex items-center gap-1 whitespace-nowrap rounded-control px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-primary focus:outline-none ${FOCUS_RING} disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:size-4`;
 // `relative`: the phone's visually hidden label needs a positioned ancestor (see the
 // sr-only rule in CONTRIBUTING); `max-md:px-2` squares the lone "+".
@@ -496,6 +505,8 @@ export function Tabs<T extends string>({
         };
         const inner = (
           <span
+            // The size sweep's SPILLED check measures a frame against what it holds.
+            data-frame={tab.empty ? "tab-empty" : undefined}
             className={cn(
               // In a side nav the row is the full width, so the label takes it and a
               // badge lands at the row's end, where a column of counts lines up.

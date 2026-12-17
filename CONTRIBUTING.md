@@ -553,7 +553,7 @@ two cannot drift. Lint, typecheck and the declaration build keep caches in
 
 **One gate runs in CI first: the truncation sweep** (`npm run check:sweep`; text-size
 §10.17–§10.22). It drives Chromium over every showcase page at four text sizes and fails on a
-TRUNCATED or PINNED finding (`--gate-truncation`) or an overflow. It gates a release, so CI's
+TRUNCATED, PINNED, OFF-CENTRE or SPILLED finding (`--gate-truncation`) or an overflow. It gates a release, so CI's
 `Truncation sweep (release)` job runs it only on a release PR: a PR into `main` that changes
 `package.json`'s version. That keeps Chromium off the shared machine (refactor plan 2026-10,
 decision 2). It is not in `npm run check`, the pre-push hook or `npm run release`. To run it
@@ -658,7 +658,7 @@ just the symptom, because a reader upgrading needs to know whether it could have
    2026-11-22). A new test that reads CHANGELOG.md or the version goes on that list;
    `gate-lists.test.ts` fails until it does. Pushes wait until the work is done and go out in one batch. The version bump
    makes it a release PR, so CI also runs the truncation sweep (`Truncation sweep (release)`,
-   see [The gates](#the-gates)); a TRUNCATED or PINNED finding fails it and stops the
+   see [The gates](#the-gates)); a TRUNCATED, PINNED, OFF-CENTRE or SPILLED finding fails it and stops the
    release. To know the verdict before you push, run `npm run check:sweep` yourself.
 5. Tag the MERGE commit on main:
    `git tag -a vX.Y.Z -m "@eifi1/ui-kit X.Y.Z" <sha> && git push origin vX.Y.Z`.

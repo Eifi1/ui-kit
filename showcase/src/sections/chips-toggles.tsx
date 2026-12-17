@@ -146,6 +146,35 @@ function OverflowTabStrip() {
   );
 }
 
+type ChartTab = "summary" | "figures" | "series" | "collective";
+
+function EmptyTabStrip() {
+  const [active, setActive] = useState<ChartTab>("figures");
+  return (
+    <Example label="Tabs — empty" hint="a slot with nothing in it yet: a dashed frame round the label, open or not">
+      <Tabs<ChartTab>
+        aria-label="Chart views"
+        active={active}
+        onChange={setActive}
+        tabs={[
+          { id: "summary", label: "Summary" },
+          { id: "figures", label: "Figures", empty: true },
+          { id: "series", label: "Time series", empty: true },
+          { id: "collective", label: "Collective", empty: true, detail: "no runs yet" },
+        ]}
+      />
+      <div className="mt-3">
+        <Note>
+          The frame reaches into the tab&apos;s padding and gives the label that room back inside, so an empty
+          tab&apos;s label stands where a filled one&apos;s does, the frame 14 px wider than it, open or not. The size
+          sweep measures every such frame against what it holds. Visual only: say &ldquo;empty&rdquo; in the label or
+          the <code className="font-mono">detail</code> if a screen reader needs to know.
+        </Note>
+      </div>
+    </Example>
+  );
+}
+
 type ViewMode = "list" | "board" | "calendar";
 
 function ToggleGroups() {
@@ -302,6 +331,7 @@ export function ChipsToggles() {
       <ToggleGroupClearable />
       <TabStrip />
       <OverflowTabStrip />
+      <EmptyTabStrip />
       <VerticalTabs />
       <TabControls />
     </>
