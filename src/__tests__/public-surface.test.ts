@@ -470,7 +470,8 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.73 (−4, breaking): `describe`, `DERIVED_PRESETS`, `PALETTES`, `presetById` removed. The
   // deriver and its audits stay, the deprecation withdrawn: a corporate design's colours
   // come through them (docs/corporate-design.md).
-  ["@eifi1/ui-kit", barrel, 1098],
+  // 0.73.1 (+1, an app's value-and-copy pairs and the kit's own four): `CopyableValue`.
+  ["@eifi1/ui-kit", barrel, 1099],
   // 0.8.0 series-chart marks (+5 here and in the barrel): `anchoredBand`,
   // `visibleSeries`, `seriesLegendEntries`, `axisExtent`, `defaultZoomAxes`.
   // 0.15.4: `resolveTooltipPlacement` (+1 here and in the barrel).

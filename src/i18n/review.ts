@@ -222,6 +222,7 @@ export const KIT_LABEL_SAMPLES: Readonly<Record<string, readonly (readonly unkno
   "measuredGrid.lineError": [[3]],
   "measuredGrid.points": one,
   "measuredGrid.problems": one,
+  "copyButton.copyNamed": [["{{name}}"]],
   "feedbackAttachment.attachmentRemoveFile": [["{{name}}"]],
   "feedbackAttachment.attachmentLimit": one,
   "feedbackAttachment.attachmentUploadFailed": [["{{name}}"]],

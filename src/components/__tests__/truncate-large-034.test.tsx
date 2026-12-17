@@ -185,6 +185,10 @@ const TRUNCATE_OK = new Map([
   // Select's `groupInValue` value (0.73.1): a copy of the select's own one-line text, in its
   // box; a select cannot wrap, and the list it opens shows the option whole. aria-hidden.
   ["components/select.tsx", 1],
+  // CopyableValue `overflow="end" | "middle"` (0.73.1): a machine value (a checksum, a key, a
+  // path) one tap away — its button copies it whole, its tooltip and a screen reader have it
+  // whole. Never a name or an email, which wrap (its default).
+  ["components/copyable-value.tsx", 1],
 ]);
 
 describe("data-truncate-ok", () => {

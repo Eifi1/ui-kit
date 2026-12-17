@@ -2,6 +2,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Button,
   CopyButton,
+  CopyableValue,
+  DescriptionItem,
+  DescriptionList,
   Input,
   copyToClipboard,
   useCopyToClipboard,
@@ -398,10 +401,56 @@ function DebouncedCallback() {
   );
 }
 
+const SHA256 = "fe5b201f8a7c3d90e4b6125a7f0c9d3e8b1a4f6c2d7e9a0b3c5d8e1f4a6b9c2d7a3c9";
+const STORAGE_KEY = "uploads/2026/12/runs/0042/raw/speed-force-collective.parquet";
+const SIGN_IN_LINK = "https://app.example.test/sign-in/link?token=3f9c2a7e1b5d8f04c6a9e2b7d1f3c5a8";
+
+/** `CopyableValue` (0.73.1): the value and its copy button on one line, wherever it stands. */
+function CopyableValues() {
+  return (
+    <Example
+      label="CopyableValue — a value and its copy button"
+      hint="wrap whole, cut at the end, or cut in the middle; in a list, a table row or running text"
+    >
+      <Stage>
+        <div data-stage="wide" className="space-y-4">
+          <DescriptionList>
+            <DescriptionItem term="Checksum (middle)">
+              <CopyableValue value={SHA256} overflow="middle" name="SHA-256" size="sm" />
+            </DescriptionItem>
+            <DescriptionItem term="Storage key (end)">
+              <CopyableValue value={STORAGE_KEY} overflow="end" name="storage key" size="sm" />
+            </DescriptionItem>
+            <DescriptionItem term="Sign-in link (wrap)">
+              <CopyableValue value={SIGN_IN_LINK} copyLabel="Copy the sign-in link" size="sm" />
+            </DescriptionItem>
+          </DescriptionList>
+          <div className="flex max-w-xs items-center justify-between gap-3 border-y border-subtle py-2 text-sm">
+            <span className="text-secondary">run-0042.parquet</span>
+            <CopyableValue value={SHA256} overflow="middle" endChars={4} name="SHA-256" />
+          </div>
+          <p className="max-w-prose text-sm text-secondary">
+            The run was stored under <CopyableValue value="run-0042" size="inline" name="run ID" />, and its checksum is
+            on the file&apos;s page.
+          </p>
+        </div>
+      </Stage>
+      <Note>
+        The pair the kit and the apps wrote by hand, with the button a few pixels off the value&apos;s line or named
+        only &ldquo;Copy&rdquo;. <code className="font-mono">name</code> names the button for what it copies
+        (&ldquo;Copy SHA-256&rdquo;, &ldquo;SHA-256 kopieren&rdquo;). Cut in the middle, the value keeps its start and
+        its last characters and is as wide as its room; cut at all, the whole value is its tooltip, what a screen reader
+        reads, and what the button copies. A name or an email is never cut: it wraps.
+      </Note>
+    </Example>
+  );
+}
+
 export function ClipboardTiming() {
   return (
     <>
       <CopyButtons />
+      <CopyableValues />
       <CopyHook />
       <DebouncedValue />
       <DebouncedKey />

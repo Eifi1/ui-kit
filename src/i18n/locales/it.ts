@@ -828,6 +828,7 @@ export function uiKitLabelsIt(numberLocale = "it-IT"): UiKitLabels {
     },
     copyButton: {
       copy: "Copia",
+      copyNamed: (name) => `Copia ${name}`,
       copied: "Copiato",
       failed: "Copia non riuscita",
       copiedAnnouncement: "Copiato negli appunti",

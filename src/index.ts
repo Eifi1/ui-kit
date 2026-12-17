@@ -655,6 +655,8 @@ export * from "./components/loading-state";
 export * from "./components/signed-amount";
 export * from "./components/error-boundary";
 export * from "./components/copy-button";
+// A value and the button that copies it, on one line (0.73.1).
+export * from "./components/copyable-value";
 export { AuthedImage, DEFAULT_AUTHED_IMAGE_LABELS } from "./components/authed-image";
 export type { AuthedImageProps, AuthedImageLabels } from "./components/authed-image";
 // Named, not `*`: `splitFileName` is ImageGrid's own since 0.53 (API-4).
