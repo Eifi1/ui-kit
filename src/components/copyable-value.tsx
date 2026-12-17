@@ -155,6 +155,7 @@ export function CopyableValue({
     return () => observer.disconnect();
   });
   const Value = mono ? "code" : "span";
+  const tailChars = middle ? Array.from(middle.tail).length : 0;
   return (
     <span
       {...rest}
@@ -194,11 +195,28 @@ export function CopyableValue({
         // the part that must stay. At 390 px and Large, beside the button's words, the value
         // shrank to 4 px and its end stood outside it, over the button; with one `ch` to
         // spare, the ellipsis did not fit and the cut start read as part of the value ("fa3c9").
-        style={middle?.tail ? { minWidth: `${Array.from(middle.tail).length + 2}ch` } : undefined}
+        style={tailChars ? { minWidth: `${tailChars + 2}ch` } : undefined}
       >
         {middle ? (
           <>
-            <span ref={cutRef} className="min-w-0 truncate">
+            <span
+              ref={cutRef}
+              className="min-w-0 truncate"
+              // The start, cut, as wide as whole characters (monospace: one `ch` each). The
+              // ellipsis is drawn after the last whole character that fits and the rest of
+              // the box stays empty, so at the room's own width the end stood up to a
+              // character apart from the ellipsis ("fe5b201f34… 031186" in a 160 px cell).
+              // Rounded down, the leftover goes after the end, before the button. The half
+              // pixel: at exactly n characters wide, rounding in the browser's fit test lost
+              // one and the gap came back, a character wide. A browser without `round()`
+              // drops the line and keeps the gap. In the text's own face characters differ
+              // in width, and there is no width to round to.
+              style={
+                mono && tailChars
+                  ? { maxWidth: `calc(round(down, calc(100% - ${tailChars}ch), 1ch) + 0.5px)` }
+                  : undefined
+              }
+            >
               {middle.head}
             </span>
             {middle.tail && <span className="shrink-0 whitespace-pre">{middle.tail}</span>}
