@@ -124,3 +124,18 @@ For the kit's own work: the size sweep has a fourth check, **SPILLED** — a `da
 past it (the empty tab's frame) — gated with the others, and every check now waits for the page's lazy section
 before it measures (under four renderers at once, one variant of four had been measured before the section was
 there). `vite` is 8.3.8 in the lock (GHSA-p4f5-76q4-ffq7, the dev server; vite is not in the package).
+
+## 0.73.2
+
+`CopyableValue`'s middle cut sits flush: "fe5b201f34…031186", not "fe5b201f34… 031186". Nothing is removed or
+renamed. Legal wording: none.
+
+**Must change:** nothing.
+
+Fixed (no change needed):
+
+- **`CopyableValue` `overflow="middle"`** (monospace): the ellipsis is drawn after the last whole character that
+  fits, and the rest of the start's box stayed empty, so the end stood up to a character apart from it (5.5 px
+  in a 160 px cell). The start is now rounded down to whole characters (`round()`); the leftover goes after the
+  end, before the button. A browser without `round()` keeps the gap. A value in the text's own face
+  (`mono={false}`) keeps it too: its characters differ in width.
