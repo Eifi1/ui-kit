@@ -127,10 +127,13 @@ there). `vite` is 8.3.8 in the lock (GHSA-p4f5-76q4-ffq7, the dev server; vite i
 
 ## 0.73.2
 
-`CopyableValue`'s middle cut sits flush: "fe5b201f34…031186", not "fe5b201f34… 031186". Nothing is removed or
-renamed. Legal wording: none.
+`CopyableValue`'s middle cut sits flush: "fe5b201f34…031186", not "fe5b201f34… 031186". A series chart can
+draw a planned part: hatched, and read with the bar it stands on. Nothing is removed or renamed. Legal wording:
+none.
 
-**Must change:** nothing.
+**Must change:** nothing — unless an app writes a whole `UiKitLabels` catalogue of its own (not one of the seven
+the kit ships): `seriesChart` has a new key, `stackPart: (total, part) => string` ("Inflow: 1,200, of which
+planned: 300"), and tsc names it. A partial `labels` override needs nothing.
 
 Fixed (no change needed):
 
@@ -139,3 +142,36 @@ Fixed (no change needed):
   in a 160 px cell). The start is now rounded down to whole characters (`round()`); the leftover goes after the
   end, before the button. A browser without `round()` keeps the gap. A value in the text's own face
   (`mono={false}`) keeps it too: its characters differ in width.
+
+New (opt-in), for a bar split into a booked and a planned part (an app's cash-flow bars, the rows dated after
+today):
+
+- **`SeriesChartSeries.pattern: "hatched"`** (a bar or an area): diagonal stripes in the series' colour over a
+  faint tint, outlined in it (under More contrast, in the edge's shade). The stripes tell the part apart in grey
+  and in print, where a paler `fillOpacity` of the same hue does not. `seriesLegendEntries` passes it on
+  (`LegendEntry.pattern`), so `ToggleLegend` and `LegendedSeriesChart`'s legend hatch the swatch; so do
+  `ChartLegendContent` and the tooltip, from `ChartSeriesConfig.pattern`. The type is `ChartFillPattern`.
+- **`SeriesChartProps.stackLabels`** names stacks by their `stack` id, and **`SeriesChartSeries.layerLabel`** a
+  layer inside one ("booked", "planned"; default its `label`). A named stack reads as one figure: the tooltip
+  shows its total, then its layers under it, indented; a keyboard stop on a layer says "Inflow: 1,200, of which
+  planned: 300" (`seriesChart.stackPart`). Up to now a stacked layer showed only its own value, which under a bar
+  as tall as the sum read too low. An unnamed stack is listed as before. In the readout (`tooltip.placement`)
+  the total is a cell and each layer one named "Inflow · planned".
+- **`SeriesChartSeries.tooltipOmitsEmpty`**: the series is left out of the floating tooltip where it has no
+  value, instead of a "planned —" row under every bar that has no planned part. The readout keeps the cell.
+- Under them, for a chart of the app's own: `ChartTooltipContent` takes `stacks` (`ChartTooltipStack[]`) and
+  `omitEmpty` (series keys).
+
+A planned layer is a series of its own in the same `stack`, with the same `color`:
+
+```tsx
+<LegendedSeriesChart
+  series={[
+    { key: "in", label: "Inflow", layerLabel: "booked", type: "bar", stack: "in", color: INCOME },
+    { key: "inPlanned", label: "Inflow, planned", layerLabel: "planned", type: "bar", stack: "in",
+      color: INCOME, pattern: "hatched", tooltipOmitsEmpty: true },
+  ]}
+  stackLabels={{ in: "Inflow" }}
+  …
+/>
+```
