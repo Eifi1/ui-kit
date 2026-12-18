@@ -132,12 +132,14 @@ draw a planned part: hatched, and read with the bar it stands on, and a y axis c
 need (`width: "auto"`). Its readout row cuts no name any more, and a native `Select` ends a cut value in "…".
 Nothing is removed or renamed. Legal wording: none.
 
-**Must change:** nothing — unless an app writes a whole `UiKitLabels` catalogue of its own (not one of the seven
-the kit ships): `seriesChart` has a new key, `stackPart: (total, part) => string` ("Inflow: 1,200, of which
-planned: 300"), and tsc names it. A partial `labels` override needs nothing.
-Code that READS a `SeriesChartAxis.width` as a number — hands `axis.width` to `axisBandWidth`, adds it up — now
-sees `number | "auto"`, and tsc names it; narrow it, or keep the number in a constant of the app's own.
-`facingAxes` still returns numbers.
+**Must change:** nothing in most apps. Two cases tsc names:
+
+- An app that writes a whole `UiKitLabels` catalogue of its own (not one of the seven the kit ships):
+  `seriesChart` has a new key, `stackPart: (total, part) => string` ("Inflow: 1,200, of which planned: 300"). A
+  partial `labels` override needs nothing.
+- Code that READS a `SeriesChartAxis.width` (or a `LogAxisOptions.width`) as a number — hands `axis.width` to
+  `axisBandWidth`, adds it up — now sees `number | "auto"`. Narrow it, or keep the number in a constant of the
+  app's own. `facingAxes` still returns numbers.
 
 **Check:** a `SeriesChart` with a readout row (`tooltip.placement` `"above"`, `"below"`, or `"auto"` on a phone)
 now keeps its plot at least 10rem high. Where the row needs more of the chart's `height` than leaves that, the
@@ -207,4 +209,5 @@ New (opt-in), for an axis whose labels' length depends on the locale or the data
   not move the plot; it fits again once the zoom is reset. The axis budget weighs the measured band: on a 360px
   phone two five-figure Swiss money axes leave the plot under 160px, and the right-hand one goes, its values
   still in the tooltip. Without layout (jsdom) a label's length stands in, 7px a character — a test that reads
-  the band gets that. `oneAxis(format, title, "auto")` takes it too.
+  the band gets that. `oneAxis(format, title, "auto")` and `logAxis({ width: "auto", … })` take it too; a log
+  axis measures its decade labels ("10⁻⁶", "0.01").
