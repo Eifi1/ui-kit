@@ -18,7 +18,7 @@
           <label class="shrink-0 text-xs text-muted" for="«id1»">
             "Sort by"
           <div class="relative h-fit min-w-0 flex-1 large:basis-40">
-            <select class="block w-full rounded-control border border-subtle bg-surface px-control-x py-control-y text-sm text-primary shadow-raised placeholder:text-placeholder focus:border-focus-ink focus:ring-1 contrast:focus:ring-2 focus:ring-inset focus:ring-focus-ink pointer-coarse:text-[length:max(0.875rem,16px)] disabled:cursor-default disabled:bg-surface-2 disabled:text-muted [&[readonly]]:bg-surface-2 [&[readonly]]:text-muted appearance-none pe-9" id="«id1»" :value="amount">
+            <select class="block w-full rounded-control border border-subtle bg-surface px-control-x py-control-y text-sm text-primary shadow-raised placeholder:text-placeholder focus:border-focus-ink focus:ring-1 contrast:focus:ring-2 focus:ring-inset focus:ring-focus-ink pointer-coarse:text-[length:max(0.875rem,16px)] disabled:cursor-default disabled:bg-surface-2 disabled:text-muted [&[readonly]]:bg-surface-2 [&[readonly]]:text-muted appearance-none pe-9 text-ellipsis" id="«id1»" :value="amount">
               <option value="">
                 "Default order"
               <option value="name">
