@@ -38,7 +38,17 @@
 // of every drawn series — never by stride, which aliases a fast tone into a slow wave.
 // A zoom thins the window on show, so it draws more detail, not the same rows larger.
 // The rule is `series-chart-thin.ts`.
-import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import type { ComponentProps, KeyboardEvent, ReactNode, RefObject } from "react";
 import {
   Area,
@@ -87,15 +97,20 @@ import { thinnedRows } from "./series-chart-thin";
 // The rule stays internal, like the ticks; the one type a public prop names is re-exported.
 export type { SeriesChartAxisBudget } from "./series-chart-budget";
 import {
+  AXIS_TICK_WIDTH,
   AXIS_TITLE_OFFSET,
+  AXIS_TITLE_STRIP,
   MIN_TICK_GAP,
   TIME_TICK_FORMAT,
   anchoredBand,
+  autoTickWidth,
   axisBandWidth,
+  estimatedTickLabelWidth,
   extend,
   finite,
   padBand,
   resolveTicks,
+  settledTickBands,
   soleSeriesColor,
   tiltedTickBand,
   xModel,
@@ -324,8 +339,23 @@ interface SeriesChartAxisShape {
   /** Tints the ticks — and the title too, when exactly one series is measured on this
    *  axis (see {@link soleSeriesColor}). */
   color?: string;
-  /** What the TICKS need, in px. The title's strip is added on top. Default 48. */
-  width?: number;
+  /**
+   * What the TICKS need, in px at Normal — the chart scales it with the text size. The
+   * title's strip is added on top. Default 48.
+   *
+   * `"auto"` measures instead: the labels of the ticks the axis draws, written by its
+   * `format`, in the chart's own type and at the text size in force — so a formatter
+   * that writes "CHF 20'000" in German where English says "CHF 20K" gets the room it
+   * needs, and a short one gives the plot the rest. At most 128 px at Normal (× the
+   * scale); over that a label is cut at the edge, as one over a fixed width is. While
+   * the chart is zoomed the band only grows, so a wheel step does not move the plot under
+   * the pointer; it fits the labels again at the next unzoomed render.
+   *
+   * The band is known once the chart is laid out (without layout — jsdom, the server — a
+   * label's length stands in). A heading lined up over the plot with
+   * {@link axisBandWidth} needs a number, which is what `facingAxes` keeps using.
+   */
+  width?: number | "auto";
   /**
    * The unit, bare — `"mm/s"`. The title says it while the axis is drawn; when it is not
    * (`hide`, or over the chart's axis budget — see {@link SeriesChartProps.maxVisibleAxes})
@@ -1012,6 +1042,65 @@ const ALL_STOPS_UP_TO = 100;
 /** What a bar whose stop has keyboard focus is outlined with. */
 const FOCUSED_BAR = { stroke: "var(--text-primary)", strokeWidth: 2 };
 
+/**
+ * Measures the tick labels of the axes whose `width` is `"auto"` (see
+ * `SeriesChartAxis.width`) and hands each one's tick band to `onMeasure`. The labels are
+ * set in the chart's own box, so in its type — `text-xs`, at the text size in force —
+ * inside a probe nobody sees, gone again before the browser paints. Without layout
+ * (jsdom, the server) a label measures 0 and its length stands in.
+ *
+ * Measured again when a label, the text size or the chart's width changes: a chart
+ * drawn in a hidden tab measures nothing, and is measured once it shows.
+ */
+function AutoAxisWidths({
+  box,
+  labels,
+  scale,
+  layout,
+  onMeasure,
+}: {
+  box: HTMLElement | null;
+  labels: Readonly<Record<string, readonly string[]>>;
+  scale: number;
+  layout: number | undefined;
+  onMeasure: (bands: Readonly<Record<string, number>>) => void;
+}) {
+  const key = JSON.stringify(labels);
+  useLayoutEffect(() => {
+    if (!box) return;
+    const probe = document.createElement("div");
+    probe.setAttribute("aria-hidden", "true");
+    probe.style.cssText = "position:absolute;top:0;left:0;visibility:hidden;pointer-events:none;white-space:nowrap";
+    const spans = Object.entries(JSON.parse(key) as Record<string, string[]>).map(
+      ([id, list]) =>
+        [
+          id,
+          list.map((label) => {
+            const span = document.createElement("span");
+            span.style.display = "block";
+            span.style.width = "max-content";
+            span.textContent = label;
+            probe.append(span);
+            return [label, span] as const;
+          }),
+        ] as const,
+    );
+    box.append(probe);
+    const bands = Object.fromEntries(
+      spans.map(([id, list]) => [
+        id,
+        autoTickWidth(
+          list.map(([label, span]) => span.getBoundingClientRect().width || estimatedTickLabelWidth(label, scale)),
+          scale,
+        ),
+      ]),
+    );
+    probe.remove();
+    onMeasure(bands);
+  }, [box, key, scale, layout, onMeasure]);
+  return null;
+}
+
 /** A marker label's size in px at Normal — the one place both the text and its width
  *  estimate read it from. × the text size's scale where it is drawn (§10.10). */
 const MARKER_LABEL_SIZE = 11;
@@ -1369,18 +1458,27 @@ function SeriesPlot({
     observer.observe(box);
     return () => observer.disconnect();
   }, [box, axisBudget]);
+  // The ticks' part of each `width: "auto"` band, in px as drawn: measured by
+  // `AutoAxisWidths` after a render, so until the first measure (a frame the browser
+  // never paints — the measure is a layout effect) an auto axis takes the default.
+  // While zoomed a band only grows (`settledTickBands`).
+  const [tickBands, setTickBands] = useState<Readonly<Record<string, number>>>({});
+  const zoomOn = zoom !== undefined && (zoom.xDomain !== undefined || Object.keys(zoom.yDomains).length > 0);
+  const takeTickBands = useCallback(
+    (measured: Readonly<Record<string, number>>) => setTickBands((prev) => settledTickBands(prev, measured, zoomOn)),
+    [zoomOn],
+  );
+  /** The whole band an axis takes as drawn: its ticks and its title's strip. */
+  const bandOf = (axis: Pick<SeriesChartAxis, "id" | "width" | "title">) =>
+    axis.width === "auto"
+      ? (tickBands[axis.id] ?? grow(AXIS_TICK_WIDTH)) + (axis.title ? grow(AXIS_TITLE_STRIP) : 0)
+      : axisBandWidth(axis.width, Boolean(axis.title), scale);
   // The caller's cap first, then — on what is left — the automatic one.
   const capped = budgetedAxes(axes, maxVisibleAxes);
   const afterCap = capped.length
     ? axes.map((axis) => (capped.includes(axis.id) ? { ...axis, hide: true as const } : axis))
     : axes;
-  const auto =
-    axisBudget === "off"
-      ? []
-      : budgetedAxes(
-          afterCap,
-          autoAxisBudget(afterCap, width, (axis) => axisBandWidth(axis.width, Boolean(axis.title), scale), scale),
-        );
+  const auto = axisBudget === "off" ? [] : budgetedAxes(afterCap, autoAxisBudget(afterCap, width, bandOf, scale));
   const budgeted = [...capped, ...auto];
   const budgetKey = budgeted.join("\n");
 
@@ -1618,6 +1716,18 @@ function SeriesPlot({
       padBand(...(extend(axisExtent(source, axis.id), own) ?? [Infinity, -Infinity]))
     );
   };
+  /** The ticks an axis draws over `domain`: the caller's, else whole or round ones. */
+  const yTicksOf = (axis: SeriesChartAxis, domain: [number, number] | undefined) =>
+    resolveTicks(axis.tickValues, domain, finite) ??
+    (wholeOnly(axis) ? (integerTicks(domain, ticksAim) ?? niceTicks(domain, ticksAim)) : niceTicks(domain, ticksAim));
+  // The labels each `width: "auto"` axis draws — the very ticks below, through its own
+  // format — for `AutoAxisWidths` to measure. Every axis the caller did not hide: the
+  // budget weighs the ones it may hide by their band too.
+  const autoLabels = Object.fromEntries(
+    axes
+      .filter((axis) => axis.width === "auto" && !axis.hide)
+      .map((axis) => [axis.id, (yTicksOf(axis, fittedY(axis)) ?? []).map((tick) => (axis.format ?? number)(tick))]),
+  );
 
   // The abscissa of a row in the caller's terms: a category is its slot, which is
   // its index; a time or a number is read back from where it was plotted.
@@ -1830,19 +1940,14 @@ function SeriesPlot({
               yAxisId={axis.id}
               hide={axis.hide}
               domain={domain}
-              ticks={
-                resolveTicks(axis.tickValues, domain, finite) ??
-                (wholeOnly(axis)
-                  ? (integerTicks(domain, ticksAim) ?? niceTicks(domain, ticksAim))
-                  : niceTicks(domain, ticksAim))
-              }
+              ticks={yTicksOf(axis, domain)}
               allowDataOverflow={zoomed}
               orientation={axis.orientation ?? "left"}
               // Nothing for a hidden axis. An axis that turns hidden on a MOUNTED chart —
               // what the budget does on every resize across its threshold — kept its old
               // width in recharts' stacking of that side, and pushed the axes still drawn
               // off the chart's edge. A zero width leaves nothing stale to count.
-              width={axis.hide ? 0 : axisBandWidth(axis.width, Boolean(axis.title), scale)}
+              width={axis.hide ? 0 : bandOf(axis)}
               tickLine={false}
               axisLine={false}
               tickFormatter={axis.format ?? number}
@@ -2100,7 +2205,17 @@ function SeriesPlot({
       </ComposedChart>
     </ChartContainer>
   );
-  if (!inRow) return chart;
+  // Renders nothing: it measures the `width: "auto"` axes' labels (see `AutoAxisWidths`).
+  const probe = Object.keys(autoLabels).length ? (
+    <AutoAxisWidths box={box} labels={autoLabels} scale={scale} layout={width} onMeasure={takeTickBands} />
+  ) : null;
+  if (!inRow)
+    return (
+      <>
+        {chart}
+        {probe}
+      </>
+    );
   // Back and Reset zoom stand in the readout's corner only while the chart is zoomed.
   const zoomedNow = !!zoom?.layer && (zoom.xDomain !== undefined || Object.keys(zoom.yDomains).length > 0);
   // The row's own box, reserved from the first render: its idle state has the cells the
@@ -2129,6 +2244,7 @@ function SeriesPlot({
       {chart}
       {placement === "below" && row}
       {about.node}
+      {probe}
     </div>
   );
 }

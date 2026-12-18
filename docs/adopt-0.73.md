@@ -128,12 +128,16 @@ there). `vite` is 8.3.8 in the lock (GHSA-p4f5-76q4-ffq7, the dev server; vite i
 ## 0.73.2
 
 `CopyableValue`'s middle cut sits flush: "fe5b201f34…031186", not "fe5b201f34… 031186". A series chart can
-draw a planned part: hatched, and read with the bar it stands on. Its readout row cuts no name any more, and a
-native `Select` ends a cut value in "…". Nothing is removed or renamed. Legal wording: none.
+draw a planned part: hatched, and read with the bar it stands on, and a y axis can take the width its labels
+need (`width: "auto"`). Its readout row cuts no name any more, and a native `Select` ends a cut value in "…".
+Nothing is removed or renamed. Legal wording: none.
 
 **Must change:** nothing — unless an app writes a whole `UiKitLabels` catalogue of its own (not one of the seven
 the kit ships): `seriesChart` has a new key, `stackPart: (total, part) => string` ("Inflow: 1,200, of which
 planned: 300"), and tsc names it. A partial `labels` override needs nothing.
+Code that READS a `SeriesChartAxis.width` as a number — hands `axis.width` to `axisBandWidth`, adds it up — now
+sees `number | "auto"`, and tsc names it; narrow it, or keep the number in a constant of the app's own.
+`facingAxes` still returns numbers.
 
 **Check:** a `SeriesChart` with a readout row (`tooltip.placement` `"above"`, `"below"`, or `"auto"` on a phone)
 now keeps its plot at least 10rem high. Where the row needs more of the chart's `height` than leaves that, the
@@ -192,3 +196,15 @@ A planned layer is a series of its own in the same `stack`, with the same `color
   …
 />
 ```
+
+New (opt-in), for an axis whose labels' length depends on the locale or the data:
+
+- **`SeriesChartAxis.width: "auto"`** measures the labels of the ticks the axis draws — written by its
+  `format`, in the chart's own type and at the text size in force — and gives the band what they need: the
+  widest label, recharts' 8 px to the plot and 4 px of air, at most 128 px at Normal (× the text size). An app
+  that estimates glyph widths to size a money axis (German compact notation writes "CHF 20'000" where English
+  says "CHF 20K") can pass `"auto"` instead. While the chart is zoomed a band only grows, so a wheel step does
+  not move the plot; it fits again once the zoom is reset. The axis budget weighs the measured band: on a 360px
+  phone two five-figure Swiss money axes leave the plot under 160px, and the right-hand one goes, its values
+  still in the tooltip. Without layout (jsdom) a label's length stands in, 7px a character — a test that reads
+  the band gets that. `oneAxis(format, title, "auto")` takes it too.
