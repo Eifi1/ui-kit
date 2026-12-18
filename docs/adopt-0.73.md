@@ -129,8 +129,8 @@ there). `vite` is 8.3.8 in the lock (GHSA-p4f5-76q4-ffq7, the dev server; vite i
 
 `CopyableValue`'s middle cut sits flush: "fe5b201f34…031186", not "fe5b201f34… 031186". A series chart can
 draw a planned part: hatched, and read with the bar it stands on, and a y axis can take the width its labels
-need (`width: "auto"`). Its readout row cuts no name any more, and a native `Select` ends a cut value in "…".
-Nothing is removed or renamed. Legal wording: none.
+need (`width: "auto"`). Its readout row cuts no name any more, a native `Select` ends a cut value in "…", and
+a `Card`'s header and content stand apart instead of touching. Nothing is removed or renamed. Legal wording: none.
 
 **Must change:** nothing in most apps. Two cases tsc names:
 
@@ -141,10 +141,20 @@ Nothing is removed or renamed. Legal wording: none.
   `axisBandWidth`, adds it up — now sees `number | "auto"`. Narrow it, or keep the number in a constant of the
   app's own. `facingAxes` still returns numbers.
 
-**Check:** a `SeriesChart` with a readout row (`tooltip.placement` `"above"`, `"below"`, or `"auto"` on a phone)
-now keeps its plot at least 10rem high. Where the row needs more of the chart's `height` than leaves that, the
-chart's block grows past `height` instead of flattening the plot — once, from the first render, so nothing
-moves on a tap. A chart in a box of fixed height may want a larger `height` on a phone.
+**Check:** two things look different with no change in the app.
+
+- A `SeriesChart` with a readout row (`tooltip.placement` `"above"`, `"below"`, or `"auto"` on a phone) now
+  keeps its plot at least 10rem high. Where the row needs more of the chart's `height` than leaves that, the
+  chart's block grows past `height` instead of flattening the plot — once, from the first render, so nothing
+  moves on a tap. A chart in a box of fixed height may want a larger `height` on a phone.
+- **`Card` parts stand apart.** They stood 0px apart: a description sat on a table's head, a tab strip 4px over
+  a field's label, a footer's buttons on the last field. In a default card (no `padding`) CardHeader and
+  CardContent now keep `pb-6` under them, 24px, as far as the card's edge — and a card that is only a header
+  gets its bottom edge. In a padded card (`padding`, `inset`, `outline`) a header or content that another PART
+  follows keeps the padding below it, 16px at `md`, 12 at `sm`; the card's other children stay with its own
+  `space-y-*`, so most padded cards do not change. A gap the app wrote by hand: a `pb-*` or `p-*` on
+  CardHeader still wins, nothing to do. A `pt-*` / `mt-*` on a CardContent or CardFooter after another part, or
+  an `mb-*` on CardHeader, now adds to the kit's gap: drop it (the showcase dropped nine).
 
 Fixed (no change needed):
 
@@ -152,7 +162,10 @@ Fixed (no change needed):
   fits, and the rest of the start's box stayed empty, so the end stood up to a character apart from it (5.5 px
   in a 160 px cell). The start is now rounded down to whole characters (`round()`); the leftover goes after the
   end, before the button. A browser without `round()` keeps the gap. A value in the text's own face
-  (`mono={false}`) keeps it too: its characters differ in width.
+  (`mono={false}`) keeps it too: its characters differ in width. In a table row, centre the row
+  (`<TableRow valign="middle">`, in a DataTable every column's `className: "align-middle"`): the value is
+  centred on its 28px button, and in a body cell's default `top` it stood 6px under its neighbours. Its doc
+  says so now.
 - **The `SeriesChart` readout row** cut every name to a few letters wherever the figures were long: its columns
   were 9rem to 12rem whatever stood in them, and on a 390px phone "Inflow, booked" next to "CHF 12'408.00" kept
   about 40px ("Inflo…"), on a desktop about 50. The columns are now as wide as the widest cell needs, measured,
