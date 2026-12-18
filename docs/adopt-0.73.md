@@ -128,12 +128,17 @@ there). `vite` is 8.3.8 in the lock (GHSA-p4f5-76q4-ffq7, the dev server; vite i
 ## 0.73.2
 
 `CopyableValue`'s middle cut sits flush: "fe5b201f34…031186", not "fe5b201f34… 031186". A series chart can
-draw a planned part: hatched, and read with the bar it stands on. Nothing is removed or renamed. Legal wording:
-none.
+draw a planned part: hatched, and read with the bar it stands on. Its readout row cuts no name any more, and a
+native `Select` ends a cut value in "…". Nothing is removed or renamed. Legal wording: none.
 
 **Must change:** nothing — unless an app writes a whole `UiKitLabels` catalogue of its own (not one of the seven
 the kit ships): `seriesChart` has a new key, `stackPart: (total, part) => string` ("Inflow: 1,200, of which
 planned: 300"), and tsc names it. A partial `labels` override needs nothing.
+
+**Check:** a `SeriesChart` with a readout row (`tooltip.placement` `"above"`, `"below"`, or `"auto"` on a phone)
+now keeps its plot at least 10rem high. Where the row needs more of the chart's `height` than leaves that, the
+chart's block grows past `height` instead of flattening the plot — once, from the first render, so nothing
+moves on a tap. A chart in a box of fixed height may want a larger `height` on a phone.
 
 Fixed (no change needed):
 
@@ -142,6 +147,17 @@ Fixed (no change needed):
   in a 160 px cell). The start is now rounded down to whole characters (`round()`); the leftover goes after the
   end, before the button. A browser without `round()` keeps the gap. A value in the text's own face
   (`mono={false}`) keeps it too: its characters differ in width.
+- **The `SeriesChart` readout row** cut every name to a few letters wherever the figures were long: its columns
+  were 9rem to 12rem whatever stood in them, and on a 390px phone "Inflow, booked" next to "CHF 12'408.00" kept
+  about 40px ("Inflo…"), on a desktop about 50. The columns are now as wide as the widest cell needs, measured,
+  and as many as the row holds — two on that phone, one at Large or with longer names. Each value keeps the
+  width of the widest figure in the data (each series' and each stack's lowest and highest, formatted), from the
+  idle row on, so the row is the same height whatever is pointed at. A cell wider than the whole row wraps its
+  name; none is cut. For a chart of the app's own, `ChartTooltipContent`'s readout takes the same width as
+  `valueChars`.
+- **A native `Select`** whose chosen value is wider than the field ended it mid-letter at the padding, with no
+  sign that it was cut ("Deutsch (Schw"). It now ends in "…" (Chromium, Firefox). The field is no wider: give a
+  long value the room in the app's own layout.
 
 New (opt-in), for a bar split into a booked and a planned part (an app's cash-flow bars, the rows dated after
 today):
@@ -155,8 +171,9 @@ today):
   layer inside one ("booked", "planned"; default its `label`). A named stack reads as one figure: the tooltip
   shows its total, then its layers under it, indented; a keyboard stop on a layer says "Inflow: 1,200, of which
   planned: 300" (`seriesChart.stackPart`). Up to now a stacked layer showed only its own value, which under a bar
-  as tall as the sum read too low. An unnamed stack is listed as before. In the readout (`tooltip.placement`)
-  the total is a cell and each layer one named "Inflow · planned".
+  as tall as the sum read too low. An unnamed stack is listed as before. A stack stays together wherever the
+  series list its layers, and the readout (`tooltip.placement`) keeps it as one cell: the total, the layers
+  under it.
 - **`SeriesChartSeries.tooltipOmitsEmpty`**: the series is left out of the floating tooltip where it has no
   value, instead of a "planned —" row under every bar that has no planned part. The readout keeps the cell.
 - Under them, for a chart of the app's own: `ChartTooltipContent` takes `stacks` (`ChartTooltipStack[]`) and
