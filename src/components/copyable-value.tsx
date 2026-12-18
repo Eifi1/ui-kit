@@ -55,6 +55,12 @@ export interface CopyableValueProps extends Omit<HTMLAttributes<HTMLSpanElement>
    * A wrapped value's button stands on its FIRST line, not the middle of the lines. From
    * Large up, where the button wears its words, it goes under the value when the two do not
    * fit side by side (a cut value keeps ten characters beside it first).
+   *
+   * In a table row, centre the row: `<TableRow valign="middle">` (a DataTable column:
+   * `className: "align-middle"`, on the columns beside it too). The value is centred on the
+   * 28px button, so in a body cell's default `top` it stands 6px under its neighbours' first
+   * line. It does not pull the button up out of its box to sit at the top itself: in a
+   * compact list the buttons of two lines would then overlap.
    */
   size?: CopyableValueSize;
   /** What the value IS, for the button's name: `"SHA-256"` names it "Copy SHA-256" ("SHA-256
