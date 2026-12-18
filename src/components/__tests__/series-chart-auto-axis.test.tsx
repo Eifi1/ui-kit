@@ -5,6 +5,7 @@ import { act, render, screen } from "@testing-library/react";
 import { SeriesChart, oneAxis, type SeriesChartAxis, type SeriesChartSeries } from "../series-chart";
 import { AUTO_AXIS_MAX_WIDTH, autoTickWidth, estimatedTickLabelWidth, settledTickBands } from "../series-chart-axes";
 import { facingAxes } from "../facing-pair";
+import { logAxis } from "../series-chart-log";
 import { applyTextSize } from "../../theme/text-size";
 
 /**
@@ -143,6 +144,15 @@ describe('SeriesChart — a y axis with width: "auto"', () => {
     // "CHF 40000.00": 12 × 8 + 12 = 108, and 300 − 108 − 64 leaves 128 px, under 160.
     expect(screen.queryByText("Count", { selector: "svg *" })).toBeNull();
     expect(report).toHaveBeenLastCalledWith(["count"]);
+  });
+
+  it("measures a log axis' decade labels too", () => {
+    // log₁₀ of 1e-6 … 0.1: decades from "10⁻⁶" to "0.1", the widest "0.001" — 5 × 7 + 12.
+    const rows = [-6, -4, -1].map((v, x) => ({ x, v }));
+    const { container } = render(
+      <SeriesChart rows={rows} series={SERIES} axes={[logAxis({ id: "y", title: "", width: "auto", locale: "en" })]} />,
+    );
+    expect(plotLeft(container)).toBe(47);
   });
 
   it("is not what a facing pair takes: its bands stay numbers, equal by arithmetic", () => {
