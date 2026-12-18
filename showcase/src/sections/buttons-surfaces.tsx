@@ -316,7 +316,7 @@ function PlanCard() {
             </IconButton>
           </CardAction>
         </CardHeader>
-        <CardContent className="pt-4">
+        <CardContent>
           <dl className="space-y-1.5 text-sm">
             <div className="flex justify-between gap-4">
               <dt className="text-secondary">Seats</dt>
@@ -328,7 +328,7 @@ function PlanCard() {
             </div>
           </dl>
         </CardContent>
-        <CardFooter className="gap-2 pt-4">
+        <CardFooter className="gap-2">
           <Button variant="accent" onClick={() => setSeats((n) => n + 1)}>
             Add a seat
           </Button>
@@ -571,7 +571,7 @@ function InsetCard() {
           <CardTitle className="text-primary">Loan calculation</CardTitle>
           <CardDescription>Annuity, 20 years, 3.4 % fixed</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-3 pt-4 sm:grid-cols-2">
+        <CardContent className="grid gap-3 sm:grid-cols-2">
           <Card variant="inset">
             <p className="text-xs text-muted">Monthly rate</p>
             <p className="text-lg font-semibold tabular-nums text-primary">1,149.62 €</p>

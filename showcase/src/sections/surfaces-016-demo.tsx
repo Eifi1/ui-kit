@@ -42,7 +42,7 @@ function CardParts016() {
               </Button>
             </CardAction>
           </CardHeader>
-          <CardContent className="pt-3 text-sm text-secondary">Not set up yet.</CardContent>
+          <CardContent className="text-sm text-secondary">Not set up yet.</CardContent>
         </Card>
         <Card variant="outline" padding="sm">
           <CardHeader>

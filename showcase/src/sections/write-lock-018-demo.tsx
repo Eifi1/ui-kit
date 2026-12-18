@@ -30,7 +30,7 @@ function AccountForm() {
         <CardTitle as="h3">Account</CardTitle>
         <CardDescription>Shown on every booking in this budget.</CardDescription>
       </CardHeader>
-      <CardContent className="mt-3 flex flex-col gap-3">
+      <CardContent className="flex flex-col gap-3">
         <Field label="Name">
           {(control) => <Input {...control} value={name} onChange={(e) => setName(e.target.value)} />}
         </Field>
@@ -63,7 +63,7 @@ export function WriteLock018Demo() {
                 <CardTitle as="h3">Curve</CardTitle>
                 <CardDescription>Export is a read and stays live.</CardDescription>
               </CardHeader>
-              <CardContent className="mt-3 flex flex-wrap items-center gap-2">
+              <CardContent className="flex flex-wrap items-center gap-2">
                 <Button commit>
                   <Save aria-hidden className="size-4" />
                   Save as project

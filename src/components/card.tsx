@@ -30,10 +30,9 @@ export interface CardProps extends ComponentPropsWithRef<"div"> {
    * The card's own padding: `none`, `sm` (`p-3`) or `md` (`p-4`).
    *
    * `outline` is the bordered box with no shadow — a row or a block INSIDE a section
-   * rather than a card on the page: kastlan's rent breakdown rows
-   * (tenancy/components/breakdown-row.tsx, `rounded-lg border p-4`) and the meters
-   * list's inline add row (meters/components/meter-add-row.tsx). It takes `md` by
-   * default, as every one of those copies does; `sm` is the dense row.
+   * rather than a card on the page: App B's rent breakdown rows (`rounded-lg border
+   * p-4`) and its meters list's inline add row. It takes `md` by default, as every one
+   * of those copies does; `sm` is the dense row.
    *
    * Left out, the default card keeps no padding (its CardHeader / CardContent own the
    * rhythm) and `inset` keeps its `p-3`; passing it sets theirs too. A caller's `p-*`
@@ -42,9 +41,16 @@ export interface CardProps extends ComponentPropsWithRef<"div"> {
    * Whenever the card carries a padding — this prop, or the `inset` / `outline` one —
    * CardHeader, CardContent and CardFooter drop their own `px-6` / `pt-6` / `pb-6`, so
    * the card's padding is the only one. Before 0.16 they kept it regardless and a
-   * `padding="md"` card with parts was padded twice (40px a side); keksdose's settings
+   * `padding="md"` card with parts was padded twice (40px a side); App A's settings
    * cards zeroed all three parts by hand (`<CardHeader className="p-0">`). A padding set
    * only through `className` cannot be seen from the parts: use the prop.
+   *
+   * Two parts in a row stand as far apart as the card's edge (0.73.2). In a default card
+   * that is the parts' own `pb-6`, 24px under the header and under the content. In a
+   * padded one a CardHeader or CardContent that another part follows keeps the padding
+   * below itself — 12px at `sm`, 16px at `md`, nothing at `none` — and only before
+   * another PART: the card's other children are its own layout (`space-y-3` on the
+   * Card), which a gap there would add to. A caller's `pb-*` on the part still wins.
    */
   padding?: "none" | "sm" | "md";
   /**
@@ -164,11 +170,26 @@ const CARD_TONES_STRONG: Record<CardTone, string> = {
 };
 
 /**
- * Whether the {@link Card} round the parts carries the padding itself — so CardHeader,
- * CardContent and CardFooter must not add theirs on top. `false` (no Card, or a default
- * card with no `padding`) keeps the parts' own `px-6` rhythm, as it always was.
+ * The padding the {@link Card} round the parts carries itself — so CardHeader, CardContent
+ * and CardFooter must not add theirs on top, and two of them in a row stand that far apart
+ * (see PART_GAP). `undefined` (no Card, or a default card with no `padding`) keeps the
+ * parts' own `p-6` rhythm.
  */
-const CardPaddedContext = createContext(false);
+const CardPaddingContext = createContext<NonNullable<CardProps["padding"]> | undefined>(undefined);
+
+/**
+ * The gap under a CardHeader or CardContent that another part follows, in a card that
+ * carries its padding: that padding, so the parts stand as far apart as from the edge.
+ * Only before another PART — a padded card's other children are its own layout
+ * (`space-y-3` on the Card: most padded cards in the apps), and a padding here would add
+ * to it. `:where()` keeps the rule at no specificity, so a caller's `pb-*` on the part
+ * still wins: tailwind-merge cannot see a variant as the same property and keeps both.
+ */
+const PART_GAP: Record<NonNullable<CardProps["padding"]>, string | undefined> = {
+  none: undefined,
+  sm: "[:where(&:has(+[data-slot=card-content],+[data-slot=card-footer]))]:pb-3",
+  md: "[:where(&:has(+[data-slot=card-content],+[data-slot=card-footer]))]:pb-4",
+};
 
 /** The {@link CardProps.density} of the nearest Card — the parts' type scale. */
 const CardDensityContext = createContext<CardDensity>("comfortable");
@@ -221,20 +242,22 @@ export function Card({
         className,
       )}
     >
-      <CardPaddedContext.Provider value={ownPadding !== undefined}>
+      <CardPaddingContext.Provider value={ownPadding}>
         <CardDensityContext.Provider value={density}>{children}</CardDensityContext.Provider>
-      </CardPaddedContext.Provider>
+      </CardPaddingContext.Provider>
     </div>
   );
 }
 
 // Composed shadcn-style Card sub-parts. A default `Card` with no `padding` stays
-// padding-less, so these own the padding/rhythm (`px-6`, the header's `pt-6`, the
-// last part's `pb-6`). A Card that carries a padding of its own — the `padding` prop,
-// or `inset` / `outline`, which have one built in — tells them so through context and
-// they add none on top (see CardPaddedContext). Token-driven so they re-skin with the
-// palette. Use CardHeader → CardTitle/CardDescription (+ optional CardAction,
-// top-right) → CardContent → CardFooter.
+// padding-less, so these own the padding/rhythm: `px-6` each, the header's `pt-6`, and
+// a `pb-6` under every part — the gap to the next one and the card's bottom edge after
+// the last (0.73.2; see CardHeader). A Card that carries a padding of its own — the
+// `padding` prop, or `inset` / `outline`, which have one built in — tells them so
+// through context and they add none on top, only the gap between two parts (see
+// CardPaddingContext). Token-driven so they re-skin with the palette. Use CardHeader →
+// CardTitle/CardDescription (+ optional CardAction, top-right) → CardContent →
+// CardFooter.
 /** The sub-parts add nothing to a `<div>`'s props — they are the SAME element with a
  *  `data-slot` and a padding rhythm — so most names are aliases rather than an empty
  *  interface pretending to be more. They exist so a consumer's own wrapper can say
@@ -286,7 +309,7 @@ const CARD_STACK_ACTION_AT_LARGE =
   "large:max-sm:grid-cols-1 large:max-sm:[&>[data-slot=card-action]]:col-start-1 large:max-sm:[&>[data-slot=card-action]]:row-span-1 large:max-sm:[&>[data-slot=card-action]]:row-start-auto large:max-sm:[&>[data-slot=card-action]]:justify-self-start";
 
 export function CardHeader({ className, stackAction, ...props }: CardHeaderProps) {
-  const padded = useContext(CardPaddedContext);
+  const padding = useContext(CardPaddingContext);
   const compact = useContext(CardDensityContext) === "compact";
   return (
     <div
@@ -305,7 +328,13 @@ export function CardHeader({ className, stackAction, ...props }: CardHeaderProps
         // rule only picks the value. The base `1fr` resets the variable so a header
         // never inherits an ancestor header's two columns.
         "grid auto-rows-min items-start gap-1.5 [--card-header-cols:1fr] has-data-[slot=card-action]:[--card-header-cols:1fr_auto] grid-cols-[var(--card-header-cols,1fr)]",
-        padded ? "px-0 pt-0" : "px-6 pt-6",
+        // `pb-6` (0.73.2): the gap to the next part. It was `px-6 pt-6` alone and the
+        // next part had no top padding either, so the description sat on a table's head
+        // and a tab strip 4px over a field's label (an app's rules, quarantine and file
+        // pages); App B wrote `pb-3` / `pb-2` on its headers, and the kit's own showcase
+        // `pt-4` on the content. A caller's `pb-*` still wins. Under the last
+        // part it is the card's bottom edge: a card that is only a header had none.
+        padding === undefined ? "px-6 pt-6 pb-6" : cn("px-0 pt-0", PART_GAP[padding]),
         compact && "gap-0.5",
         stackAction === true && CARD_STACK_ACTION,
         stackAction === undefined && CARD_STACK_ACTION_AT_LARGE,
@@ -359,19 +388,28 @@ export function CardAction({ className, ...props }: CardActionProps) {
 }
 
 export function CardContent({ className, ...props }: CardContentProps) {
-  const padded = useContext(CardPaddedContext);
-  // `last:pb-6`, not a plain `pb-6`: CardHeader owns the top padding and CardFooter
-  // owns the bottom one, so a card WITHOUT a footer had nothing closing it off and
-  // its last field sat flush against the card edge (kastlan feedback: the language
-  // input touching the card bottom on /profile). Scoping to `:last-child` fixes that
-  // case and leaves a footered card's rhythm exactly as it was. Inside a padded Card
-  // the card closes itself off, so there is nothing to add.
-  return <div data-slot="card-content" className={cn(!padded && "px-6 last:pb-6", className)} {...props} />;
+  const padding = useContext(CardPaddingContext);
+  // `pb-6` under the content, as under the header: the card's bottom edge when it is the
+  // last part (App B: the language input touching the card bottom on /profile), and the
+  // gap to a CardFooter after it. It was `last:pb-6` until 0.73.2, and a footer's
+  // buttons stood 0px under the last field. Inside a padded Card the card closes itself
+  // off, and only the gap to a next part is added.
+  return (
+    <div
+      data-slot="card-content"
+      className={cn(padding === undefined ? "px-6 pb-6" : PART_GAP[padding], className)}
+      {...props}
+    />
+  );
 }
 
 export function CardFooter({ className, ...props }: CardFooterProps) {
-  const padded = useContext(CardPaddedContext);
+  const padding = useContext(CardPaddingContext);
   return (
-    <div data-slot="card-footer" className={cn("flex items-center", !padded && "px-6 pb-6", className)} {...props} />
+    <div
+      data-slot="card-footer"
+      className={cn("flex items-center", padding === undefined && "px-6 pb-6", className)}
+      {...props}
+    />
   );
 }

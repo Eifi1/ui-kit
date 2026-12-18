@@ -59,6 +59,99 @@ describe("Card parts follow the card's padding (P4)", () => {
   });
 });
 
+describe("Two Card parts in a row stand apart (0.73.2)", () => {
+  const GAP = (n: number) => `[:where(&:has(+[data-slot=card-content],+[data-slot=card-footer]))]:pb-${n}`;
+
+  it("puts the default card's pb-6 under the header and the content, not only the last part", () => {
+    const { container } = render(
+      <Card>
+        <CardHeader>
+          <CardTitle>Rules</CardTitle>
+          <CardDescription>What each rule checks</CardDescription>
+        </CardHeader>
+        <CardContent>Table</CardContent>
+        <CardFooter>Foot</CardFooter>
+      </Card>,
+    );
+    for (const name of ["card-header", "card-content", "card-footer"]) {
+      expect(slot(container, name).className.split(" ")).toContain("pb-6");
+    }
+    expect(slot(container, "card-content").className).not.toContain("last:pb-6");
+  });
+
+  it("closes a card that is only a header", () => {
+    const { container } = render(
+      <Card>
+        <CardHeader>
+          <CardTitle>Nothing yet</CardTitle>
+        </CardHeader>
+      </Card>,
+    );
+    expect(slot(container, "card-header").className.split(" ")).toContain("pb-6");
+  });
+
+  it("lets a caller's pb-* or p-* on the header replace the gap", () => {
+    const { container } = render(
+      <Card>
+        <CardHeader className="pb-3">a</CardHeader>
+        <CardHeader className="p-0">b</CardHeader>
+      </Card>,
+    );
+    const [first, second] = container.querySelectorAll<HTMLElement>('[data-slot="card-header"]');
+    expect(first.className.split(" ")).toContain("pb-3");
+    expect(first.className.split(" ")).not.toContain("pb-6");
+    expect(second.className).not.toMatch(/\bp[xtb]-6\b/);
+  });
+
+  it.each([
+    [{ padding: "md" as const }, 4],
+    [{ variant: "outline" as const }, 4],
+    [{ padding: "sm" as const }, 3],
+    [{ variant: "inset" as const }, 3],
+  ])("in a padded card (%o) keeps the padding before a next part only, at no specificity", (card, n) => {
+    const { container } = render(
+      <Card {...card}>
+        <CardHeader>
+          <CardTitle>Title</CardTitle>
+        </CardHeader>
+        <CardContent>Body</CardContent>
+        <CardFooter>Foot</CardFooter>
+      </Card>,
+    );
+    expect(slot(container, "card-header").className.split(" ")).toContain(GAP(n));
+    expect(slot(container, "card-content").className.split(" ")).toContain(GAP(n));
+    // No plain bottom padding: after the last part the card's own padding closes it, and
+    // before a child that is not a part the card's `space-y-*` spaces it.
+    for (const name of ["card-header", "card-content", "card-footer"]) {
+      expect(slot(container, name).className).not.toMatch(/(^|\s)pb-\d/);
+    }
+    expect(slot(container, "card-footer").className).not.toContain(":pb-");
+  });
+
+  it("adds no gap in a card with padding none", () => {
+    const { container } = render(
+      <Card padding="none">
+        <CardHeader>h</CardHeader>
+        <CardContent>c</CardContent>
+      </Card>,
+    );
+    expect(slot(container, "card-header").className).not.toContain("pb-");
+    expect(slot(container, "card-content").className).not.toContain("pb-");
+  });
+
+  it("keeps a padded card's caller pb-* next to the gap, where the gap's :where() loses to it", () => {
+    const { container } = render(
+      <Card padding="md">
+        <CardHeader className="pb-1">h</CardHeader>
+        <CardContent>c</CardContent>
+      </Card>,
+    );
+    const cls = slot(container, "card-header").className.split(" ");
+    expect(cls).toContain("pb-1");
+    expect(cls).toContain(GAP(4));
+  });
+});
+
 describe("CardTitle `as` (P4)", () => {
   it("is a div by default and a heading at the level asked for", () => {
     const { container, rerender } = render(<CardTitle>Security</CardTitle>);
