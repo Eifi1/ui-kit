@@ -155,3 +155,37 @@ describe("a named stack", () => {
     expect(stopNames()).toEqual(["Aug — Income: €900", "Sep — Income: €600", "Sep — Income, planned: €300"]);
   });
 });
+
+describe("the readout row of a planned part", () => {
+  it("keeps every value the widest figure's width — the layers' and the stack's — from the idle row on", () => {
+    // The figures: booked 900 and 600, planned 300, the stack's sums 900 and 900 — the
+    // widest, formatted, is "€900", four characters.
+    const { container } = draw({ tooltip: { placement: "above" } });
+    const readout = container.querySelector("[data-chart-readout]")!;
+    expect(readout.getAttribute("data-chart-readout")).toBe("idle");
+    const values = [...readout.querySelectorAll<HTMLElement>("[data-tooltip-row] > span[data-private]")];
+    expect(values).toHaveLength(3);
+    for (const value of values) expect(value.style.minWidth).toBe("4ch");
+  });
+
+  it("counts a stack's sum and a negative figure, whichever is the wider", () => {
+    const { container } = draw({
+      tooltip: { placement: "above" },
+      rows: [
+        { period: "Aug", income: -40 },
+        { period: "Sep", income: 6000, incomePlanned: 4500 },
+      ],
+    });
+    // "€10500", the September stack: wider than any one layer's figure.
+    const value = container.querySelector<HTMLElement>("[data-chart-readout] span[data-private]")!;
+    expect(value.style.minWidth).toBe("6ch");
+  });
+
+  it("keeps the plot at least 10rem high, the block growing past its height rather than flattening it", () => {
+    const { container } = draw({ tooltip: { placement: "above" }, height: "h-40" });
+    const block = container.querySelector("[data-tooltip-readout]")!.parentElement!;
+    expect(block).toHaveClass("flex", "flex-col", "min-h-min", "h-40");
+    const plot = block.querySelector("[data-chart]") ?? block.children[1];
+    expect(plot).toHaveClass("min-h-40", "flex-1");
+  });
+});

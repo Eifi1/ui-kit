@@ -495,6 +495,41 @@ export function resolveTooltipPlacement(
   return wanted === "auto" ? (phone ? "above" : "cursor") : wanted;
 }
 
+/**
+ * The most characters a readout's value will show: each series' and each stack's lowest
+ * and highest figure in `rows`, formatted. A stack's figure is a row's sum of its layers.
+ * The extremes stand for the rest: a figure grows with its size and its sign, and the
+ * readout widens its columns once more for one that does not fit.
+ */
+function widestFigure(
+  rows: readonly object[],
+  keys: readonly string[],
+  stacks: readonly (readonly string[])[],
+  format: (value: number) => string,
+): number {
+  const figures = [
+    ...keys.map((key) => (row: object) => finite((row as Record<string, unknown>)[key])),
+    ...stacks.map((members) => (row: object) => {
+      const values = members.flatMap((key) => finite((row as Record<string, unknown>)[key]) ?? []);
+      return values.length ? values.reduce((sum, value) => sum + value, 0) : undefined;
+    }),
+  ];
+  let widest = 0;
+  for (const figure of figures) {
+    let low = Infinity;
+    let high = -Infinity;
+    for (const row of rows) {
+      const value = figure(row);
+      if (value === undefined) continue;
+      low = Math.min(low, value);
+      high = Math.max(high, value);
+    }
+    if (low > high) continue;
+    for (const value of [low, high]) widest = Math.max(widest, Array.from(format(value)).length);
+  }
+  return widest;
+}
+
 /** Room for the tooltip beyond the chart — see {@link SeriesChartProps.tooltip}. */
 export interface SeriesChartTooltip {
   /**
@@ -1723,8 +1758,10 @@ function SeriesPlot({
       className={cn(
         "w-full",
         // With a readout the chart's height is the whole block's, and the plot takes
-        // what the row leaves.
-        inRow ? "min-h-0 flex-1" : heightClass,
+        // what the row leaves — but never under 10rem: a row of many long names on a
+        // phone stands in one column, and the block grows past `height` rather than
+        // flatten the plot (the block's `min-h-min`).
+        inRow ? "min-h-40 flex-1" : heightClass,
         grid === "strong" && STRONG_GRID,
         className,
         onPointClick && "cursor-pointer",
@@ -1846,6 +1883,12 @@ function SeriesPlot({
                   idleLabel={x.title || undefined}
                   labelFormatter={(value) => xLabel(Number(value))}
                   valueFormatter={valueFormat ?? number}
+                  valueChars={widestFigure(
+                    rows,
+                    series.map((entry) => entry.key),
+                    tooltipStacks.map((stack) => stack.members.map((member) => member.key)),
+                    valueFormat ?? number,
+                  )}
                   stacks={tooltipStacks}
                 />
               }
@@ -2081,7 +2124,7 @@ function SeriesPlot({
     />
   );
   return (
-    <div {...figure} className={cn("flex w-full flex-col", heightClass)} style={heightStyle}>
+    <div {...figure} className={cn("flex min-h-min w-full flex-col", heightClass)} style={heightStyle}>
       {placement === "above" && row}
       {chart}
       {placement === "below" && row}

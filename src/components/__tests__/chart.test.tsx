@@ -406,7 +406,7 @@ describe("a planned part (0.73.2): stacks read as a total, a hatched swatch, emp
   ];
   /** The floating box's rows: each one's name and value, a nested one marked "  ". */
   const rows = (container: HTMLElement) =>
-    [...container.querySelectorAll(".grid > div")].map((row) => {
+    [...container.querySelectorAll("[data-tooltip-row]")].map((row) => {
       const [name, value] = [...row.querySelectorAll(":scope > span")]
         .filter((s) => s.textContent)
         .map((s) => s.textContent);
@@ -474,7 +474,24 @@ describe("a planned part (0.73.2): stacks read as a total, a hatched swatch, emp
     expect(rows(container)).toEqual(["Net 5"]);
   });
 
-  it("lists a stack in the readout as its total and each layer named with its stack, every cell kept", () => {
+  it("keeps a stack's layers under its total when the payload lists another series between them", () => {
+    const { container } = render(
+      <ChartContainer id="apart" config={PLANNED}>
+        <ChartTooltipContent
+          active
+          stacks={STACKS}
+          payload={[
+            { dataKey: "income", value: 900 },
+            { dataKey: "net", value: -50 },
+            { dataKey: "incomePlanned", value: 300 },
+          ]}
+        />
+      </ChartContainer>,
+    );
+    expect(rows(container)).toEqual(["Inflow 1200", "  booked 900", "  planned 300", "Net −50"]);
+  });
+
+  it("keeps a stack in the readout as one cell — its total, its layers under it — every cell kept", () => {
     const { container } = render(
       <ChartContainer id="ro" config={PLANNED}>
         <ChartTooltipContent
@@ -482,11 +499,59 @@ describe("a planned part (0.73.2): stacks read as a total, a hatched swatch, emp
           variant="readout"
           stacks={STACKS}
           omitEmpty={["incomePlanned"]}
-          payload={[{ dataKey: "income", value: 900 }, { dataKey: "incomePlanned" }]}
+          payload={[{ dataKey: "income", value: 900 }, { dataKey: "incomePlanned" }, { dataKey: "net", value: 5 }]}
         />
       </ChartContainer>,
     );
-    expect(rows(container)).toEqual(["Inflow 900", "Inflow · booked 900", "Inflow · planned —"]);
+    expect(rows(container)).toEqual(["Inflow 900", "  booked 900", "  planned —", "Net 5"]);
+    const grid = container.querySelector("[data-chart-readout] .grid")!;
+    // The grid's cells: the stack's block, and the lone series' row.
+    expect([...grid.children].map((cell) => cell.hasAttribute("data-readout-block"))).toEqual([true, false]);
+  });
+
+  it("sizes the readout's columns by its widest cell, its name on one line, and no name is cut", () => {
+    // jsdom has no layout: a row measures 180px wide at its own width, 0 otherwise.
+    const rect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      const width = this.style.width === "max-content" ? (this.hasAttribute("data-stack-total") ? 120 : 180.4) : 0;
+      return { width, height: 0, x: 0, y: 0, top: 0, left: 0, right: width, bottom: 0, toJSON: () => ({}) } as DOMRect;
+    });
+    try {
+      const { container } = render(
+        <ChartContainer id="fit" config={PLANNED}>
+          <ChartTooltipContent
+            variant="readout"
+            stacks={STACKS}
+            valueChars={13}
+            idleKeys={["income", "incomePlanned", "net"]}
+          />
+        </ChartContainer>,
+      );
+      const grid = container.querySelector<HTMLElement>("[data-chart-readout] .grid")!;
+      expect(grid.style.gridTemplateColumns).toBe("repeat(auto-fill, minmax(min(100%, 181px), 1fr))");
+      // The measuring styles are gone again: a name wraps in a cell narrower than it.
+      for (const row of container.querySelectorAll<HTMLElement>("[data-tooltip-row]")) expect(row.style.width).toBe("");
+      for (const name of container.querySelectorAll<HTMLElement>("[data-tooltip-name]")) {
+        expect(name.style.whiteSpace).toBe("");
+        expect(name).toHaveClass("break-words");
+        expect(name).not.toHaveClass("truncate");
+      }
+      // Each value keeps the widest figure's width, idle too.
+      const values = [...container.querySelectorAll<HTMLElement>("[data-tooltip-row] > span[data-private]")];
+      expect(values.map((value) => value.style.minWidth)).toEqual(["13ch", "13ch", "13ch", "13ch"]);
+    } finally {
+      rect.mockRestore();
+    }
+  });
+
+  it("leaves the floating box's values their own width", () => {
+    const { container } = render(
+      <ChartContainer id="own" config={PLANNED}>
+        <ChartTooltipContent active valueChars={13} payload={[{ dataKey: "net", value: 5 }]} />
+      </ChartContainer>,
+    );
+    expect(container.querySelector<HTMLElement>("span[data-private]")!.style.minWidth).toBe("");
   });
 
   it("hatches a patterned series' swatch, in the tooltip and in the legend", () => {

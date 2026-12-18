@@ -200,7 +200,8 @@ function PlannedParts() {
         axes={MONEY_AXIS}
         series={PLANNED_SERIES}
         stackLabels={{ in: "Income", out: "Expenses" }}
-        valueFormat={(v) => EUR.format(v)}
+        valueFormat={(v) => EUR2.format(v)}
+        tooltip={{ placement: "auto" }}
         height="h-60"
       />
       <div className="mt-3">
@@ -213,7 +214,13 @@ function PlannedParts() {
           Point at September: the tooltip gives each stack&apos;s total, the height of its bar, with the booked and the
           planned part under it. The other months have no planned part, and with{" "}
           <code className="font-mono">tooltipOmitsEmpty</code> they show no &ldquo;planned —&rdquo; row. A keyboard stop
-          on a planned bar says &ldquo;Income: €3,150, of which planned: €750&rdquo;.
+          on a planned bar says &ldquo;Income: €3,150.00, of which planned: €750.00&rdquo;.
+        </Note>
+        <Note>
+          With <code className="font-mono">placement: &quot;auto&quot;</code> a phone shows the values in a row above
+          the plot. Its columns are as wide as its widest cell, a stack one cell with its layers under its total, so no
+          name is cut: two columns on a 390px phone, one at Large. The plot keeps at least 10rem, and the block grows
+          past its height for the rest.
         </Note>
       </div>
     </Example>
