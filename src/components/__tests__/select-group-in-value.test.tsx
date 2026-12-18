@@ -201,3 +201,24 @@ describe("Select — groupInValue", () => {
     }
   });
 });
+
+describe("Select — a chosen value wider than the field", () => {
+  it("ends in an ellipsis, labelled or not, and a list box does not", () => {
+    render(
+      <>
+        <Select label="Language" defaultValue="de-CH">
+          <option value="de-CH">Deutsch (Schweiz)</option>
+        </Select>
+        <Select aria-label="Bare" defaultValue="de-CH">
+          <option value="de-CH">Deutsch (Schweiz)</option>
+        </Select>
+        <Select aria-label="List" size={3}>
+          <option value="de-CH">Deutsch (Schweiz)</option>
+        </Select>
+      </>,
+    );
+    expect(screen.getByLabelText("Language")).toHaveClass("text-ellipsis");
+    expect(screen.getByLabelText("Bare")).toHaveClass("text-ellipsis");
+    expect(screen.getByLabelText("List")).not.toHaveClass("text-ellipsis");
+  });
+});
