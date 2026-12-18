@@ -504,7 +504,7 @@
   "src/components/camera-button.tsx": 8,
   "src/components/camera-capture.tsx": 7,
   "src/components/camera-labels.ts": 5,
-  "src/components/card.tsx": 12,
+  "src/components/card.tsx": 9,
   "src/components/chart-edge.ts": 1,
   "src/components/chart-zoom-core.tsx": 8,
   "src/components/chart-zoom-overview.tsx": 1,
