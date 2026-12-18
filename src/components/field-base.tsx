@@ -206,9 +206,12 @@ export function FieldChevron({ className, ...rest }: FieldChevronProps) {
   );
 }
 
-/** A native dropdown Select's dress: no native arrow, and `pe-9`, the room the
- *  {@link FieldChevron} takes. Shared with {@link SelectWidthFloor}. `@internal` */
-export const SELECT_MENU_DRESS = "appearance-none pe-9";
+/** A native dropdown Select's dress: no native arrow, `pe-9`, the room the
+ *  {@link FieldChevron} takes, and an ellipsis where a chosen value is wider than the
+ *  field — the browser cut it at the padding with no sign that it was cut ("Deutsch
+ *  (Schw"). Chromium and Firefox draw it on a `<select>`. Shared with
+ *  {@link SelectWidthFloor}. `@internal` */
+export const SELECT_MENU_DRESS = "appearance-none pe-9 text-ellipsis";
 
 /** The compact Select (`size="sm"`): the field's colours, a toolbar button's height.
  *  `py-0` and a fixed height rather than a smaller padding, so the box is 28px whatever

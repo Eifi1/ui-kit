@@ -42,6 +42,9 @@ export function facingBand(tickWidth: number = AXIS_TICK_WIDTH): number {
  * no title, stands on the right and reserves the whole band, so the two plots come out
  * the same width. Both may be pinned to one `domain` — whether they are is a statement
  * about the measurement, so it is the caller's.
+ *
+ * Each `width` is a number, never `"auto"`: the two bands are equal by arithmetic, which
+ * a measured band would not be.
  */
 export function facingAxes({
   side,
@@ -58,7 +61,7 @@ export function facingAxes({
   tickWidth?: number;
   domain?: [number, number];
   color?: string;
-}): SeriesChartAxis[] {
+}): (SeriesChartAxis & { width: number })[] {
   if (side === "right") {
     return [
       {

@@ -572,7 +572,7 @@ function DensityTable() {
         <CardHeader>
           <CardTitle className="text-primary">Measurements in a card</CardTitle>
         </CardHeader>
-        <CardContent className="pt-3">
+        <CardContent>
           <DataTable
             rows={SMALL_ROWS}
             columns={SMALL_COLUMNS}
@@ -731,7 +731,7 @@ function ReportTable() {
         <CardHeader>
           <CardTitle className="text-primary">Top payees, September</CardTitle>
         </CardHeader>
-        <CardContent className="pt-3">
+        <CardContent>
           <DataTable
             rows={PAYEES}
             columns={PAYEE_COLUMNS}

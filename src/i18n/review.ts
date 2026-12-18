@@ -169,6 +169,7 @@ export const KIT_LABEL_SAMPLES: Readonly<Record<string, readonly (readonly unkno
     ["{{ordinates}}", undefined],
   ],
   "seriesChart.zoomWindowRange": [["{{from}}", "{{to}}"]],
+  "seriesChart.stackPart": [["{{total}}", "{{part}}"]],
   "pieChart.slice": [["{{label}}", "{{value}}", "{{percent}}"]],
   "pieChart.sliceShare": [["{{label}}", "{{percent}}"]],
   // The second form is `shareInValue` (0.53): no share, and nothing round it.

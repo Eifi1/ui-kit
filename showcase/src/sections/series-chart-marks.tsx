@@ -155,6 +155,136 @@ function Stacks() {
   );
 }
 
+/** The months again, the last one still running: what is booked so far, and the rows dated
+ *  after today as its planned part. Only that month has one. */
+const RUNNING_MONTH = MONTHS.map((m, i) =>
+  i === MONTHS.length - 1
+    ? { period: m.period, income: 2400, incomePlanned: 750, expense: -1900, expensePlanned: -660 }
+    : { period: m.period, income: m.income, expense: m.expense },
+);
+
+const PLANNED_SERIES: SeriesChartSeries[] = [
+  { key: "income", label: "Income", layerLabel: "booked", type: "bar", stack: "in", color: "var(--money-income)" },
+  {
+    key: "incomePlanned",
+    label: "Income, planned",
+    layerLabel: "planned",
+    type: "bar",
+    stack: "in",
+    color: "var(--money-income)",
+    pattern: "hatched",
+    tooltipOmitsEmpty: true,
+  },
+  { key: "expense", label: "Expenses", layerLabel: "booked", type: "bar", stack: "out", color: "var(--money-expense)" },
+  {
+    key: "expensePlanned",
+    label: "Expenses, planned",
+    layerLabel: "planned",
+    type: "bar",
+    stack: "out",
+    color: "var(--money-expense)",
+    pattern: "hatched",
+    tooltipOmitsEmpty: true,
+  },
+];
+
+function PlannedParts() {
+  return (
+    <Example
+      label="A planned part — hatched, and read with its bar"
+      hint="pattern: 'hatched' on the planned layer; stackLabels names each stack, layerLabel each layer; tooltipOmitsEmpty"
+    >
+      <LegendedSeriesChart
+        rows={RUNNING_MONTH}
+        x={{ type: "category", key: "period", format: (_, tick) => monthLabel(tick.value) }}
+        axes={MONEY_AXIS}
+        series={PLANNED_SERIES}
+        stackLabels={{ in: "Income", out: "Expenses" }}
+        valueFormat={(v) => EUR2.format(v)}
+        tooltip={{ placement: "auto" }}
+        height="h-60"
+      />
+      <div className="mt-3">
+        <Note>
+          September is still running: its bars stand on what is booked, and the rows dated after today stack on top as
+          the planned part, in the same colour, hatched — the stripes tell it apart in grey and in print too, where a
+          paler fill of the same hue does not. The legend&apos;s swatch is hatched as the bar is.
+        </Note>
+        <Note>
+          Point at September: the tooltip gives each stack&apos;s total, the height of its bar, with the booked and the
+          planned part under it. The other months have no planned part, and with{" "}
+          <code className="font-mono">tooltipOmitsEmpty</code> they show no &ldquo;planned —&rdquo; row. A keyboard stop
+          on a planned bar says &ldquo;Income: €3,150.00, of which planned: €750.00&rdquo;.
+        </Note>
+        <Note>
+          With <code className="font-mono">placement: &quot;auto&quot;</code> a phone shows the values in a row above
+          the plot. Its columns are as wide as its widest cell, a stack one cell with its layers under its total, so no
+          name is cut: two columns on a 390px phone, one at Large. The plot keeps at least 10rem, and the block grows
+          past its height for the rest.
+        </Note>
+      </div>
+    </Example>
+  );
+}
+
+/** A savings account over the same months: what each month put in, and the balance. */
+const SAVINGS = MONTHS.reduce<{ period: string; net: number; balance: number }[]>((rows, month) => {
+  const net = month.net * 3;
+  const balance = (rows.at(-1)?.balance ?? 14000) + net;
+  return [...rows, { period: month.period as string, net, balance }];
+}, []);
+
+type AxisLocale = "en-GB" | "de-CH";
+
+function AutoAxisWidth() {
+  const [locale, setLocale] = useState<AxisLocale>("de-CH");
+  const compact = numberFormat(locale, { style: "currency", currency: "CHF", notation: "compact" });
+  const full = numberFormat(locale, { style: "currency", currency: "CHF", maximumFractionDigits: 0 });
+  return (
+    <Example
+      label='Axes as wide as their labels — width: "auto"'
+      hint="the chart measures the ticks it draws, in its own type, and gives each band what they need"
+    >
+      <div className="mb-2">
+        <ToggleGroup<AxisLocale>
+          aria-label="Locale of the axes"
+          value={locale}
+          onChange={setLocale}
+          options={[
+            { value: "en-GB", label: "English" },
+            { value: "de-CH", label: "Swiss German" },
+          ]}
+        />
+      </div>
+      <SeriesChart
+        rows={SAVINGS}
+        x={{ type: "category", key: "period", format: (_, tick) => monthLabel(tick.value) }}
+        axes={[
+          { id: "net", title: "", width: "auto", format: (v) => compact.format(v) },
+          { id: "balance", title: "", width: "auto", orientation: "right", format: (v) => compact.format(v) },
+        ]}
+        series={[
+          { key: "net", label: "Saved", type: "bar", axis: "net" },
+          { key: "balance", label: "Balance", axis: "balance", strokeWidth: 2.5 },
+        ]}
+        valueFormat={(v) => full.format(v)}
+        aria-label="Savings over nine months"
+      />
+      <div className="mt-3">
+        <Note>
+          Both axes are {code('width: "auto"')}. English compact notation writes {code("CHF 24k")}; Swiss German writes
+          the thousands out, {code("CHF 24'000")}, and both bands grow to it — no estimate of a glyph&apos;s width, no
+          label cut at the edge. At most 128 px at Normal (× the text size); while zoomed a band only grows, so a wheel
+          step does not move the plot under the pointer. On a 360 px phone, or at Large on a 390 one, the two Swiss
+          bands leave the plot less than its 160 px (× the text size), and the axis budget keeps the left axis alone:
+          the balance still reads in the tooltip. A fixed {code("width")} stays as it was — what a facing pair, or a
+          heading lined up over the plot, adds up.
+        </Note>
+      </div>
+    </Example>
+  );
+}
+
 /** A price sampled when somebody shopped — irregular days, which is what a time axis is for. */
 const PRICES = [
   ["2026-01-08", 1.29],
@@ -597,6 +727,8 @@ export function SeriesChartMarks() {
       </Note>
       <GroupedBars />
       <Stacks />
+      <PlannedParts />
+      <AutoAxisWidth />
       <TimeAxis />
       <CategoryTicks />
       <ZoomAxesDemo />

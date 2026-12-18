@@ -38,7 +38,17 @@
 // of every drawn series — never by stride, which aliases a fast tone into a slow wave.
 // A zoom thins the window on show, so it draws more detail, not the same rows larger.
 // The rule is `series-chart-thin.ts`.
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import type { ComponentProps, KeyboardEvent, ReactNode, RefObject } from "react";
 import {
   Area,
@@ -56,7 +66,8 @@ import {
   useXAxisScale,
   type BarShapeProps,
 } from "recharts";
-import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "./chart";
+import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig, type ChartTooltipStack } from "./chart";
+import { hatchPattern, type ChartFillPattern } from "./chart-pattern";
 import { useFigureDescription } from "./chart-figure";
 import { rovingTarget } from "../lib/direction";
 import {
@@ -86,15 +97,20 @@ import { thinnedRows } from "./series-chart-thin";
 // The rule stays internal, like the ticks; the one type a public prop names is re-exported.
 export type { SeriesChartAxisBudget } from "./series-chart-budget";
 import {
+  AXIS_TICK_WIDTH,
   AXIS_TITLE_OFFSET,
+  AXIS_TITLE_STRIP,
   MIN_TICK_GAP,
   TIME_TICK_FORMAT,
   anchoredBand,
+  autoTickWidth,
   axisBandWidth,
+  estimatedTickLabelWidth,
   extend,
   finite,
   padBand,
   resolveTicks,
+  settledTickBands,
   soleSeriesColor,
   tiltedTickBand,
   xModel,
@@ -218,6 +234,28 @@ export interface SeriesChartSeries<TRow extends object = object> {
    * areas ignore it.
    */
   minBarLength?: number;
+  /**
+   * A bar's or an area's fill in a pattern: `"hatched"`, diagonal stripes in the series'
+   * colour over a faint tint of it, outlined — for a part that is planned, projected or
+   * estimated rather than booked. Stacked on the booked part (the same `stack`), it reads
+   * as the rest of the same bar. The legend's swatch and the tooltip's draw the stripes
+   * too. A line ignores it (its pattern is `dash`).
+   */
+  pattern?: ChartFillPattern;
+  /**
+   * The series' name inside a NAMED stack ({@link SeriesChartProps.stackLabels}): "planned",
+   * under the stack's "Inflow". The tooltip lists it under the stack's total, and a
+   * keyboard stop on its bar says "Inflow: 1,200, of which planned: 300". Default: `label`,
+   * which the legend keeps using either way.
+   */
+  layerLabel?: ReactNode;
+  /**
+   * Left out of the tooltip where it has no value, instead of a row with "—": a planned
+   * part most bars do not have. Off by default, because a measurement's gap is news; the
+   * keyboard stops skip a bar with no value anyway. The readout row (`tooltip.placement`)
+   * keeps the cell, so it holds one height.
+   */
+  tooltipOmitsEmpty?: boolean;
 }
 
 /** `grid="strong"`: the grid at `--border-strong` 30 %. `!` because ChartContainer's own
@@ -227,6 +265,11 @@ const STRONG_GRID = "[&_.recharts-cartesian-grid_line]:!stroke-strong/30";
 
 /** What a series draws. See {@link SeriesChartSeries.type}. */
 export type SeriesChartType = "line" | "bar" | "area";
+
+/** A bar or an area drawn hatched: a line has no fill to pattern. */
+function hatched(entry: SeriesChartSeries): boolean {
+  return entry.pattern === "hatched" && (entry.type === "bar" || entry.type === "area");
+}
 
 /** One point of a series, as a `dot` function is handed it. `TRow` is the chart's row
  *  type (0.53); without one, `row` is a {@link SeriesChartRow}, as before. */
@@ -296,8 +339,23 @@ interface SeriesChartAxisShape {
   /** Tints the ticks — and the title too, when exactly one series is measured on this
    *  axis (see {@link soleSeriesColor}). */
   color?: string;
-  /** What the TICKS need, in px. The title's strip is added on top. Default 48. */
-  width?: number;
+  /**
+   * What the TICKS need, in px at Normal — the chart scales it with the text size. The
+   * title's strip is added on top. Default 48.
+   *
+   * `"auto"` measures instead: the labels of the ticks the axis draws, written by its
+   * `format`, in the chart's own type and at the text size in force — so a formatter
+   * that writes "CHF 20'000" in German where English says "CHF 20K" gets the room it
+   * needs, and a short one gives the plot the rest. At most 128 px at Normal (× the
+   * scale); over that a label is cut at the edge, as one over a fixed width is. While
+   * the chart is zoomed the band only grows, so a wheel step does not move the plot under
+   * the pointer; it fits the labels again at the next unzoomed render.
+   *
+   * The band is known once the chart is laid out (without layout — jsdom, the server — a
+   * label's length stands in). A heading lined up over the plot with
+   * {@link axisBandWidth} needs a number, which is what `facingAxes` keeps using.
+   */
+  width?: number | "auto";
   /**
    * The unit, bare — `"mm/s"`. The title says it while the axis is drawn; when it is not
    * (`hide`, or over the chart's axis budget — see {@link SeriesChartProps.maxVisibleAxes})
@@ -465,6 +523,41 @@ export function resolveTooltipPlacement(
 ): "cursor" | "above" | "below" {
   const wanted = own ?? fromProvider ?? "cursor";
   return wanted === "auto" ? (phone ? "above" : "cursor") : wanted;
+}
+
+/**
+ * The most characters a readout's value will show: each series' and each stack's lowest
+ * and highest figure in `rows`, formatted. A stack's figure is a row's sum of its layers.
+ * The extremes stand for the rest: a figure grows with its size and its sign, and the
+ * readout widens its columns once more for one that does not fit.
+ */
+function widestFigure(
+  rows: readonly object[],
+  keys: readonly string[],
+  stacks: readonly (readonly string[])[],
+  format: (value: number) => string,
+): number {
+  const figures = [
+    ...keys.map((key) => (row: object) => finite((row as Record<string, unknown>)[key])),
+    ...stacks.map((members) => (row: object) => {
+      const values = members.flatMap((key) => finite((row as Record<string, unknown>)[key]) ?? []);
+      return values.length ? values.reduce((sum, value) => sum + value, 0) : undefined;
+    }),
+  ];
+  let widest = 0;
+  for (const figure of figures) {
+    let low = Infinity;
+    let high = -Infinity;
+    for (const row of rows) {
+      const value = figure(row);
+      if (value === undefined) continue;
+      low = Math.min(low, value);
+      high = Math.max(high, value);
+    }
+    if (low > high) continue;
+    for (const value of [low, high]) widest = Math.max(widest, Array.from(format(value)).length);
+  }
+  return widest;
 }
 
 /** Room for the tooltip beyond the chart — see {@link SeriesChartProps.tooltip}. */
@@ -772,6 +865,16 @@ export interface SeriesChartProps<TRow extends object = object> {
    * Staunlabor's explainer charts drew it through `className` with an `!important`.
    */
   grid?: "faint" | "strong";
+  /**
+   * Names for stacks, by their `stack` id: a named stack reads as ONE figure. The tooltip
+   * shows its total under this name and its layers under that, indented, each by its
+   * `layerLabel` ("Inflow 1,200" over "booked 900" and "planned 300"); a keyboard stop on
+   * one of its bars says the total and that layer ("Inflow: 1,200, of which planned: 300",
+   * `labels.stackPart`). An unnamed stack lists each layer with its own value, as before
+   * — right for a breakdown whose layers are what is read (spending by category), wrong
+   * for a bar split into a booked and a planned part, where the layer alone reads low.
+   */
+  stackLabels?: Readonly<Record<string, ReactNode>>;
   /** The shortest bar drawn, in px, for every bar series that does not set its own
    *  {@link SeriesChartSeries.minBarLength}. Drawing only: domain, tooltip and names
    *  keep the real value. Default: none — a zero draws nothing. */
@@ -884,6 +987,7 @@ export function seriesLegendEntries<TRow extends object>(
       label: withUnit(entry.label, undrawn.get(entry.axis ?? DEFAULT_Y_AXIS)),
       color: entry.color ?? paletteFor(index),
       ...(line && dash !== 0 ? { marker: "stroke" as const, dash } : {}),
+      ...(!line && entry.pattern ? { pattern: entry.pattern } : {}),
     };
   });
 }
@@ -937,6 +1041,65 @@ const ALL_STOPS_UP_TO = 100;
 
 /** What a bar whose stop has keyboard focus is outlined with. */
 const FOCUSED_BAR = { stroke: "var(--text-primary)", strokeWidth: 2 };
+
+/**
+ * Measures the tick labels of the axes whose `width` is `"auto"` (see
+ * `SeriesChartAxis.width`) and hands each one's tick band to `onMeasure`. The labels are
+ * set in the chart's own box, so in its type — `text-xs`, at the text size in force —
+ * inside a probe nobody sees, gone again before the browser paints. Without layout
+ * (jsdom, the server) a label measures 0 and its length stands in.
+ *
+ * Measured again when a label, the text size or the chart's width changes: a chart
+ * drawn in a hidden tab measures nothing, and is measured once it shows.
+ */
+function AutoAxisWidths({
+  box,
+  labels,
+  scale,
+  layout,
+  onMeasure,
+}: {
+  box: HTMLElement | null;
+  labels: Readonly<Record<string, readonly string[]>>;
+  scale: number;
+  layout: number | undefined;
+  onMeasure: (bands: Readonly<Record<string, number>>) => void;
+}) {
+  const key = JSON.stringify(labels);
+  useLayoutEffect(() => {
+    if (!box) return;
+    const probe = document.createElement("div");
+    probe.setAttribute("aria-hidden", "true");
+    probe.style.cssText = "position:absolute;top:0;left:0;visibility:hidden;pointer-events:none;white-space:nowrap";
+    const spans = Object.entries(JSON.parse(key) as Record<string, string[]>).map(
+      ([id, list]) =>
+        [
+          id,
+          list.map((label) => {
+            const span = document.createElement("span");
+            span.style.display = "block";
+            span.style.width = "max-content";
+            span.textContent = label;
+            probe.append(span);
+            return [label, span] as const;
+          }),
+        ] as const,
+    );
+    box.append(probe);
+    const bands = Object.fromEntries(
+      spans.map(([id, list]) => [
+        id,
+        autoTickWidth(
+          list.map(([label, span]) => span.getBoundingClientRect().width || estimatedTickLabelWidth(label, scale)),
+          scale,
+        ),
+      ]),
+    );
+    probe.remove();
+    onMeasure(bands);
+  }, [box, key, scale, layout, onMeasure]);
+  return null;
+}
 
 /** A marker label's size in px at Normal — the one place both the text and its width
  *  estimate read it from. × the text size's scale where it is drawn (§10.10). */
@@ -1246,12 +1409,17 @@ function SeriesPlot({
   axisBudget = "auto",
   onAxisBudget,
   maxRows,
+  stackLabels,
   "aria-label": ariaLabel,
   description,
 }: PlotProps) {
   const labels = useKitLabels("seriesChart", DEFAULT_SERIES_CHART_LABELS, labelsProp);
   const locale = useKitLocale(localeProp);
   const number = useDefaultFormat(localeProp);
+  // A hatched series' `<pattern>` id: unique in the document (two charts on a page each
+  // have their own), and a plain name, as `url(#…)` reads one — `useId`'s «r1» is not.
+  const patternBase = `hatch-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const patternId = (key: string) => `${patternBase}-${key}`;
   // The text size (docs/text-size-harmonization.md §3.2, §4, §10.10): the axis bands, the
   // tick spacing and the labels drawn in px grow with it — the tick text is `text-xs` and
   // grows by itself — and the axes aim at three ticks instead of five from Large up.
@@ -1290,18 +1458,27 @@ function SeriesPlot({
     observer.observe(box);
     return () => observer.disconnect();
   }, [box, axisBudget]);
+  // The ticks' part of each `width: "auto"` band, in px as drawn: measured by
+  // `AutoAxisWidths` after a render, so until the first measure (a frame the browser
+  // never paints — the measure is a layout effect) an auto axis takes the default.
+  // While zoomed a band only grows (`settledTickBands`).
+  const [tickBands, setTickBands] = useState<Readonly<Record<string, number>>>({});
+  const zoomOn = zoom !== undefined && (zoom.xDomain !== undefined || Object.keys(zoom.yDomains).length > 0);
+  const takeTickBands = useCallback(
+    (measured: Readonly<Record<string, number>>) => setTickBands((prev) => settledTickBands(prev, measured, zoomOn)),
+    [zoomOn],
+  );
+  /** The whole band an axis takes as drawn: its ticks and its title's strip. */
+  const bandOf = (axis: Pick<SeriesChartAxis, "id" | "width" | "title">) =>
+    axis.width === "auto"
+      ? (tickBands[axis.id] ?? grow(AXIS_TICK_WIDTH)) + (axis.title ? grow(AXIS_TITLE_STRIP) : 0)
+      : axisBandWidth(axis.width, Boolean(axis.title), scale);
   // The caller's cap first, then — on what is left — the automatic one.
   const capped = budgetedAxes(axes, maxVisibleAxes);
   const afterCap = capped.length
     ? axes.map((axis) => (capped.includes(axis.id) ? { ...axis, hide: true as const } : axis))
     : axes;
-  const auto =
-    axisBudget === "off"
-      ? []
-      : budgetedAxes(
-          afterCap,
-          autoAxisBudget(afterCap, width, (axis) => axisBandWidth(axis.width, Boolean(axis.title), scale), scale),
-        );
+  const auto = axisBudget === "off" ? [] : budgetedAxes(afterCap, autoAxisBudget(afterCap, width, bandOf, scale));
   const budgeted = [...capped, ...auto];
   const budgetKey = budgeted.join("\n");
 
@@ -1393,6 +1570,7 @@ function SeriesPlot({
       {
         label: withUnit(entry.label, lostUnit.get(entry.axis ?? DEFAULT_Y_AXIS)),
         color: entry.color ?? paletteFor(index),
+        ...(entry.type !== undefined && entry.type !== "line" && entry.pattern ? { pattern: entry.pattern } : {}),
       },
     ]),
   );
@@ -1538,6 +1716,18 @@ function SeriesPlot({
       padBand(...(extend(axisExtent(source, axis.id), own) ?? [Infinity, -Infinity]))
     );
   };
+  /** The ticks an axis draws over `domain`: the caller's, else whole or round ones. */
+  const yTicksOf = (axis: SeriesChartAxis, domain: [number, number] | undefined) =>
+    resolveTicks(axis.tickValues, domain, finite) ??
+    (wholeOnly(axis) ? (integerTicks(domain, ticksAim) ?? niceTicks(domain, ticksAim)) : niceTicks(domain, ticksAim));
+  // The labels each `width: "auto"` axis draws — the very ticks below, through its own
+  // format — for `AutoAxisWidths` to measure. Every axis the caller did not hide: the
+  // budget weighs the ones it may hide by their band too.
+  const autoLabels = Object.fromEntries(
+    axes
+      .filter((axis) => axis.width === "auto" && !axis.hide)
+      .map((axis) => [axis.id, (yTicksOf(axis, fittedY(axis)) ?? []).map((tick) => (axis.format ?? number)(tick))]),
+  );
 
   // The abscissa of a row in the caller's terms: a category is its slot, which is
   // its index; a time or a number is read back from where it was plotted.
@@ -1554,13 +1744,32 @@ function SeriesPlot({
   // slot with any value. Only what is inside the window on show. Named on demand: past
   // ALL_STOPS_UP_TO only five are drawn, and naming is a date and a number format each.
   const stops: PointStop[] = [];
+  // The stack a series' bar or area is a layer of, when that stack is named
+  // (`stackLabels`): read as one figure, its total and its layers.
+  const namedStack = (entry: SeriesChartSeries) =>
+    entry.type !== undefined && entry.type !== "line" && entry.stack !== undefined && stackLabels?.[entry.stack] != null
+      ? entry.stack
+      : undefined;
   {
     const valueText = valueFormat ?? number;
-    const nameOf = (entry: SeriesChartSeries) =>
-      typeof entry.label === "string" || typeof entry.label === "number" ? String(entry.label) : entry.key;
-    const cellText = (entry: SeriesChartSeries, value: number) => {
-      const name = nameOf(entry);
-      return name ? `${name}: ${valueText(value)}` : valueText(value);
+    const textOf = (label: ReactNode, fallback: string) =>
+      typeof label === "string" || typeof label === "number" ? String(label) : fallback;
+    const nameOf = (entry: SeriesChartSeries) => textOf(entry.label, entry.key);
+    const said = (name: string, value: number) => (name ? `${name}: ${valueText(value)}` : valueText(value));
+    const cellText = (entry: SeriesChartSeries, value: number) => said(nameOf(entry), value);
+    // A layer of a named stack says the stack's total, then itself by its name in it:
+    // "Inflow: 1,200, of which planned: 300". The total is the layers this row has a value
+    // for, among the series drawn — what the bar's height shows.
+    const layerText = (entry: SeriesChartSeries, value: number, index: number) => {
+      const stack = namedStack(entry);
+      if (stack === undefined) return cellText(entry, value);
+      const total = series
+        .filter((other) => namedStack(other) === stack)
+        .reduce((sum, other) => sum + (finite(rows[index]?.[other.key]) ?? 0), 0);
+      return labels.stackPart(
+        said(textOf(stackLabels?.[stack], stack), total),
+        said(textOf(entry.layerLabel ?? entry.label, entry.key), value),
+      );
     };
     const bars = series.filter((entry) => entry.type === "bar");
     const [low, high] = fittedX ?? [-Infinity, Infinity];
@@ -1579,7 +1788,7 @@ function SeriesPlot({
         .filter((cell): cell is { entry: SeriesChartSeries; value: number } => cell.value !== undefined);
       if (bars.length) {
         for (const { entry, value } of valued) {
-          stops.push({ index, key: entry.key, from, to, name: () => `${where()} — ${cellText(entry, value)}` });
+          stops.push({ index, key: entry.key, from, to, name: () => `${where()} — ${layerText(entry, value, index)}` });
         }
       } else if (valued.length) {
         stops.push({
@@ -1591,6 +1800,16 @@ function SeriesPlot({
       }
     });
   }
+
+  // The tooltip's named stacks — each one's layers, bottom up — and the series it leaves
+  // out where they have no value.
+  const tooltipStacks: ChartTooltipStack[] = Object.entries(stackLabels ?? {}).flatMap(([stack, label]) => {
+    const members = series
+      .filter((entry) => namedStack(entry) === stack)
+      .map((entry) => ({ key: entry.key, label: entry.layerLabel ?? entry.label }));
+    return members.length ? [{ label, members }] : [];
+  });
+  const omitEmpty = series.filter((entry) => entry.tooltipOmitsEmpty).map((entry) => entry.key);
 
   const dotFor = (entry: SeriesChartSeries) => {
     const want = entry.dot;
@@ -1649,8 +1868,10 @@ function SeriesPlot({
       className={cn(
         "w-full",
         // With a readout the chart's height is the whole block's, and the plot takes
-        // what the row leaves.
-        inRow ? "min-h-0 flex-1" : heightClass,
+        // what the row leaves — but never under 10rem: a row of many long names on a
+        // phone stands in one column, and the block grows past `height` rather than
+        // flatten the plot (the block's `min-h-min`).
+        inRow ? "min-h-40 flex-1" : heightClass,
         grid === "strong" && STRONG_GRID,
         className,
         onPointClick && "cursor-pointer",
@@ -1719,19 +1940,14 @@ function SeriesPlot({
               yAxisId={axis.id}
               hide={axis.hide}
               domain={domain}
-              ticks={
-                resolveTicks(axis.tickValues, domain, finite) ??
-                (wholeOnly(axis)
-                  ? (integerTicks(domain, ticksAim) ?? niceTicks(domain, ticksAim))
-                  : niceTicks(domain, ticksAim))
-              }
+              ticks={yTicksOf(axis, domain)}
               allowDataOverflow={zoomed}
               orientation={axis.orientation ?? "left"}
               // Nothing for a hidden axis. An axis that turns hidden on a MOUNTED chart —
               // what the budget does on every resize across its threshold — kept its old
               // width in recharts' stacking of that side, and pushed the axes still drawn
               // off the chart's edge. A zero width leaves nothing stale to count.
-              width={axis.hide ? 0 : axisBandWidth(axis.width, Boolean(axis.title), scale)}
+              width={axis.hide ? 0 : bandOf(axis)}
               tickLine={false}
               axisLine={false}
               tickFormatter={axis.format ?? number}
@@ -1772,6 +1988,13 @@ function SeriesPlot({
                   idleLabel={x.title || undefined}
                   labelFormatter={(value) => xLabel(Number(value))}
                   valueFormatter={valueFormat ?? number}
+                  valueChars={widestFigure(
+                    rows,
+                    series.map((entry) => entry.key),
+                    tooltipStacks.map((stack) => stack.members.map((member) => member.key)),
+                    valueFormat ?? number,
+                  )}
+                  stacks={tooltipStacks}
                 />
               }
             />
@@ -1792,9 +2015,17 @@ function SeriesPlot({
                 labelFormatter={(value) => xLabel(Number(value))}
                 valueFormatter={valueFormat ?? number}
                 boundaryRef={tooltip?.boundary}
+                stacks={tooltipStacks}
+                omitEmpty={omitEmpty}
               />
             }
           />
+        )}
+        {/* The hatched series' patterns. In the chart's own SVG, so `var(--color-…)` resolves. */}
+        {series.some(hatched) && (
+          <defs>
+            {series.filter(hatched).map((entry) => hatchPattern(patternId(entry.key), `var(--color-${entry.key})`))}
+          </defs>
         )}
         {series.map((entry) => {
           const type = entry.type ?? "line";
@@ -1819,9 +2050,11 @@ function SeriesPlot({
                 yAxisId={yAxisId}
                 dataKey={entry.key}
                 stackId={entry.stack}
-                fill={color}
+                fill={hatched(entry) ? `url(#${patternId(entry.key)})` : color}
                 fillOpacity={entry.fillOpacity}
-                {...(edge ? { stroke: edge, strokeWidth: 1 } : {})}
+                // A hatched bar is outlined in its colour, so its extent reads past the
+                // stripes; under More contrast the edge's shade wins, as on a flat one.
+                {...(edge ? { stroke: edge, strokeWidth: 1 } : hatched(entry) ? { stroke: color, strokeWidth: 1 } : {})}
                 radius={entry.stack === undefined ? BAR_RADIUS : 0}
                 // Outlined while its stop has keyboard focus (`StopRect`).
                 shape={(bar: BarShapeProps) => <StopRect {...bar} keys={keys} stops={stops} seriesKey={entry.key} />}
@@ -1862,8 +2095,9 @@ function SeriesPlot({
                 stroke={edge ?? color}
                 strokeWidth={width}
                 strokeDasharray={dash}
-                fill={color}
-                fillOpacity={entry.fillOpacity ?? (entry.stack !== undefined ? 0.55 : 0.2)}
+                fill={hatched(entry) ? `url(#${patternId(entry.key)})` : color}
+                // A hatched area's pattern carries its own tint: drawn whole by default.
+                fillOpacity={entry.fillOpacity ?? (hatched(entry) ? 1 : entry.stack !== undefined ? 0.55 : 0.2)}
                 dot={dotFor(entry)}
                 {...(entry.activeDot !== undefined ? { activeDot: entry.activeDot } : {})}
                 connectNulls={connectNulls}
@@ -1971,7 +2205,17 @@ function SeriesPlot({
       </ComposedChart>
     </ChartContainer>
   );
-  if (!inRow) return chart;
+  // Renders nothing: it measures the `width: "auto"` axes' labels (see `AutoAxisWidths`).
+  const probe = Object.keys(autoLabels).length ? (
+    <AutoAxisWidths box={box} labels={autoLabels} scale={scale} layout={width} onMeasure={takeTickBands} />
+  ) : null;
+  if (!inRow)
+    return (
+      <>
+        {chart}
+        {probe}
+      </>
+    );
   // Back and Reset zoom stand in the readout's corner only while the chart is zoomed.
   const zoomedNow = !!zoom?.layer && (zoom.xDomain !== undefined || Object.keys(zoom.yDomains).length > 0);
   // The row's own box, reserved from the first render: its idle state has the cells the
@@ -1995,11 +2239,12 @@ function SeriesPlot({
     />
   );
   return (
-    <div {...figure} className={cn("flex w-full flex-col", heightClass)} style={heightStyle}>
+    <div {...figure} className={cn("flex min-h-min w-full flex-col", heightClass)} style={heightStyle}>
       {placement === "above" && row}
       {chart}
       {placement === "below" && row}
       {about.node}
+      {probe}
     </div>
   );
 }

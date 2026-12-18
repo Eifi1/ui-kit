@@ -644,6 +644,8 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
   "series-chart-marks": [
     "Bars, grouped, with a line over them — and onPointClick",
     "Stacked bars and stacked areas",
+    "A planned part — hatched, and read with its bar",
+    "Axes as wide as their labels — width: \"auto\"",
     "A time axis — dots, references, markers, tickValues, curve and stroke weight",
     "x.tickValues on a category axis",
     "zoomAxes — sixty bars that opt back into a zoom",

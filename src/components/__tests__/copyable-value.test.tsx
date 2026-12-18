@@ -117,6 +117,19 @@ describe("CopyableValue", () => {
       expect(code).toHaveTextContent("abc");
     });
 
+    it("rounds the cut start down to whole characters, so the ellipsis meets the end", () => {
+      // Layout is the browser's (checked in Chromium: flush at 150–400 px, 12–18 px type,
+      // 100–150 % zoom, and a value that fits is never cut); this pins the rule itself.
+      const { container, rerender } = render(<CopyableValue value={SHA} overflow="middle" endChars={4} />);
+      const head = () => container.querySelector("code")!.firstElementChild as HTMLElement;
+      // jsdom writes `calc(round(down, calc(100% - 4ch), 1ch) + 0.5px)` in its own order.
+      expect(head().style.maxWidth).toMatch(/round\(down, (calc\()?100% - 4ch\)?, 1ch\)/);
+      expect(head().style.maxWidth).toContain("0.5px");
+      // In the text's own face characters differ in width: nothing to round to.
+      rerender(<CopyableValue value={SHA} overflow="middle" endChars={4} mono={false} />);
+      expect(container.querySelector("span[data-truncate-ok] > span")!.getAttribute("style")).toBeNull();
+    });
+
     it("cuts a child that is not a string at its end", () => {
       const { container } = render(
         <CopyableValue value="v" overflow="middle">

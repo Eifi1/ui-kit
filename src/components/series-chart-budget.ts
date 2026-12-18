@@ -16,13 +16,13 @@
  */
 export type SeriesChartAxisBudget = number | { left?: number; right?: number };
 
-/** The part of an axis the budget reads. */
+/** The part of an axis the budget reads. Its band comes from the chart's `bandWidth`,
+ *  which knows what an `"auto"` width measured. */
 interface BudgetAxis {
   id: string;
   orientation?: "left" | "right";
   hide?: boolean;
   title?: string;
-  width?: number;
 }
 
 /**

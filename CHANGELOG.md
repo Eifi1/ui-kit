@@ -21,6 +21,20 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 (commit-and-tag-version); write the entry in the commit, not here.
 
 
+## [0.73.2](https://github.com/Eifi1/ui-kit/compare/v0.73.1...v0.73.2) (2026-12-18)
+
+### Added
+
+* **series-chart:** a planned part — hatched, and read with the bar it stands on ([1443c09](https://github.com/Eifi1/ui-kit/commit/1443c095f27b6a49fbbd5fe6fe924eaecc0f847f))
+* **series-chart:** a y axis as wide as its labels, width: "auto" ([5406700](https://github.com/Eifi1/ui-kit/commit/5406700a5b189c1c787598004e25eee9a39bbcae))
+
+### Fixed
+
+* **card:** a header and the part after it stand apart ([4530e34](https://github.com/Eifi1/ui-kit/commit/4530e34c8b413676e2d6686e78e50dd94db651f8))
+* **copyable-value:** the middle cut's ellipsis meets the end, no gap between them ([bcf3fe8](https://github.com/Eifi1/ui-kit/commit/bcf3fe87154e1f1b153a72a2e0ae644b96d2d06e))
+* **select:** a chosen value wider than the field ends in "…" ([66cff38](https://github.com/Eifi1/ui-kit/commit/66cff38b4c00e9e74bdb78c4b36141c4be7f5295))
+* **series-chart:** the readout row cuts no name, and the plot keeps 10rem ([39d3d54](https://github.com/Eifi1/ui-kit/commit/39d3d5456d8a973e88c7155ad501c9b59e3bec46))
+
 ## [0.73.1](https://github.com/Eifi1/ui-kit/compare/v0.73.0...v0.73.1) (2026-12-17)
 
 ### Added

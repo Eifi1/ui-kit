@@ -68,6 +68,57 @@ export function tiltedTickBand(labels: readonly string[], angle: number, scale =
 /** The width the ticks of a y axis get when a caller does not say, in px at Normal. */
 export const AXIS_TICK_WIDTH = 48;
 
+/** Where recharts starts a y tick's text from the plot: its `tickSize` (6) and
+ *  `tickMargin` (2), which it keeps with `tickLine` off. px at every size: recharts
+ *  draws it, not the type. */
+const Y_TICK_GAP = 8;
+
+/** The air an `"auto"` axis leaves between its widest label and the chart's edge, in px. */
+const AUTO_AXIS_AIR = 4;
+
+/**
+ * The most an `"auto"` axis' ticks take, in px at Normal (× the text size's scale) — what
+ * "-CHF 1,234,567.00" needs, with room to spare. Over it a label is cut at the chart's
+ * edge, as one over a fixed `width` always was: a formatter writing sentences does not
+ * get to squeeze the plot to nothing.
+ */
+export const AUTO_AXIS_MAX_WIDTH = 128;
+
+/** A tick label's width when nothing is laid out to measure it (jsdom, the server): its
+ *  length in the tilted band's characters, at the text size's `scale`. */
+export function estimatedTickLabelWidth(label: string, scale = 1): number {
+  return Array.from(label).length * TICK_CHAR_WIDTH * scale;
+}
+
+/**
+ * The ticks' part of an `"auto"` axis band, from the widths of its labels as drawn (so
+ * already at the text size in force): the widest, recharts' gap to the plot and a little
+ * air, capped at {@link AUTO_AXIS_MAX_WIDTH} × `scale`.
+ */
+export function autoTickWidth(labelWidths: readonly number[], scale = 1): number {
+  const widest = Math.max(0, ...labelWidths);
+  return Math.min(Math.round(AUTO_AXIS_MAX_WIDTH * scale), Math.ceil(widest + Y_TICK_GAP + AUTO_AXIS_AIR));
+}
+
+/**
+ * The tick bands of a chart's `"auto"` axes after a measure: the `measured` ones — or,
+ * while the chart is `zoomed`, the wider of each and the band it had, so a wheel step
+ * that turns "1,250" into "1,000" does not move the plot under the pointer. `prev` itself
+ * when nothing changed, so a state setter handed it draws nothing again.
+ */
+export function settledTickBands(
+  prev: Readonly<Record<string, number>>,
+  measured: Readonly<Record<string, number>>,
+  zoomed: boolean,
+): Readonly<Record<string, number>> {
+  const next = zoomed
+    ? Object.fromEntries(Object.entries(measured).map(([id, px]) => [id, Math.max(px, prev[id] ?? 0)]))
+    : measured;
+  const ids = Object.keys(next);
+  const same = ids.length === Object.keys(prev).length && ids.every((id) => prev[id] === next[id]);
+  return same ? prev : next;
+}
+
 /**
  * How much air a FITTED axis leaves between the data and its frame, as a fraction of
  * the range. Recharts fits `[dataMin, dataMax]`, which draws a peak half a stroke
@@ -130,12 +181,13 @@ export function soleSeriesColor(
   return mine.length === 1 ? axis.color : undefined;
 }
 
-/** The single-axis case, which is most charts. `width` is what the TICKS need;
- *  `orientation` is which side they stand on. */
+/** The single-axis case, which is most charts. `width` is what the TICKS need — or
+ *  `"auto"`, measured (see `SeriesChartAxis.width`); `orientation` is which side they
+ *  stand on. */
 export function oneAxis(
   format: ((value: number) => string) | undefined,
   title: string,
-  width?: number,
+  width?: number | "auto",
   orientation?: "left" | "right",
 ): SeriesChartAxis[] {
   return [{ id: DEFAULT_Y_AXIS, format, title, width, orientation }];

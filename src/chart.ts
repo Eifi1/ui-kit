@@ -82,6 +82,9 @@ export {
 } from "./components/legended-series-chart";
 // 0.32.1 (keksdose's 0.32 report): the height every chart takes, for an app's wrappers.
 export type { ChartHeight } from "./components/chart-height";
+// 0.73.2: a bar's or an area's fill in a pattern (`SeriesChartSeries.pattern`), for an app's
+// typed series lists. The swatch and `<pattern>` helpers stay the kit's.
+export type { ChartFillPattern } from "./components/chart-pattern";
 // SharedXZoom and the zoom's types: the public face of ./chart-zoom-core, whose arithmetic
 // stays the kit's (refactor audit 2026-10, API-6b; off the surface in 0.35).
 export * from "./components/chart-zoom";

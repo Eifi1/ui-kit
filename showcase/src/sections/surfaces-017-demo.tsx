@@ -57,7 +57,7 @@ export function Surfaces017Demo() {
               </IconButton>
             </CardAction>
           </CardHeader>
-          <CardContent className="pt-3 text-sm text-secondary">Your password was changed 3 months ago.</CardContent>
+          <CardContent className="text-sm text-secondary">Your password was changed 3 months ago.</CardContent>
         </Card>
       </div>
       <div className="mt-3">
