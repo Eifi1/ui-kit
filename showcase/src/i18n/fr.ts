@@ -136,7 +136,7 @@ export const fr: Dictionary = {
       title: "Hors ligne",
       short: "Hors ligne",
       blurb:
-        "Travailler sans connexion\u00a0: le cache de requêtes conservé avec sa liste d’effacement, la question avant de se déconnecter tant que des modifications attendent, l’invite de mise à jour qui attend la fin d’une visite, et le choix «\u202fordinateur partagé\u202f».",
+        "Travailler sans connexion\u00a0: le cache de requêtes conservé avec sa liste d’effacement, la question avant de se déconnecter tant que des modifications attendent, l’invite de mise à jour qui attend la fin d’une visite, le choix «\u202fordinateur partagé\u202f» et les mises à jour en direct par server-sent events.",
     },
     sync: {
       title: "Moteur de synchronisation",

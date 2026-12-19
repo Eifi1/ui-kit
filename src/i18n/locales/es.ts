@@ -2487,6 +2487,12 @@ export function uiKitLabelsEs(numberLocale = "es-ES"): UiKitLabels {
       stepState: (step, state) => `${step}: ${state}`,
       separator: ", ",
     },
+    // 0.74: `LiveStatus`, a live stream's state.
+    liveStatus: {
+      live: "En directo",
+      connecting: "Conectando…",
+      disconnected: "Sin conexión en directo",
+    },
   };
 }
 

@@ -472,7 +472,9 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // come through them (docs/corporate-design.md).
   // 0.73.1 (+1, an app's value-and-copy pairs and the kit's own four): `CopyableValue`.
   // 0.74 (+2, an app's measured-file path): `ProcessSteps`, `DEFAULT_PROCESS_STEPS_LABELS`.
-  ["@eifi1/ui-kit", barrel, 1101],
+  // 0.74 (+5, the same app's live updates): `SseParser`, `connectEventStream`, `useEventStream`,
+  // `LiveStatus`, `DEFAULT_LIVE_STATUS_LABELS`.
+  ["@eifi1/ui-kit", barrel, 1106],
   // 0.8.0 series-chart marks (+5 here and in the barrel): `anchoredBand`,
   // `visibleSeries`, `seriesLegendEntries`, `axisExtent`, `defaultZoomAxes`.
   // 0.15.4: `resolveTooltipPlacement` (+1 here and in the barrel).

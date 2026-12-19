@@ -1052,6 +1052,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "SignOutPendingDialog — before a sign-out while changes wait",
     "PwaUpdatePrompt — “A new version is available”",
     "SharedComputerChoice — on the sign-in form",
+    "useEventStream and LiveStatus — live updates over server-sent events",
   ],
   "sync": [
     "createSyncEngine — a Dexie copy in this browser, a pretend server in memory",
@@ -1738,6 +1739,7 @@ export const PAGE_SECTIONS: Readonly<Record<string, readonly string[]>> = {
   ],
   "offline": [
     "OfflineDemo",
+    "LiveUpdatesDemo",
   ],
   "sync": [
     "SyncDemo",

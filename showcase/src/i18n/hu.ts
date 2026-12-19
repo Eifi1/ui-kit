@@ -139,7 +139,7 @@ export const hu: Dictionary = {
       title: "Offline",
       short: "Offline",
       blurb:
-        "Munka kapcsolat nélkül: a mentett lekérdezés-gyorsítótár a törlendő mezők listájával, a kérdés kijelentkezés előtt, amíg módosítások várnak, a frissítési értesítés, amely kivárja egy bemutató végét, és a „közös használatú számítógép” választás.",
+        "Munka kapcsolat nélkül: a mentett lekérdezés-gyorsítótár a törlendő mezők listájával, a kérdés kijelentkezés előtt, amíg módosítások várnak, a frissítési értesítés, amely kivárja egy bemutató végét, a „közös használatú számítógép” választás és az élő frissítés server-sent events útján.",
     },
     sync: {
       title: "Szinkronizáló motor",

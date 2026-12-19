@@ -141,7 +141,7 @@ export const de: Dictionary = {
       title: "Offline",
       short: "Offline",
       blurb:
-        "Ohne Verbindung arbeiten: der gespeicherte Query-Cache mit seiner Streichliste, die Frage vor dem Abmelden, solange Änderungen warten, der Update-Hinweis, der auf eine Tour wartet, und die Wahl «gemeinsam genutzter Computer».",
+        "Ohne Verbindung arbeiten: der gespeicherte Query-Cache mit seiner Streichliste, die Frage vor dem Abmelden, solange Änderungen warten, der Update-Hinweis, der auf eine Tour wartet, die Wahl «gemeinsam genutzter Computer» und Live-Aktualisierung über Server-Sent Events.",
     },
     sync: {
       title: "Sync-Engine",

@@ -148,6 +148,7 @@ import type { UiKitLabels } from "./kit-labels";
 import { DEFAULT_PLAY_CONTROLS_LABELS } from "../components/play-controls-labels";
 import { DEFAULT_EQUATION_LABELS } from "../math/equation-labels";
 import { DEFAULT_PROCESS_STEPS_LABELS } from "../components/process-steps-labels";
+import { DEFAULT_LIVE_STATUS_LABELS } from "../components/live-status-labels";
 
 /**
  * The whole English tree in one object: what a translation is written against, and
@@ -319,4 +320,5 @@ export const DEFAULT_UI_KIT_LABELS: UiKitLabels = {
   playControls: DEFAULT_PLAY_CONTROLS_LABELS,
   equation: DEFAULT_EQUATION_LABELS,
   processSteps: DEFAULT_PROCESS_STEPS_LABELS,
+  liveStatus: DEFAULT_LIVE_STATUS_LABELS,
 };

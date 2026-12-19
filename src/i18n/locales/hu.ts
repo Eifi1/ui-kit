@@ -2490,6 +2490,12 @@ export function uiKitLabelsHu(numberLocale = "hu-HU"): UiKitLabels {
       stepState: (step, state) => `${step}: ${state}`,
       separator: ", ",
     },
+    // 0.74: `LiveStatus`, a live stream's state.
+    liveStatus: {
+      live: "Élő",
+      connecting: "Kapcsolódás…",
+      disconnected: "Nem élő",
+    },
   };
 }
 

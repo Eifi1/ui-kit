@@ -85,7 +85,7 @@ export const TRANSLATED_FROM: { pages: Record<string, string>; groups: Record<st
     helpers: "00e3ab27a22f",
     formatting: "95158a13b809",
     "url-state": "859c1d2c13ea",
-    offline: "e7bbe0b3c71e",
+    offline: "e8ba27a56a1e",
     sync: "80a8ccca2799",
     "release-notes": "28380d8442e0",
     "server-kit": "e2d584e2b795",

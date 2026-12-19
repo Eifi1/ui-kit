@@ -2570,5 +2570,11 @@ export function germanLabels(numberLocale: string): UiKitLabels {
       stepState: (step, state) => `${step}: ${state}`,
       separator: ", ",
     },
+    // 0.74: `LiveStatus`, a live stream's state.
+    liveStatus: {
+      live: "Live",
+      connecting: "Verbindet…",
+      disconnected: "Nicht live",
+    },
   };
 }

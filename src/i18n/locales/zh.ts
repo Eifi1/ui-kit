@@ -2368,6 +2368,12 @@ export function uiKitLabelsZh(numberLocale = "zh-CN"): UiKitLabels {
       stepState: (step, state) => `${step}：${state}`,
       separator: "，",
     },
+    // 0.74: `LiveStatus`, a live stream's state.
+    liveStatus: {
+      live: "实时",
+      connecting: "正在连接…",
+      disconnected: "未实时更新",
+    },
   };
 }
 

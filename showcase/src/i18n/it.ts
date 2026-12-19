@@ -130,7 +130,7 @@ export const it: Dictionary = {
       title: "Offline",
       short: "Offline",
       blurb:
-        "Lavorare senza connessione: la cache delle query conservata con il suo elenco di campi da togliere, la domanda prima di uscire mentre delle modifiche attendono, l’avviso di aggiornamento che aspetta la fine di un tour e la scelta «computer condiviso».",
+        "Lavorare senza connessione: la cache delle query conservata con il suo elenco di campi da togliere, la domanda prima di uscire mentre delle modifiche attendono, l’avviso di aggiornamento che aspetta la fine di un tour, la scelta «computer condiviso» e gli aggiornamenti in diretta tramite server-sent events.",
     },
     sync: {
       title: "Motore di sincronizzazione",

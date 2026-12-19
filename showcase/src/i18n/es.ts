@@ -133,7 +133,7 @@ export const es: Dictionary = {
       title: "Sin conexión",
       short: "Sin conexión",
       blurb:
-        "Trabajar sin conexión: la caché de consultas guardada con su lista de campos que se eliminan, la pregunta antes de cerrar sesión mientras hay cambios pendientes, el aviso de actualización que espera a que termine un recorrido y la opción «ordenador compartido».",
+        "Trabajar sin conexión: la caché de consultas guardada con su lista de campos que se eliminan, la pregunta antes de cerrar sesión mientras hay cambios pendientes, el aviso de actualización que espera a que termine un recorrido, la opción «ordenador compartido» y las actualizaciones en directo por server-sent events.",
     },
     sync: {
       title: "Motor de sincronización",
