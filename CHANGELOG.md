@@ -21,6 +21,13 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 (commit-and-tag-version); write the entry in the commit, not here.
 
 
+## [0.74.0](https://github.com/Eifi1/ui-kit/compare/v0.73.2...v0.74.0) (2026-12-19)
+
+### Added
+
+* **event-stream:** live updates over server-sent events, and LiveStatus ([a5352e6](https://github.com/Eifi1/ui-kit/commit/a5352e6d1a64b649ca4f205a173470b837be4379))
+* **process-steps:** the path of a process, a state per step ([0261475](https://github.com/Eifi1/ui-kit/commit/026147582562694cac20291ef1fe5896654cd304))
+
 ## [0.73.2](https://github.com/Eifi1/ui-kit/compare/v0.73.1...v0.73.2) (2026-12-18)
 
 ### Added
