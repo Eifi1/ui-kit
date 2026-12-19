@@ -277,6 +277,15 @@ export const KIT_LABEL_SAMPLES: Readonly<Record<string, readonly (readonly unkno
     [7, 9],
   ],
   "processSteps.stepState": [["{{step}}", "{{state}}"]],
+  "code.highlighted": [
+    [41, 41],
+    [41, 67],
+  ],
+  "code.summary": [
+    [1, 1],
+    [2, 3],
+  ],
+  "code.showUnchanged": [[1], [24]],
   "signedAmount.positive": [["{{amount}}"]],
   "signedAmount.negative": [["{{amount}}"]],
   "errorBoundary.reportedAs": [["{{reference}}"]],

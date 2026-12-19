@@ -2538,6 +2538,17 @@ export function uiKitLabelsFr(numberLocale = "fr-FR"): UiKitLabels {
       connecting: "Connexion…",
       disconnected: "Pas en direct",
     },
+    code: {
+      region: "Code",
+      highlighted: (from, to) =>
+        from === to ? `Ligne ${n(from)} mise en évidence` : `Lignes ${n(from)} à ${n(to)} mises en évidence`,
+      removed: "supprimée",
+      added: "ajoutée",
+      summary: (removed, added) =>
+        `${n(removed)} ${plural(removed, "ligne supprimée", "lignes supprimées")}, ${n(added)} ${plural(added, "ajoutée", "ajoutées")}`,
+      noChanges: "Aucune modification\u00a0: les deux versions sont identiques.",
+      showUnchanged: (count) => `Afficher ${n(count)} ${plural(count, "ligne inchangée", "lignes inchangées")}`,
+    },
   };
 }
 

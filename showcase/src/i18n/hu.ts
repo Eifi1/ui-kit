@@ -351,6 +351,12 @@ export const hu: Dictionary = {
       blurb:
         "Billentyűzettel bejárható hierarchia — egyetlen tabulátorállomás, nyilak a kinyitáshoz és becsukáshoz, gépelés közbeni ugrás — igény szerint betöltött gyermekekkel, kívülről vezérelve, jobbról balra, és a sora önmagában.",
     },
+    code: {
+      title: "Kód",
+      short: "Kód",
+      blurb:
+        "Olvasásra szánt forráskód: sorszámok, amelyek a helyükön maradnak, miközben egy hosszú sor oldalra gördül, Python-színezés, másolás gomb, a sorok, ahová egy hivatkozás visz, és két változat összevetése egy oszlopban.",
+    },
     "data-table": {
       title: "Adattáblázat",
       short: "Táblázat",
@@ -1001,6 +1007,15 @@ export const hu: Dictionary = {
       "fa bejárása billentyűzettel",
       "egymásba ágyazott kategóriák",
       "szervezeti ábra listaként",
+    ],
+    code: [
+      "forráskód megjelenítése",
+      "Python szintaxiskiemelés",
+      "kód sorszámokkal",
+      "kód másolása",
+      "ugrás egy függvényre a fájlban",
+      "egy fájl két változatának összevetése",
+      "változások megjelenítése (diff)",
     ],
     "data-table": [
       "rendezhető táblázat",

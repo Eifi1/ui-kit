@@ -323,5 +323,12 @@ export function uiKitLabelsEn(numberLocale = "en-US"): UiKitLabels {
       ...d.processSteps,
       summary: (done, total) => `${n(done)} of ${n(total)} done`,
     },
+    code: {
+      ...d.code,
+      highlighted: (from, to) =>
+        from === to ? `Line ${n(from)} highlighted` : `Lines ${n(from)} to ${n(to)} highlighted`,
+      summary: (removed, added) => `${n(removed)} ${removed === 1 ? "line" : "lines"} removed, ${n(added)} added`,
+      showUnchanged: (count) => `Show ${n(count)} unchanged ${count === 1 ? "line" : "lines"}`,
+    },
   };
 }

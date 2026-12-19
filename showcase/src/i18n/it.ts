@@ -343,6 +343,12 @@ export const it: Dictionary = {
       blurb:
         "Una gerarchia che percorri con la tastiera — una sola tappa di Tab, le frecce per aprire e chiudere, la ricerca mentre digiti — con figli caricati su richiesta, controllata dall’esterno, da destra a sinistra, e la sua riga da sola.",
     },
+    code: {
+      title: "Codice",
+      short: "Codice",
+      blurb:
+        "Codice sorgente da leggere: numeri di riga che restano fermi mentre una riga lunga scorre di lato, i colori di Python, un pulsante per copiare, le righe a cui porta un link e due versioni confrontate in una sola colonna.",
+    },
     "data-table": {
       title: "Tabella dati",
       short: "Tabella",
@@ -993,6 +999,15 @@ export const it: Dictionary = {
       "navigare un albero con la tastiera",
       "categorie annidate",
       "organigramma come elenco",
+    ],
+    code: [
+      "mostrare codice sorgente",
+      "evidenziazione della sintassi Python",
+      "codice con numeri di riga",
+      "copiare il codice",
+      "saltare a una funzione nel file",
+      "confrontare due versioni di un file",
+      "mostrare le modifiche (diff)",
     ],
     "data-table": [
       "dati tabellari con ordinamento",

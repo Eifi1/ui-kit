@@ -21,6 +21,12 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 (commit-and-tag-version); write the entry in the commit, not here.
 
 
+## [0.75.0](https://github.com/Eifi1/ui-kit/compare/v0.74.2...v0.75.0) (2026-12-19)
+
+### Added
+
+* **code:** CodeBlock and CodeDiff, source code to read, in @eifi1/ui-kit/code ([088b123](https://github.com/Eifi1/ui-kit/commit/088b12316c80af2f2fdaf0f75dcd901a12eff1d0))
+
 ## [0.74.2](https://github.com/Eifi1/ui-kit/compare/v0.74.1...v0.74.2) (2026-12-19)
 
 ### Fixed

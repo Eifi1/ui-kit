@@ -2576,5 +2576,15 @@ export function germanLabels(numberLocale: string): UiKitLabels {
       connecting: "Verbindet…",
       disconnected: "Nicht live",
     },
+    code: {
+      region: "Code",
+      highlighted: (from, to) =>
+        from === to ? `Zeile ${n(from)} hervorgehoben` : `Zeilen ${n(from)} bis ${n(to)} hervorgehoben`,
+      removed: "entfernt",
+      added: "neu",
+      summary: (removed, added) => `${n(removed)} ${removed === 1 ? "Zeile" : "Zeilen"} entfernt, ${n(added)} neu`,
+      noChanges: "Keine Änderungen: Beide Fassungen sind gleich.",
+      showUnchanged: (count) => `${n(count)} unveränderte ${count === 1 ? "Zeile" : "Zeilen"} zeigen`,
+    },
   };
 }

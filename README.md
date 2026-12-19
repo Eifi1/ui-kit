@@ -699,7 +699,7 @@ columns, strings and permissions (see the note at the top of `src/feedback/feedb
 
 <!-- BEGIN GENERATED: exports — node scripts/gen-export-inventory.mjs -->
 
-**2492 names from 425 modules** in the main barrel — 1106 values and 1386 types — and 465 more in 20 standalone entries. _Italic_ is a type-only export.
+**2492 names from 425 modules** in the main barrel — 1106 values and 1386 types — and 479 more in 21 standalone entries. _Italic_ is a type-only export.
 
 Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 `node scripts/gen-export-inventory.mjs`; the counts are pinned by
@@ -727,6 +727,7 @@ Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 | `@eifi1/ui-kit/sync/testing` | 3 |
 | `@eifi1/ui-kit/push-worker` | 10 |
 | `@eifi1/ui-kit/math` | 9 |
+| `@eifi1/ui-kit/code` | 14 |
 | `@eifi1/ui-kit/i18n/de-CH` | 2 |
 | `@eifi1/ui-kit/i18n/en` | 1 |
 | `@eifi1/ui-kit/i18n/es` | 2 |
@@ -1395,6 +1396,17 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `math/tex-number` | `texNumber`, _`TexNumberOptions`_ |
 | `math/equation` | `DEFAULT_EQUATION_LABELS`, `Equation`, _`EquationLabels`_, _`EquationProps`_, _`EquationSymbol`_ |
 
+### @eifi1/ui-kit/code (standalone)
+
+| Module | Exports |
+|---|---|
+| `code/code-block` | `CodeBlock`, _`CodeBlockProps`_ |
+| `code/code-diff` | `CodeDiff`, _`CodeDiffProps`_ |
+| `code/code-lines` | _`CodeLanguage`_ |
+| `code/code-labels` | `DEFAULT_CODE_LABELS`, _`CodeLabels`_ |
+| `code/python-tokens` | `tokenizePython`, _`CodeToken`_, _`CodeTokenKind`_ |
+| `code/line-diff` | `diffLines`, `foldUnchanged`, _`DiffLine`_, _`DiffStretch`_ |
+
 ### @eifi1/ui-kit/i18n/* (standalone)
 
 | Entry point | Exports |
@@ -1489,6 +1501,28 @@ barrel: `useFrameLoop(running, (dt, now) => …)` with `RunPauseButton` and `Res
 and `svgPoint` / `holdTouch` for a handle the reader drags. An animation that starts paused
 (under reduced motion) passes `started={t > 0}`, and the button offers Start before its first
 run rather than Run (0.68.1).
+
+### Source code — `@eifi1/ui-kit/code`
+
+`CodeBlock` shows source code to read, not to edit: line numbers that stay while a long line
+scrolls sideways, colours for Python (`language="python"`; anything else is one colour), a
+copy button, and lines to set apart — `highlight={[41, 67]}`, a function a link leads to,
+scrolled into view when the block opens. `CodeDiff` compares two versions of one file in one
+column, as `git diff` reads: − and + with each line's old and new number, unchanged runs folded
+behind a button that says how many lines it holds. Its own entry, so a page that shows no
+code loads none of it; it needs no package the main barrel does not (0.75). The Python lexer
+and the line comparison are the kit's own (`tokenizePython`, `diffLines`, `foldUnchanged`).
+
+```tsx
+import { CodeBlock, CodeDiff } from "@eifi1/ui-kit/code";
+
+<CodeBlock code={source} language="python" title="kennwerte.py" highlight={[41, 67]} />
+<CodeDiff before={older} after={newer} language="python" title="kennwerte.py, 1.0.0 → 1.1.0" />
+```
+
+The code stays text: select it and copy it, and the line numbers stay behind. A highlighted
+line has a bar at its edge as well as its tint, a changed line its − or + as text, and a
+screen reader hears which lines are highlighted and whether a line was removed or added.
 
 ### Pasted and imported tables — `@eifi1/ui-kit/table-text`
 

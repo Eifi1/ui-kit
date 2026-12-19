@@ -346,6 +346,12 @@ export const es: Dictionary = {
       blurb:
         "Una jerarquía que recorres con el teclado — una sola parada de tabulación, flechas para abrir y cerrar, búsqueda al escribir — con hijos cargados bajo demanda, controlada desde fuera, de derecha a izquierda, y su fila por separado.",
     },
+    code: {
+      title: "Código",
+      short: "Código",
+      blurb:
+        "Código fuente para leer: números de línea que se quedan quietos mientras una línea larga se desplaza, los colores de Python, un botón para copiar, las líneas a las que lleva un enlace y dos versiones comparadas en una sola columna.",
+    },
     "data-table": {
       title: "Tabla de datos",
       short: "Tabla",
@@ -996,6 +1002,15 @@ export const es: Dictionary = {
       "recorrer un árbol con el teclado",
       "categorías anidadas",
       "organigrama como lista",
+    ],
+    code: [
+      "mostrar código fuente",
+      "resaltado de sintaxis de Python",
+      "código con números de línea",
+      "copiar código",
+      "saltar a una función del archivo",
+      "comparar dos versiones de un archivo",
+      "mostrar los cambios (diff)",
     ],
     "data-table": [
       "datos en tabla con ordenación",

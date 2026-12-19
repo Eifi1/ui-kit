@@ -452,6 +452,52 @@ describe("katex stays behind @eifi1/ui-kit/math", () => {
   });
 });
 
+/** The kit's own modules an entry point reaches, following its relative imports. */
+function modulesReachedFrom(entry: string): Set<string> {
+  const seen = new Set<string>();
+  const walk = (file: string) => {
+    if (seen.has(file)) return;
+    seen.add(file);
+    for (const specifier of specifiersOf(file)) {
+      if (!isRelative(specifier)) continue;
+      const next = resolveRelative(file, specifier);
+      if (next) walk(next);
+    }
+  };
+  walk(join(ROOT, entry));
+  return new Set([...seen].map((file) => file.slice(ROOT.length + 1)));
+}
+
+/**
+ * 0.75: `CodeBlock` and `CodeDiff` — the lexer, the line comparison and the components — sit
+ * behind `@eifi1/ui-kit/code`, so a page that shows no code loads none of it (the app that
+ * asked for them made that a condition). The barrel's label tree reads only their words.
+ */
+describe("the code parts stay behind @eifi1/ui-kit/code", () => {
+  it("is not reached from the main barrel, however deep the re-export; /code reaches it", () => {
+    const parts = [
+      "src/code/code-block.tsx",
+      "src/code/code-diff.tsx",
+      "src/code/python-tokens.ts",
+      "src/code/line-diff.ts",
+    ];
+    const fromBarrel = modulesReachedFrom("src/index.ts");
+    expect(fromBarrel.has("src/code/code-labels.ts"), "the barrel's catalogues read the words").toBe(true);
+    expect(parts.filter((part) => fromBarrel.has(part))).toEqual([]);
+    const fromEntry = modulesReachedFrom("src/code.ts");
+    expect(parts.filter((part) => !fromEntry.has(part))).toEqual([]);
+  });
+
+  it("needs no package the barrel does not", () => {
+    const barrel = packagesReachedFrom("src/index.ts");
+    expect([...packagesReachedFrom("src/code.ts")].filter((name) => !barrel.has(name))).toEqual([]);
+  });
+
+  it("is an exports entry", () => {
+    expect(pkg.exports["./code"]).toEqual({ types: "./dist/code.d.ts", import: "./dist/code.js" });
+  });
+});
+
 /**
  * 0.67 (kit round A, A20): `@eifi1/ui-kit/vite` runs in an app's `vite.config.ts`, in Node, and
  * reads flag-icons' SVGs from disk — the one entry that imports Node's built-ins. Nothing a

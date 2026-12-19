@@ -691,6 +691,11 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "The play buttons, icon only",
     "svgPoint and holdTouch — a handle in a drawing",
   ],
+  "code": [
+    "CodeBlock — a file to read, with a function a link leads to",
+    "CodeDiff — what changed between two versions",
+    "CodeDiff — two equal versions",
+  ],
   "dialogs": [
     "Modal",
     "Modal — tall content, a popover inside, pass-through attributes",
@@ -1591,6 +1596,9 @@ export const PAGE_SECTIONS: Readonly<Record<string, readonly string[]>> = {
     "FormulasDemo",
     "FrameLoopDemo",
     "SvgPointerDemo",
+  ],
+  "code": [
+    "CodeDemo",
   ],
   "dialogs": [
     "Dialogs",

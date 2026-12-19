@@ -354,6 +354,12 @@ export const de: Dictionary = {
       blurb:
         "Eine Hierarchie, die man mit der Tastatur durchläuft — ein einziger Tab-Stopp, Pfeiltasten zum Auf- und Zuklappen, Sprung per Tippen — mit nachgeladenen Kindknoten, von aussen gesteuert, von rechts nach links und mit ihrer Zeile für sich allein.",
     },
+    code: {
+      title: "Code",
+      short: "Code",
+      blurb:
+        "Quelltext zum Lesen: Zeilennummern, die stehen bleiben, während eine lange Zeile seitwärts rollt, Farben für Python, ein Knopf zum Kopieren, die Zeilen, zu denen ein Link führt, und zwei Fassungen im Vergleich in einer Spalte.",
+    },
     "data-table": {
       title: "Datentabelle",
       short: "Tabelle",
@@ -1005,6 +1011,15 @@ export const de: Dictionary = {
       "Baum mit der Tastatur bedienen",
       "verschachtelte Kategorien",
       "Organigramm als Liste",
+    ],
+    code: [
+      "Quelltext anzeigen",
+      "Python-Syntax einfärben",
+      "Code mit Zeilennummern",
+      "Code kopieren",
+      "zu einer Funktion springen",
+      "zwei Fassungen einer Datei vergleichen",
+      "Änderungen anzeigen (Diff)",
     ],
     "data-table": [
       "sortierbare Tabellendaten",
