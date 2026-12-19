@@ -2476,6 +2476,20 @@ export function uiKitLabelsHu(numberLocale = "hu-HU"): UiKitLabels {
     equation: {
       symbols: "Mit jelentenek a jelölések",
     },
+    // 0.74: `ProcessSteps`.
+    processSteps: {
+      states: {
+        done: "kész",
+        active: "folyamatban",
+        warning: "nyitott (probléma)",
+        halted: "leállítva",
+        skipped: "nem jutott el ide",
+        pending: "még hátravan",
+      },
+      summary: (done, total) => `${n(total)} lépésből ${n(done)} kész`,
+      stepState: (step, state) => `${step}: ${state}`,
+      separator: ", ",
+    },
   };
 }
 

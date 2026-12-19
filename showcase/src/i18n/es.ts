@@ -326,7 +326,7 @@ export const es: Dictionary = {
       title: "Respuesta y progreso",
       short: "Progreso",
       blurb:
-        "Cuánto ha avanzado una tarea, que el contenido está en camino, que aquí no hay nada y que hay algo que leer: barras de progreso y medidores, esqueletos, estados vacíos, una lista de primeros pasos y avisos.",
+        "Cuánto ha avanzado una tarea, que el contenido está en camino, que aquí no hay nada y que hay algo que leer: barras de progreso y medidores, esqueletos, estados vacíos, una lista de primeros pasos, los pasos de un proceso y avisos.",
     },
     "description-list": {
       title: "Lista de descripción y tabla",

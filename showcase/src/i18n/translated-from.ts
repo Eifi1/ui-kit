@@ -43,7 +43,7 @@ export const TRANSLATED_FROM: { pages: Record<string, string>; groups: Record<st
     "data-display": "a6be63d69c8b",
     buttons: "c44a7e41d319",
     "chips-toggles": "34b75859aca9",
-    feedback: "e54f61117981",
+    feedback: "16154e6aec78",
     "description-list": "c2a7c47fe52b",
     "tree-view": "836103c6dcb3",
     "lists-menus": "b044bad5d995",

@@ -331,7 +331,7 @@ export const hu: Dictionary = {
       title: "Visszajelzés és folyamat",
       short: "Folyamat",
       blurb:
-        "Hol tart egy feladat, hogy úton van a tartalom, hogy itt nincs semmi, és hogy valamit el kell olvasni: folyamatjelzők és mérősávok, vázak, üres állapotok, az első lépések listája és értesítősávok.",
+        "Hol tart egy feladat, hogy úton van a tartalom, hogy itt nincs semmi, és hogy valamit el kell olvasni: folyamatjelzők és mérősávok, vázak, üres állapotok, az első lépések listája, egy folyamat lépései és értesítősávok.",
     },
     "description-list": {
       title: "Leíró lista és táblázat",

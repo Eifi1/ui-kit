@@ -182,6 +182,7 @@ const OnboardingChecklistDemo = lazySection(
   () => import("./sections/onboarding-checklist-demo"),
   "OnboardingChecklistDemo",
 );
+const ProcessStepsDemo = lazySection(() => import("./sections/process-steps-demo"), "ProcessStepsDemo");
 const IconButtonDisabledReasonDemo = lazySection(
   () => import("./sections/buttons-more-demo"),
   "IconButtonDisabledReasonDemo",
@@ -1164,7 +1165,7 @@ export const GROUPS: ShowcaseGroup[] = [
         title: "Feedback & progress",
         short: "Feedback",
         blurb:
-          "How far a job has got, that content is on its way, that there is nothing here, and that something needs reading: progress bars and meters, skeletons, empty states, a getting-started checklist and banners.",
+          "How far a job has got, that content is on its way, that there is nothing here, and that something needs reading: progress bars and meters, skeletons, empty states, a getting-started checklist, the steps of a process and banners.",
         icon: Loader,
         components: [
           "ProgressBar",
@@ -1172,6 +1173,7 @@ export const GROUPS: ShowcaseGroup[] = [
           "TableSkeleton",
           "EmptyState",
           "OnboardingChecklist",
+          "ProcessSteps",
           "AlertBanner",
           "alertFrameClass",
           "toneFrameClass",
@@ -1199,6 +1201,7 @@ export const GROUPS: ShowcaseGroup[] = [
             <AlertBannerBlockDemo />
             <EmptyStateSmallDemo />
             <OnboardingChecklistDemo />
+            <ProcessStepsDemo />
             <ToastsDemo />
             <ToastMiddleClick018Demo />
             <ServerWake018Demo />

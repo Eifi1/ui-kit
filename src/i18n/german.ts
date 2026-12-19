@@ -2556,5 +2556,19 @@ export function germanLabels(numberLocale: string): UiKitLabels {
     equation: {
       symbols: "Was die Zeichen bedeuten",
     },
+    // 0.74: `ProcessSteps`.
+    processSteps: {
+      states: {
+        done: "fertig",
+        active: "läuft",
+        warning: "offen mit Problem",
+        halted: "angehalten",
+        skipped: "nicht erreicht",
+        pending: "noch offen",
+      },
+      summary: (done, total) => `${n(done)} von ${n(total)} fertig`,
+      stepState: (step, state) => `${step}: ${state}`,
+      separator: ", ",
+    },
   };
 }

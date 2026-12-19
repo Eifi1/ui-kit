@@ -329,7 +329,7 @@ export const fr: Dictionary = {
       title: "Retour et progression",
       short: "Progression",
       blurb:
-        "Où en est une tâche, qu’un contenu arrive, qu’il n’y a rien ici et que quelque chose mérite d’être lu\u00a0: barres de progression et jauges, squelettes, états vides, une liste des premiers pas et bannières.",
+        "Où en est une tâche, qu’un contenu arrive, qu’il n’y a rien ici et que quelque chose mérite d’être lu\u00a0: barres de progression et jauges, squelettes, états vides, une liste des premiers pas, les étapes d’un processus et bannières.",
     },
     "description-list": {
       title: "Liste de descriptions et tableau",

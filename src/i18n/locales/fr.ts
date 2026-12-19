@@ -2518,6 +2518,20 @@ export function uiKitLabelsFr(numberLocale = "fr-FR"): UiKitLabels {
     equation: {
       symbols: "Ce que signifient les symboles",
     },
+    // 0.74: `ProcessSteps` (une étape : féminin).
+    processSteps: {
+      states: {
+        done: "terminée",
+        active: "en cours",
+        warning: "ouverte avec un problème",
+        halted: "arrêtée",
+        skipped: "non atteinte",
+        pending: "à venir",
+      },
+      summary: (done, total) => `Étapes terminées\u00a0: ${n(done)} sur ${n(total)}`,
+      stepState: (step, state) => `${step}\u00a0: ${state}`,
+      separator: ", ",
+    },
   };
 }
 

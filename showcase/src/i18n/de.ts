@@ -334,7 +334,7 @@ export const de: Dictionary = {
       title: "Rückmeldung & Fortschritt",
       short: "Rückmeldung",
       blurb:
-        "Wie weit eine Aufgabe ist, dass Inhalte unterwegs sind, dass hier nichts ist und dass etwas gelesen werden muss: Fortschrittsbalken und Messanzeigen, Platzhalter, Leerzustände, eine Liste für die ersten Schritte und Banner.",
+        "Wie weit eine Aufgabe ist, dass Inhalte unterwegs sind, dass hier nichts ist und dass etwas gelesen werden muss: Fortschrittsbalken und Messanzeigen, Platzhalter, Leerzustände, eine Liste für die ersten Schritte, die Schritte eines Vorgangs und Banner.",
     },
     "description-list": {
       title: "Beschreibungsliste & Tabelle",

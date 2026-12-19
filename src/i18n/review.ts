@@ -272,6 +272,11 @@ export const KIT_LABEL_SAMPLES: Readonly<Record<string, readonly (readonly unkno
   "lineItems.row": [[3]],
   "lineItems.cell": [["{{column}}", 3]],
   "progressBar.overLimit": [["{{amount}}"]],
+  "processSteps.summary": [
+    [1, 3],
+    [7, 9],
+  ],
+  "processSteps.stepState": [["{{step}}", "{{state}}"]],
   "signedAmount.positive": [["{{amount}}"]],
   "signedAmount.negative": [["{{amount}}"]],
   "errorBoundary.reportedAs": [["{{reference}}"]],

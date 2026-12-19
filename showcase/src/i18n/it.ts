@@ -323,7 +323,7 @@ export const it: Dictionary = {
       title: "Riscontro e avanzamento",
       short: "Avanzamento",
       blurb:
-        "A che punto è un lavoro, che un contenuto sta arrivando, che qui non c’è nulla e che c’è qualcosa da leggere: barre di avanzamento e indicatori, skeleton, stati vuoti, una lista dei primi passi e banner.",
+        "A che punto è un lavoro, che un contenuto sta arrivando, che qui non c’è nulla e che c’è qualcosa da leggere: barre di avanzamento e indicatori, skeleton, stati vuoti, una lista dei primi passi, i passi di un processo e banner.",
     },
     "description-list": {
       title: "Elenco descrittivo e tabella",

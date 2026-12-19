@@ -2473,6 +2473,20 @@ export function uiKitLabelsEs(numberLocale = "es-ES"): UiKitLabels {
     equation: {
       symbols: "Qué significan los símbolos",
     },
+    // 0.74: `ProcessSteps`.
+    processSteps: {
+      states: {
+        done: "hecho",
+        active: "en curso",
+        warning: "abierto con un problema",
+        halted: "detenido",
+        skipped: "no alcanzado",
+        pending: "pendiente",
+      },
+      summary: (done, total) => `${n(done)} de ${n(total)} hechos`,
+      stepState: (step, state) => `${step}: ${state}`,
+      separator: ", ",
+    },
   };
 }
 
