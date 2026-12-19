@@ -46,4 +46,9 @@ import { CodeBlock, CodeDiff } from "@eifi1/ui-kit/code";
 <CodeDiff before={older.source} after={newer.source} language="python" title={`${file.name}, ${older.version} → ${newer.version}`} />
 ```
 
-The showcase has both on the new Code page.
+**In an app's tests:** the words come from the kit's catalogue, as every part's do. A test that reads them ("Zeilen
+4 bis 6 hervorgehoben", "Kopieren", "2 Zeilen entfernt, 3 neu") renders inside a `UiKitProvider` with the app's
+labels, as the app loads them (`loadUiKitLabels`); a provider without `labels` speaks English ("Lines 4 to 6
+highlighted"). The app that asked for the part found its test helper's provider without them.
+
+The showcase has both on its Code page, in the Charts group beside the formulas.
