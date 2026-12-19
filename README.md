@@ -699,7 +699,7 @@ columns, strings and permissions (see the note at the top of `src/feedback/feedb
 
 <!-- BEGIN GENERATED: exports — node scripts/gen-export-inventory.mjs -->
 
-**2482 names from 422 modules** in the main barrel — 1101 values and 1381 types — and 465 more in 20 standalone entries. _Italic_ is a type-only export.
+**2492 names from 425 modules** in the main barrel — 1106 values and 1386 types — and 465 more in 20 standalone entries. _Italic_ is a type-only export.
 
 Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 `node scripts/gen-export-inventory.mjs`; the counts are pinned by
@@ -707,7 +707,7 @@ Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 
 | Entry point | Names |
 |---|---|
-| `@eifi1/ui-kit` | 2482 |
+| `@eifi1/ui-kit` | 2492 |
 | `@eifi1/ui-kit/chart` | 117 |
 | `@eifi1/ui-kit/shell` | 131 |
 | `@eifi1/ui-kit/wizard` | 27 |
@@ -765,6 +765,7 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `lib/column-mapping` | `assignColumnRole`, `guessMapping`, `missingRoles`, `readMappedTable`, `readTextFile`, `roleOfColumn`, _`ColumnMapperResult`_, _`ColumnMapping`_, _`ColumnRole`_ |
 | `lib/document-title` | `DEFAULT_DOCUMENT_TITLE_FORMAT`, `formatDocumentTitle`, _`DocumentTitleParts`_ |
 | `lib/status-tone` | `STATUS_KINDS`, `statusTone`, _`StatusKind`_, _`StatusTone`_ |
+| `lib/event-stream` | `connectEventStream`, `SseParser`, _`EventStreamOptions`_, _`EventStreamState`_, _`StreamEvent`_ |
 | `lib/api-failure` | `DEFAULT_API_FAILURE_LABELS`, `describeApiFailure`, `useDescribeApiFailure`, _`ApiFailureLabels`_, _`DescribeApiFailureOptions`_ |
 | `lib/date-format` | `DATE_FORMAT_PREFERENCES`, `dateFormatSample`, `dateFormatterFor`, `formatDateTimeWithPreference`, `formatDateWithPreference`, `isDateFormatPreference`, `resolveDateFormat`, _`DateFormatOptions`_, _`DateFormatPreference`_, _`ResolvedDateFormat`_ |
 | `lib/path-pattern` | `exactPath` |
@@ -867,6 +868,7 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `components/chip-input` | `ChipInput`, `DEFAULT_CHIP_INPUT_LABELS`, _`ChipInputLabels`_, _`ChipInputProps`_ |
 | `components/wizard-stepper` | `WizardStepper`, _`WizardStepperProps`_ |
 | `components/process-steps` | `DEFAULT_PROCESS_STEPS_LABELS`, `ProcessSteps`, _`ProcessStep`_, _`ProcessStepsLabels`_, _`ProcessStepsProps`_, _`ProcessStepState`_ |
+| `components/live-status` | `DEFAULT_LIVE_STATUS_LABELS`, `LiveStatus`, _`LiveStatusLabels`_, _`LiveStatusProps`_ |
 | `components/hover-menu` | `HoverMenu`, _`HoverMenuProps`_ |
 | `components/modal` | `Modal`, `ModalCloseContext`, `useBackdropClose`, _`ModalProps`_ |
 | `components/full-bleed-dialog` | `DIALOG_GUTTER`, `FullBleedDialog`, _`FullBleedDialogProps`_ |
@@ -983,6 +985,7 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `hooks/use-breakpoint` | `BREAKPOINT_REM`, `breakpointQuery`, `remPx`, `useBreakpoint`, `usePhoneLayout`, `useRemPx`, _`Breakpoint`_, _`BreakpointVariant`_, _`RemLength`_ |
 | `hooks/use-large-text` | `useCoarsePointer`, `useInlineFacts`, `useLargeText` |
 | `hooks/use-has-camera` | `useHasCamera` |
+| `hooks/use-event-stream` | `useEventStream` |
 | `hooks/use-row-leaves` | `useRowLeaves`, _`RowLeavesProps`_, _`UseRowLeavesOptions`_, _`UseRowLeavesReturn`_ |
 | `hooks/use-remembered-search-params` | `forgetRememberedSearchParams`, `useRememberedSearchParams`, _`RememberedSearchParamsOptions`_ |
 | `hooks/use-leave-guard` | `DEFAULT_LEAVE_GUARD_LABELS`, `useDirtyReport`, `useLeaveGuard`, `useUnsavedGuard`, `warnBeforeUnload`, _`LeaveGuardLabels`_, _`LeaveGuardOptions`_ |

@@ -2,13 +2,14 @@
 
 ## 0.74.0
 
-A new part, asked for by an app that shows the path of a measurement file from the rig to its local deletion:
-`ProcessSteps`, the steps of a process, only shown, each with a state of its own. Nothing is removed or renamed.
-Legal wording: none.
+Two new parts, both asked for by an app that collects test-rig measurements: `ProcessSteps`, the steps of a
+process, only shown, each with a state of its own; and live updates over server-sent events behind a bearer token
+(`useEventStream`, `LiveStatus`), which that app built and the kit took over before its first release (Marcel,
+2026-12-19). Nothing is removed or renamed. Legal wording: none.
 
 **Must change:** nothing — unless an app writes a whole `UiKitLabels` catalogue of its own (not one of the seven
-the kit ships): `processSteps` is a new namespace (`states`, `summary`, `stepState`, `separator`), and tsc names
-it. A partial `labels` override needs nothing.
+the kit ships): `processSteps` (`states`, `summary`, `stepState`, `separator`) and `liveStatus` (`live`,
+`connecting`, `disconnected`) are new namespaces, and tsc names them. A partial `labels` override needs nothing.
 
 New (opt-in):
 
@@ -50,3 +51,36 @@ New (opt-in):
 
 The showcase has it on the Feedback & progress page: the full steps with an orientation switch, held at a step,
 in a narrow column, and as dots in a table.
+
+**Live updates** — for an app that asks every few seconds whether something changed, and would rather be told:
+
+- **`useEventStream(url, options)`** keeps a `text/event-stream` open while `url` is set and returns
+  `"connecting"`, `"live"` or `"disconnected"`. It reads with `fetch`, not `EventSource`, so it can send
+  `headers: () => ({ Authorization: … })`, read again at every (re)connect. `onEvent` gets `{ event, data,
+  lastEventId }`; `onEvent`, `onUnauthorized` and `headers` may change between renders without a reconnect.
+  - Reconnects after every failure with a growing wait (1 s, doubling to 30 s, each between half and all of it;
+    the server's `retry:` replaces the first), sends `Last-Event-ID`, and calls a stream dead after 45 s without
+    a byte (`idleTimeoutMs`). Closes while the tab is hidden, and reconnects at once when it shows again or the
+    network comes back (`pauseWhenHidden`, default `true`).
+  - Stops on 401 or 403 (`onUnauthorized(status)`: sign out) and on 204. A 200 that is not `text/event-stream`
+    (the app's `index.html` from a fallback route) is retried as a failure, never "live".
+  - `connectEventStream(url, options, onState)` is the same without React; `SseParser` the parser alone.
+- **`LiveStatus state={state}`**: a dot and a word — "Live" (success), "Connecting…" (neutral), "Not live"
+  (warning) — as a `role="status"`. `className`, `title` and the rest go to its outer element.
+- **The server** answers `Content-Type: text/event-stream`, sends an event on every connect (`ready`: what
+  happened while the client was away was not sent to it), pings with a comment line (`: ping`) every ~15 s, and
+  may resend after `Last-Event-ID`. On each event the app refetches what the page shows
+  (`queryClient.invalidateQueries`), batched over a few hundred ms; while the stream is live its polling can
+  slow down, and speed up again on "Not live".
+
+```tsx
+const state = useEventStream(signedIn ? "/api/changes" : null, {
+  headers: () => ({ Authorization: `Bearer ${token()}` }),
+  onEvent: refetchSoon,
+  onUnauthorized: signOut,
+});
+<LiveStatus state={state} className="text-muted" />
+```
+
+The showcase has it on the Offline page, against a server simulated in the page: send a change, drop the
+connection, expire the session.
