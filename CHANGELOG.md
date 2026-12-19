@@ -21,6 +21,12 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 (commit-and-tag-version); write the entry in the commit, not here.
 
 
+## [0.74.1](https://github.com/Eifi1/ui-kit/compare/v0.74.0...v0.74.1) (2026-12-19)
+
+### Fixed
+
+* **process-steps:** nine steps side by side from 864 px, not 1080 ([594493c](https://github.com/Eifi1/ui-kit/commit/594493c83bbfbc614bc0f6528f7e31f865d9ac31))
+
 ## [0.74.0](https://github.com/Eifi1/ui-kit/compare/v0.73.2...v0.74.0) (2026-12-19)
 
 ### Added

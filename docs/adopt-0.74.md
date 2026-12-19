@@ -26,9 +26,10 @@ New (opt-in):
     detail may wrap.
   - It is an `<ol>` (name it: `aria-label="Path of R1-T001_0001.dat"`), and each step is read as "Uploaded:
     done" from the kit's catalogue (`processSteps.states`, `stepState`), in the app's language.
-  - `orientation`: `"auto"` (default) puts the steps side by side while each gets 7.5rem of the list's width,
-    and one under the other below that — measured, so a phone, a narrow column and Large text stack them
-    instead of scrolling them or cutting their names. Nine steps stand side by side from 1080 px at Normal.
+  - `orientation`: `"auto"` (default) puts the steps side by side while each gets 6rem of the list's width
+    (7.5rem in 0.74.0), and one under the other below that — measured, so a phone, a narrow column and Large
+    text stack them instead of scrolling them or cutting their names. Nine steps stand side by side from
+    864 px at Normal, 1080 px at Large.
     `"horizontal"` and `"vertical"` fix it.
   - `variant="dots"`, for a table cell: a 10px dot a step, the same shapes, no text; they wrap to a second row
     in a cell narrower than the row of dots. A screen reader hears one sentence, "7 of 9 done, Receipt
@@ -84,3 +85,19 @@ const state = useEventStream(signedIn ? "/api/changes" : null, {
 
 The showcase has it on the Offline page, against a server simulated in the page: send a change, drop the
 connection, expire the session.
+
+## 0.74.1
+
+`ProcessSteps` with `orientation="auto"` puts its steps side by side sooner: from 6rem a step, not 7.5rem.
+Nine steps stand side by side from 864 px at Normal (1080 px before), 1080 px at Large (1350 px before). On a
+1340 px laptop the card beside the sidebar has 972 px, and the nine steps of the app that asked for the part
+stacked there into a list 748 px high that pushed the rest of the page below the screen; side by side the card
+is 240 px high. Measured in the kit's font: the longest one-word name, "Vereinheitlicht", is 90 px at Normal
+and 113 px at Large, so a 6rem column holds it whole. Nothing is removed or renamed. Legal wording: none.
+
+**Must change:** nothing.
+
+**Check:** a `ProcessSteps` in a box between 864 and 1080 px (Normal) now stands side by side, where it was
+stacked. A name of two words ("Receipt collected") may take two lines there, and a longer one-word name than
+the above may hyphenate; an app that wants the old look keeps it with `orientation="vertical"` below a width
+of its own.
