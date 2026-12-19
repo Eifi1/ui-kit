@@ -101,3 +101,12 @@ and 113 px at Large, so a 6rem column holds it whole. Nothing is removed or rena
 stacked. A name of two words ("Receipt collected") may take two lines there, and a longer one-word name than
 the above may hyphenate; an app that wants the old look keeps it with `orientation="vertical"` below a width
 of its own.
+
+## 0.74.2
+
+A `ProcessSteps` step's time and detail hyphenate a long word, as its name already did: "Version 1.0.0, Frieda
+Fachverantwortung" in a 6rem column read "Fachverantwortun" / "g" and now reads "Fachverantwor-" / "tung". The
+browser hyphenates by the page's `lang` (`<html lang="de-CH">`); a word with no syllables (a key, a path) is
+still cut where it must. Nothing is removed or renamed. Legal wording: none.
+
+**Must change:** nothing. An app whose `<html>` has no `lang` gets no hyphens, only the cut: set it.

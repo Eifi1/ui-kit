@@ -21,6 +21,12 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 (commit-and-tag-version); write the entry in the commit, not here.
 
 
+## [0.74.2](https://github.com/Eifi1/ui-kit/compare/v0.74.1...v0.74.2) (2026-12-19)
+
+### Fixed
+
+* **process-steps:** a step's time and detail hyphenate a long word ([e3fd42d](https://github.com/Eifi1/ui-kit/commit/e3fd42d0170a4287ec16240908eb67cb06a2fd67))
+
 ## [0.74.1](https://github.com/Eifi1/ui-kit/compare/v0.74.0...v0.74.1) (2026-12-19)
 
 ### Fixed

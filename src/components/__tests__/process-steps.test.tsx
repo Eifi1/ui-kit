@@ -110,6 +110,24 @@ describe("ProcessSteps (full)", () => {
     expect(screen.getAllByText("Uploaded", { exact: true })[0]!.className).toContain("text-primary");
   });
 
+  it("hyphenates a long word in the name, the time and the detail before cutting it", () => {
+    const steps: ProcessStep[] = [
+      {
+        key: "a",
+        label: "Released",
+        state: "done",
+        time: "13.12. 01:57:55",
+        detail: "Version 1.0.0, Frieda Fachverantwortung",
+      },
+    ];
+    render(<ProcessSteps steps={steps} />);
+    for (const text of ["Released", "13.12. 01:57:55", "Version 1.0.0, Frieda Fachverantwortung"]) {
+      const el = screen.getAllByText(text, { exact: true })[0]!;
+      expect(el.className).toContain("hyphens-auto");
+      expect(el.className).toContain("break-words");
+    }
+  });
+
   it("speaks the app's language: the kit's German catalogue", () => {
     render(
       <UiKitProvider labels={UI_KIT_LABELS_DE_CH}>
