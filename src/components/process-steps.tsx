@@ -214,6 +214,12 @@ function FullSteps({
   );
 }
 
+/**
+ * A step's words in a column as narrow as 6rem. Each part hyphenates at the page's `lang`
+ * ("Fachverant-wortung" in a de-CH app) before `break-words` cuts a word anywhere, which is
+ * left for what has no syllables: a key, a path (0.74.2: the detail and the time had only
+ * `break-words`, so a long name in a detail broke "Fachverantwortun" / "g").
+ */
 function StepText({ step, labels }: { step: ProcessStep; labels: ProcessStepsLabels }) {
   const trouble = step.state === "warning" || step.state === "halted";
   return (
@@ -226,10 +232,12 @@ function StepText({ step, labels }: { step: ProcessStep; labels: ProcessStepsLab
         {step.label}
       </span>
       {step.time != null && step.time !== "" && (
-        <span className={cn("text-xs", trouble ? "text-warning" : "text-secondary")}>{step.time}</span>
+        <span className={cn("text-xs break-words hyphens-auto", trouble ? "text-warning" : "text-secondary")}>
+          {step.time}
+        </span>
       )}
       {step.detail != null && step.detail !== "" && (
-        <span className="text-xs break-words text-muted">{step.detail}</span>
+        <span className="text-xs break-words hyphens-auto text-muted">{step.detail}</span>
       )}
     </>
   );
