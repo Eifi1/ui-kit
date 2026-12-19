@@ -55,9 +55,10 @@ export interface ProcessStepsProps {
    */
   variant?: "full" | "dots";
   /**
-   * `full` only. `auto` (default): side by side while each step gets 7.5rem of the row,
+   * `full` only. `auto` (default): side by side while each step gets 6rem of the row,
    * else one under the other — measured, so a phone, a narrow column and Large text all
-   * stack the steps instead of scrolling them or cutting their names.
+   * stack the steps instead of scrolling them or cutting their names. Nine steps stand
+   * side by side from 864px at Normal, 1080px at Large.
    */
   orientation?: "auto" | "horizontal" | "vertical";
   /** Names the list ("Path of R1-T001_0001.dat"). */
@@ -66,8 +67,13 @@ export interface ProcessStepsProps {
   labels?: LabelOverride<ProcessStepsLabels>;
 }
 
-/** The narrowest a step may get side by side, in rem: "Vereinheitlicht" in 14px, plus air. */
-const MIN_STEP_REM = 7.5;
+/**
+ * The narrowest a step may get side by side, in rem: room for a long one-word name, whole.
+ * "Vereinheitlicht" in the step's 14px medium is 90px at Normal and 113px at Large (5.6rem);
+ * nine columns at 6rem less their share of the gaps are 90.7px and 113.3px. Until 0.74.1 this
+ * was 7.5rem, a guess, which stacked nine steps in a 1340px laptop's card beside the sidebar.
+ */
+const MIN_STEP_REM = 6;
 
 /** A step the process got to: the line INTO it is solid. */
 function reached(state: ProcessStepState): boolean {

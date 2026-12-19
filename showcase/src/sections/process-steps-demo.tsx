@@ -140,7 +140,7 @@ export function ProcessStepsDemo() {
         </div>
         <Note>
           {
-            '`orientation="auto"` (the default) puts the steps side by side while each gets 7.5rem of the row, and one under the other below that: measured, so a phone, a narrow column and Large text stack them instead of scrolling them or cutting their names. Narrow the window to see it.'
+            '`orientation="auto"` (the default) puts the steps side by side while each gets 6rem of the row, and one under the other below that: measured, so a phone, a narrow column and Large text stack them instead of scrolling them or cutting their names. Narrow the window to see it.'
           }
         </Note>
       </Example>

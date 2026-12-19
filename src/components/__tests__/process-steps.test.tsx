@@ -131,12 +131,21 @@ describe("ProcessSteps (full)", () => {
 describe("ProcessSteps orientation", () => {
   const widthOf = (px: number) => vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(px);
 
-  it("lays the steps side by side, a column each, while each gets 7.5rem", () => {
-    widthOf(1104); // a 1200px page's card: 9 × 120px = 1080 fit
+  it("lays the steps side by side, a column each, while each gets 6rem", () => {
+    widthOf(972); // a 1340px laptop's card beside the sidebar: 9 × 96px = 864 fit
     const { container } = render(<ProcessSteps steps={RELEASED} />);
     const list = container.querySelector("ol")!;
     expect(list).toHaveAttribute("data-orientation", "horizontal");
     expect(list.style.gridTemplateColumns).toBe("repeat(9, minmax(0px, 1fr))");
+  });
+
+  it("turns at 9 × 6rem exactly", () => {
+    widthOf(864);
+    const { container } = render(<ProcessSteps steps={RELEASED} />);
+    expect(container.querySelector("ol")).toHaveAttribute("data-orientation", "horizontal");
+    widthOf(863);
+    const { container: short } = render(<ProcessSteps steps={RELEASED} />);
+    expect(short.querySelector("ol")).toHaveAttribute("data-orientation", "vertical");
   });
 
   it("stacks them where they do not fit — a phone, a narrow column", () => {
@@ -149,14 +158,14 @@ describe("ProcessSteps orientation", () => {
   });
 
   it("stacks them sooner at Large text, whose rem is larger", () => {
-    widthOf(1104);
-    document.documentElement.style.fontSize = "20px"; // 9 × 150px = 1350 > 1104
+    widthOf(972);
+    document.documentElement.style.fontSize = "20px"; // 9 × 120px = 1080 > 972
     const { container } = render(<ProcessSteps steps={RELEASED} />);
     expect(container.querySelector("ol")).toHaveAttribute("data-orientation", "vertical");
   });
 
   it("keeps a few steps side by side in a narrow box", () => {
-    widthOf(358); // 3 × 120px = 360 > 358, 2 × 120 = 240 fit
+    widthOf(358); // 4 × 96px = 384 > 358, 2 × 96 = 192 fit
     const { container } = render(<ProcessSteps steps={path("done", "active")} />);
     expect(container.querySelector("ol")).toHaveAttribute("data-orientation", "horizontal");
   });
