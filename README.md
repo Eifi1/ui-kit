@@ -692,13 +692,14 @@ hand-written version named 93 of 263 and had been advertising five deleted wizar
 since 0.4.0. Regenerate it with `node scripts/gen-export-inventory.mjs` after a build.
 
 Two names that read as something they are not: `WizardStepper` is a bare two-step
-indicator and has nothing to do with the wizard engine below, and the feedback exports are
+indicator and has nothing to do with the wizard engine below (for a process whose steps
+each have a state, a time and a note of their own, `ProcessSteps`), and the feedback exports are
 the vocabulary, the transition policy and the look only — each app still wires its own API,
 columns, strings and permissions (see the note at the top of `src/feedback/feedback-inbox.tsx`).
 
 <!-- BEGIN GENERATED: exports — node scripts/gen-export-inventory.mjs -->
 
-**2476 names from 421 modules** in the main barrel — 1099 values and 1377 types — and 465 more in 20 standalone entries. _Italic_ is a type-only export.
+**2482 names from 422 modules** in the main barrel — 1101 values and 1381 types — and 465 more in 20 standalone entries. _Italic_ is a type-only export.
 
 Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 `node scripts/gen-export-inventory.mjs`; the counts are pinned by
@@ -706,7 +707,7 @@ Generated from `dist/index.d.ts` and each standalone entry's own `.d.ts` by
 
 | Entry point | Names |
 |---|---|
-| `@eifi1/ui-kit` | 2476 |
+| `@eifi1/ui-kit` | 2482 |
 | `@eifi1/ui-kit/chart` | 117 |
 | `@eifi1/ui-kit/shell` | 131 |
 | `@eifi1/ui-kit/wizard` | 27 |
@@ -865,6 +866,7 @@ Every other subpath is a re-slicing of the barrel, never a second API.
 | `components/chip` | `Chip`, _`ChipHue`_, _`ChipLinkProps`_, _`ChipProps`_, _`ChipShape`_, _`ChipSize`_, _`ChipTone`_, _`ChipVariant`_ |
 | `components/chip-input` | `ChipInput`, `DEFAULT_CHIP_INPUT_LABELS`, _`ChipInputLabels`_, _`ChipInputProps`_ |
 | `components/wizard-stepper` | `WizardStepper`, _`WizardStepperProps`_ |
+| `components/process-steps` | `DEFAULT_PROCESS_STEPS_LABELS`, `ProcessSteps`, _`ProcessStep`_, _`ProcessStepsLabels`_, _`ProcessStepsProps`_, _`ProcessStepState`_ |
 | `components/hover-menu` | `HoverMenu`, _`HoverMenuProps`_ |
 | `components/modal` | `Modal`, `ModalCloseContext`, `useBackdropClose`, _`ModalProps`_ |
 | `components/full-bleed-dialog` | `DIALOG_GUTTER`, `FullBleedDialog`, _`FullBleedDialogProps`_ |
