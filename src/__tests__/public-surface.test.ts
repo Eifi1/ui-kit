@@ -21,6 +21,7 @@ import * as testingReact from "../testing/react";
 import * as eslintPlugin from "../eslint";
 import * as vitePlugins from "../vite";
 import * as math from "../math";
+import * as code from "../code";
 import * as i18nextEntry from "../i18next";
 import * as i18nDeCh from "../i18n/locales/de-CH";
 import * as i18nEn from "../i18n/locales/en";
@@ -692,6 +693,10 @@ const ENTRIES: Array<[name: string, mod: object, count: number]> = [
   // 0.68 (kit round B, the explainers): `Tex`, `texNumber`, `Equation` and
   // `DEFAULT_EQUATION_LABELS` — formulas, with KaTeX an optional peer of this entry alone.
   ["@eifi1/ui-kit/math", math, 4],
+  // 0.75: `CodeBlock`, `CodeDiff`, `DEFAULT_CODE_LABELS`, `tokenizePython`, `diffLines`,
+  // `foldUnchanged` — source code to read, behind an entry of its own so a page without code
+  // loads none of it.
+  ["@eifi1/ui-kit/code", code, 6],
   // 0.68 (kit round C, the i18n bootstrap): `createI18nextBootstrap` — i18next and
   // react-i18next optional peers of this entry alone.
   ["@eifi1/ui-kit/i18next", i18nextEntry, 1],
@@ -731,6 +736,8 @@ const STANDALONE = new Set([
   "@eifi1/ui-kit/vite",
   // KaTeX's entry (0.68): the barrel may not import an optional peer.
   "@eifi1/ui-kit/math",
+  // Source code (0.75): its own entry so a page without code loads none of it.
+  "@eifi1/ui-kit/code",
   // i18next's entry (0.68): the barrel may not import an optional peer.
   "@eifi1/ui-kit/i18next",
   ...ENTRIES.map(([name]) => name).filter((name) => name.startsWith("@eifi1/ui-kit/i18n/")),

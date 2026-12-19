@@ -146,6 +146,7 @@ import type { PlayControlsLabels } from "../components/play-controls";
 import type { EquationLabels } from "../math/equation-labels";
 import type { ProcessStepsLabels } from "../components/process-steps";
 import type { LiveStatusLabels } from "../components/live-status";
+import type { CodeLabels } from "../code/code-labels";
 
 /**
  * EVERY string the kit renders, as one typed tree — and an optional provider that
@@ -607,6 +608,9 @@ export interface UiKitLabels {
   processSteps: ProcessStepsLabels;
   /** 0.74: `LiveStatus` — a live stream's state (`useEventStream`). */
   liveStatus: LiveStatusLabels;
+  /** 0.75: `CodeBlock` and `CodeDiff` (`@eifi1/ui-kit/code`) — highlighted lines, a
+   *  comparison's count and marks, the fold button. */
+  code: CodeLabels;
 }
 
 /**

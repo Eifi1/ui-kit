@@ -5,6 +5,7 @@ import * as currencies from "../../../src/currencies";
 import * as eslintPlugin from "../../../src/eslint";
 import * as vitePlugins from "../../../src/vite";
 import * as math from "../../../src/math";
+import * as code from "../../../src/code";
 import * as i18nextEntry from "../../../src/i18next";
 import * as pushWorker from "../../../src/push-worker";
 import * as testingReact from "../../../src/testing/react";
@@ -77,6 +78,7 @@ const ENTRIES: Record<string, Record<string, unknown>> = {
   "./i18n/it": i18nIt,
   "./i18n/zh": i18nZh,
   "./math": math,
+  "./code": code,
   "./i18next": i18nextEntry,
 };
 
@@ -99,6 +101,7 @@ const ENTRY_FILES = [
   "src/push-worker.ts",
   "src/lib/dates.ts",
   "src/math.ts",
+  "src/code.ts",
   "src/i18next.ts",
   ...["de-CH", "en", "es", "fr", "hu", "it", "zh"].map((code) => `src/i18n/locales/${code}.ts`),
 ];

@@ -2493,6 +2493,17 @@ export function uiKitLabelsEs(numberLocale = "es-ES"): UiKitLabels {
       connecting: "Conectando…",
       disconnected: "Sin conexión en directo",
     },
+    code: {
+      region: "Código",
+      highlighted: (from, to) =>
+        from === to ? `Línea ${n(from)} resaltada` : `Líneas ${n(from)} a ${n(to)} resaltadas`,
+      removed: "eliminada",
+      added: "añadida",
+      summary: (removed, added) =>
+        `${n(removed)} ${plural(removed, "línea eliminada", "líneas eliminadas")}, ${n(added)} ${plural(added, "añadida", "añadidas")}`,
+      noChanges: "Sin cambios: las dos versiones son iguales.",
+      showUnchanged: (count) => `Mostrar ${n(count)} ${plural(count, "línea sin cambios", "líneas sin cambios")}`,
+    },
   };
 }
 

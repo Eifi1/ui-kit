@@ -488,6 +488,15 @@ export const en: Dictionary = {
       "nested categories",
       "org chart as a list",
     ],
+    code: [
+      "show source code",
+      "Python syntax highlighting",
+      "code with line numbers",
+      "copy code",
+      "jump to a function in a file",
+      "compare two versions of a file",
+      "show what changed (diff)",
+    ],
     "data-table": [
       "tabular data with sorting",
       "sort a table",

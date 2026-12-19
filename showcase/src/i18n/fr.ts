@@ -349,6 +349,12 @@ export const fr: Dictionary = {
       blurb:
         "Une hiérarchie parcourue au clavier — un seul arrêt de tabulation, les flèches pour ouvrir et fermer, la recherche à la frappe — avec des enfants chargés à la demande, pilotée de l’extérieur, de droite à gauche, et sa ligne employée seule.",
     },
+    code: {
+      title: "Code",
+      short: "Code",
+      blurb:
+        "Du code source à lire : des numéros de ligne qui restent en place quand une longue ligne défile, les couleurs de Python, un bouton pour copier, les lignes vers lesquelles mène un lien, et deux versions comparées sur une seule colonne.",
+    },
     "data-table": {
       title: "Tableau de données",
       short: "Tableau",
@@ -999,6 +1005,15 @@ export const fr: Dictionary = {
       "parcourir un arbre au clavier",
       "catégories imbriquées",
       "organigramme sous forme de liste",
+    ],
+    code: [
+      "afficher du code source",
+      "coloration syntaxique Python",
+      "code avec numéros de ligne",
+      "copier du code",
+      "aller à une fonction dans un fichier",
+      "comparer deux versions d’un fichier",
+      "montrer les modifications (diff)",
     ],
     "data-table": [
       "données tabulaires triables",

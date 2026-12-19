@@ -32,6 +32,7 @@ export const SHOWCASE_ALIAS = {
   "@eifi1/ui-kit/table-text": fileURLToPath(new URL("../src/table-text.ts", import.meta.url)),
   "@eifi1/ui-kit/testing": fileURLToPath(new URL("../src/testing/index.ts", import.meta.url)),
   "@eifi1/ui-kit/math": fileURLToPath(new URL("../src/math.ts", import.meta.url)),
+  "@eifi1/ui-kit/code": fileURLToPath(new URL("../src/code.ts", import.meta.url)),
   "@eifi1/ui-kit/i18next": fileURLToPath(new URL("../src/i18next.ts", import.meta.url)),
   "@eifi1/ui-kit": fileURLToPath(new URL("../src/index.ts", import.meta.url)),
 };

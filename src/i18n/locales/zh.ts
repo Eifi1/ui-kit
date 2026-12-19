@@ -2374,6 +2374,15 @@ export function uiKitLabelsZh(numberLocale = "zh-CN"): UiKitLabels {
       connecting: "正在连接…",
       disconnected: "未实时更新",
     },
+    code: {
+      region: "代码",
+      highlighted: (from, to) => (from === to ? `已突出显示第 ${n(from)} 行` : `已突出显示第 ${n(from)}–${n(to)} 行`),
+      removed: "已删除",
+      added: "已新增",
+      summary: (removed, added) => `删除 ${n(removed)} 行，新增 ${n(added)} 行`,
+      noChanges: "没有改动：两个版本相同。",
+      showUnchanged: (count) => `显示 ${n(count)} 行未改动的内容`,
+    },
   };
 }
 

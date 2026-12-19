@@ -40,6 +40,7 @@ import {
   Layers,
   Layout,
   ListTree,
+  FileCode,
   List as ListIcon,
   ListChecks,
   Mail,
@@ -413,6 +414,7 @@ const BillingSwitchDemo = lazySection(() => import("./sections/billing"), "Billi
 // 0.45: local-first phase 1, @eifi1/ui-kit/offline (docs/local-first-harmonization.md §1.6).
 const OfflineDemo = lazySection(() => import("./sections/offline-demo"), "OfflineDemo");
 const LiveUpdatesDemo = lazySection(() => import("./sections/live-updates-demo"), "LiveUpdatesDemo");
+const CodeDemo = lazySection(() => import("./sections/code-demo"), "CodeDemo");
 // 0.46: local-first phase 3, @eifi1/ui-kit/sync (docs/local-first-harmonization.md §2.3).
 const SyncDemo = lazySection(() => import("./sections/sync-demo"), "SyncDemo");
 // 0.55: the changelog parser and the release card on it (App B reuse audit, proposal 1).
@@ -1479,6 +1481,16 @@ export const GROUPS: ShowcaseGroup[] = [
             <SvgPointerDemo />
           </>
         ),
+      },
+      {
+        slug: "code",
+        title: "Code",
+        short: "Code",
+        blurb:
+          "Source code to read: line numbers that stay while a long line scrolls, Python's colours, a copy button, the lines a link leads to, and two versions compared in one column.",
+        icon: FileCode,
+        components: ["CodeBlock", "CodeDiff", "tokenizePython", "diffLines", "foldUnchanged"],
+        Body: CodeDemo,
       },
     ],
   },

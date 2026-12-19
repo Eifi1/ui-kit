@@ -2496,6 +2496,15 @@ export function uiKitLabelsHu(numberLocale = "hu-HU"): UiKitLabels {
       connecting: "Kapcsolódás…",
       disconnected: "Nem élő",
     },
+    code: {
+      region: "Kód",
+      highlighted: (from, to) => (from === to ? `Kiemelt sor: ${n(from)}.` : `Kiemelt sorok: ${n(from)}–${n(to)}.`),
+      removed: "törölve",
+      added: "új",
+      summary: (removed, added) => `${n(removed)} sor törölve, ${n(added)} új`,
+      noChanges: "Nincs változás: a két változat azonos.",
+      showUnchanged: (count) => `${n(count)} változatlan sor megjelenítése`,
+    },
   };
 }
 

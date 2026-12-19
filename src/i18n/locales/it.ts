@@ -2516,6 +2516,17 @@ export function uiKitLabelsIt(numberLocale = "it-IT"): UiKitLabels {
       connecting: "Connessione…",
       disconnected: "Non in diretta",
     },
+    code: {
+      region: "Codice",
+      highlighted: (from, to) =>
+        from === to ? `Riga ${n(from)} evidenziata` : `Righe da ${n(from)} a ${n(to)} evidenziate`,
+      removed: "rimossa",
+      added: "aggiunta",
+      summary: (removed, added) =>
+        `${n(removed)} ${plural(removed, "riga rimossa", "righe rimosse")}, ${n(added)} ${plural(added, "aggiunta", "aggiunte")}`,
+      noChanges: "Nessuna modifica: le due versioni sono uguali.",
+      showUnchanged: (count) => `Mostra ${n(count)} ${plural(count, "riga invariata", "righe invariate")}`,
+    },
   };
 }
 

@@ -72,6 +72,7 @@ export type PageSlug =
   | "stats"
   | "calendar-heatmap"
   | "explainers"
+  | "code"
   | "overlays"
   | "dialogs"
   | "confirm-floating"
