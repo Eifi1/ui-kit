@@ -2496,6 +2496,26 @@ export function uiKitLabelsIt(numberLocale = "it-IT"): UiKitLabels {
     equation: {
       symbols: "Che cosa significano i simboli",
     },
+    // 0.74: `ProcessSteps`.
+    processSteps: {
+      states: {
+        done: "fatto",
+        active: "in corso",
+        warning: "aperto con un problema",
+        halted: "fermato",
+        skipped: "non raggiunto",
+        pending: "da fare",
+      },
+      summary: (done, total) => `${n(done)} di ${n(total)} fatti`,
+      stepState: (step, state) => `${step}: ${state}`,
+      separator: ", ",
+    },
+    // 0.74: `LiveStatus`, a live stream's state.
+    liveStatus: {
+      live: "In diretta",
+      connecting: "Connessione…",
+      disconnected: "Non in diretta",
+    },
   };
 }
 

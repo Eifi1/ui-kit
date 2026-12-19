@@ -2354,6 +2354,26 @@ export function uiKitLabelsZh(numberLocale = "zh-CN"): UiKitLabels {
     equation: {
       symbols: "符号的含义",
     },
+    // 0.74: `ProcessSteps`.
+    processSteps: {
+      states: {
+        done: "已完成",
+        active: "进行中",
+        warning: "未完成（有问题）",
+        halted: "已停止",
+        skipped: "未到达",
+        pending: "待进行",
+      },
+      summary: (done, total) => `已完成 ${n(done)}/${n(total)}`,
+      stepState: (step, state) => `${step}：${state}`,
+      separator: "，",
+    },
+    // 0.74: `LiveStatus`, a live stream's state.
+    liveStatus: {
+      live: "实时",
+      connecting: "正在连接…",
+      disconnected: "未实时更新",
+    },
   };
 }
 

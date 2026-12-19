@@ -141,7 +141,7 @@ export const de: Dictionary = {
       title: "Offline",
       short: "Offline",
       blurb:
-        "Ohne Verbindung arbeiten: der gespeicherte Query-Cache mit seiner Streichliste, die Frage vor dem Abmelden, solange Änderungen warten, der Update-Hinweis, der auf eine Tour wartet, und die Wahl «gemeinsam genutzter Computer».",
+        "Ohne Verbindung arbeiten: der gespeicherte Query-Cache mit seiner Streichliste, die Frage vor dem Abmelden, solange Änderungen warten, der Update-Hinweis, der auf eine Tour wartet, die Wahl «gemeinsam genutzter Computer» und Live-Aktualisierung über Server-Sent Events.",
     },
     sync: {
       title: "Sync-Engine",
@@ -334,7 +334,7 @@ export const de: Dictionary = {
       title: "Rückmeldung & Fortschritt",
       short: "Rückmeldung",
       blurb:
-        "Wie weit eine Aufgabe ist, dass Inhalte unterwegs sind, dass hier nichts ist und dass etwas gelesen werden muss: Fortschrittsbalken und Messanzeigen, Platzhalter, Leerzustände, eine Liste für die ersten Schritte und Banner.",
+        "Wie weit eine Aufgabe ist, dass Inhalte unterwegs sind, dass hier nichts ist und dass etwas gelesen werden muss: Fortschrittsbalken und Messanzeigen, Platzhalter, Leerzustände, eine Liste für die ersten Schritte, die Schritte eines Vorgangs und Banner.",
     },
     "description-list": {
       title: "Beschreibungsliste & Tabelle",

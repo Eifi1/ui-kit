@@ -133,7 +133,7 @@ export const es: Dictionary = {
       title: "Sin conexión",
       short: "Sin conexión",
       blurb:
-        "Trabajar sin conexión: la caché de consultas guardada con su lista de campos que se eliminan, la pregunta antes de cerrar sesión mientras hay cambios pendientes, el aviso de actualización que espera a que termine un recorrido y la opción «ordenador compartido».",
+        "Trabajar sin conexión: la caché de consultas guardada con su lista de campos que se eliminan, la pregunta antes de cerrar sesión mientras hay cambios pendientes, el aviso de actualización que espera a que termine un recorrido, la opción «ordenador compartido» y las actualizaciones en directo por server-sent events.",
     },
     sync: {
       title: "Motor de sincronización",
@@ -326,7 +326,7 @@ export const es: Dictionary = {
       title: "Respuesta y progreso",
       short: "Progreso",
       blurb:
-        "Cuánto ha avanzado una tarea, que el contenido está en camino, que aquí no hay nada y que hay algo que leer: barras de progreso y medidores, esqueletos, estados vacíos, una lista de primeros pasos y avisos.",
+        "Cuánto ha avanzado una tarea, que el contenido está en camino, que aquí no hay nada y que hay algo que leer: barras de progreso y medidores, esqueletos, estados vacíos, una lista de primeros pasos, los pasos de un proceso y avisos.",
     },
     "description-list": {
       title: "Lista de descripción y tabla",

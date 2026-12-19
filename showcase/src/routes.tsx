@@ -182,6 +182,7 @@ const OnboardingChecklistDemo = lazySection(
   () => import("./sections/onboarding-checklist-demo"),
   "OnboardingChecklistDemo",
 );
+const ProcessStepsDemo = lazySection(() => import("./sections/process-steps-demo"), "ProcessStepsDemo");
 const IconButtonDisabledReasonDemo = lazySection(
   () => import("./sections/buttons-more-demo"),
   "IconButtonDisabledReasonDemo",
@@ -411,6 +412,7 @@ const Billing033Demo = lazySection(() => import("./sections/billing-033-demo"), 
 const BillingSwitchDemo = lazySection(() => import("./sections/billing"), "BillingSwitchDemo");
 // 0.45: local-first phase 1, @eifi1/ui-kit/offline (docs/local-first-harmonization.md §1.6).
 const OfflineDemo = lazySection(() => import("./sections/offline-demo"), "OfflineDemo");
+const LiveUpdatesDemo = lazySection(() => import("./sections/live-updates-demo"), "LiveUpdatesDemo");
 // 0.46: local-first phase 3, @eifi1/ui-kit/sync (docs/local-first-harmonization.md §2.3).
 const SyncDemo = lazySection(() => import("./sections/sync-demo"), "SyncDemo");
 // 0.55: the changelog parser and the release card on it (App B reuse audit, proposal 1).
@@ -1164,7 +1166,7 @@ export const GROUPS: ShowcaseGroup[] = [
         title: "Feedback & progress",
         short: "Feedback",
         blurb:
-          "How far a job has got, that content is on its way, that there is nothing here, and that something needs reading: progress bars and meters, skeletons, empty states, a getting-started checklist and banners.",
+          "How far a job has got, that content is on its way, that there is nothing here, and that something needs reading: progress bars and meters, skeletons, empty states, a getting-started checklist, the steps of a process and banners.",
         icon: Loader,
         components: [
           "ProgressBar",
@@ -1172,6 +1174,7 @@ export const GROUPS: ShowcaseGroup[] = [
           "TableSkeleton",
           "EmptyState",
           "OnboardingChecklist",
+          "ProcessSteps",
           "AlertBanner",
           "alertFrameClass",
           "toneFrameClass",
@@ -1199,6 +1202,7 @@ export const GROUPS: ShowcaseGroup[] = [
             <AlertBannerBlockDemo />
             <EmptyStateSmallDemo />
             <OnboardingChecklistDemo />
+            <ProcessStepsDemo />
             <ToastsDemo />
             <ToastMiddleClick018Demo />
             <ServerWake018Demo />
@@ -2244,7 +2248,7 @@ export const GROUPS: ShowcaseGroup[] = [
         title: "Offline",
         short: "Offline",
         blurb:
-          "Working without a connection: the persisted query cache with its scrub list, the question before signing out while changes still wait, the update prompt that waits for a tour, and the shared-computer choice.",
+          "Working without a connection: the persisted query cache with its scrub list, the question before signing out while changes still wait, the update prompt that waits for a tour, the shared-computer choice, and live updates over server-sent events.",
         icon: CloudOff,
         components: [
           "createQueryPersistence",
@@ -2255,8 +2259,17 @@ export const GROUPS: ShowcaseGroup[] = [
           "isSharedComputer",
           "setSharedComputer",
           "useSharedComputerIdleSignOut",
+          "useEventStream",
+          "connectEventStream",
+          "SseParser",
+          "LiveStatus",
         ],
-        Body: () => <OfflineDemo />,
+        Body: () => (
+          <>
+            <OfflineDemo />
+            <LiveUpdatesDemo />
+          </>
+        ),
       },
       {
         // 0.46: the sync engine on the device's copy, beside Offline (API has room; App chrome is full).

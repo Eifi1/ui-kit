@@ -481,6 +481,9 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "AlertBanner — inline block and live={false}",
     "EmptyState — inline size sm",
     "OnboardingChecklist — the first steps, ticked by the app's data",
+    "ProcessSteps — a file's path, each step with a state of its own",
+    "ProcessSteps in a narrow column",
+    "ProcessSteps variant=\"dots\" — in a table cell",
     "Toasts — every tone, with and without a description",
     "Toasts — an action, undo and redo",
     "createUndoJournal · useUndoRedo — one action, one step back",
@@ -1049,6 +1052,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "SignOutPendingDialog — before a sign-out while changes wait",
     "PwaUpdatePrompt — “A new version is available”",
     "SharedComputerChoice — on the sign-in form",
+    "useEventStream and LiveStatus — live updates over server-sent events",
   ],
   "sync": [
     "createSyncEngine — a Dexie copy in this browser, a pretend server in memory",
@@ -1508,6 +1512,7 @@ export const PAGE_SECTIONS: Readonly<Record<string, readonly string[]>> = {
     "AlertBannerBlockDemo",
     "EmptyStateSmallDemo",
     "OnboardingChecklistDemo",
+    "ProcessStepsDemo",
     "ToastsDemo",
     "ToastMiddleClick018Demo",
     "ServerWake018Demo",
@@ -1734,6 +1739,7 @@ export const PAGE_SECTIONS: Readonly<Record<string, readonly string[]>> = {
   ],
   "offline": [
     "OfflineDemo",
+    "LiveUpdatesDemo",
   ],
   "sync": [
     "SyncDemo",

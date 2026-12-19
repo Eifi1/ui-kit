@@ -139,7 +139,7 @@ export const hu: Dictionary = {
       title: "Offline",
       short: "Offline",
       blurb:
-        "Munka kapcsolat nélkül: a mentett lekérdezés-gyorsítótár a törlendő mezők listájával, a kérdés kijelentkezés előtt, amíg módosítások várnak, a frissítési értesítés, amely kivárja egy bemutató végét, és a „közös használatú számítógép” választás.",
+        "Munka kapcsolat nélkül: a mentett lekérdezés-gyorsítótár a törlendő mezők listájával, a kérdés kijelentkezés előtt, amíg módosítások várnak, a frissítési értesítés, amely kivárja egy bemutató végét, a „közös használatú számítógép” választás és az élő frissítés server-sent events útján.",
     },
     sync: {
       title: "Szinkronizáló motor",
@@ -331,7 +331,7 @@ export const hu: Dictionary = {
       title: "Visszajelzés és folyamat",
       short: "Folyamat",
       blurb:
-        "Hol tart egy feladat, hogy úton van a tartalom, hogy itt nincs semmi, és hogy valamit el kell olvasni: folyamatjelzők és mérősávok, vázak, üres állapotok, az első lépések listája és értesítősávok.",
+        "Hol tart egy feladat, hogy úton van a tartalom, hogy itt nincs semmi, és hogy valamit el kell olvasni: folyamatjelzők és mérősávok, vázak, üres állapotok, az első lépések listája, egy folyamat lépései és értesítősávok.",
     },
     "description-list": {
       title: "Leíró lista és táblázat",

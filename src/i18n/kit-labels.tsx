@@ -144,6 +144,8 @@ import type { QuantityLabels } from "../components/quantity-input";
 import type { ReorderLabels } from "../components/reorder";
 import type { PlayControlsLabels } from "../components/play-controls";
 import type { EquationLabels } from "../math/equation-labels";
+import type { ProcessStepsLabels } from "../components/process-steps";
+import type { LiveStatusLabels } from "../components/live-status";
 
 /**
  * EVERY string the kit renders, as one typed tree — and an optional provider that
@@ -601,6 +603,10 @@ export interface UiKitLabels {
   playControls: PlayControlsLabels;
   /** 0.68: `Equation` (`@eifi1/ui-kit/math`) — the name of a formula's symbol legend. */
   equation: EquationLabels;
+  /** 0.74: `ProcessSteps` — each step's state in words, and the dots' summary. */
+  processSteps: ProcessStepsLabels;
+  /** 0.74: `LiveStatus` — a live stream's state (`useEventStream`). */
+  liveStatus: LiveStatusLabels;
 }
 
 /**

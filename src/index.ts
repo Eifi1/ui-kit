@@ -553,6 +553,15 @@ export type { StatusKind, StatusTone } from "./lib/status-tone";
 // ChipInput's own module since MOD-9: it renders Chip, so chip.tsx re-exports only its types.
 export * from "./components/chip-input";
 export * from "./components/wizard-stepper";
+// 0.74: the path of a process through fixed steps, each with a state of its own, only shown
+// (an app's measured-file path); WizardStepper above knows a current step only.
+export * from "./components/process-steps";
+// 0.74: server-sent events behind a bearer token (an app's live updates, which asked every
+// 10 s before), and the word for whether a page is live.
+export { SseParser, connectEventStream } from "./lib/event-stream";
+export type { EventStreamState, StreamEvent, EventStreamOptions } from "./lib/event-stream";
+export { useEventStream } from "./hooks/use-event-stream";
+export * from "./components/live-status";
 export * from "./components/hover-menu";
 export * from "./components/modal";
 export * from "./components/full-bleed-dialog";

@@ -318,5 +318,10 @@ export function uiKitLabelsEn(numberLocale = "en-US"): UiKitLabels {
       ...d.onboarding,
       progress: (done, total) => `${n(done)} of ${n(total)} done`,
     },
+    // 0.74: the dots' summary of `ProcessSteps`.
+    processSteps: {
+      ...d.processSteps,
+      summary: (done, total) => `${n(done)} of ${n(total)} done`,
+    },
   };
 }
