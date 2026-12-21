@@ -148,25 +148,85 @@ describe("ProcessSteps (full)", () => {
 
 describe("ProcessSteps orientation", () => {
   const widthOf = (px: number) => vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(px);
+  /** jsdom lays out no text: a word is 8px a letter at 16px, and grows with the rem. */
+  const wordsMeasure = () =>
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const rem = parseFloat(document.documentElement.style.fontSize) || 16;
+      return { width: (this.textContent ?? "").length * 8 * (rem / 16) } as DOMRect;
+    });
 
-  it("lays the steps side by side, a column each, while each gets 6rem", () => {
-    widthOf(972); // a 1340px laptop's card beside the sidebar: 9 × 96px = 864 fit
+  it("lays the steps side by side, a column each, while the longest word fits every column", () => {
+    wordsMeasure();
+    widthOf(972); // a 1340px laptop's card beside the sidebar
     const { container } = render(<ProcessSteps steps={RELEASED} />);
     const list = container.querySelector("ol")!;
     expect(list).toHaveAttribute("data-orientation", "horizontal");
     expect(list.style.gridTemplateColumns).toBe("repeat(9, minmax(0px, 1fr))");
   });
 
-  it("turns at 9 × 6rem exactly", () => {
-    widthOf(864);
+  it("turns where nine columns of the longest word and their gaps no longer fit", () => {
+    wordsMeasure();
+    // "Recognised", 80px: 9 × 80 + 8 × 6 = 768.
+    widthOf(768);
     const { container } = render(<ProcessSteps steps={RELEASED} />);
     expect(container.querySelector("ol")).toHaveAttribute("data-orientation", "horizontal");
-    widthOf(863);
+    widthOf(767);
     const { container: short } = render(<ProcessSteps steps={RELEASED} />);
     expect(short.querySelector("ol")).toHaveAttribute("data-orientation", "vertical");
   });
 
+  it("keeps four short names side by side on a phone, which a fixed 6rem a step stacked", () => {
+    wordsMeasure();
+    widthOf(374); // a 406px phone less the page's padding; 4 × 6rem = 384 did not fit
+    const names = ["Hochgeladen", "Analysiert", "Geprüft", "Gebucht"];
+    const steps = names.map((label, i): ProcessStep => ({ key: label, label, state: i < 2 ? "done" : "pending" }));
+    const { container } = render(<ProcessSteps steps={steps} />);
+    // "Hochgeladen", 88px here: 4 × 88 + 3 × 6 = 370.
+    expect(container.querySelector("ol")).toHaveAttribute("data-orientation", "horizontal");
+  });
+
+  it("counts a time's longest word too", () => {
+    wordsMeasure();
+    widthOf(374);
+    const steps = path("done", "done", "active", "pending");
+    steps[0]!.time = "2026-12-20T14:32:00"; // 152px, one word: 4 × 152 + 18 > 374
+    const { container } = render(<ProcessSteps steps={steps} />);
+    expect(container.querySelector("ol")).toHaveAttribute("data-orientation", "vertical");
+  });
+
+  it("measures again when a name changes", () => {
+    wordsMeasure();
+    widthOf(374);
+    const steps = path("done", "done", "active", "pending");
+    const { container, rerender } = render(<ProcessSteps steps={steps} />);
+    expect(container.querySelector("ol")).toHaveAttribute("data-orientation", "horizontal");
+    rerender(
+      <ProcessSteps steps={steps.map((s, i) => (i === 1 ? { ...s, label: "Vereinheitlichungsschritt" } : s))} />,
+    );
+    expect(container.querySelector("ol")).toHaveAttribute("data-orientation", "vertical");
+  });
+
+  it("gives every column at least 4rem, however short its words", () => {
+    wordsMeasure();
+    const steps = ["A", "B", "C", "D", "E"].map((label): ProcessStep => ({ key: label, label, state: "done" }));
+    widthOf(344); // 5 × 64 + 4 × 6
+    const { container } = render(<ProcessSteps steps={steps} />);
+    expect(container.querySelector("ol")).toHaveAttribute("data-orientation", "horizontal");
+    widthOf(343);
+    const { container: short } = render(<ProcessSteps steps={steps} />);
+    expect(short.querySelector("ol")).toHaveAttribute("data-orientation", "vertical");
+  });
+
+  it("leaves no probe behind", () => {
+    wordsMeasure();
+    widthOf(972);
+    const { container } = render(<ProcessSteps steps={RELEASED} />);
+    expect(container.querySelectorAll("[data-whole-words] > span")).toHaveLength(0);
+    expect(container.querySelector("li")).toHaveTextContent(/^Measured: /);
+  });
+
   it("stacks them where they do not fit — a phone, a narrow column", () => {
+    wordsMeasure();
     widthOf(358);
     const { container } = render(<ProcessSteps steps={RELEASED} />);
     const list = container.querySelector("ol")!;
@@ -175,15 +235,19 @@ describe("ProcessSteps orientation", () => {
     expect(list.style.gridTemplateColumns).toBe("");
   });
 
-  it("stacks them sooner at Large text, whose rem is larger", () => {
-    widthOf(972);
-    document.documentElement.style.fontSize = "20px"; // 9 × 120px = 1080 > 972
+  it("stacks them sooner at Large text, whose rem and words are larger", () => {
+    wordsMeasure();
+    widthOf(950); // Normal: 768 fit. Large: 9 × 100 + 8 × 7.5 = 960 do not
     const { container } = render(<ProcessSteps steps={RELEASED} />);
-    expect(container.querySelector("ol")).toHaveAttribute("data-orientation", "vertical");
+    expect(container.querySelector("ol")).toHaveAttribute("data-orientation", "horizontal");
+    document.documentElement.style.fontSize = "20px";
+    const { container: large } = render(<ProcessSteps steps={RELEASED} />);
+    expect(large.querySelector("ol")).toHaveAttribute("data-orientation", "vertical");
   });
 
   it("keeps a few steps side by side in a narrow box", () => {
-    widthOf(358); // 4 × 96px = 384 > 358, 2 × 96 = 192 fit
+    wordsMeasure();
+    widthOf(358); // 2 × 64 + 6
     const { container } = render(<ProcessSteps steps={path("done", "active")} />);
     expect(container.querySelector("ol")).toHaveAttribute("data-orientation", "horizontal");
   });
@@ -220,6 +284,22 @@ describe("ProcessSteps (dots)", () => {
     expect(container).toHaveTextContent("3 of 9 done, Recognised: halted, Receipt collected: open with a problem");
     const { container: running } = render(<ProcessSteps steps={path("done", "active", "pending")} variant="dots" />);
     expect(running).toHaveTextContent("1 of 3 done, Uploaded: in progress");
+  });
+
+  it("keeps the dots in one evenly spaced row that gets smaller, never wraps (0.75.1)", () => {
+    const { container } = render(<ProcessSteps steps={path("done", "done", "warning", "pending")} variant="dots" />);
+    const outer = container.querySelector<HTMLElement>("[data-variant='dots']")!;
+    const row = container.querySelector<HTMLElement>("[data-state]")!.parentElement!;
+    // Beside a title that truncates, the row keeps its size; it gives way only to the room itself.
+    expect(outer.className).toContain("shrink-0");
+    expect(outer.className).toContain("max-w-full");
+    expect(row.className).not.toContain("flex-wrap");
+    expect(row.className).toContain("min-w-0");
+    for (const dot of container.querySelectorAll<HTMLElement>("[data-state]")) {
+      expect(dot.className).toContain("aspect-square");
+      expect(dot.className).toContain("min-w-1.5");
+      expect(dot.className).not.toContain("shrink-0");
+    }
   });
 
   it("tells the states apart by shape: a square for halted, rings for open ones", () => {
