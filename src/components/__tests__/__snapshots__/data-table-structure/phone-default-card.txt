@@ -41,17 +41,17 @@
                             <span class="min-w-0 truncate-until-large">
                               "paid"
                     <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Amount"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "10.50"
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Date"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "2026-11-22"
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Email"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "row1@example.test"
                     <div class="flex min-w-0 flex-wrap items-center justify-end gap-2" data-card-actions="">
                       <div class="flex min-w-0 justify-end relative z-[2]">
@@ -84,17 +84,17 @@
                             <span class="min-w-0 truncate-until-large">
                               "open"
                     <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Amount"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "21.00"
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Date"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "2026-11-22"
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Email"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "row2@example.test"
                     <div class="flex min-w-0 flex-wrap items-center justify-end gap-2" data-card-actions="">
                       <div class="flex min-w-0 justify-end relative z-[2]">
@@ -147,17 +147,17 @@
                             <span class="min-w-0 truncate-until-large">
                               "open"
                     <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Amount"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "31.50"
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Date"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "2026-11-22"
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Email"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "row3@example.test"
                     <div class="flex min-w-0 flex-wrap items-center justify-end gap-2" data-card-actions="">
                       <div class="flex min-w-0 justify-end relative z-[2]">
@@ -190,17 +190,17 @@
                             <span class="min-w-0 truncate-until-large">
                               "paid"
                     <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Amount"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "42.00"
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Date"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "2026-11-21"
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Email"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "row4@example.test"
                     <div class="flex min-w-0 flex-wrap items-center justify-end gap-2" data-card-actions="">
                       <div class="flex min-w-0 justify-end relative z-[2]">
@@ -233,17 +233,17 @@
                             <span class="min-w-0 truncate-until-large">
                               "open"
                     <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Amount"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "52.50"
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Date"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "2026-11-21"
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Email"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "row5@example.test"
                     <div class="flex min-w-0 flex-wrap items-center justify-end gap-2" data-card-actions="">
                       <div class="flex min-w-0 justify-end relative z-[2]">
@@ -276,17 +276,17 @@
                             <span class="min-w-0 truncate-until-large">
                               "open"
                     <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Amount"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "63.00"
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Date"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "2026-11-20"
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Email"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "row6@example.test"
                     <div class="flex min-w-0 flex-wrap items-center justify-end gap-2" data-card-actions="">
                       <div class="flex min-w-0 justify-end relative z-[2]">
@@ -324,17 +324,17 @@
                             <span class="min-w-0 truncate-until-large">
                               "paid"
                     <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Amount"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "73.50"
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Date"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "2026-10-30"
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Email"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "row7@example.test"
                     <div class="flex min-w-0 flex-wrap items-center justify-end gap-2" data-card-actions="">
                       <div class="flex min-w-0 justify-end relative z-[2]">
@@ -367,17 +367,17 @@
                             <span class="min-w-0 truncate-until-large">
                               "open"
                     <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Amount"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "84.00"
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Date"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "2026-10-30"
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Email"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "row8@example.test"
                     <div class="flex min-w-0 flex-wrap items-center justify-end gap-2" data-card-actions="">
                       <div class="flex min-w-0 justify-end relative z-[2]">
@@ -410,17 +410,17 @@
                             <span class="min-w-0 truncate-until-large">
                               "open"
                     <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Amount"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "94.50"
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Date"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "2026-10-29"
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Email"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "row9@example.test"
                     <div class="flex min-w-0 flex-wrap items-center justify-end gap-2" data-card-actions="">
                       <div class="flex min-w-0 justify-end relative z-[2]">
@@ -453,17 +453,17 @@
                             <span class="min-w-0 truncate-until-large">
                               "paid"
                     <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Amount"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "105.00"
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Date"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "2026-10-29"
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Email"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "row10@example.test"
                     <div class="flex min-w-0 flex-wrap items-center justify-end gap-2" data-card-actions="">
                       <div class="flex min-w-0 justify-end relative z-[2]">
@@ -496,17 +496,17 @@
                             <span class="min-w-0 truncate-until-large">
                               "open"
                     <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Amount"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "115.50"
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Date"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "2026-10-29"
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Email"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "row11@example.test"
                     <div class="flex min-w-0 flex-wrap items-center justify-end gap-2" data-card-actions="">
                       <div class="flex min-w-0 justify-end relative z-[2]">
@@ -539,17 +539,17 @@
                             <span class="min-w-0 truncate-until-large">
                               "open"
                     <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Amount"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "126.00"
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Date"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "2026-10-28"
-                      <dt class="text-xs caps tracking-caps text-muted self-center">
+                      <dt class="text-xs caps tracking-caps text-muted self-baseline">
                         "Email"
-                      <dd class="min-w-0 text-secondary self-center">
+                      <dd class="min-w-0 text-secondary self-baseline">
                         "row12@example.test"
                     <div class="flex min-w-0 flex-wrap items-center justify-end gap-2" data-card-actions="">
                       <div class="flex min-w-0 justify-end relative z-[2]">
