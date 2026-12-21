@@ -21,6 +21,12 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 (commit-and-tag-version); write the entry in the commit, not here.
 
 
+## [0.75.1](https://github.com/Eifi1/ui-kit/compare/v0.75.0...v0.75.1) (2026-12-21)
+
+### Fixed
+
+* **process-steps:** side by side by the measured words, and the dots in one row ([e49fbf1](https://github.com/Eifi1/ui-kit/commit/e49fbf1237d1b42b80ee7872d29b96e582156755))
+
 ## [0.75.0](https://github.com/Eifi1/ui-kit/compare/v0.74.2...v0.75.0) (2026-12-19)
 
 ### Added
