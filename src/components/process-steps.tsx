@@ -55,10 +55,12 @@ export interface ProcessStepsProps {
    */
   variant?: "full" | "dots";
   /**
-   * `full` only. `auto` (default): side by side while each step gets 6rem of the row,
-   * else one under the other — measured, so a phone, a narrow column and Large text all
-   * stack the steps instead of scrolling them or cutting their names. Nine steps stand
-   * side by side from 864px at Normal, 1080px at Large.
+   * `full` only. `auto` (default): side by side while every column, all equally wide, holds
+   * the longest word of any step's name and time whole, and at least 4rem for its mark;
+   * else one under the other. Measured, in the page's font, so a phone, a narrow column and
+   * Large text stack the steps instead of scrolling them or cutting a word, and four short
+   * names stay side by side on a phone. Nine steps with "Vereinheitlicht" (90.4px) among them
+   * stand side by side from 867px at Normal, 1086px at Large.
    */
   orientation?: "auto" | "horizontal" | "vertical";
   /** Names the list ("Path of R1-T001_0001.dat"). */
@@ -68,12 +70,19 @@ export interface ProcessStepsProps {
 }
 
 /**
- * The narrowest a step may get side by side, in rem: room for a long one-word name, whole.
- * "Vereinheitlicht" in the step's 14px medium is 90px at Normal and 113px at Large (5.6rem);
- * nine columns at 6rem less their share of the gaps are 90.7px and 113.3px. Until 0.74.1 this
- * was 7.5rem, a guess, which stacked nine steps in a 1340px laptop's card beside the sidebar.
+ * The narrowest a step's column may get side by side, in rem, however short its words: the
+ * mark and a stretch of line to the next one. A longer word widens every column to itself
+ * (`useFitsSideBySide`).
+ *
+ * The threshold was a fixed width a step until 0.75.1: 7.5rem, a guess, stacked nine steps in
+ * a 1340px laptop's card beside the sidebar (0.74.1 lowered it to 6rem, room for
+ * "Vereinheitlicht"); 6rem stacked four short names ("Hochgeladen", 83px) in a 406px phone's
+ * 374px, which they fit at 89px a column.
  */
-const MIN_STEP_REM = 6;
+const MIN_STEP_REM = 4;
+
+/** The grid's `gap-x-1.5`, in rem, for the sum. */
+const GAP_REM = 0.375;
 
 /** A step the process got to: the line INTO it is solid. */
 function reached(state: ProcessStepState): boolean {
@@ -130,25 +139,35 @@ function ProcessStepDots({
     <span
       data-slot="process-steps"
       data-variant="dots"
-      className={cn("inline-flex max-w-full align-middle", className)}
+      className={cn("inline-flex max-w-full shrink-0 align-middle", className)}
     >
       <span className="sr-only">{processStepsSummary(steps, labels)}</span>
-      {/* `flex-wrap`: in a cell narrower than the row of dots (a phone, Large text) they go on
-          in a second row, as words would, rather than push the table past its box. */}
-      <span aria-hidden="true" className="inline-flex flex-wrap items-center gap-1">
+      {/* One row, evenly spaced, always (0.75.1). The row keeps its size beside a title that
+          can truncate (`shrink-0`), and only where the room itself is narrower than the dots
+          (`max-w-full`: a phone's cell, Large text) does each dot get smaller, to 6px, rather
+          than wrap: 0.74's `flex-wrap` let a list row squeeze the dots to one dot's width,
+          four of them into three and one. */}
+      <span aria-hidden="true" className="flex min-w-0 items-center gap-1">
         {steps.map((step) => (
-          <span key={step.key} data-state={step.state} className={cn("size-2.5 shrink-0", DOT[step.state])} />
+          <span
+            key={step.key}
+            data-state={step.state}
+            className={cn("aspect-square w-2.5 min-w-1.5 shrink", DOT[step.state])}
+          />
         ))}
       </span>
     </span>
   );
 }
 
+// Every dot has the same 2px border, a filled one's transparent over its fill: a squeezed
+// row shrinks each dot by its size inside the border, so the rings would otherwise stay
+// larger than the filled dots beside them.
 const DOT: Record<ProcessStepState, string> = {
-  done: "rounded-full bg-success",
-  active: "rounded-full bg-brand ring-3 ring-brand/25",
+  done: "rounded-full border-2 border-transparent bg-success",
+  active: "rounded-full border-2 border-transparent bg-brand ring-3 ring-brand/25",
   warning: "rounded-full border-2 border-warning-strong bg-warning-soft",
-  halted: "rounded-[2px] bg-warning",
+  halted: "rounded-[2px] border-2 border-transparent bg-warning",
   skipped: "rounded-full border-2 border-dotted border-strong",
   pending: "rounded-full border-2 border-strong",
 };
@@ -167,7 +186,7 @@ function FullSteps({
   className?: string;
 }) {
   const listRef = useRef<HTMLOListElement>(null);
-  const fits = useFitsSideBySide(listRef, steps.length, orientation === "auto");
+  const fits = useFitsSideBySide(listRef, steps, orientation === "auto");
   const vertical = orientation === "vertical" || (orientation === "auto" && !fits);
   return (
     <ol
@@ -215,7 +234,7 @@ function FullSteps({
 }
 
 /**
- * A step's words in a column as narrow as 6rem. Each part hyphenates at the page's `lang`
+ * A step's words in a column as narrow as its longest word. Each part hyphenates at the page's `lang`
  * ("Fachverant-wortung" in a de-CH app) before `break-words` cuts a word anywhere, which is
  * left for what has no syllables: a key, a path (0.74.2: the detail and the time had only
  * `break-words`, so a long name in a detail broke "Fachverantwortun" / "g").
@@ -227,12 +246,16 @@ function StepText({ step, labels }: { step: ProcessStep; labels: ProcessStepsLab
       <span className="sr-only">{labels.stepState(step.label, labels.states[step.state])}</span>
       <span
         aria-hidden="true"
+        data-whole-words=""
         className={cn("text-sm font-medium break-words hyphens-auto", trouble ? "text-warning" : "text-primary")}
       >
         {step.label}
       </span>
       {step.time != null && step.time !== "" && (
-        <span className={cn("text-xs break-words hyphens-auto", trouble ? "text-warning" : "text-secondary")}>
+        <span
+          data-whole-words=""
+          className={cn("text-xs break-words hyphens-auto", trouble ? "text-warning" : "text-secondary")}
+        >
           {step.time}
         </span>
       )}
@@ -296,27 +319,64 @@ function Line({ solid, vertical }: { solid: boolean; vertical: boolean }) {
 }
 
 /**
- * Whether `count` steps fit side by side in the list's width, MIN_STEP_REM each — read
- * before paint and again whenever the list's box changes. The rem is read from the root, so
- * Large text, which raises it, stacks the steps sooner. With no width to read (a test's DOM,
- * a hidden tab) the steps stay side by side.
+ * The widest word of the names and times in `list` (`data-whole-words`), in px, each in its
+ * own font: set out of sight and out of the flow inside the element it is read from, read
+ * in one layout, and taken out again before anything paints. Hyphenation is not a way out:
+ * a name side by side should read whole.
  */
-function useFitsSideBySide(ref: RefObject<HTMLElement | null>, count: number, measure: boolean): boolean {
+function widestWord(list: HTMLElement): number {
+  const probes: HTMLElement[] = [];
+  for (const el of list.querySelectorAll<HTMLElement>("[data-whole-words]")) {
+    for (const word of (el.textContent ?? "").split(/\s+/)) {
+      if (!word) continue;
+      const probe = document.createElement("span");
+      probe.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;left:0;top:0";
+      probe.textContent = word;
+      el.append(probe);
+      probes.push(probe);
+    }
+  }
+  let widest = 0;
+  for (const probe of probes) widest = Math.max(widest, probe.getBoundingClientRect().width);
+  for (const probe of probes) probe.remove();
+  return Math.ceil(widest);
+}
+
+/**
+ * Whether the steps fit side by side in the list's width: every column as wide as the
+ * longest word of any name or time and at least MIN_STEP_REM, the gaps between them — read
+ * before paint, again whenever the list's box changes, and once the page's fonts have
+ * loaded. Large text, which raises the rem and the words, stacks the steps sooner. With no
+ * width to read (a test's DOM, a hidden tab) the steps stay side by side.
+ */
+function useFitsSideBySide(ref: RefObject<HTMLElement | null>, steps: ProcessStep[], measure: boolean): boolean {
   const [fits, setFits] = useState(true);
+  const count = steps.length;
+  // The words measured: a new name or time measures again.
+  const words = steps
+    .map((step) => `${step.label}\u0000${typeof step.time === "string" ? step.time : ""}`)
+    .join("\u0001");
   useLayoutEffect(() => {
     const el = ref.current;
     if (!measure || !el) return;
+    let live = true;
     const update = () => {
+      if (!live) return;
       const width = el.clientWidth;
       if (width === 0) return;
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-      setFits(width >= count * MIN_STEP_REM * rem);
+      const column = Math.max(MIN_STEP_REM * rem, widestWord(el));
+      setFits(width >= count * column + (count - 1) * GAP_REM * rem);
     };
     update();
-    if (typeof ResizeObserver === "undefined") return;
+    void document.fonts?.ready.then(update);
+    if (typeof ResizeObserver === "undefined") return () => void (live = false);
     const observer = new ResizeObserver(update);
     observer.observe(el);
-    return () => observer.disconnect();
-  }, [ref, count, measure]);
+    return () => {
+      live = false;
+      observer.disconnect();
+    };
+  }, [ref, count, measure, words]);
   return fits;
 }
