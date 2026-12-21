@@ -74,3 +74,12 @@ by side where it stacked; one that should stack whatever its names keeps `orient
 **Restart the Vite dev server after the bump** (`vite --force` if a change still does not show). A server left
 running serves the kit it pre-bundled before the install: the app that checked 0.75.1 first saw 0.75.0's dots
 (`size-2.5`, `flex-wrap`) until it restarted.
+
+## 0.75.2
+
+A `DataTable` phone card's label stands on the first line of its value. Label and value sat side by side, each
+centred in its row: a value of two lines (a path's dots, then a sentence) had its label between the two lines.
+They now share their first baseline; beside a chip or a one-line value the label stands where it stood. Found by
+the app that collects test-rig data, on its file list at 390 px. Nothing is removed or renamed. Legal wording: none.
+
+**Must change:** nothing.
