@@ -70,3 +70,7 @@ removed or renamed. Legal wording: none.
 
 **Must change:** nothing. **Check:** a `ProcessSteps` with short names in a narrow box (a phone) may now stand side
 by side where it stacked; one that should stack whatever its names keeps `orientation="vertical"`.
+
+**Restart the Vite dev server after the bump** (`vite --force` if a change still does not show). A server left
+running serves the kit it pre-bundled before the install: the app that checked 0.75.1 first saw 0.75.0's dots
+(`size-2.5`, `flex-wrap`) until it restarted.
