@@ -266,6 +266,33 @@ describe("ProcessSteps orientation", () => {
   });
 });
 
+describe("ProcessSteps align", () => {
+  const words = (c: HTMLElement) => c.querySelector("[data-whole-words]")!.parentElement!.className;
+
+  it("starts mark and words at the column's edge by default", () => {
+    const { container } = render(<ProcessSteps steps={path("done", "pending")} />);
+    expect(words(container)).not.toContain("text-center");
+    expect(container.querySelector("[data-line]")!.className).not.toContain("absolute");
+  });
+
+  it("centres mark and words on each other, one line from mark to mark", () => {
+    const { container } = render(<ProcessSteps steps={path("done", "done", "pending")} align="center" />);
+    expect(words(container)).toContain("text-center");
+    expect(container.querySelector("[data-mark]")!.parentElement!.className).toContain("justify-center");
+    const lines = [...container.querySelectorAll("[data-line]")];
+    expect(lines.map((l) => l.getAttribute("data-line"))).toEqual(["solid", "dashed"]);
+    for (const line of lines) expect(line.className).toContain("absolute");
+  });
+
+  it("leaves stacked steps as they are, the words beside their mark", () => {
+    const { container } = render(
+      <ProcessSteps steps={path("done", "pending")} align="center" orientation="vertical" />,
+    );
+    expect(words(container)).not.toContain("text-center");
+    expect(container.querySelector("[data-line]")!.className).not.toContain("absolute");
+  });
+});
+
 describe("ProcessSteps (dots)", () => {
   it("is a dot a step, hidden, and one sentence for the reader", () => {
     const { container } = render(<ProcessSteps steps={RELEASED} variant="dots" />);
