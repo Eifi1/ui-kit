@@ -1,10 +1,11 @@
 import { Delete } from "lucide-react";
-import { useMemo } from "react";
-import type { ReactNode } from "react";
+import { useLayoutEffect, useMemo, useState } from "react";
+import type { ReactNode, RefObject } from "react";
 import { cn } from "../lib/cn";
 import { FOCUS_RING } from "./focus-ring";
 import { BottomSheet } from "./bottom-sheet";
 import { evaluateExpression, formatResult, sanitizeLive } from "../lib/calc";
+import { localizeMark } from "../lib/decimal-marks";
 import { DEFAULT_CALCULATOR_LABELS, useKitLabels, type CalculatorLabels } from "../i18n/kit-labels";
 
 /**
@@ -96,6 +97,12 @@ export interface NumberPadSheetProps {
   /** Fired with the raw (sanitised) field text on every key — same contract as
    * the host field's own `onChange`. */
   onChange: (value: string) => void;
+  /** The host `<input>`, showing `value`. With it, a key edits where the field's caret is,
+   *  as a keyboard does: it inserts there, replaces a selection, and backspace deletes the
+   *  selection or the character before the caret, which stays at the edit. The text then
+   *  comes back exactly as the key left it, unsanitized, like the input's own `onChange`.
+   *  Without it (or while the field has no focus) keys append and delete at the end. */
+  field?: RefObject<HTMLInputElement | null>;
   /** The glyph on the decimal key — "," where the host shows a comma (AmountInput
    *  in fr-CH, kastlan 40). With "," the key inserts a comma and the text is handed
    *  back unsanitized, for the host to read by its locale (keksdose G1). */
@@ -118,6 +125,30 @@ export interface NumberPadSheetProps {
   labels?: NumberPadSheetLabels;
 }
 
+/** A key's edit: the text it left, and where in it the caret stands. */
+interface PadEdit {
+  text: string;
+  caret: number;
+}
+
+/** The field's selection, while it has the focus and shows `value`; else `null`. */
+function selectionIn(input: HTMLInputElement | null | undefined, value: string): { start: number; end: number } | null {
+  if (!input || input.ownerDocument.activeElement !== input || input.value !== value) return null;
+  const { selectionStart: start, selectionEnd: end } = input;
+  return start === null || end === null ? null : { start, end };
+}
+
+/**
+ * Where the caret goes in what the field shows after an edit. That is the edit's own text,
+ * unless the host dropped something from it (a second decimal point): then after what is
+ * left of the text before the caret, or as far from the end as it was.
+ */
+function caretAfter({ text, caret }: PadEdit, shown: string, mark: "." | ","): number {
+  if (shown === text) return caret;
+  const before = localizeMark(sanitizeLive(text.slice(0, caret)), mark);
+  return shown.startsWith(before) ? before.length : Math.max(0, shown.length - (text.length - caret));
+}
+
 export function NumberPadSheet({
   value,
   onChange,
@@ -126,6 +157,7 @@ export function NumberPadSheet({
   labels,
   decimalMark = ".",
   onResult,
+  field,
 }: NumberPadSheetProps) {
   // `pad` is this sheet's older spelling of `panel`, so it is folded in as that.
   const fromProps = useMemo(() => {
@@ -199,9 +231,37 @@ export function NumberPadSheet({
   // With a "," mark the host keeps the typist's own text (AmountInput, keksdose G1):
   // the key inserts the comma it shows, and the host, not this pad, decides which mark
   // is the decimal one — sanitizing here would fold a grouping "." into a decimal.
-  const insert = (ch: string) =>
-    onChange(decimalMark === "," ? value + (ch === "." ? "," : ch) : sanitizeLive(value + ch));
-  const backspace = () => onChange(value.slice(0, -1));
+  // Given its `field`, the host reads the text whatever the mark: folding here would turn
+  // the grouping "," of a pasted "1,234.5" into the decimal point.
+  const [edit, setEdit] = useState<PadEdit | null>(null);
+  // The new text moves the caret to the field's end; put it back at the edit before the
+  // paint. An edit is a new object per key, so this runs once a key, a dropped one too.
+  useLayoutEffect(() => {
+    const input = field?.current;
+    if (!edit || !input) return;
+    const at = caretAfter(edit, input.value, decimalMark);
+    input.setSelectionRange(at, at);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per edit, never for a new mark or ref
+  }, [edit]);
+  /** Replaces `value` from `from` to `to`, and leaves the caret after the new characters. */
+  const editAt = (from: number, to: number, ch: string) => {
+    const text = value.slice(0, from) + ch + value.slice(to);
+    setEdit({ text, caret: from + ch.length });
+    onChange(text);
+  };
+
+  const insert = (key: string) => {
+    const ch = key === "." ? decimalMark : key;
+    const at = selectionIn(field?.current, value);
+    if (at) editAt(at.start, at.end, ch);
+    else onChange(decimalMark === "," ? value + ch : sanitizeLive(value + ch));
+  };
+  const backspace = () => {
+    const at = selectionIn(field?.current, value);
+    if (!at) onChange(value.slice(0, -1));
+    else if (at.start !== at.end) editAt(at.start, at.end, "");
+    else if (at.start > 0) editAt(at.start - 1, at.start, "");
+  };
   const clearAll = () => onChange("");
   const equals = () => {
     if (result !== null) (onResult ?? onChange)(formatResult(result));
