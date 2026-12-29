@@ -573,16 +573,20 @@ export function MobileRow<T>({
               <StackedFields columns={mobileSecondaryColumns} row={row} compact={compact} liftOwnClicks={stretched} />
             ) : (
               fields.length > 0 && (
+                // Label and value on their first BASELINE (0.75.2): a value of two lines (dots,
+                // then a sentence) kept its label centred between them; on one baseline the
+                // label reads with the first line, and beside a chip or a one-line value it
+                // stands where `self-center` put it.
                 <dl
                   className={cn("grid grid-cols-[auto_1fr] gap-x-3", compact ? "gap-y-0.5 text-xs" : "gap-y-1 text-sm")}
                 >
                   {fields.map(({ col, value }) => (
                     <Fragment key={col.key}>
-                      <dt className="text-xs caps tracking-caps text-muted self-center">{col.header}</dt>
+                      <dt className="text-xs caps tracking-caps text-muted self-baseline">{col.header}</dt>
                       <dd
                         {...dataAttrsOf(col.cellProps?.(row))}
                         className={cn(
-                          "min-w-0 text-secondary self-center",
+                          "min-w-0 text-secondary self-baseline",
                           stretched && keepsOwnClicks(col) && LIFTED_FIELD,
                         )}
                       >

@@ -63,6 +63,13 @@ export interface ProcessStepsProps {
    * stand side by side from 867px at Normal, 1086px at Large.
    */
   orientation?: "auto" | "horizontal" | "vertical";
+  /**
+   * `full`, side by side only. `start` (default): each mark at its column's start, the words
+   * left-aligned under it, which suits steps with notes of several lines. `center`: mark and
+   * words centred on each other, for a few steps with short names. One under the other the
+   * words stand beside their mark either way.
+   */
+  align?: "start" | "center";
   /** Names the list ("Path of R1-T001_0001.dat"). */
   "aria-label"?: string;
   className?: string;
@@ -105,6 +112,7 @@ export function ProcessSteps({
   steps,
   variant = "full",
   orientation = "auto",
+  align = "start",
   "aria-label": ariaLabel,
   className,
   labels: overrides,
@@ -112,7 +120,14 @@ export function ProcessSteps({
   const labels = useKitLabels("processSteps", DEFAULT_PROCESS_STEPS_LABELS, overrides);
   if (variant === "dots") return <ProcessStepDots steps={steps} labels={labels} className={className} />;
   return (
-    <FullSteps steps={steps} orientation={orientation} ariaLabel={ariaLabel} labels={labels} className={className} />
+    <FullSteps
+      steps={steps}
+      orientation={orientation}
+      align={align}
+      ariaLabel={ariaLabel}
+      labels={labels}
+      className={className}
+    />
   );
 }
 
@@ -175,12 +190,14 @@ const DOT: Record<ProcessStepState, string> = {
 function FullSteps({
   steps,
   orientation,
+  align,
   ariaLabel,
   labels,
   className,
 }: {
   steps: ProcessStep[];
   orientation: "auto" | "horizontal" | "vertical";
+  align: "start" | "center";
   ariaLabel?: string;
   labels: ProcessStepsLabels;
   className?: string;
@@ -188,6 +205,7 @@ function FullSteps({
   const listRef = useRef<HTMLOListElement>(null);
   const fits = useFitsSideBySide(listRef, steps, orientation === "auto");
   const vertical = orientation === "vertical" || (orientation === "auto" && !fits);
+  const centered = !vertical && align === "center";
   return (
     <ol
       ref={listRef}
@@ -200,7 +218,9 @@ function FullSteps({
     >
       {steps.map((step, i) => {
         const next = steps[i + 1];
-        const line = next && <Line solid={reached(next.state)} vertical={vertical} />;
+        const line = next && (
+          <Line solid={reached(next.state)} vertical={vertical} className={centered ? CENTERED_LINE : undefined} />
+        );
         const text = <StepText step={step} labels={labels} />;
         return (
           <li
@@ -219,11 +239,14 @@ function FullSteps({
               </>
             ) : (
               <>
-                <span aria-hidden="true" className="flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className={cn("flex items-center", centered ? "relative justify-center" : "gap-1.5")}
+                >
                   <Mark state={step.state} />
                   {line}
                 </span>
-                <span className="mt-2 flex min-w-0 flex-col">{text}</span>
+                <span className={cn("mt-2 flex min-w-0 flex-col", centered && "text-center")}>{text}</span>
               </>
             )}
           </li>
@@ -299,7 +322,15 @@ function Bang() {
   );
 }
 
-function Line({ solid, vertical }: { solid: boolean; vertical: boolean }) {
+/**
+ * The line between two centred marks: it starts 0.375rem after this column's mark (half of
+ * 1.75rem past the middle) and ends as far before the next one, across the columns' gap, so
+ * its length is a column and a gap less a mark and the two spaces. One line, not two halves
+ * that meet in the gap: a dashed one would show the seam.
+ */
+const CENTERED_LINE = "absolute start-[calc(50%+1.25rem)] w-[calc(100%-2.125rem)] min-w-0";
+
+function Line({ solid, vertical, className }: { solid: boolean; vertical: boolean; className?: string }) {
   return (
     <span
       data-line={solid ? "solid" : "dashed"}
@@ -313,6 +344,7 @@ function Line({ solid, vertical }: { solid: boolean; vertical: boolean }) {
           : vertical
             ? "border-l-2 border-dashed border-strong"
             : "border-t-2 border-dashed border-strong",
+        className,
       )}
     />
   );

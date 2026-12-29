@@ -155,6 +155,21 @@ export function ProcessStepsDemo() {
       </Example>
 
       <Example
+        label='ProcessSteps align="center" — a few short names, centred under their marks'
+        hint="Resize the window: on a phone too narrow for the names the steps stack, their words beside the marks."
+      >
+        <ProcessSteps
+          align="center"
+          steps={[
+            { key: "uploaded", label: "Uploaded", state: "done" },
+            { key: "read", label: "Read", state: "active" },
+            { key: "checked", label: "Checked", state: "pending" },
+          ]}
+          aria-label="Path of the receipt"
+        />
+      </Example>
+
+      <Example
         label='ProcessSteps variant="dots" — in a table cell'
         hint="a dot a step and no text; a screen reader hears one sentence, such as “7 of 9 done, Receipt collected: open with a problem”"
       >

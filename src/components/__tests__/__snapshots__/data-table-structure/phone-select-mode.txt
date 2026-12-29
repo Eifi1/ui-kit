@@ -33,17 +33,17 @@
                   <div class="min-w-0 flex-1 break-words font-medium" data-card-title="">
                     "Row 1"
                 <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                  <dt class="text-xs caps tracking-caps text-muted self-center">
+                  <dt class="text-xs caps tracking-caps text-muted self-baseline">
                     "Status"
-                  <dd class="min-w-0 text-secondary self-center">
+                  <dd class="min-w-0 text-secondary self-baseline">
                     "paid"
-                  <dt class="text-xs caps tracking-caps text-muted self-center">
+                  <dt class="text-xs caps tracking-caps text-muted self-baseline">
                     "Amount"
-                  <dd class="min-w-0 text-secondary self-center">
+                  <dd class="min-w-0 text-secondary self-baseline">
                     "10.50"
-                  <dt class="text-xs caps tracking-caps text-muted self-center">
+                  <dt class="text-xs caps tracking-caps text-muted self-baseline">
                     "Date"
-                  <dd class="min-w-0 text-secondary self-center">
+                  <dd class="min-w-0 text-secondary self-baseline">
                     "2026-11-22"
           <li class="" data-row-index="1" data-selected="">
             <div aria-pressed="true" class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 [-webkit-tap-highlight-color:transparent] focus-visible:ring-inset focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink cursor-pointer bg-brand-soft select-none [-webkit-touch-callout:none]" data-card-selecting="" role="button" tabindex="0">
@@ -56,17 +56,17 @@
                   <div class="min-w-0 flex-1 break-words font-medium" data-card-title="">
                     "Row 2"
                 <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                  <dt class="text-xs caps tracking-caps text-muted self-center">
+                  <dt class="text-xs caps tracking-caps text-muted self-baseline">
                     "Status"
-                  <dd class="min-w-0 text-secondary self-center">
+                  <dd class="min-w-0 text-secondary self-baseline">
                     "open"
-                  <dt class="text-xs caps tracking-caps text-muted self-center">
+                  <dt class="text-xs caps tracking-caps text-muted self-baseline">
                     "Amount"
-                  <dd class="min-w-0 text-secondary self-center">
+                  <dd class="min-w-0 text-secondary self-baseline">
                     "21.00"
-                  <dt class="text-xs caps tracking-caps text-muted self-center">
+                  <dt class="text-xs caps tracking-caps text-muted self-baseline">
                     "Date"
-                  <dd class="min-w-0 text-secondary self-center">
+                  <dd class="min-w-0 text-secondary self-baseline">
                     "2026-11-22"
           <li class="" data-row-index="2">
             <div aria-pressed="false" class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 [-webkit-tap-highlight-color:transparent] focus-visible:ring-inset focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink cursor-pointer select-none [-webkit-touch-callout:none]" data-card-selecting="" role="button" tabindex="0">
@@ -79,17 +79,17 @@
                   <div class="min-w-0 flex-1 break-words font-medium" data-card-title="">
                     "Row 3"
                 <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                  <dt class="text-xs caps tracking-caps text-muted self-center">
+                  <dt class="text-xs caps tracking-caps text-muted self-baseline">
                     "Status"
-                  <dd class="min-w-0 text-secondary self-center">
+                  <dd class="min-w-0 text-secondary self-baseline">
                     "open"
-                  <dt class="text-xs caps tracking-caps text-muted self-center">
+                  <dt class="text-xs caps tracking-caps text-muted self-baseline">
                     "Amount"
-                  <dd class="min-w-0 text-secondary self-center">
+                  <dd class="min-w-0 text-secondary self-baseline">
                     "31.50"
-                  <dt class="text-xs caps tracking-caps text-muted self-center">
+                  <dt class="text-xs caps tracking-caps text-muted self-baseline">
                     "Date"
-                  <dd class="min-w-0 text-secondary self-center">
+                  <dd class="min-w-0 text-secondary self-baseline">
                     "2026-11-22"
           <li class="" data-row-index="3">
             <div aria-pressed="false" class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4 [-webkit-tap-highlight-color:transparent] focus-visible:ring-inset focus-visible:outline-none focus-visible:ring-focus focus-visible:ring-focus-ink cursor-pointer select-none [-webkit-touch-callout:none]" data-card-selecting="" role="button" tabindex="0">
@@ -102,15 +102,15 @@
                   <div class="min-w-0 flex-1 break-words font-medium" data-card-title="">
                     "Row 4"
                 <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                  <dt class="text-xs caps tracking-caps text-muted self-center">
+                  <dt class="text-xs caps tracking-caps text-muted self-baseline">
                     "Status"
-                  <dd class="min-w-0 text-secondary self-center">
+                  <dd class="min-w-0 text-secondary self-baseline">
                     "paid"
-                  <dt class="text-xs caps tracking-caps text-muted self-center">
+                  <dt class="text-xs caps tracking-caps text-muted self-baseline">
                     "Amount"
-                  <dd class="min-w-0 text-secondary self-center">
+                  <dd class="min-w-0 text-secondary self-baseline">
                     "42.00"
-                  <dt class="text-xs caps tracking-caps text-muted self-center">
+                  <dt class="text-xs caps tracking-caps text-muted self-baseline">
                     "Date"
-                  <dd class="min-w-0 text-secondary self-center">
+                  <dd class="min-w-0 text-secondary self-baseline">
                     "2026-11-21"

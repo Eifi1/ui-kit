@@ -483,6 +483,7 @@ export const PAGE_EXAMPLE_LABELS: Readonly<Record<string, readonly string[]>> = 
     "OnboardingChecklist — the first steps, ticked by the app's data",
     "ProcessSteps — a file's path, each step with a state of its own",
     "ProcessSteps in a narrow column",
+    "ProcessSteps align=\"center\" — a few short names, centred under their marks",
     "ProcessSteps variant=\"dots\" — in a table cell",
     "Toasts — every tone, with and without a description",
     "Toasts — an action, undo and redo",

@@ -242,6 +242,8 @@ export function useNumericField(props: NumericFieldProps, { settle, display }: N
     },
     pad: ({ value, typed, result, label, labels }) => ({
       value,
+      // The keys edit at the field's caret, as the keyboard they stand in for does.
+      field: inputRef,
       onChange: typed,
       onResult: result,
       onDone: () => inputRef.current?.blur(),

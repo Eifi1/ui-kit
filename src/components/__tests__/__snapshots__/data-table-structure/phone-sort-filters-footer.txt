@@ -53,17 +53,17 @@
                   <div class="min-w-0 flex-1 break-words font-medium" data-card-title="">
                     "Row 1"
                 <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                  <dt class="text-xs caps tracking-caps text-muted self-center">
+                  <dt class="text-xs caps tracking-caps text-muted self-baseline">
                     "Status"
-                  <dd class="min-w-0 text-secondary self-center">
+                  <dd class="min-w-0 text-secondary self-baseline">
                     "paid"
-                  <dt class="text-xs caps tracking-caps text-muted self-center">
+                  <dt class="text-xs caps tracking-caps text-muted self-baseline">
                     "Amount"
-                  <dd class="min-w-0 text-secondary self-center">
+                  <dd class="min-w-0 text-secondary self-baseline">
                     "10.50"
-                  <dt class="text-xs caps tracking-caps text-muted self-center">
+                  <dt class="text-xs caps tracking-caps text-muted self-baseline">
                     "Date"
-                  <dd class="min-w-0 text-secondary self-center">
+                  <dd class="min-w-0 text-secondary self-baseline">
                     "2026-11-22"
           <li class="sticky top-0 z-10 flex flex-wrap items-baseline justify-between gap-x-3 bg-surface-2 px-4 py-1.5 text-xs font-semibold caps tracking-caps text-muted backdrop-blur" style="top: 0px;">
             <span class="min-w-0">
@@ -75,17 +75,17 @@
                   <div class="min-w-0 flex-1 break-words font-medium" data-card-title="">
                     "Row 2"
                 <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                  <dt class="text-xs caps tracking-caps text-muted self-center">
+                  <dt class="text-xs caps tracking-caps text-muted self-baseline">
                     "Status"
-                  <dd class="min-w-0 text-secondary self-center">
+                  <dd class="min-w-0 text-secondary self-baseline">
                     "open"
-                  <dt class="text-xs caps tracking-caps text-muted self-center">
+                  <dt class="text-xs caps tracking-caps text-muted self-baseline">
                     "Amount"
-                  <dd class="min-w-0 text-secondary self-center">
+                  <dd class="min-w-0 text-secondary self-baseline">
                     "21.00"
-                  <dt class="text-xs caps tracking-caps text-muted self-center">
+                  <dt class="text-xs caps tracking-caps text-muted self-baseline">
                     "Date"
-                  <dd class="min-w-0 text-secondary self-center">
+                  <dd class="min-w-0 text-secondary self-baseline">
                     "2026-11-22"
           <li class="" data-row-index="2">
             <div class="w-full text-start flex items-center px-4 py-3 gap-3 large:py-4">
@@ -94,17 +94,17 @@
                   <div class="min-w-0 flex-1 break-words font-medium" data-card-title="">
                     "Row 3"
                 <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                  <dt class="text-xs caps tracking-caps text-muted self-center">
+                  <dt class="text-xs caps tracking-caps text-muted self-baseline">
                     "Status"
-                  <dd class="min-w-0 text-secondary self-center">
+                  <dd class="min-w-0 text-secondary self-baseline">
                     "open"
-                  <dt class="text-xs caps tracking-caps text-muted self-center">
+                  <dt class="text-xs caps tracking-caps text-muted self-baseline">
                     "Amount"
-                  <dd class="min-w-0 text-secondary self-center">
+                  <dd class="min-w-0 text-secondary self-baseline">
                     "31.50"
-                  <dt class="text-xs caps tracking-caps text-muted self-center">
+                  <dt class="text-xs caps tracking-caps text-muted self-baseline">
                     "Date"
-                  <dd class="min-w-0 text-secondary self-center">
+                  <dd class="min-w-0 text-secondary self-baseline">
                     "2026-11-22"
           <li class="sticky top-0 z-10 flex flex-wrap items-baseline justify-between gap-x-3 bg-surface-2 px-4 py-1.5 text-xs font-semibold caps tracking-caps text-muted backdrop-blur" style="top: 0px;">
             <span class="min-w-0">
@@ -116,17 +116,17 @@
                   <div class="min-w-0 flex-1 break-words font-medium" data-card-title="">
                     "Row 4"
                 <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                  <dt class="text-xs caps tracking-caps text-muted self-center">
+                  <dt class="text-xs caps tracking-caps text-muted self-baseline">
                     "Status"
-                  <dd class="min-w-0 text-secondary self-center">
+                  <dd class="min-w-0 text-secondary self-baseline">
                     "paid"
-                  <dt class="text-xs caps tracking-caps text-muted self-center">
+                  <dt class="text-xs caps tracking-caps text-muted self-baseline">
                     "Amount"
-                  <dd class="min-w-0 text-secondary self-center">
+                  <dd class="min-w-0 text-secondary self-baseline">
                     "42.00"
-                  <dt class="text-xs caps tracking-caps text-muted self-center">
+                  <dt class="text-xs caps tracking-caps text-muted self-baseline">
                     "Date"
-                  <dd class="min-w-0 text-secondary self-center">
+                  <dd class="min-w-0 text-secondary self-baseline">
                     "2026-11-21"
           <li class="sticky top-0 z-10 flex flex-wrap items-baseline justify-between gap-x-3 bg-surface-2 px-4 py-1.5 text-xs font-semibold caps tracking-caps text-muted backdrop-blur" style="top: 0px;">
             <span class="min-w-0">
@@ -138,17 +138,17 @@
                   <div class="min-w-0 flex-1 break-words font-medium" data-card-title="">
                     "Row 5"
                 <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                  <dt class="text-xs caps tracking-caps text-muted self-center">
+                  <dt class="text-xs caps tracking-caps text-muted self-baseline">
                     "Status"
-                  <dd class="min-w-0 text-secondary self-center">
+                  <dd class="min-w-0 text-secondary self-baseline">
                     "open"
-                  <dt class="text-xs caps tracking-caps text-muted self-center">
+                  <dt class="text-xs caps tracking-caps text-muted self-baseline">
                     "Amount"
-                  <dd class="min-w-0 text-secondary self-center">
+                  <dd class="min-w-0 text-secondary self-baseline">
                     "52.50"
-                  <dt class="text-xs caps tracking-caps text-muted self-center">
+                  <dt class="text-xs caps tracking-caps text-muted self-baseline">
                     "Date"
-                  <dd class="min-w-0 text-secondary self-center">
+                  <dd class="min-w-0 text-secondary self-baseline">
                     "2026-11-21"
         <section aria-labelledby="«id3»" class="border-t-2 border-strong bg-surface-2 px-4 py-3" data-table-footer="">
           <div class="font-semibold mb-2" id="«id3»">
