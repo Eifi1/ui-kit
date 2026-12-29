@@ -21,6 +21,17 @@ From 0.7.0 on, this file is generated from the Conventional Commits by `npm run 
 (commit-and-tag-version); write the entry in the commit, not here.
 
 
+## [0.76.0](https://github.com/Eifi1/ui-kit/compare/v0.75.1...v0.76.0) (2026-12-29)
+
+### Added
+
+* **process-steps:** align="center", mark and words centred on each other ([9f5d912](https://github.com/Eifi1/ui-kit/commit/9f5d91227c3529467a9fbe896176919104da439a))
+
+### Fixed
+
+* **data-table:** a phone card's label stands on its value's first line ([22c9bbe](https://github.com/Eifi1/ui-kit/commit/22c9bbeb7fe2fc3505a809712b76531d35910bd7))
+* **numpad:** keys edit at the field's caret ([b842d8b](https://github.com/Eifi1/ui-kit/commit/b842d8bc8375040dcefc27b1fd351f29aa62f5e5))
+
 ## [0.75.1](https://github.com/Eifi1/ui-kit/compare/v0.75.0...v0.75.1) (2026-12-21)
 
 ### Fixed
