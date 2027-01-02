@@ -21,6 +21,16 @@ import { SHOWCASE_ALIAS } from "./showcase/alias.ts";
 // runner then failed the local-day test that a Berlin laptop passed. See `env` below.
 process.env.TZ = "Europe/Berlin";
 
+// The suite's language is the runner's: components without a locale format in Node's
+// default one, and the expected figures are English (59 tests failed on a German
+// desktop, 2027-01-01). Unlike TZ, Node reads it once at start, so setting it here is
+// too late: the npm scripts and scripts/check.mjs start vitest with LC_ALL=C.UTF-8,
+// which is what CI's runner has. A bare `npx vitest` only gets this hint.
+const language = new Intl.NumberFormat().resolvedOptions().locale;
+if (!language.startsWith("en")) {
+  console.warn(`vitest: Node's language is ${language}, the suite expects English. Use \`npm test -- <files>\`.`);
+}
+
 export default defineConfig({
   plugins: [react()],
   // Vitest does NOT read showcase/vite.config.ts, so the alias has to be repeated

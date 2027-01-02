@@ -233,9 +233,14 @@ function run(script, env) {
   });
 }
 
-/** `npm exec vitest run` over `files`, with this terminal; its exit code. */
+/** `npm exec vitest run` over `files`, with this terminal; its exit code. The language is
+ *  pinned as in package.json's test scripts (see vitest.config.ts). */
 function runTests(files) {
-  const result = spawnSync("npm", ["exec", "--no", "--", "vitest", "run", ...files], { cwd: ROOT, stdio: "inherit" });
+  const result = spawnSync("npm", ["exec", "--no", "--", "vitest", "run", ...files], {
+    cwd: ROOT,
+    stdio: "inherit",
+    env: { ...process.env, LC_ALL: "C.UTF-8" },
+  });
   return result.status ?? 1;
 }
 

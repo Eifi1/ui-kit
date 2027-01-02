@@ -362,7 +362,7 @@ package exist because the next reader would otherwise have re-derived them, or w
 
 ```bash
 npm test                   # vitest run: the whole suite
-npx vitest run <files>     # one area
+npm test -- <files>        # one area (not bare `npx vitest`: the script pins the language)
 npm run test:watch
 npm run check              # every gate, as the pre-push hook and CI run it (see "The gates")
 ```
